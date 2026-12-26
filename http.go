@@ -1,0 +1,216 @@
+package pardakht
+
+import (
+	"bytes"
+	"cmp"
+	"context"
+	"encoding/json"
+	"errors"
+	"log/slog"
+	"net/http"
+	"net/url"
+	"strconv"
+	"time"
+
+	"go.laravel.com/cache"
+	"go.laravel.com/httpclient"
+)
+
+// Request is what a [Gateway] sends.
+type Request struct {
+	Method string // POST when it is empty
+	URL    string
+	Client *httpclient.Client // with the headers; may be nil
+	JSON   any                // the body, or
+	Form   url.Values         // a form
+}
+
+// Send sends a gateway's request once, and logs it. No answer is
+// [GatewayUnreachable]; any answer, whatever its status is, is a [Response].
+func Send(ctx context.Context, request Request) (Response, error) {
+	p, started := from(ctx), time.Now()
+	client := request.Client
+	if client == nil {
+		client = httpclient.AcceptJSON()
+	}
+	client = client.Timeout(p.config.Timeout)
+	sent := ""
+	switch {
+	case request.JSON != nil:
+		data, err := json.Marshal(request.JSON)
+		if err != nil {
+			return Response{}, err
+		}
+		client = client.Body(data, "application/json; charset=UTF-8")
+		sent = string(maskJSON(data))
+	case request.Form != nil:
+		client = client.Form(request.Form)
+		sent = maskForm(request.Form)
+	}
+
+	method := cmp.Or(request.Method, http.MethodPost)
+	res, err := client.Send(ctx, method, request.URL)
+	attrs := []any{"method", method, "url", maskURL(request.URL), "duration_ms", time.Since(started).Milliseconds()}
+	if p.config.LogBodies {
+		attrs = append(attrs, "sent", sent)
+	}
+	if err != nil {
+		if _, lost := errors.AsType[*httpclient.ConnectionError](err); !lost {
+			return Response{}, err
+		}
+		slog.WarnContext(ctx, "pardakht: no answer", append(attrs, "error", err)...)
+
+		return Response{}, &Error{Code: GatewayUnreachable, Err: err}
+	}
+	if p.config.LogBodies {
+		attrs = append(attrs, "received", string(maskJSON(res.Body)))
+	}
+	slog.InfoContext(ctx, "pardakht: request", append(attrs, "http_status", res.Status)...)
+
+	return Response{Status: res.Status, Body: parse(res.Body)}, nil
+}
+
+// Response is a gateway's answer.
+type Response struct {
+	Status int
+	Body
+}
+
+// OK reports whether the HTTP status is a 2xx.
+func (r Response) OK() bool { return r.Status >= 200 && r.Status < 300 }
+
+// Fail returns the error for an answer that has a code of the gateway, or none
+// that the gateway's codes have.
+func (r Response) Fail(codes map[string]Code, bankCode, bankMessage string) *Error {
+	if code, known := codes[bankCode]; known {
+		return Fail(code, bankCode, bankMessage)
+	}
+	if bankCode == "" {
+		bankCode = "HTTP " + strconv.Itoa(r.Status)
+	}
+	switch {
+	case r.Status == http.StatusUnauthorized:
+		return Fail(InvalidCredentials, bankCode, bankMessage)
+	case r.Status == http.StatusTooManyRequests:
+		return Fail(TooManyRequests, bankCode, bankMessage)
+	case r.Status >= 500:
+		return Fail(GatewayError, bankCode, bankMessage)
+	}
+
+	return Fail(UnknownError, bankCode, bankMessage)
+}
+
+// Body is JSON whose types can't be trusted: gateways write the same number
+// with and without quotes, and an empty object as a list. What is missing
+// reads as empty.
+type Body struct{ value any }
+
+func parse(data []byte) Body {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber() // a tracking code can be too long for a float
+	var body Body
+	if decoder.Decode(&body.value) != nil {
+		body.value = nil
+	}
+
+	return body
+}
+
+// At returns the value under these keys.
+func (b Body) At(keys ...string) Body {
+	for _, key := range keys {
+		object, _ := b.value.(map[string]any)
+		b.value = object[key]
+	}
+
+	return b
+}
+
+// Text returns the text or number under these keys.
+func (b Body) Text(keys ...string) string {
+	switch value := b.At(keys...).value.(type) {
+	case string:
+		return value
+	case json.Number:
+		return value.String()
+	}
+
+	return ""
+}
+
+// Int returns the number under these keys.
+func (b Body) Int(keys ...string) int64 {
+	n, _ := strconv.ParseInt(b.Text(keys...), 10, 64)
+
+	return n
+}
+
+// True reports whether the value under these keys is true.
+func (b Body) True(keys ...string) bool {
+	yes, _ := b.At(keys...).value.(bool)
+
+	return yes
+}
+
+// List returns the values of the list under these keys.
+func (b Body) List(keys ...string) []Body {
+	values, _ := b.At(keys...).value.([]any)
+	list := make([]Body, len(values))
+	for i, value := range values {
+		list[i].value = value
+	}
+
+	return list
+}
+
+// Access keeps a gateway's access token in the cache, for the gateways that
+// give one for some time.
+type Access struct {
+	// Account tells the tokens of two accounts apart.
+	Account []string
+	// Fetch gets a new token and how long it lives.
+	Fetch func(ctx context.Context) (token string, life time.Duration, err error)
+}
+
+// Send adds the access token to a request. A gateway that answers 401 did
+// nothing, so the request goes once more with a new token.
+func (a Access) Send(ctx context.Context, request Request) (Response, error) {
+	key := cacheKey(append([]string{"token"}, a.Account...)...)
+	token, cached, err := cache.Get[string](ctx, key)
+	if err != nil {
+		slog.ErrorContext(ctx, "pardakht: no cache", "error", err)
+	}
+	for {
+		if !cached {
+			var life time.Duration
+			if token, life, err = a.Fetch(ctx); err != nil {
+				return Response{}, err
+			}
+			if err := cache.Put(ctx, key, token, max(life-time.Minute, time.Second)); err != nil {
+				slog.ErrorContext(ctx, "pardakht: not cached", "error", err)
+			}
+		}
+		again := request
+		if again.Client == nil {
+			again.Client = httpclient.AcceptJSON()
+		}
+		again.Client = again.Client.Token(token)
+		response, err := Send(ctx, again)
+		if err != nil || response.Status != http.StatusUnauthorized || !cached {
+			return response, err
+		}
+		cached = false
+	}
+}
+
+// Form returns values as a form, for the fields that are not empty.
+func Form(values map[string]string) url.Values {
+	form := url.Values{}
+	for key, value := range values {
+		if value != "" {
+			form.Set(key, value)
+		}
+	}
+
+	return form
+}

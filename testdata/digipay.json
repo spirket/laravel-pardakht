@@ -1,0 +1,136 @@
+{
+  "gateway": "digipay",
+  "env": {"DIGIPAY_CLIENT_ID": "client", "DIGIPAY_CLIENT_SECRET": "s3cret", "DIGIPAY_USERNAME": "user", "DIGIPAY_PASSWORD": "pass"},
+  "login": {"url": "https://api.mydigipay.com/digipay/api/oauth/token", "answer": {"access_token": "T0KEN", "token_type": "bearer", "refresh_token": "R", "expires_in": 3599}},
+  "order": {
+    "id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "customer": {"mobile": "09121234567"},
+    "items": [{"id": "p1", "name": "کفش", "brand": "نایکی", "kind": 0, "price": 1250000, "count": 2}]
+  },
+  "payment": {"id": "1001", "gateway": "digipay", "status": "pending", "amount": 2500000, "token": "tick"},
+  "callback": {"amount": "2500000", "providerId": "1001", "trackingCode": "772001", "result": "SUCCESS", "type": "13"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [{
+        "url": "https://api.mydigipay.com/digipay/api/tickets/business?type=11",
+        "headers": {"Authorization": "Bearer T0KEN", "Agent": "WEB", "Digipay-Version": "2022-02-02"},
+        "sent": {"amount": 2500000, "cellNumber": "09121234567", "providerId": "1001", "callbackUrl": "https://shop.test/callback", "basketDetailsDto": {"basketId": "1001", "items": [{"productCode": "p1", "brand": "نایکی", "productType": 1, "count": 2}]}},
+        "answer": {"result": {"title": "SUCCESS", "status": 0, "message": "عملیات با موفقیت انجام شد", "level": "INFO"}, "ticket": "tick", "redirectUrl": "https://pay.mydigipay.com/tick"}
+      }],
+      "expect": {"status": "pending", "token": "tick", "redirect_url": "https://pay.mydigipay.com/tick"}
+    },
+    {
+      "name": "start twice with one id", "operation": "start",
+      "http": [{"url": "https://api.mydigipay.com/digipay/api/tickets/business?type=11", "http_status": 422, "answer": {"result": {"title": "FAILED", "status": 6024, "message": "تکراری", "level": "ERROR"}}}],
+      "error": {"code": "duplicate_order", "bank_code": "6024", "bank_message": "تکراری", "status": "failed"}
+    },
+    {
+      "name": "items that are not the amount send nothing", "operation": "start",
+      "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "items": [{"id": "p1", "price": 250000, "count": 1}]},
+      "error": {"code": "invalid_request", "status": "failed"}
+    },
+    {
+      "name": "an access token that ended is renewed", "operation": "verify", "cached_login": true,
+      "http": [
+        {"url": "https://api.mydigipay.com/digipay/api/purchases/verify?type=13", "http_status": 401, "answer": ""},
+        {"url": "https://api.mydigipay.com/digipay/api/purchases/verify?type=13", "answer": {"result": {"status": 0}, "amount": 2500000, "rrn": "9"}}
+      ],
+      "expect": {"status": "paid", "reference": "9"}
+    },
+    {
+      "name": "verify buy now, pay later", "operation": "verify",
+      "http": [{
+        "url": "https://api.mydigipay.com/digipay/api/purchases/verify?type=13",
+        "sent": {"trackingCode": "772001", "providerId": "1001"},
+        "answer": {"result": {"status": 0}, "trackingCode": "772001", "providerId": "1001", "amount": 2500000, "paymentGateway": 4, "rrn": "145", "maskedPan": "603799******1234"}
+      }],
+      "expect": {"status": "paid", "tracking_code": "772001", "reference": "145", "card": "603799******1234", "meta": {"type": "13"}}
+    },
+    {
+      "name": "verify a wallet, whose callback has no type and result", "operation": "verify",
+      "callback": {"amount": "2500000", "providerId": "1001", "trackingCode": "772001"},
+      "http": [{"url": "https://api.mydigipay.com/digipay/api/purchases/verify?type=11", "answer": {"result": {"status": 0}, "amount": 2500000}}],
+      "expect": {"status": "paid", "meta": {"type": "11"}}
+    },
+    {
+      "name": "the customer canceled", "operation": "verify", "callback": {},
+      "error": {"code": "canceled", "status": "canceled"}
+    },
+    {
+      "name": "the payment failed", "operation": "verify",
+      "callback": {"amount": "2500000", "providerId": "1001", "trackingCode": "772001", "result": "FAILURE", "type": "13"},
+      "error": {"code": "not_paid", "status": "failed"}
+    },
+    {
+      "name": "a callback with another amount", "operation": "verify",
+      "callback": {"amount": "2500", "providerId": "1001", "trackingCode": "772001", "result": "SUCCESS", "type": "13"},
+      "error": {"code": "amount_mismatch", "status": "failed"}
+    },
+    {
+      "name": "a callback of another payment", "operation": "verify",
+      "callback": {"amount": "2500000", "providerId": "999", "trackingCode": "772001", "result": "SUCCESS", "type": "13"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "another amount after verify needs a person", "operation": "verify",
+      "http": [{"url": "https://api.mydigipay.com/digipay/api/purchases/verify?type=13", "answer": {"result": {"status": 0}, "amount": 2500}}],
+      "error": {"code": "amount_mismatch", "status": "unknown"}
+    },
+    {
+      "name": "verify without an answer keeps what a new try needs", "operation": "verify",
+      "http": [{"url": "https://api.mydigipay.com/digipay/api/purchases/verify?type=13", "lost": true}],
+      "error": {"code": "unknown_result", "status": "unknown"},
+      "expect": {"tracking_code": "772001", "meta": {"type": "13"}, "status": "unknown"}
+    },
+    {
+      "name": "the new try from a job", "operation": "verify", "callback": null,
+      "payment": {"status": "unknown", "tracking_code": "772001", "meta": {"type": "13"}},
+      "http": [{"url": "https://api.mydigipay.com/digipay/api/purchases/verify?type=13", "answer": {"result": {"status": 0}, "amount": 2500000}}],
+      "expect": {"status": "paid"}
+    },
+    {
+      "name": "verify after 3 minutes", "operation": "verify",
+      "http": [{"url": "https://api.mydigipay.com/digipay/api/purchases/verify?type=13", "http_status": 422, "answer": {"result": {"status": 9009, "message": "مهلت"}}}],
+      "error": {"code": "verify_expired", "bank_code": "9009", "status": "failed"}
+    },
+    {
+      "name": "refund a part", "operation": "refund",
+      "payment": {"status": "paid", "tracking_code": "772001", "meta": {"type": "13"}}, "refund": {"id": "r1", "amount": 1000000, "reason": "مرجوعی"},
+      "http": [{
+        "url": "https://api.mydigipay.com/digipay/api/refunds?type=13",
+        "sent": {"providerId": "r1", "amount": 1000000, "saleTrackingCode": "772001", "description": "مرجوعی"},
+        "answer": {"result": {"status": 0}, "trackingCode": "88"}
+      }],
+      "expect": {"id": "r1", "amount": 1000000, "status": "refund_pending", "tracking_code": "88"}
+    },
+    {
+      "name": "refund more than the payment sends nothing", "operation": "refund",
+      "payment": {"status": "paid", "tracking_code": "772001", "meta": {"type": "13"}}, "refund": {"id": "r1", "amount": 2500010},
+      "error": {"code": "refund_exceeds_payment", "status": "failed"}
+    },
+    {
+      "name": "refund without an answer", "operation": "refund",
+      "payment": {"status": "paid", "tracking_code": "772001", "meta": {"type": "13"}}, "refund": {"id": "r1", "amount": 1000000},
+      "http": [{"url": "https://api.mydigipay.com/digipay/api/refunds?type=13", "lost": true}],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "a refund that is done", "operation": "refund_status",
+      "payment": {"status": "paid", "meta": {"type": "13"}}, "refund": {"id": "r1", "amount": 1000000, "status": "unknown"},
+      "http": [{"method": "GET", "url": "https://api.mydigipay.com/digipay/api/refunds/r1?type=13", "answer": {"result": {"status": 0}, "status": 0, "trackingCode": "88"}}],
+      "expect": {"status": "refunded", "tracking_code": "88"}
+    },
+    {
+      "name": "a refund that never arrived", "operation": "refund_status",
+      "payment": {"status": "paid", "meta": {"type": "13"}}, "refund": {"id": "r1", "amount": 1000000, "status": "unknown"},
+      "http": [{"method": "GET", "url": "https://api.mydigipay.com/digipay/api/refunds/r1?type=13", "http_status": 422, "answer": {"result": {"status": 1121}}}],
+      "error": {"code": "refund_not_found", "bank_code": "1121", "status": "failed"}
+    },
+    {
+      "name": "deliver", "operation": "deliver",
+      "payment": {"status": "paid", "tracking_code": "772001", "meta": {"type": "5"}}, "delivery": {"invoice": "F-1", "at": 1798300000, "products": ["کفش"]},
+      "http": [{"url": "https://api.mydigipay.com/digipay/api/purchases/deliver?type=5", "sent": {"deliveryDate": 1798300000000, "invoiceNumber": "F-1", "trackingCode": "772001", "products": ["کفش"]}, "answer": {"result": {"status": 0}}}],
+      "expect": {"status": "paid"}
+    }
+  ]
+}

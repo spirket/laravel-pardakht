@@ -1,0 +1,96 @@
+package pardakht
+
+import (
+	"encoding/json"
+	"net/url"
+	"regexp"
+	"strings"
+)
+
+// secret has the parts of field names whose values never go to a log.
+var secret = regexp.MustCompile(`(?i)token|password|secret|authorization|merchant_?id|terminal_?id|ticket|address|postal|national|email|mobile|phone|cell|full_?name|pan$|card(?:no|num|_number)?$`)
+
+// digits finds card and mobile numbers in any text.
+var digits = regexp.MustCompile(`\d+`)
+
+// maskText hides the middle of the card and mobile numbers in text.
+func maskText(text string) string {
+	return digits.ReplaceAllStringFunc(text, func(run string) string {
+		switch n := len(run); {
+		case n == 16:
+			return run[:6] + "******" + run[12:]
+		case n == 11 && strings.HasPrefix(run, "09"), n == 12 && strings.HasPrefix(run, "989"):
+			return run[:n-7] + "***" + run[n-4:]
+		}
+
+		return run
+	})
+}
+
+func maskField(name, value string) string {
+	if masked := maskText(value); masked != value || value == "" {
+		return masked
+	}
+	if secret.MatchString(name) {
+		return "***"
+	}
+
+	return value
+}
+
+func maskValue(name string, value any) any {
+	switch value := value.(type) {
+	case map[string]any:
+		for key := range value {
+			value[key] = maskValue(key, value[key])
+		}
+	case []any:
+		for i := range value {
+			value[i] = maskValue(name, value[i])
+		}
+	case string:
+		return maskField(name, value)
+	case json.Number:
+		if masked := maskField(name, value.String()); masked != value.String() {
+			return masked
+		}
+	}
+
+	return value
+}
+
+// maskJSON hides the secrets of a JSON body, and the numbers of any other.
+func maskJSON(data []byte) []byte {
+	body := parse(data)
+	if body.value == nil {
+		return []byte(maskText(string(data)))
+	}
+	masked, err := json.Marshal(maskValue("", body.value))
+	if err != nil {
+		return []byte("***")
+	}
+
+	return masked
+}
+
+func maskForm(form url.Values) string {
+	masked := url.Values{}
+	for key, values := range form {
+		for _, value := range values {
+			masked.Add(key, maskField(key, value))
+		}
+	}
+	text, _ := url.QueryUnescape(masked.Encode())
+
+	return text
+}
+
+func maskURL(address string) string {
+	base, query, found := strings.Cut(address, "?")
+	if !found {
+		return address
+	}
+	values, _ := url.ParseQuery(query)
+
+	return base + "?" + maskForm(values)
+}

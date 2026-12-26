@@ -1,0 +1,106 @@
+{
+  "gateway": "torobpay",
+  "env": {"TOROBPAY_CLIENT_ID": "client", "TOROBPAY_CLIENT_SECRET": "s3cret", "TOROBPAY_USERNAME": "user", "TOROBPAY_PASSWORD": "pass"},
+  "login": {"url": "https://cpg.torobpay.com/api/online/v1/oauth/token", "answer": {"access_token": "T0KEN", "token_type": "Bearer", "expires_in": 3600}},
+  "order": {
+    "id": "1001", "amount": 2700000, "callback_url": "https://shop.test/callback",
+    "customer": {"name": "مریم احمدی", "mobile": "09121234567", "province": "تهران", "city": "تهران", "address": "خیابان آزادی", "postal_code": "1234567890"},
+    "items": [{"id": "p1", "name": "کفش", "category": "کفش", "price": 1250000, "count": 2}], "discount": 100000, "shipping": 300000
+  },
+  "payment": {"id": "1001", "gateway": "torobpay", "status": "pending", "amount": 2700000, "token": "PT1"},
+  "callback": {"transactionId": "1001", "state": "OK", "amount": "2700000"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [{
+        "url": "https://cpg.torobpay.com/api/online/payment/v1/token",
+        "headers": {"Authorization": "Bearer T0KEN"},
+        "sent": {"amount": 2700000, "discountAmount": 100000, "paymentMethodTypeDto": "ONLINE_CREDIT", "returnURL": "https://shop.test/callback", "transactionId": "1001", "mobile": "09121234567", "customer_full_name": "مریم احمدی", "postalCode": "1234567890",
+          "cartList": [{"cartId": "1001", "totalAmount": 2800000, "taxAmount": 0, "shippingAmount": 300000, "isTaxIncluded": true, "isShipmentIncluded": true, "cartItems": [{"id": "p1", "name": "کفش", "category": "کفش", "count": 2, "amount": 1250000}]}]},
+        "answer": {"successful": true, "response": {"paymentToken": "PT1", "paymentPageUrl": "https://pay.torobpay.com/PT1"}}
+      }],
+      "expect": {"status": "pending", "token": "PT1", "redirect_url": "https://pay.torobpay.com/PT1"}
+    },
+    {
+      "name": "start with an inactive shop", "operation": "start",
+      "http": [{"url": "https://cpg.torobpay.com/api/online/payment/v1/token", "http_status": 403, "answer": {"successful": false, "error": {"code": 1099, "message": "Merchant is inactive"}}}],
+      "error": {"code": "merchant_inactive", "bank_code": "1099", "status": "failed"}
+    },
+    {
+      "name": "start with a wrong password", "operation": "start", "no_login": true,
+      "http": [{"url": "https://cpg.torobpay.com/api/online/v1/oauth/token", "http_status": 401, "answer": {"successful": false, "error": {"code": 1023, "message": "no user"}}}],
+      "error": {"code": "invalid_credentials", "bank_code": "1023", "status": "failed"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://cpg.torobpay.com/api/online/payment/v1/status?paymentToken=PT1", "answer": {"successful": true, "response": {"status": "PENDING", "amount": 2700000, "transactionId": "1001"}}},
+        {"url": "https://cpg.torobpay.com/api/online/payment/v1/verify", "sent": {"paymentToken": "PT1"}, "answer": {"successful": true, "response": {"transactionId": "1001"}}}
+      ],
+      "expect": {"status": "verified", "tracking_code": "1001"}
+    },
+    {
+      "name": "verify again is no error", "operation": "verify",
+      "http": [{"method": "GET", "url": "https://cpg.torobpay.com/api/online/payment/v1/status?paymentToken=PT1", "answer": {"successful": true, "response": {"status": "SETTLE", "amount": 2700000, "transactionId": "1001"}}}],
+      "expect": {"status": "paid", "already_verified": true}
+    },
+    {
+      "name": "verify another amount sends no verify", "operation": "verify",
+      "http": [{"method": "GET", "url": "https://cpg.torobpay.com/api/online/payment/v1/status?paymentToken=PT1", "answer": {"successful": true, "response": {"status": "PENDING", "amount": 270000, "transactionId": "1001"}}}],
+      "error": {"code": "amount_mismatch", "status": "failed"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://cpg.torobpay.com/api/online/payment/v1/status?paymentToken=PT1", "answer": {"successful": true, "response": {"status": "PENDING", "amount": 2700000, "transactionId": "1001"}}},
+        {"url": "https://cpg.torobpay.com/api/online/payment/v1/verify", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "a job verifies before the customer paid", "operation": "verify", "callback": null,
+      "http": [
+        {"method": "GET", "url": "https://cpg.torobpay.com/api/online/payment/v1/status?paymentToken=PT1", "answer": {"successful": true, "response": {"status": "PENDING", "amount": 2700000, "transactionId": "1001"}}},
+        {"url": "https://cpg.torobpay.com/api/online/payment/v1/verify", "http_status": 400, "answer": {"successful": false, "error": {"code": 1053, "message": "invalid state"}}}
+      ],
+      "error": {"code": "invalid_state", "bank_code": "1053", "status": "pending"}
+    },
+    {
+      "name": "the payment failed", "operation": "verify", "callback": {"transactionId": "1001", "state": "FAILED"},
+      "error": {"code": "not_paid", "bank_code": "FAILED", "status": "failed"}
+    },
+    {
+      "name": "settle", "operation": "settle", "payment": {"status": "verified"},
+      "http": [{"url": "https://cpg.torobpay.com/api/online/payment/v1/settle", "sent": {"paymentToken": "PT1"}, "answer": {"successful": true, "response": {"transactionId": "1001"}}}],
+      "expect": {"status": "paid"}
+    },
+    {
+      "name": "settle what TorobPay settled", "operation": "settle", "payment": {"status": "verified"},
+      "http": [
+        {"url": "https://cpg.torobpay.com/api/online/payment/v1/settle", "http_status": 400, "answer": {"successful": false, "error": {"code": 1053}}},
+        {"method": "GET", "url": "https://cpg.torobpay.com/api/online/payment/v1/status?paymentToken=PT1", "answer": {"successful": true, "response": {"status": "SETTLE", "amount": 2700000}}}
+      ],
+      "expect": {"status": "paid"}
+    },
+    {
+      "name": "refund all", "operation": "refund", "payment": {"status": "paid"}, "refund": {"id": "r1", "amount": 2700000},
+      "http": [{"url": "https://cpg.torobpay.com/api/online/payment/v1/cancel", "sent": {"paymentToken": "PT1"}, "answer": {"successful": true, "response": {"transactionId": "1001"}}}],
+      "expect": {"status": "refund_pending"}
+    },
+    {
+      "name": "refund a part sends nothing", "operation": "refund", "payment": {"status": "paid"}, "refund": {"id": "r1", "amount": 700000},
+      "error": {"code": "unsupported", "status": "failed"}
+    },
+    {
+      "name": "the refund is done", "operation": "refund_status", "payment": {"status": "paid"}, "refund": {"id": "r1", "amount": 2700000, "status": "refund_pending"},
+      "http": [{"method": "GET", "url": "https://cpg.torobpay.com/api/online/payment/v1/status?paymentToken=PT1", "answer": {"successful": true, "response": {"status": "REVERT"}}}],
+      "expect": {"status": "refunded"}
+    },
+    {
+      "name": "update after a part came back", "operation": "update", "payment": {"status": "paid"},
+      "order": {"amount": 1550000, "items": [{"id": "p1", "name": "کفش", "category": "کفش", "price": 1250000, "count": 1}], "shipping": 300000},
+      "http": [{"url": "https://cpg.torobpay.com/api/online/payment/v1/update", "sent": {"paymentToken": "PT1", "amount": 1550000}, "answer": {"successful": true, "response": {"transactionId": "1001"}}}],
+      "expect": {"status": "paid", "amount": 1550000}
+    }
+  ]
+}
