@@ -20,15 +20,33 @@ import (
 	"go.laravel.com/laraveltest"
 
 	pardakht "github.com/spirket/laravel-pardakht"
+	"github.com/spirket/laravel-pardakht/aqayepardakht"
 	"github.com/spirket/laravel-pardakht/digipay"
+	"github.com/spirket/laravel-pardakht/jibit"
+	"github.com/spirket/laravel-pardakht/nextpay"
+	"github.com/spirket/laravel-pardakht/novinopay"
+	"github.com/spirket/laravel-pardakht/payping"
+	"github.com/spirket/laravel-pardakht/paystar"
+	"github.com/spirket/laravel-pardakht/sepal"
 	"github.com/spirket/laravel-pardakht/torobpay"
+	"github.com/spirket/laravel-pardakht/vandar"
 	"github.com/spirket/laravel-pardakht/zarinpal"
+	"github.com/spirket/laravel-pardakht/zibal"
 )
 
 var gateways = map[string]func() pardakht.Gateway{
-	"zarinpal": func() pardakht.Gateway { return zarinpal.New() },
-	"digipay":  func() pardakht.Gateway { return digipay.New() },
-	"torobpay": func() pardakht.Gateway { return torobpay.New() },
+	"zarinpal":      func() pardakht.Gateway { return zarinpal.New() },
+	"digipay":       func() pardakht.Gateway { return digipay.New() },
+	"torobpay":      func() pardakht.Gateway { return torobpay.New() },
+	"zibal":         func() pardakht.Gateway { return zibal.New() },
+	"jibit":         func() pardakht.Gateway { return jibit.New() },
+	"vandar":        func() pardakht.Gateway { return vandar.New() },
+	"payping":       func() pardakht.Gateway { return payping.New() },
+	"nextpay":       func() pardakht.Gateway { return nextpay.New() },
+	"aqayepardakht": func() pardakht.Gateway { return aqayepardakht.New() },
+	"novinopay":     func() pardakht.Gateway { return novinopay.New() },
+	"sepal":         func() pardakht.Gateway { return sepal.New() },
+	"paystar":       func() pardakht.Gateway { return paystar.New() },
 }
 
 type object = map[string]any

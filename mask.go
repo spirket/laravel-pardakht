@@ -8,7 +8,7 @@ import (
 )
 
 // secret has the parts of field names whose values never go to a log.
-var secret = regexp.MustCompile(`(?i)token|password|secret|authorization|merchant_?id|terminal_?id|ticket|address|postal|national|email|mobile|phone|cell|full_?name|pan$|card(?:no|num|_number)?$`)
+var secret = regexp.MustCompile(`(?i)token|password|secret|authorization|api_?key|merchant(?:_?id)?$|terminal_?id|^pin$|^sign$|ticket|address|postal|national|mail|mobile|phone|cell|identity|(?:^|full_?|payer_?)name$|pan$|card_?(?:no|num(?:ber)?)?$`)
 
 // digits finds card and mobile numbers in any text.
 var digits = regexp.MustCompile(`\d+`)
@@ -61,7 +61,7 @@ func maskValue(name string, value any) any {
 
 // maskJSON hides the secrets of a JSON body, and the numbers of any other.
 func maskJSON(data []byte) []byte {
-	body := parse(data)
+	body := Parse(data)
 	if body.value == nil {
 		return []byte(maskText(string(data)))
 	}

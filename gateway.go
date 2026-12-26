@@ -77,9 +77,16 @@ type Info struct {
 	// that its documentation tells.
 	Min Money `json:"min"`
 	Max Money `json:"max"`
+	// Toman tells that the gateway counts in tomans, so it can't take an
+	// amount whose rials don't end in a zero.
+	Toman bool `json:"toman,omitzero"`
 }
 
 func (i Info) takes(amount Money) bool {
+	if i.Toman && amount.rials%10 != 0 {
+		return false
+	}
+
 	return amount.rials >= i.Min.rials && (i.Max.rials == 0 || amount.rials <= i.Max.rials)
 }
 

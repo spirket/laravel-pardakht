@@ -1,0 +1,83 @@
+{
+  "gateway": "paystar",
+  "env": {"PAYSTAR_GATEWAY_ID": "gw", "PAYSTAR_SIGN_KEY": "signkey"},
+  "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"name": "سارا", "mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "paystar", "status": "pending", "amount": 2500000, "token": "X9K"},
+  "callback": {"status": "1", "order_id": "1001", "ref_num": "X9K", "transaction_id": "tx", "card_number": "502229******5995", "tracking_code": "112233"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://core.paystar.ir/api/pardakht/create", "headers": {"Authorization": "Bearer gw"}, "sent": {"amount": 2500000, "order_id": "1001", "callback": "https://shop.test/callback", "callback_method": 1, "sign": "94818c1f4a63333169fcb84e6fe909c6ccac0b1e8dc61aa6127a5b707c396f81e7b5125ab75d5e06337011b239d6ef4f53114eea324e3ade3dbbbcdb52660e49", "name": "سارا", "phone": "09121234567", "description": "کفش"}, "answer": {"status": 1, "message": "ok", "data": {"token": "tok", "ref_num": "X9K", "order_id": "1001", "payment_amount": 2500000}}}
+      ],
+      "expect": {"token": "X9K", "redirect_url": "https://core.paystar.ir/api/pardakht/payment?token=tok"}
+    },
+    {
+      "name": "start with a wrong gateway", "operation": "start",
+      "http": [
+        {"url": "https://core.paystar.ir/api/pardakht/create", "http_status": 401, "answer": {"status": "unauthenticated", "message": "no"}}
+      ],
+      "error": {"code": "invalid_credentials", "status": "failed", "bank_code": "unauthenticated", "bank_message": "no"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://core.paystar.ir/api/pardakht/verify", "sent": {"ref_num": "X9K", "amount": 2500000, "sign": "5fe33f1cfc91235d6d130489d80676d4b1eba8fe8d68d28b7e399bd25c26378c35e7d80a9fd8d5f206a5d013762bc190eef5a040008a0fbd0c47012aa240f71e"}, "answer": {"status": 1, "message": "ok", "data": {"price": 2500000, "ref_num": "X9K", "card_number": "502229******5995"}}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "112233", "card": "502229******5995"}
+    },
+    {
+      "name": "verify again", "operation": "verify",
+      "http": [
+        {"url": "https://core.paystar.ir/api/pardakht/verify", "answer": {"status": -6, "message": "again"}},
+        {"url": "https://core.paystar.ir/api/pardakht/inquiry", "sent": {"ref_num": "X9K"}, "answer": {"status": 1, "data": {"ref_num": "X9K", "order_id": "1001", "payment_amount": 2500000, "tracking_code": "112233", "card_number": "502229******5995", "status": "SUCCEED"}}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "112233", "already_verified": true}
+    },
+    {
+      "name": "verify again after a lost answer that arrived", "operation": "verify", "payment": {"status": "unknown"}, "callback": null,
+      "http": [
+        {"url": "https://core.paystar.ir/api/pardakht/inquiry", "answer": {"status": 1, "data": {"ref_num": "X9K", "order_id": "1001", "payment_amount": 2500000, "tracking_code": "112233", "card_number": "502229******5995", "status": "SUCCEED"}}}
+      ],
+      "expect": {"status": "paid", "already_verified": true}
+    },
+    {
+      "name": "verify again after a lost answer that did not arrive", "operation": "verify", "payment": {"status": "unknown", "meta": {"card_number": "502229******5995", "tracking_code": "112233"}}, "callback": null,
+      "http": [
+        {"url": "https://core.paystar.ir/api/pardakht/inquiry", "answer": {"status": 1, "data": {"status": "VERIFY_PENDING"}}},
+        {"url": "https://core.paystar.ir/api/pardakht/verify", "sent": {"sign": "5fe33f1cfc91235d6d130489d80676d4b1eba8fe8d68d28b7e399bd25c26378c35e7d80a9fd8d5f206a5d013762bc190eef5a040008a0fbd0c47012aa240f71e"}, "answer": {"status": 1, "data": {"price": 2500000}}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "112233"}
+    },
+    {
+      "name": "the customer never came back but paid", "operation": "verify", "callback": null,
+      "http": [
+        {"url": "https://core.paystar.ir/api/pardakht/inquiry", "answer": {"status": 1, "data": {"status": "VERIFY_PENDING"}}}
+      ],
+      "error": {"code": "in_progress", "status": "pending", "bank_code": "VERIFY_PENDING"}
+    },
+    {
+      "name": "the customer did not pay", "operation": "verify", "callback": {"status": "-98", "ref_num": "X9K", "order_id": "1001"},
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "-98"}
+    },
+    {
+      "name": "a callback of another payment", "operation": "verify", "callback": {"status": "1", "ref_num": "x"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://core.paystar.ir/api/pardakht/verify", "lost": true}
+      ],
+      "expect": {"meta": {"tracking_code": "112233"}},
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "the status of a canceled payment", "operation": "status",
+      "http": [
+        {"url": "https://core.paystar.ir/api/pardakht/inquiry", "answer": {"status": 1, "data": {"status": "CANCELED"}}}
+      ],
+      "expect": {"status": "canceled"}
+    }
+  ]
+}

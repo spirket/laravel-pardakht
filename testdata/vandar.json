@@ -1,0 +1,90 @@
+{
+  "gateway": "vandar",
+  "env": {"VANDAR_API_KEY": "key"},
+  "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"name": "سارا", "mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "vandar", "status": "pending", "amount": 2500000, "token": "P4YM3NT"},
+  "callback": {"token": "P4YM3NT", "payment_status": "OK"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://ipg.vandar.io/api/v4/send", "sent": {"api_key": "key", "amount": 2500000, "callback_url": "https://shop.test/callback", "factorNumber": "1001", "mobile_number": "09121234567", "description": "کفش"}, "answer": {"status": 1, "token": "P4YM3NT"}}
+      ],
+      "expect": {"token": "P4YM3NT", "redirect_url": "https://ipg.vandar.io/v4/P4YM3NT"}
+    },
+    {
+      "name": "start above the limit", "operation": "start",
+      "http": [
+        {"url": "https://ipg.vandar.io/api/v4/send", "http_status": 422, "answer": {"status": 0, "code": "IPG_TRANSACTION_AMOUNT_LIMIT_EXCEEDED", "message": "limit", "errors": ["limit"]}}
+      ],
+      "error": {"code": "amount_out_of_range", "status": "failed", "bank_code": "IPG_TRANSACTION_AMOUNT_LIMIT_EXCEEDED", "bank_message": "limit"}
+    },
+    {
+      "name": "start with a wrong field", "operation": "start",
+      "http": [
+        {"url": "https://ipg.vandar.io/api/v4/send", "http_status": 422, "answer": {"status": 0, "errors": ["callback"]}}
+      ],
+      "error": {"code": "unknown_error", "status": "failed", "bank_code": "HTTP 422", "bank_message": "callback"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://ipg.vandar.io/api/v4/transaction", "sent": {"api_key": "key", "token": "P4YM3NT"}, "answer": {"status": 1, "amount": "2500000.00", "transId": 160390912932, "refnumber": "GmshtyjwKSu5", "trackingCode": "255354", "factorNumber": "1001", "cardNumber": "603799******7999", "code": 1, "message": "wait"}},
+        {"url": "https://ipg.vandar.io/api/v4/verify", "sent": {"api_key": "key", "token": "P4YM3NT"}, "answer": {"status": 1, "amount": "2500000.00", "realAmount": 2495000, "wage": "5000", "transId": 160390912932}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "160390912932", "reference": "255354", "card": "603799******7999"}
+    },
+    {
+      "name": "verify again after a lost answer", "operation": "verify", "payment": {"status": "unknown"}, "callback": null,
+      "http": [
+        {"url": "https://ipg.vandar.io/api/v4/transaction", "answer": {"status": 1, "amount": "2500000.00", "transId": 160390912932, "refnumber": "GmshtyjwKSu5", "trackingCode": "255354", "factorNumber": "1001", "cardNumber": "603799******7999", "code": 2, "message": "wait"}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "160390912932", "already_verified": true}
+    },
+    {
+      "name": "the customer pays the fee", "operation": "verify",
+      "http": [
+        {"url": "https://ipg.vandar.io/api/v4/transaction", "answer": {"status": 1, "amount": "2505000.00", "transId": 160390912932, "refnumber": "GmshtyjwKSu5", "trackingCode": "255354", "factorNumber": "1001", "cardNumber": "603799******7999", "code": 1, "message": "wait"}},
+        {"url": "https://ipg.vandar.io/api/v4/verify", "answer": {"status": 1}}
+      ],
+      "expect": {"status": "paid"}
+    },
+    {
+      "name": "the payment is of a smaller amount", "operation": "verify",
+      "http": [
+        {"url": "https://ipg.vandar.io/api/v4/transaction", "answer": {"status": 1, "amount": "1000.00", "transId": 160390912932, "refnumber": "GmshtyjwKSu5", "trackingCode": "255354", "factorNumber": "1001", "cardNumber": "603799******7999", "code": 1, "message": "wait"}}
+      ],
+      "error": {"code": "amount_mismatch", "status": "failed"}
+    },
+    {
+      "name": "the customer did not pay", "operation": "verify", "callback": {"token": "P4YM3NT", "payment_status": "FAILED"},
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "FAILED"}
+    },
+    {
+      "name": "a callback of another payment", "operation": "verify", "callback": {"token": "x", "payment_status": "OK"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "verify too late", "operation": "verify",
+      "http": [
+        {"url": "https://ipg.vandar.io/api/v4/transaction", "answer": {"status": 0, "code": 3, "message": "late"}}
+      ],
+      "error": {"code": "verify_expired", "status": "failed", "bank_code": "3", "bank_message": "late"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://ipg.vandar.io/api/v4/transaction", "answer": {"status": 1, "amount": "2500000.00", "transId": 160390912932, "refnumber": "GmshtyjwKSu5", "trackingCode": "255354", "factorNumber": "1001", "cardNumber": "603799******7999", "code": 1, "message": "wait"}},
+        {"url": "https://ipg.vandar.io/api/v4/verify", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "the status of a payment that waits for verify", "operation": "status",
+      "http": [
+        {"url": "https://ipg.vandar.io/api/v4/transaction", "answer": {"status": 1, "amount": "2500000.00", "transId": 160390912932, "refnumber": "GmshtyjwKSu5", "trackingCode": "255354", "factorNumber": "1001", "cardNumber": "603799******7999", "code": 1, "message": "wait"}}
+      ],
+      "expect": {"status": "pending"}
+    }
+  ]
+}

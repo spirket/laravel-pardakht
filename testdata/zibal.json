@@ -1,0 +1,108 @@
+{
+  "gateway": "zibal",
+  "env": {"ZIBAL_MERCHANT": "shop"},
+  "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"name": "سارا", "mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "zibal", "status": "pending", "amount": 2500000, "token": "15966442233311"},
+  "callback": {"trackId": "15966442233311", "success": "1", "status": "2", "orderId": "1001"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://gateway.zibal.ir/v1/request", "sent": {"merchant": "shop", "amount": 2500000, "callbackUrl": "https://shop.test/callback", "orderId": "1001", "description": "کفش", "mobile": "09121234567"}, "answer": {"trackId": 15966442233311, "result": 100, "message": "success"}}
+      ],
+      "expect": {"status": "pending", "token": "15966442233311", "redirect_url": "https://gateway.zibal.ir/start/15966442233311"}
+    },
+    {
+      "name": "start from an IP that is not set", "operation": "start",
+      "http": [
+        {"url": "https://gateway.zibal.ir/v1/request", "answer": {"result": 115, "message": "ip"}}
+      ],
+      "error": {"code": "invalid_ip", "status": "failed", "bank_code": "115", "bank_message": "ip"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://gateway.zibal.ir/v1/verify", "sent": {"merchant": "shop", "trackId": 15966442233311}, "answer": {"message": "success", "result": 100, "status": 1, "amount": 2500000, "refNumber": 776655, "cardNumber": "62198610****3218", "orderId": "1001"}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "776655", "card": "62198610****3218"}
+    },
+    {
+      "name": "verify again", "operation": "verify",
+      "http": [
+        {"url": "https://gateway.zibal.ir/v1/verify", "answer": {"result": 201, "message": "already verified"}},
+        {"url": "https://gateway.zibal.ir/v1/inquiry", "answer": {"message": "success", "result": 100, "status": 1, "amount": 2500000, "refNumber": 776655, "cardNumber": "62198610****3218", "orderId": "1001"}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "776655", "already_verified": true}
+    },
+    {
+      "name": "verify again after a refund", "operation": "verify",
+      "http": [
+        {"url": "https://gateway.zibal.ir/v1/verify", "answer": {"result": 201, "message": "already verified"}},
+        {"url": "https://gateway.zibal.ir/v1/inquiry", "answer": {"message": "success", "result": 100, "status": 15, "amount": 2500000, "refNumber": 776655, "cardNumber": "62198610****3218", "orderId": "1001"}}
+      ],
+      "error": {"code": "invalid_state", "status": "pending", "bank_code": "15"}
+    },
+    {
+      "name": "the gateway took another amount", "operation": "verify",
+      "http": [
+        {"url": "https://gateway.zibal.ir/v1/verify", "answer": {"message": "success", "result": 100, "status": 1, "amount": 1000, "refNumber": 776655, "cardNumber": "62198610****3218", "orderId": "1001"}}
+      ],
+      "error": {"code": "amount_mismatch", "status": "unknown"}
+    },
+    {
+      "name": "the customer canceled", "operation": "verify", "callback": {"trackId": "15966442233311", "success": "0", "status": "3"},
+      "error": {"code": "canceled", "status": "canceled", "bank_code": "3"}
+    },
+    {
+      "name": "the card has no money", "operation": "verify", "callback": {"trackId": "15966442233311", "success": "0", "status": "5"},
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "5"}
+    },
+    {
+      "name": "a callback of another payment", "operation": "verify", "callback": {"trackId": "1", "success": "1", "status": "2"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "a callback that lies", "operation": "verify",
+      "http": [
+        {"url": "https://gateway.zibal.ir/v1/verify", "answer": {"result": 202, "message": "not paid"}}
+      ],
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "202"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://gateway.zibal.ir/v1/verify", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "the customer never came back but paid", "operation": "verify", "callback": null,
+      "http": [
+        {"url": "https://gateway.zibal.ir/v1/inquiry", "answer": {"message": "success", "result": 100, "status": 2, "amount": 2500000, "refNumber": 776655, "cardNumber": "62198610****3218", "orderId": "1001"}},
+        {"url": "https://gateway.zibal.ir/v1/verify", "answer": {"message": "success", "result": 100, "status": 1, "amount": 2500000, "refNumber": 776655, "cardNumber": "62198610****3218", "orderId": "1001"}}
+      ],
+      "expect": {"status": "paid"}
+    },
+    {
+      "name": "the customer is still at the bank", "operation": "verify", "callback": null,
+      "http": [
+        {"url": "https://gateway.zibal.ir/v1/inquiry", "answer": {"result": 100, "status": -1, "amount": 2500000}}
+      ],
+      "error": {"code": "in_progress", "status": "pending", "bank_code": "-1"}
+    },
+    {
+      "name": "the status of a refunded payment", "operation": "status", "payment": {"status": "paid"},
+      "http": [
+        {"url": "https://gateway.zibal.ir/v1/inquiry", "answer": {"message": "success", "result": 100, "status": 15, "amount": 2500000, "refNumber": 776655, "cardNumber": "62198610****3218", "orderId": "1001"}}
+      ],
+      "expect": {"status": "refunded"}
+    },
+    {
+      "name": "the status of a canceled payment", "operation": "status",
+      "http": [
+        {"url": "https://gateway.zibal.ir/v1/inquiry", "answer": {"message": "success", "result": 100, "status": 3, "amount": 2500000, "refNumber": 776655, "cardNumber": "62198610****3218", "orderId": "1001"}}
+      ],
+      "expect": {"status": "canceled"}
+    }
+  ]
+}

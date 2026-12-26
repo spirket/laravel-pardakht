@@ -155,6 +155,17 @@ func (p Payment) Paid() bool {
 	return slices.Contains([]Status{StatusVerified, StatusPaid}, p.Status)
 }
 
+// Took returns an error when the gateway took another amount than the
+// payment's. It is for a [Gateway] that tells the amount only after it took the
+// money: that needs a person to look, so the payment is neither paid nor failed.
+func (p Payment) Took(amount Money) error {
+	if amount == p.Amount {
+		return nil
+	}
+
+	return &Error{Code: AmountMismatch, Status: StatusUnknown, BankMessage: "the gateway took " + amount.String()}
+}
+
 // Refund is money on its way back to the customer. Save it like a [Payment].
 type Refund struct {
 	// ID is the application's own id of the refund. Send a refund again with

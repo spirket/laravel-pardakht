@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"time"
 
 	"go.laravel.com/cache"
@@ -67,7 +68,7 @@ func Send(ctx context.Context, request Request) (Response, error) {
 	}
 	slog.InfoContext(ctx, "pardakht: request", append(attrs, "http_status", res.Status)...)
 
-	return Response{Status: res.Status, Body: parse(res.Body)}, nil
+	return Response{Status: res.Status, Body: Parse(res.Body)}, nil
 }
 
 // Response is a gateway's answer.
@@ -105,7 +106,8 @@ func (r Response) Fail(codes map[string]Code, bankCode, bankMessage string) *Err
 // reads as empty.
 type Body struct{ value any }
 
-func parse(data []byte) Body {
+// Parse reads JSON, for the gateways that put it in a field of the callback.
+func Parse(data []byte) Body {
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.UseNumber() // a tracking code can be too long for a float
 	var body Body
@@ -138,9 +140,10 @@ func (b Body) Text(keys ...string) string {
 	return ""
 }
 
-// Int returns the number under these keys.
+// Int returns the number under these keys, without its decimals.
 func (b Body) Int(keys ...string) int64 {
-	n, _ := strconv.ParseInt(b.Text(keys...), 10, 64)
+	whole, _, _ := strings.Cut(b.Text(keys...), ".")
+	n, _ := strconv.ParseInt(whole, 10, 64)
 
 	return n
 }
