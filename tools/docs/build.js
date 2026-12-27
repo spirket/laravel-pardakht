@@ -464,6 +464,11 @@ function ticks(table, text, theirs) {
   const labels = [...table.matchAll(/<th[^>]*>([^]*?)<\/th>/g)].map(([, label]) => label.replace(/<[^>]+>/g, ""));
   const body = table.replace(/<tr>\s*((?:<td[^>]*>[^]*?<\/td>\s*)+)<\/tr>/g, (_, row) => {
     const cells = [...row.matchAll(/<td[^>]*>([^]*?)<\/td>/g)].map(([, cell]) => cell.trim());
+    // A row with only its first cell is the heading of the group of rows under it.
+    if (cells.length > 1 && cells.slice(1).every((cell) => !cell)) {
+      const name = cells[0].replace(/<[^>]+>/g, "").replace(/\s*\((BNPL)\)/, ' <span class="badge">$1</span>');
+      return `<tr class="group"><th scope="colgroup" colspan="${cells.length}">${name}</th></tr>`;
+    }
     const [, id] = cells[0].match(/^<code>([a-z]+)<\/code>$/) ?? [];
     const head = who(id, text)
       ? `<th scope="row">${who(id, text)}</th>`

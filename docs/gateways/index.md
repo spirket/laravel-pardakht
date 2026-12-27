@@ -16,6 +16,7 @@ In the table:
 
 | Gateway | Cancel a payment (reverse) | Give money back (refund) | Ask about a payment (status) | More |
 | --- | --- | --- | --- | --- |
+| **Banks** | | | | |
 | `saman` | ✓ Up to 50 minutes | — | — | — |
 | `mellat` | ✓ Before settle | Not in the package | ✓ | ✓ Settle |
 | `parsian` | ✓ | — | — | — |
@@ -24,6 +25,7 @@ In the table:
 | `irankish` | ✓ Only the same day | — | Not in the package | — |
 | `asanpardakht` | ✓ Before settle | — | — | ✓ Settle |
 | `sepehr` | ✓ | — | — | — |
+| **Facilitators** | | | | |
 | `zarinpal` | ✓ Up to 30 minutes | ✓ All or a part | ✓ | — |
 | `zibal` | — | ✓ All or a part | ✓ | — |
 | `jibit` | ✓ Only for some accounts | ✓ All or a part | ✓ | ✓ Inquiries, payouts |
@@ -40,6 +42,7 @@ In the table:
 | `irandargah` | — | Not in the package | ✓ | — |
 | `payfa` | — | — | — | — |
 | `sepordeh` | — | — | ✓ Up to 24 hours | — |
+| **Buy now, pay later (BNPL)** | | | | |
 | `digipay` | — | ✓ All or a part | — | ✓ Deliver |
 | `torobpay` | — | ✓ Only all of it | ✓ | ✓ Settle, update, eligibility |
 | `snapppay` | ✓ Before settle | ✓ Only all of it | ✓ | ✓ Settle, update, eligibility |

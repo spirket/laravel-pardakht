@@ -456,7 +456,11 @@ if (sim) {
 
 // A table of marks gets a button for each column, which keeps only the providers that have it.
 document.querySelectorAll(".ticks").forEach((box) => {
-  const rows = [...box.querySelectorAll("tbody tr")];
+  // A row of the class group is the heading of the rows under it, and the bar gets a button for each.
+  const groups = [...box.querySelectorAll("tbody tr.group")];
+  const rows = [...box.querySelectorAll("tbody tr:not(.group)")];
+  const groupOf = new Map();
+  for (let row = box.querySelector("tbody tr"), at = -1; row; row = row.nextElementSibling) row.classList.contains("group") ? (at = groups.indexOf(row)) : groupOf.set(row, at);
   const heads = [...box.querySelectorAll("thead th")].slice(1);
   // A cell with only words is something that the provider has and the package doesn't call.
   const has = (row, at) => row.children[at + 1].classList.contains("yes");
@@ -470,13 +474,21 @@ document.querySelectorAll(".ticks").forEach((box) => {
   label.textContent = box.dataset.only;
   const digits = (n) => (document.documentElement.lang === "fa" ? n.toLocaleString("fa-IR") : String(n));
   const apply = () => {
-    const wanted = [...bar.querySelectorAll('[aria-pressed="true"]')].map((button) => +button.dataset.at);
-    rows.forEach((row) => (row.hidden = !wanted.every((at) => has(row, at))));
-    count.textContent = wanted.length ? box.dataset.shown.replace("{n}", digits(rows.filter((row) => !row.hidden).length)).replace("{all}", digits(rows.length)) : "";
+    const wanted = [...bar.querySelectorAll('[data-at][aria-pressed="true"]')].map((button) => +button.dataset.at);
+    const chosen = [...bar.querySelectorAll('[data-group][aria-pressed="true"]')].map((button) => +button.dataset.group);
+    rows.forEach((row) => (row.hidden = !wanted.every((at) => has(row, at)) || (chosen.length > 0 && !chosen.includes(groupOf.get(row)))));
+    groups.forEach((group, at) => (group.hidden = !rows.some((row) => groupOf.get(row) === at && !row.hidden)));
+    count.textContent = wanted.length || chosen.length ? box.dataset.shown.replace("{n}", digits(rows.filter((row) => !row.hidden).length)).replace("{all}", digits(rows.length)) : "";
   };
   bar.append(label, ...columns.map((at) => {
     const button = Object.assign(document.createElement("button"), { type: "button", textContent: heads[at].textContent });
     button.dataset.at = at;
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => (button.setAttribute("aria-pressed", button.getAttribute("aria-pressed") !== "true"), apply()));
+    return button;
+  }), ...(groups.length ? [Object.assign(document.createElement("i"), { className: "break" })] : []), ...groups.map((group, at) => {
+    const button = Object.assign(document.createElement("button"), { type: "button", textContent: group.textContent.trim(), className: at ? "" : "first" });
+    button.dataset.group = at;
     button.setAttribute("aria-pressed", "false");
     button.addEventListener("click", () => (button.setAttribute("aria-pressed", button.getAttribute("aria-pressed") !== "true"), apply()));
     return button;

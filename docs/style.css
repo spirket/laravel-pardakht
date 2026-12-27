@@ -699,3 +699,13 @@ th { font-size: .9375rem; }
   .only > span { flex-basis: 100%; }
   .only button { border-color: var(--edge); }
 }
+
+/* The heading of a group of rows in a table of marks, and its buttons in the filter */
+.ticks tr.group th { padding-block: 1.75rem .6rem; color: var(--ink); font-size: 1.0625rem; font-weight: 700; text-align: start; }
+.ticks tr.group[hidden] { display: none; }
+.badge { display: inline-block; margin-inline-start: .5rem; padding: .1rem .5rem; border-radius: 999px; background: color-mix(in srgb, var(--red) 22%, transparent); color: var(--red-text); font-size: .75rem; font-weight: 700; letter-spacing: .02em; vertical-align: .1em; }
+.only .break { flex-basis: 100%; block-size: 0; border-block-start: 1px solid var(--line); margin-block: .2rem; }
+@media (max-width: 40rem) {
+  .ticks tr.group { padding-block: 1.25rem .25rem; border: 0; }
+  .ticks tr.group th { padding: 0; }
+}
