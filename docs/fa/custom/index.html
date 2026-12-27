@@ -66,7 +66,119 @@
       <div class="text">
 <p>یک درگاه <code dir="ltr">info</code>، <code dir="ltr">start</code> و <code dir="ltr">verify</code> لازم دارد و فقط با بانک خودش حرف می‌زند. قفل، لاگ، رویداد و وضعیت‌ها با پکیج است.</p>
 <h2 id="write"><a href="#write">نوشتن درگاه</a></h2>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"#><code dir="ltr">[</code></pre><pre class="go" tabindex="0"t><code dir="ltr">y</code></pre><pre class="php" tabindex="0"u><code dir="ltr">s</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-meta">#[derive(Default)]</span>
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">struct</span> <span class="hljs-title class_">MyBank</span> {
+    terminal: <span class="hljs-type">String</span>,
+}
+
+<span class="hljs-meta">#[async_trait]</span>
+<span class="hljs-keyword">impl</span> <span class="hljs-title class_">Gateway</span> <span class="hljs-keyword">for</span> <span class="hljs-title class_">MyBank</span> {
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">info</span>(&amp;<span class="hljs-keyword">self</span>) <span class="hljs-punctuation">-&gt;</span> Info {
+        Info::<span class="hljs-title function_ invoke__">new</span>(<span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;mybank&quot;</span>, <span class="hljs-string"><bdi>&quot;بانک من&quot;</bdi></span>, Kind::Bank)
+    }
+
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">configure</span>(&amp;<span class="hljs-keyword">mut</span> <span class="hljs-keyword">self</span>, env: &amp;Env) <span class="hljs-punctuation">-&gt;</span> std::result::<span class="hljs-type">Result</span>&lt;(), <span class="hljs-type">String</span>&gt; {
+        <span class="hljs-title function_ invoke__">setting</span>(&amp;<span class="hljs-keyword">mut</span> <span class="hljs-keyword">self</span>.terminal, env, <span class="hljs-string">&quot;mybank&quot;</span>, <span class="hljs-string">&quot;TERMINAL&quot;</span>); <span class="hljs-comment">// MYBANK_TERMINAL</span>
+        <span class="hljs-title function_ invoke__">Ok</span>(())
+    }
+
+    <span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">start</span>(&amp;<span class="hljs-keyword">self</span>, client: &amp;Client, order: &amp;Order, payment: &amp;<span class="hljs-keyword">mut</span> Payment) <span class="hljs-punctuation">-&gt;</span> <span class="hljs-type">Result</span>&lt;()&gt; {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">body</span> = json!({ <span class="hljs-string">&quot;terminal&quot;</span>: <span class="hljs-keyword">self</span>.terminal, <span class="hljs-string">&quot;amount&quot;</span>: order.amount, <span class="hljs-string">&quot;callback&quot;</span>: order.callback_url });
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">res</span> = client.<span class="hljs-title function_ invoke__">send</span>(Request::<span class="hljs-title function_ invoke__">post</span>(<span class="hljs-string">&quot;https://mybank.example/token&quot;</span>).<span class="hljs-title function_ invoke__">json</span>(body)).<span class="hljs-keyword">await</span>?;
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">bank_code</span> = res.<span class="hljs-title function_ invoke__">text</span>([<span class="hljs-string">&quot;code&quot;</span>]);
+        <span class="hljs-keyword">if</span> bank_code != <span class="hljs-string">&quot;0&quot;</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-title function_ invoke__">Err</span>(res.<span class="hljs-title function_ invoke__">failure</span>(<span class="hljs-title function_ invoke__">code</span>(&amp;bank_code), bank_code, res.<span class="hljs-title function_ invoke__">text</span>([<span class="hljs-string">&quot;message&quot;</span>])));
+        }
+        payment.token = res.<span class="hljs-title function_ invoke__">text</span>([<span class="hljs-string">&quot;token&quot;</span>]);
+        payment.redirect_url = <span class="hljs-built_in">format!</span>(<span class="hljs-string">&quot;https://mybank.example/pay/{}&quot;</span>, payment.token);
+
+        <span class="hljs-title function_ invoke__">Ok</span>(())
+    }
+
+    <span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">verify</span>(&amp;<span class="hljs-keyword">self</span>, client: &amp;Client, payment: &amp;<span class="hljs-keyword">mut</span> Payment, callback: <span class="hljs-type">Option</span>&lt;&amp;Callback&gt;) <span class="hljs-punctuation">-&gt;</span> <span class="hljs-type">Result</span>&lt;()&gt; {
+        <span class="hljs-comment">// ...</span>
+        payment.status = Status::Paid;
+
+        <span class="hljs-title function_ invoke__">Ok</span>(())
+    }
+}
+
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">code</span>(bank_code: &amp;<span class="hljs-type">str</span>) <span class="hljs-punctuation">-&gt;</span> <span class="hljs-type">Option</span>&lt;Code&gt; {
+    <span class="hljs-title function_ invoke__">Some</span>(<span class="hljs-keyword">match</span> bank_code {
+        <span class="hljs-string">&quot;17&quot;</span> =&gt; Code::Canceled,
+        <span class="hljs-string">&quot;51&quot;</span> =&gt; Code::InvalidIp,
+        _ =&gt; <span class="hljs-keyword">return</span> <span class="hljs-literal">None</span>,
+    })
+}</code></pre><pre class="go" tabindex="0"><code dir="ltr"><span class="hljs-keyword">type</span> MyBank <span class="hljs-keyword">struct</span>{ Terminal <span class="hljs-type">string</span> }
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(b *MyBank)</span> <span class="hljs-title">Info</span><span class="hljs-params">()</span></span> pardakht.Info {
+	<span class="hljs-keyword">return</span> pardakht.Info{Name: <span class="hljs-string">&quot;mybank&quot;</span>, Title: <span class="hljs-string"><bdi>&quot;بانک من&quot;</bdi></span>, Kind: pardakht.Bank}
+}
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(b *MyBank)</span> <span class="hljs-title">Configure</span><span class="hljs-params">(env *config.Env)</span></span> <span class="hljs-type">error</span> {
+	b.Terminal = env.Require(<span class="hljs-string">&quot;MYBANK_TERMINAL&quot;</span>)
+
+	<span class="hljs-keyword">return</span> <span class="hljs-literal">nil</span>
+}
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(b *MyBank)</span> <span class="hljs-title">Start</span><span class="hljs-params">(ctx context.Context, order pardakht.Order)</span></span> (pardakht.Payment, <span class="hljs-type">error</span>) {
+	res, err := pardakht.Send(ctx, pardakht.Request{
+		URL:  <span class="hljs-string">&quot;https://mybank.example/token&quot;</span>,
+		JSON: <span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]<span class="hljs-type">any</span>{<span class="hljs-string">&quot;terminal&quot;</span>: b.Terminal, <span class="hljs-string">&quot;amount&quot;</span>: order.Amount, <span class="hljs-string">&quot;callback&quot;</span>: order.CallbackURL},
+	})
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> pardakht.Payment{}, err
+	}
+	<span class="hljs-keyword">if</span> code := res.Text(<span class="hljs-string">&quot;code&quot;</span>); code != <span class="hljs-string">&quot;0&quot;</span> {
+		<span class="hljs-keyword">return</span> pardakht.Payment{}, res.Fail(codes, code, res.Text(<span class="hljs-string">&quot;message&quot;</span>))
+	}
+
+	<span class="hljs-keyword">return</span> pardakht.Payment{
+		Token:       res.Text(<span class="hljs-string">&quot;token&quot;</span>),
+		RedirectURL: <span class="hljs-string">&quot;https://mybank.example/pay/&quot;</span> + res.Text(<span class="hljs-string">&quot;token&quot;</span>),
+	}, <span class="hljs-literal">nil</span>
+}
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(b *MyBank)</span> <span class="hljs-title">Verify</span><span class="hljs-params">(ctx context.Context, payment pardakht.Payment, callback url.Values)</span></span> (pardakht.Payment, <span class="hljs-type">error</span>) {
+	<span class="hljs-comment">// ...</span>
+	payment.Status = pardakht.StatusPaid
+
+	<span class="hljs-keyword">return</span> payment, <span class="hljs-literal">nil</span>
+}
+
+<span class="hljs-keyword">var</span> codes = <span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]pardakht.Code{<span class="hljs-string">&quot;17&quot;</span>: pardakht.Canceled, <span class="hljs-string">&quot;51&quot;</span>: pardakht.InvalidIP}</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Gateways</span>\<span class="hljs-title">Driver</span>;
+
+<span class="hljs-keyword">final</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">MyBank</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">Driver</span>
+</span>{
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">const</span> <span class="hljs-variable constant_">REQUIRED</span> = [<span class="hljs-string">&#x27;terminal&#x27;</span>];
+
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">const</span> <span class="hljs-variable constant_">CODES</span> = [<span class="hljs-number">17</span> =&gt; <span class="hljs-title class_">Code</span>::<span class="hljs-variable constant_">Canceled</span>, <span class="hljs-number">51</span> =&gt; <span class="hljs-title class_">Code</span>::<span class="hljs-variable constant_">InvalidIp</span>];
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">info</span>(<span class="hljs-params"></span>): <span class="hljs-title">Info</span>
+    </span>{
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Info</span>(<span class="hljs-variable language_">$this</span>-&gt;name, <span class="hljs-string"><bdi>&#x27;بانک من&#x27;</bdi></span>, <span class="hljs-title class_">Kind</span>::<span class="hljs-variable constant_">Bank</span>);
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">start</span>(<span class="hljs-params">Order <span class="hljs-variable">$order</span>, Payment <span class="hljs-variable">$payment</span></span>): <span class="hljs-title">void</span>
+    </span>{
+        <span class="hljs-variable">$res</span> = <span class="hljs-variable language_">$this</span>-&gt;client-&gt;<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string">&#x27;https://mybank.example/token&#x27;</span>, [
+            <span class="hljs-string">&#x27;terminal&#x27;</span> =&gt; <span class="hljs-variable">$this</span>-&gt;<span class="hljs-title function_ invoke__">setting</span>(<span class="hljs-string">&#x27;terminal&#x27;</span>),
+            <span class="hljs-string">&#x27;amount&#x27;</span> =&gt; <span class="hljs-variable">$order</span>-&gt;amount-&gt;rials,
+            <span class="hljs-string">&#x27;callback&#x27;</span> =&gt; <span class="hljs-variable">$order</span>-&gt;callbackUrl,
+        ]);
+        <span class="hljs-keyword">if</span> (<span class="hljs-variable">$res</span>-&gt;<span class="hljs-title function_ invoke__">text</span>(<span class="hljs-string">&#x27;code&#x27;</span>) !== <span class="hljs-string">&#x27;0&#x27;</span>) {
+            <span class="hljs-keyword">throw</span> <span class="hljs-variable">$res</span>-&gt;<span class="hljs-title function_ invoke__">failure</span>(<span class="hljs-built_in">self</span>::<span class="hljs-variable constant_">CODES</span>, <span class="hljs-variable">$res</span>-&gt;<span class="hljs-title function_ invoke__">text</span>(<span class="hljs-string">&#x27;code&#x27;</span>), <span class="hljs-variable">$res</span>-&gt;<span class="hljs-title function_ invoke__">text</span>(<span class="hljs-string">&#x27;message&#x27;</span>));
+        }
+        <span class="hljs-variable">$payment</span>-&gt;token = <span class="hljs-variable">$res</span>-&gt;<span class="hljs-title function_ invoke__">text</span>(<span class="hljs-string">&#x27;token&#x27;</span>);
+        <span class="hljs-variable">$payment</span>-&gt;redirectUrl = <span class="hljs-string">&quot;https://mybank.example/pay/<span class="hljs-subst">$payment</span>-&gt;token&quot;</span>;
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">verify</span>(<span class="hljs-params">Payment <span class="hljs-variable">$payment</span>, ?Callback <span class="hljs-variable">$callback</span></span>): <span class="hljs-title">void</span>
+    </span>{
+        <span class="hljs-comment">// ...</span>
+        <span class="hljs-variable">$payment</span>-&gt;status = <span class="hljs-title class_">Status</span>::<span class="hljs-variable constant_">Paid</span>;
+    }
+}</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="setup"><a href="#setup">روشن کردن</a></h2>
 <p>در Go و Rust آن را به فهرست اضافه کنید. در PHP یک ورودی به <code dir="ltr">gateways</code> در <code dir="ltr">config/pardakht.php</code> اضافه کنید که <code dir="ltr">driver</code> آن همین کلاس باشد. درگاه وقتی فعال است که تنظیمات <code dir="ltr">REQUIRED</code> مقدار داشته باشند.</p>
 <h2 id="more"><a href="#more">امکانات بیشتر</a></h2>

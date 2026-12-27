@@ -65,7 +65,10 @@
       
       <div class="text">
 <p>با <code dir="ltr">PARDAKHT_STORE=true</code> پکیج هر پرداخت را در <code dir="ltr">pardakht_payments</code> و هر عملیات را با کد بانک در <code dir="ltr">pardakht_events</code> نگه می‌دارد. بعد از روشن کردنش migrationها را اجرا کنید. در Rust این feature را هم اضافه کنید: <code dir="ltr">cargo add laravel-pardakht --features store</code>.</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"l><code dir="ltr">e</code></pre><pre class="go" tabindex="0"p><code dir="ltr">a</code></pre><pre class="php" tabindex="0"$><code dir="ltr">p</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">payment</span> = laravel_pardakht::<span class="hljs-title function_ invoke__">find</span>(&amp;id).<span class="hljs-keyword">await</span>?;
+<span class="hljs-keyword">let</span> <span class="hljs-variable">events</span> = laravel_pardakht::<span class="hljs-title function_ invoke__">history</span>(&amp;id).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr">payment, err := pardakht.Find(ctx, id)
+events, err := pardakht.History(ctx, id)</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-variable">$payment</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">find</span>(<span class="hljs-variable">$id</span>);
+<span class="hljs-variable">$events</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">history</span>(<span class="hljs-variable">$id</span>);</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>این برای پشتیبانی و گزارش است و اجباری نیست. رویدادها به ترتیب می‌گویند چه بر سر یک پرداخت آمده است.</p>
 
       </div>

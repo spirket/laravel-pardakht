@@ -66,14 +66,52 @@
       <div class="text">
 <p>واریز پول را از حساب شما نزد وندار یا جیبیت به هر شبایی می‌فرستد، مثلاً به یک فروشنده.</p>
 <h2 id="setup"><a href="#setup">روشن کردن</a></h2>
-<figure class="code prompt" dir="ltr"><pre tabindex="0"V><code dir="ltr">A</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr"><span class="hljs-attr">VANDAR_BUSINESS</span>=your-business-name
+<span class="hljs-attr">VANDAR_REFRESH_TOKEN</span>=...
+
+<span class="hljs-attr">JIBIT_PAYOUT_API_KEY</span>=...
+<span class="hljs-attr">JIBIT_PAYOUT_SECRET_KEY</span>=...
+<span class="hljs-attr">JIBIT_PAYOUT_IBAN</span>=IR...</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>قبل از استفاده، بخش <a href="../gateways/#facilitators">refresh token وندار</a> را بخوانید. جیبیت برای مبلغ‌های بزرگ‌تر ممکن است آی‌پی سرورتان را بخواهد. بدون <code dir="ltr">JIBIT_PAYOUT_IBAN</code>، موجودی خطای <code dir="ltr">unsupported</code> می‌دهد.</p>
 <h2 id="send"><a href="#send">فرستادن پول</a></h2>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"l><code dir="ltr">e</code></pre><pre class="go" tabindex="0"p><code dir="ltr">a</code></pre><pre class="php" tabindex="0"t><code dir="ltr">r</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">result</span> = <span class="hljs-title function_ invoke__">send_payout</span>(Payout {
+    id: Uuid::<span class="hljs-title function_ invoke__">now_v7</span>().<span class="hljs-title function_ invoke__">to_string</span>(), <span class="hljs-comment">// a new one for each payout, also after one that failed</span>
+    gateway: <span class="hljs-string">&quot;vandar&quot;</span>.<span class="hljs-title function_ invoke__">into</span>(),
+    amount: Money::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">500_000</span>),
+    iban: <span class="hljs-string">&quot;IR040620000000203505282003&quot;</span>.<span class="hljs-title function_ invoke__">into</span>(),
+    reason: <span class="hljs-string">&quot;GDDS&quot;</span>.<span class="hljs-title function_ invoke__">into</span>(),
+    ..<span class="hljs-built_in">Default</span>::<span class="hljs-title function_ invoke__">default</span>()
+})
+.<span class="hljs-keyword">await</span>;
+<span class="hljs-comment">// Save the payout, also when there is an error: it is in error.payout.</span></code></pre><pre class="go" tabindex="0"><code dir="ltr">payout, err := pardakht.SendPayout(ctx, pardakht.Payout{
+	ID:      rand.Text(), <span class="hljs-comment">// a new one for each payout, also after one that failed</span>
+	Gateway: <span class="hljs-string">&quot;vandar&quot;</span>,
+	Amount:  pardakht.Toman(<span class="hljs-number">500_000</span>),
+	IBAN:    <span class="hljs-string">&quot;IR040620000000203505282003&quot;</span>,
+	Reason:  <span class="hljs-string">&quot;GDDS&quot;</span>,
+})
+<span class="hljs-comment">// Save the payout, also when there is an error.</span></code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">try</span> {
+    <span class="hljs-variable">$payout</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">sendPayout</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Payout</span>(
+        <span class="hljs-attr">id</span>: (<span class="hljs-keyword">string</span>) <span class="hljs-title class_">Str</span>::<span class="hljs-title function_ invoke__">ulid</span>(), <span class="hljs-comment">// a new one for each payout, also after one that failed</span>
+        gateway: <span class="hljs-string">&#x27;vandar&#x27;</span>,
+        amount: <span class="hljs-title class_">Money</span>::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">500_000</span>),
+        iban: <span class="hljs-string">&#x27;IR040620000000203505282003&#x27;</span>,
+        reason: <span class="hljs-string">&#x27;GDDS&#x27;</span>,
+    ));
+} <span class="hljs-keyword">catch</span> (PaymentException <span class="hljs-variable">$e</span>) {
+    <span class="hljs-variable">$payout</span> = <span class="hljs-variable">$e</span>-&gt;payout;
+}
+<span class="hljs-comment">// Save $payout-&gt;toArray(). Payout::fromArray() reads it.</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>در وندار <code dir="ltr">reason</code> اجباری و یکی از کدهای بانک مرکزی است، مثل <code dir="ltr">GDDS</code>، و مبلغ باید تومان کامل باشد. در جیبیت یکی از نام‌های خود جیبیت است و می‌تواند خالی باشد.</p>
 <h2 id="status"><a href="#status">پول کجاست</a></h2>
 <p>بانک‌ها پول را در چند نوبت در روز جابه‌جا می‌کنند، پس واریز مدتی <code dir="ltr">pending</code> می‌ماند. وضعیتش را از یک job بپرسید:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"l><code dir="ltr">e</code></pre><pre class="go" tabindex="0"p><code dir="ltr">a</code></pre><pre class="php" tabindex="0"$><code dir="ltr">p</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">payout</span> = <span class="hljs-title function_ invoke__">payout_status</span>(&amp;payout).<span class="hljs-keyword">await</span>?;
+<span class="hljs-keyword">let</span> <span class="hljs-variable">payout</span> = <span class="hljs-title function_ invoke__">cancel_payout</span>(&amp;payout).<span class="hljs-keyword">await</span>?; <span class="hljs-comment">// only at Vandar, before the bank starts</span>
+<span class="hljs-keyword">let</span> <span class="hljs-variable">balance</span> = <span class="hljs-title function_ invoke__">balance_of</span>(<span class="hljs-string">&quot;vandar&quot;</span>).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr">payout, err = pardakht.PayoutStatus(ctx, payout)
+payout, err = pardakht.CancelPayout(ctx, payout) <span class="hljs-comment">// only at Vandar, before the bank starts</span>
+balance, err := pardakht.BalanceOf(ctx, <span class="hljs-string">&quot;vandar&quot;</span>)</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-variable">$payout</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">payoutStatus</span>(<span class="hljs-variable">$payout</span>);
+<span class="hljs-variable">$payout</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">cancelPayout</span>(<span class="hljs-variable">$payout</span>); <span class="hljs-comment">// only at Vandar, before the bank starts</span>
+<span class="hljs-variable">$balance</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">balanceOf</span>(<span class="hljs-string">&#x27;vandar&#x27;</span>);</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <div class="table names" tabindex="0"><table>
 <thead>
 <tr>

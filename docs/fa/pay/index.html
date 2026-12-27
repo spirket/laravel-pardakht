@@ -67,16 +67,135 @@
 <p>هر پرداخت دو درخواست دارد: یکی آن را شروع می‌کند و مشتری را به درگاه می‌فرستد، و دیگری وقتی مشتری برگشت آن را تأیید می‌کند.</p>
 <h2 id="column"><a href="#column">نگه داشتن پرداخت کنار سفارش</a></h2>
 <p>برای سفارش‌هایتان یک ستون JSON برای پرداخت بگذارید که بتواند null باشد؛ اینجا اسمش <code dir="ltr">payment</code> است:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"p><code dir="ltr">u</code></pre><pre class="go" tabindex="0"P><code dir="ltr">a</code></pre><pre class="php" tabindex="0"p><code dir="ltr">r</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">pub</span> payment: <span class="hljs-type">Option</span>&lt;Json&lt;Payment&gt;&gt;, <span class="hljs-comment">// in models::Order; Json is laravel::db::Json</span></code></pre><pre class="go" tabindex="0"><code dir="ltr">Payment *db.JSON[pardakht.Payment] <span class="hljs-string">`json:&quot;payment&quot;`</span> <span class="hljs-comment">// in models.Order</span></code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">protected</span> <span class="hljs-variable">$casts</span> = [<span class="hljs-string">&#x27;payment&#x27;</span> =&gt; <span class="hljs-string">&#x27;array&#x27;</span>]; <span class="hljs-comment">// in App\Models\Order</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="start"><a href="#start">شروع</a></h2>
 <p>پرداخت را شروع کنید، ذخیره کنید و مشتری را به درگاه بفرستید:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"p><code dir="ltr">u</code></pre><pre class="go" tabindex="0"f><code dir="ltr">u</code></pre><pre class="php" tabindex="0"u><code dir="ltr">s</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">pub</span> <span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">pay</span>(<span class="hljs-keyword">mut</span> order: Order) <span class="hljs-punctuation">-&gt;</span> laravel::<span class="hljs-type">Result</span>&lt;Response&gt; {
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">payment</span> = laravel_pardakht::<span class="hljs-title function_ invoke__">start</span>(laravel_pardakht::Order {
+        id: Uuid::<span class="hljs-title function_ invoke__">now_v7</span>().<span class="hljs-title function_ invoke__">to_string</span>(), <span class="hljs-comment">// a new one for each try</span>
+        amount: Money::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">250_000</span>),
+        callback_url: route!(callback, order.id)?,
+        ..<span class="hljs-built_in">Default</span>::<span class="hljs-title function_ invoke__">default</span>()
+    })
+    .<span class="hljs-keyword">await</span>?;
+    update!(order { payment: <span class="hljs-title function_ invoke__">Some</span>(<span class="hljs-title function_ invoke__">Json</span>(payment.<span class="hljs-title function_ invoke__">clone</span>())) }).<span class="hljs-keyword">await</span>?;
+
+    <span class="hljs-title function_ invoke__">Ok</span>(<span class="hljs-title function_ invoke__">redirect</span>(&amp;payment))
+}</code></pre><pre class="go" tabindex="0"><code dir="ltr"><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">Pay</span><span class="hljs-params">(r *web.Request)</span></span> *web.Response {
+	order, err := model.FromRoute[models.Order](r)
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> web.Fail(err)
+	}
+	back, err := urls.Route(r, <span class="hljs-string">&quot;payments.callback&quot;</span>, order.ID)
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> web.Fail(err)
+	}
+
+	payment, err := pardakht.Start(r, pardakht.Order{
+		ID:          rand.Text(), <span class="hljs-comment">// a new one for each try</span>
+		Amount:      pardakht.Toman(<span class="hljs-number">250_000</span>),
+		CallbackURL: back,
+	})
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> web.Fail(err)
+	}
+	<span class="hljs-keyword">if</span> err := model.Update(r, &amp;order, db.Values{<span class="hljs-string">&quot;payment&quot;</span>: payment}); err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> web.Fail(err)
+	}
+
+	<span class="hljs-keyword">return</span> pardakht.Redirect(payment)
+}</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Pardakht</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Money</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Order</span> <span class="hljs-keyword">as</span> <span class="hljs-title">PaymentOrder</span>;
+
+<span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">pay</span>(<span class="hljs-params">Order <span class="hljs-variable">$order</span></span>)
+</span>{
+    <span class="hljs-variable">$payment</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">start</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">PaymentOrder</span>(
+        <span class="hljs-attr">id</span>: (<span class="hljs-keyword">string</span>) <span class="hljs-title class_">Str</span>::<span class="hljs-title function_ invoke__">ulid</span>(), <span class="hljs-comment">// a new one for each try</span>
+        amount: <span class="hljs-title class_">Money</span>::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">250_000</span>),
+        callbackUrl: <span class="hljs-title function_ invoke__">route</span>(<span class="hljs-string">&#x27;payments.callback&#x27;</span>, <span class="hljs-variable">$order</span>),
+    ));
+    <span class="hljs-variable">$order</span>-&gt;<span class="hljs-title function_ invoke__">update</span>([<span class="hljs-string">&#x27;payment&#x27;</span> =&gt; <span class="hljs-variable">$payment</span>-&gt;<span class="hljs-title function_ invoke__">toArray</span>()]);
+
+    <span class="hljs-keyword">return</span> <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">redirect</span>(<span class="hljs-variable">$payment</span>);
+}</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="callback"><a href="#callback">تأیید در callback</a></h2>
 <p>وقتی مشتری برگشت، پرداختی را که ذخیره کرده بودید تأیید (verify) کنید. پول فقط بعد از تأیید مال شماست. تسویه (settle) پرداخت را در سرویس‌هایی که لازم دارند نهایی می‌کند و در بقیه کاری نمی‌کند، پس همیشه صدایش بزنید:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"p><code dir="ltr">u</code></pre><pre class="go" tabindex="0"f><code dir="ltr">u</code></pre><pre class="php" tabindex="0"p><code dir="ltr">u</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">pub</span> <span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">callback</span>(<span class="hljs-keyword">mut</span> order: Order, request: Request) <span class="hljs-punctuation">-&gt;</span> laravel::<span class="hljs-type">Result</span>&lt;<span class="hljs-type">String</span>&gt; {
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">started</span> = order.payment.<span class="hljs-title function_ invoke__">as_deref</span>().<span class="hljs-title function_ invoke__">cloned</span>().<span class="hljs-title function_ invoke__">unwrap_or_default</span>();
+    <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">result</span> = <span class="hljs-title function_ invoke__">verify</span>(&amp;started, Callback::<span class="hljs-title function_ invoke__">from</span>(&amp;request)).<span class="hljs-keyword">await</span>;
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-variable">Ok</span>(payment) = &amp;result {
+        result = <span class="hljs-title function_ invoke__">settle</span>(payment).<span class="hljs-keyword">await</span>;
+    }
+    <span class="hljs-keyword">let</span> (payment, code) = <span class="hljs-keyword">match</span> result {
+        <span class="hljs-title function_ invoke__">Ok</span>(payment) =&gt; (payment, <span class="hljs-literal">None</span>),
+        <span class="hljs-title function_ invoke__">Err</span>(error) =&gt; (error.payment.<span class="hljs-title function_ invoke__">map_or</span>(started, |payment| *payment), <span class="hljs-title function_ invoke__">Some</span>(error.code)),
+    };
+    update!(order { payment: <span class="hljs-title function_ invoke__">Some</span>(<span class="hljs-title function_ invoke__">Json</span>(payment.<span class="hljs-title function_ invoke__">clone</span>())) }).<span class="hljs-keyword">await</span>?;
+
+    <span class="hljs-title function_ invoke__">Ok</span>(<span class="hljs-keyword">if</span> payment.<span class="hljs-title function_ invoke__">paid</span>() {
+        <span class="hljs-built_in">format!</span>(<span class="hljs-string"><bdi>&quot;پرداخت شد. کد پیگیری: {}&quot;</bdi></span>, payment.tracking_code)
+    } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> payment.status == Status::Unknown || code == <span class="hljs-title function_ invoke__">Some</span>(Code::InProgress) {
+        <span class="hljs-string"><bdi>&quot;پرداخت شما در حال بررسی است.&quot;</bdi></span>.<span class="hljs-title function_ invoke__">to_owned</span>()
+    } <span class="hljs-keyword">else</span> {
+        <span class="hljs-string"><bdi>&quot;پرداخت انجام نشد.&quot;</bdi></span>.<span class="hljs-title function_ invoke__">to_owned</span>()
+    })
+}</code></pre><pre class="go" tabindex="0"><code dir="ltr"><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">Callback</span><span class="hljs-params">(r *web.Request)</span></span> *web.Response {
+	order, err := model.FromRoute[models.Order](r)
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> web.Fail(err)
+	}
+	<span class="hljs-keyword">if</span> order.Payment == <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> web.Abort(http.StatusNotFound)
+	}
+
+	payment, failed := pardakht.Verify(r, order.Payment.V, pardakht.Callback(r))
+	<span class="hljs-keyword">if</span> failed == <span class="hljs-literal">nil</span> {
+		payment, failed = pardakht.Settle(r, payment)
+	}
+	<span class="hljs-keyword">if</span> err := model.Update(r, &amp;order, db.Values{<span class="hljs-string">&quot;payment&quot;</span>: payment}); err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> web.Fail(err)
+	}
+
+	<span class="hljs-keyword">switch</span> {
+	<span class="hljs-keyword">case</span> payment.Paid():
+		<span class="hljs-keyword">return</span> web.Text(<span class="hljs-string"><bdi>&quot;پرداخت شد. کد پیگیری: &quot;</bdi></span> + payment.TrackingCode)
+	<span class="hljs-keyword">case</span> payment.Status == pardakht.StatusUnknown || pardakht.CodeOf(failed) == pardakht.InProgress:
+		<span class="hljs-keyword">return</span> web.Text(<span class="hljs-string"><bdi>&quot;پرداخت شما در حال بررسی است.&quot;</bdi></span>)
+	<span class="hljs-keyword">default</span>:
+		<span class="hljs-keyword">return</span> web.Text(<span class="hljs-string"><bdi>&quot;پرداخت انجام نشد.&quot;</bdi></span>)
+	}
+}</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">callback</span>(<span class="hljs-params">Request <span class="hljs-variable">$request</span>, Order <span class="hljs-variable">$order</span></span>)
+</span>{
+    <span class="hljs-title function_ invoke__">abort_if</span>(<span class="hljs-variable">$order</span>-&gt;payment === <span class="hljs-literal">null</span>, <span class="hljs-number">404</span>);
+    <span class="hljs-variable">$payment</span> = <span class="hljs-title class_">Payment</span>::<span class="hljs-title function_ invoke__">fromArray</span>(<span class="hljs-variable">$order</span>-&gt;payment);
+    <span class="hljs-variable">$reason</span> = <span class="hljs-literal">null</span>;
+    <span class="hljs-keyword">try</span> {
+        <span class="hljs-variable">$payment</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">verify</span>(<span class="hljs-variable">$payment</span>, <span class="hljs-variable">$request</span>);
+        <span class="hljs-variable">$payment</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">settle</span>(<span class="hljs-variable">$payment</span>);
+    } <span class="hljs-keyword">catch</span> (PaymentException <span class="hljs-variable">$e</span>) {
+        <span class="hljs-variable">$payment</span> = <span class="hljs-variable">$e</span>-&gt;payment ?? <span class="hljs-variable">$payment</span>;
+        <span class="hljs-variable">$reason</span> = <span class="hljs-variable">$e</span>-&gt;reason;
+    }
+    <span class="hljs-variable">$order</span>-&gt;<span class="hljs-title function_ invoke__">update</span>([<span class="hljs-string">&#x27;payment&#x27;</span> =&gt; <span class="hljs-variable">$payment</span>-&gt;<span class="hljs-title function_ invoke__">toArray</span>()]);
+
+    <span class="hljs-keyword">return</span> <span class="hljs-keyword">match</span> (<span class="hljs-literal">true</span>) {
+        <span class="hljs-variable">$payment</span>-&gt;<span class="hljs-title function_ invoke__">paid</span>() =&gt; <span class="hljs-string">&quot;پرداخت شد. کد پیگیری: <span class="hljs-subst">$payment</span>-&gt;trackingCode&quot;</span>,
+        <span class="hljs-variable">$payment</span>-&gt;status === <span class="hljs-title class_">Status</span>::<span class="hljs-variable constant_">Unknown</span>, <span class="hljs-variable">$reason</span> === <span class="hljs-title class_">Code</span>::<span class="hljs-variable constant_">InProgress</span> =&gt; <span class="hljs-string"><bdi>&#x27;پرداخت شما در حال بررسی است.&#x27;</bdi></span>,
+        <span class="hljs-keyword">default</span> =&gt; <span class="hljs-string"><bdi>&#x27;پرداخت انجام نشد.&#x27;</bdi></span>,
+    };
+}</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="routes"><a href="#routes">آدرس‌ها</a></h2>
 <p>بعضی درگاه‌ها مشتری را با <code dir="ltr">POST</code> از سایت خودشان برمی‌گردانند. پس آدرس callback باید هر دو متد را بپذیرد و بررسی CSRF نداشته باشد:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"r><code dir="ltr">o</code></pre><pre class="go" tabindex="0"r><code dir="ltr">o</code></pre><pre class="php" tabindex="0"R><code dir="ltr">o</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr">route.<span class="hljs-title function_ invoke__">post</span>(<span class="hljs-string">&quot;/orders/{order}/pay&quot;</span>, payments::pay);
+route
+    .<span class="hljs-title function_ invoke__">on</span>(&amp;[Method::GET, Method::POST], <span class="hljs-string">&quot;/payments/{order}/callback&quot;</span>, payments::callback)
+    .without_middleware::&lt;PreventRequestForgery&gt;();</code></pre><pre class="go" tabindex="0"><code dir="ltr">route.Post(<span class="hljs-string">&quot;/orders/{order}/pay&quot;</span>, payments.Pay)
+route.Get(<span class="hljs-string">&quot;/payments/{order}/callback&quot;</span>, payments.Callback).Name(<span class="hljs-string">&quot;payments.callback&quot;</span>)
+route.Post(<span class="hljs-string">&quot;/payments/{order}/callback&quot;</span>, payments.Callback).Without(middleware.ValidateCSRFToken{})</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-title class_">Route</span>::<span class="hljs-keyword">match</span>([<span class="hljs-string">&#x27;get&#x27;</span>, <span class="hljs-string">&#x27;post&#x27;</span>], <span class="hljs-string">&#x27;/payments/{order}/callback&#x27;</span>, [<span class="hljs-title class_">PaymentController</span>::<span class="hljs-variable language_">class</span>, <span class="hljs-string">&#x27;callback&#x27;</span>])-&gt;<span class="hljs-title function_ invoke__">name</span>(<span class="hljs-string">&#x27;payments.callback&#x27;</span>);
+
+<span class="hljs-comment">// bootstrap/app.php. In Laravel 10, it is $except in app/Http/Middleware/VerifyCsrfToken.php.</span>
+<span class="hljs-variable">$middleware</span>-&gt;<span class="hljs-title function_ invoke__">validateCsrfTokens</span>(<span class="hljs-attr">except</span>: [<span class="hljs-string">&#x27;payments/*/callback&#x27;</span>]);</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="remember"><a href="#remember">چهار نکته‌ی مهم</a></h2>
 <ul>
 <li><strong>روی callback لاگین نخواهید.</strong> مرورگر با <code dir="ltr">POST</code> از یک سایت دیگر، کوکی session را نمی‌فرستد.</li>

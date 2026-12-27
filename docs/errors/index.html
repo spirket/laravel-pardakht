@@ -65,7 +65,25 @@
       
       <div class="text">
 <p>Every action fails in one way:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"i><code dir="ltr">f</code></pre><pre class="go" tabindex="0"p><code dir="ltr">a</code></pre><pre class="php" tabindex="0"t><code dir="ltr">r</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-variable">Err</span>(error) = <span class="hljs-title function_ invoke__">verify</span>(&amp;payment, callback).<span class="hljs-keyword">await</span> {
+    error.code; <span class="hljs-comment">// Code::InvalidIp</span>
+    error.status; <span class="hljs-comment">// where the payment stands now; error.payment has all of it</span>
+    error.bank_code; <span class="hljs-comment">// &quot;-62&quot;, the gateway&#x27;s own code</span>
+    error.bank_message; <span class="hljs-comment">// the gateway&#x27;s own words</span>
+}</code></pre><pre class="go" tabindex="0"><code dir="ltr">payment, err := pardakht.Verify(ctx, payment, callback)
+<span class="hljs-keyword">if</span> failed, ok := errors.AsType[*pardakht.Error](err); ok {
+	failed.Code        <span class="hljs-comment">// pardakht.InvalidIP</span>
+	failed.Status      <span class="hljs-comment">// where the payment stands now; payment.Status is the same</span>
+	failed.BankCode    <span class="hljs-comment">// &quot;-62&quot;, the gateway&#x27;s own code</span>
+	failed.BankMessage <span class="hljs-comment">// the gateway&#x27;s own words</span>
+}</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">try</span> {
+    <span class="hljs-variable">$payment</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">verify</span>(<span class="hljs-variable">$payment</span>, <span class="hljs-variable">$request</span>);
+} <span class="hljs-keyword">catch</span> (PaymentException <span class="hljs-variable">$e</span>) {
+    <span class="hljs-variable">$e</span>-&gt;reason;      <span class="hljs-comment">// Code::InvalidIp</span>
+    <span class="hljs-variable">$e</span>-&gt;status;      <span class="hljs-comment">// where the payment stands now; $e-&gt;payment has all of it</span>
+    <span class="hljs-variable">$e</span>-&gt;bankCode;    <span class="hljs-comment">// &quot;-62&quot;, the gateway&#x27;s own code</span>
+    <span class="hljs-variable">$e</span>-&gt;bankMessage; <span class="hljs-comment">// the gateway&#x27;s own words</span>
+}</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <div class="table names" tabindex="0"><table>
 <thead>
 <tr>

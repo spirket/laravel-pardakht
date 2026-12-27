@@ -85,9 +85,33 @@
 </tr>
 </tbody></table></div>
 <p>در Go و Rust درگاه‌هایی را که برنامه استفاده می‌کند فهرست کنید:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"u><code dir="ltr">s</code></pre><pre class="go" tabindex="0"i><code dir="ltr">m</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::Application;
+<span class="hljs-keyword">use</span> laravel_pardakht::PardakhtServiceProvider;
+<span class="hljs-keyword">use</span> laravel_pardakht::gateways::{TorobPay, Zarinpal};
+
+Application::<span class="hljs-title function_ invoke__">configure</span>().<span class="hljs-title function_ invoke__">with_providers</span>(|providers| {
+    providers.<span class="hljs-title function_ invoke__">add</span>(
+        PardakhtServiceProvider::<span class="hljs-title function_ invoke__">new</span>()
+            .<span class="hljs-title function_ invoke__">gateway</span>(Zarinpal::<span class="hljs-title function_ invoke__">default</span>())
+            .<span class="hljs-title function_ invoke__">gateway</span>(TorobPay::<span class="hljs-title function_ invoke__">default</span>()),
+    );
+})</code></pre><pre class="go" tabindex="0"><code dir="ltr"><span class="hljs-keyword">import</span> (
+	pardakht <span class="hljs-string">&quot;github.com/spirket/laravel-pardakht&quot;</span>
+	<span class="hljs-string">&quot;github.com/spirket/laravel-pardakht/torobpay&quot;</span>
+	<span class="hljs-string">&quot;github.com/spirket/laravel-pardakht/zarinpal&quot;</span>
+)
+
+laravel.Options{
+	Packages: []laravel.Package{pardakht.New(zarinpal.New(), torobpay.New())},
+}</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>در PHP لازم نیست چیزی فهرست کنید: هر درگاهی که تنظیماتش در <code dir="ltr">.env</code> باشد فعال است.</p>
-<figure class="code prompt" dir="ltr"><pre tabindex="0"Z><code dir="ltr">A</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr"><span class="hljs-attr">ZARINPAL_MERCHANT_ID</span>=your-merchant-id
+<span class="hljs-attr">ZARINPAL_SANDBOX</span>=<span class="hljs-literal">true</span>
+
+<span class="hljs-attr">TOROBPAY_CLIENT_ID</span>=...
+<span class="hljs-attr">TOROBPAY_CLIENT_SECRET</span>=...
+<span class="hljs-attr">TOROBPAY_USERNAME</span>=...
+<span class="hljs-attr">TOROBPAY_PASSWORD</span>=...</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>در Go و Rust اگر یک درگاه فهرست‌شده تنظیم لازمی را نداشته باشد، برنامه بالا نمی‌آید. در PHP درگاهی که هیچ تنظیمی ندارد خاموش است، و درگاهی که فقط بخشی از تنظیماتش پر شده خطا می‌دهد.</p>
 
       </div>

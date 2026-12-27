@@ -65,7 +65,27 @@
       
       <div class="text">
 <p>Each operation ends with one event, well or not. It has the operation, the payment, the refund, the error, and how long it took:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"u><code dir="ltr">s</code></pre><pre class="go" tabindex="0"f><code dir="ltr">u</code></pre><pre class="php" tabindex="0"E><code dir="ltr">v</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::event::{Event, listener};
+<span class="hljs-keyword">use</span> laravel_pardakht::{Operation, OperationFinished};
+
+<span class="hljs-meta">#[listener]</span>
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">record_payment</span>(event: Event&lt;OperationFinished&gt;) {
+    <span class="hljs-keyword">if</span> event.operation == Operation::Verify &amp;&amp; event.error.<span class="hljs-title function_ invoke__">is_none</span>() {
+        <span class="hljs-comment">// event.payment is paid.</span>
+    }
+}</code></pre><pre class="go" tabindex="0"><code dir="ltr"><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">RecordPayment</span><span class="hljs-params">(ctx context.Context, e pardakht.Event)</span></span> <span class="hljs-type">error</span> {
+	<span class="hljs-keyword">if</span> e.Operation == pardakht.OpVerify &amp;&amp; e.Err == <span class="hljs-literal">nil</span> {
+		<span class="hljs-comment">// e.Payment is paid.</span>
+	}
+
+	<span class="hljs-keyword">return</span> <span class="hljs-literal">nil</span>
+}
+
+laravel.Listen(RecordPayment)</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-title class_">Event</span>::<span class="hljs-title function_ invoke__">listen</span>(function (OperationFinished <span class="hljs-variable">$event</span>) {
+    <span class="hljs-keyword">if</span> (<span class="hljs-variable">$event</span>-&gt;operation === <span class="hljs-title class_">Operation</span>::<span class="hljs-variable constant_">Verify</span> &amp;&amp; <span class="hljs-variable">$event</span>-&gt;error === <span class="hljs-literal">null</span>) {
+        <span class="hljs-comment">// $event-&gt;payment is paid.</span>
+    }
+});</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>A listener that fails is in the log and doesn&#39;t fail the payment.</p>
 
       </div>

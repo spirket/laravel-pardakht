@@ -65,7 +65,9 @@
       
       <div class="text">
 <p>Every callback, request, and operation is one line, with the fields apart:</p>
-<figure class="code prompt" dir="ltr"><pre tabindex="0"I><code dir="ltr">N</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr">INFO  pardakht: callback       payment_id=01JG... gateway=digipay operation=verify callback={trackingCode: 772001, type: 13}
+INFO  pardakht: request        method=POST url=https://api.mydigipay.com/.../purchases/verify http_status=200 duration_ms=412
+ERROR pardakht: verify failed  payment_id=01JG... gateway=digipay amount=2500000 status=unknown error=unknown_result bank_code=9011</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <ul>
 <li><code dir="ltr">unknown</code> is an error, a problem with your account or request is a warning, and a customer who didn&#39;t pay is only information.</li>
 <li><code dir="ltr">PARDAKHT_LOG_BODIES=true</code> adds what is sent and received.</li>
