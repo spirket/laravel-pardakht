@@ -11,11 +11,11 @@ Every gateway has start and verify. The rest depends on the service. This is wha
 | | Reverse | Refund | Status | Other |
 | --- | --- | --- | --- | --- |
 | `saman` | ✓ 50 minutes | — | — | — |
-| `mellat` | ✓ Before settle | — | ✓ | ✓ Settle |
+| `mellat` | ✓ Before settle | Only at the gateway | ✓ | ✓ Settle |
 | `parsian` | ✓ | — | — | — |
 | `sadad` | — | Only at the gateway | Only at the gateway | — |
 | `pasargad` | ✓ Before verify | Only at the gateway | ✓ | — |
-| `irankish` | ✓ The same day | — | — | — |
+| `irankish` | ✓ The same day | — | Only at the gateway | — |
 | `asanpardakht` | ✓ Before settle | — | — | ✓ Settle |
 | `sepehr` | ✓ | — | — | — |
 | `zarinpal` | ✓ 30 minutes | ✓ Whole or part | ✓ | — |
