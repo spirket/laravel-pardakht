@@ -434,7 +434,7 @@ function article(page, text) {
   const { body: source, found } = blocks(page.body);
   // The first table of marks on a page is what the package does. A later one is what only the provider has, and is drawn more quietly.
   let tables = 0;
-  const body = marked
+  let body = marked
     .parse(source)
     .replace(/<h3>(.*?) \{#([a-z-]+)\}<\/h3>/g, (_, title, anchor) => {
       contents.push({ title, anchor });
@@ -442,6 +442,15 @@ function article(page, text) {
     })
     .replace(/<p>\{\{code (\d+)\}\}<\/p>/g, (_, at) => figure(found[at], text))
     .replace(/<table>[^]*?<\/table>/g, (table) => (table.includes("✓") ? ticks(table, text, tables++ > 0) : `<div class="table" tabindex="0">${table}</div>`));
+  // What each gateway can do is what a reader comes for, so its table opens the page,
+  // with the sentence before it and the one after it.
+  if (page.id === "gateways") {
+    const at = body.indexOf('<div class="ticks');
+    const from = body.lastIndexOf("<p>", at);
+    const end = body.indexOf("</p>", body.indexOf("</table></div></div>", at)) + 4;
+    if (at < 0 || from < 0 || end < 4) throw new Error("gateways has no table of marks to move up");
+    body = body.slice(from, end) + "\n" + body.slice(0, from) + body.slice(end);
+  }
   if (/\{\{|\{#/.test(body)) throw new Error(`${page.id} has a mark that wasn't replaced`);
 
   return {
