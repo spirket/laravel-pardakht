@@ -1,6 +1,6 @@
 {
   "gateway": "zarinpal",
-  "env": {"ZARINPAL_MERCHANT_ID": "11111111-2222-3333-4444-555555555555"},
+  "env": {"ZARINPAL_MERCHANT_ID": "11111111-2222-3333-4444-555555555555", "ZARINPAL_ACCESS_TOKEN": "T0KEN", "ZARINPAL_TERMINAL_ID": "337759"},
   "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"mobile": "09121234567"}},
   "payment": {"id": "1001", "gateway": "zarinpal", "status": "pending", "amount": 2500000, "token": "A0000000000000000000000000000wwOGYpd"},
   "callback": {"Authority": "A0000000000000000000000000000wwOGYpd", "Status": "OK"},
@@ -102,8 +102,82 @@
       "error": {"code": "refund_expired", "bank_code": "-63", "status": "paid"}
     },
     {
-      "name": "refund is not here", "operation": "refund", "payment": {"status": "paid"}, "refund": {"id": "r1", "amount": 1000},
-      "error": {"code": "unsupported", "status": "failed"}
+      "name": "refund a part", "operation": "refund", "payment": {"status": "paid", "tracking_code": "38540123901"},
+      "http": [
+        {"url": "https://next.zarinpal.com/api/v4/graphql/", "headers": {"Authorization": "Bearer T0KEN"}, "sent": {"query": "query Sessions($terminal_id: ID, $reference_id: String) { Session(terminal_id: $terminal_id, reference_id: $reference_id) { id } }", "variables": {"terminal_id": "337759", "reference_id": "38540123901"}}, "answer": {"data": {"Session": [{"id": "385401239"}]}}},
+        {"url": "https://next.zarinpal.com/api/v4/graphql/", "headers": {"Authorization": "Bearer T0KEN"}, "sent": {"query": "mutation AddRefund($session_id: ID!, $amount: BigInteger!, $description: String, $method: InstantPayoutActionTypeEnum, $reason: RefundReasonEnum) { AddRefund(session_id: $session_id, amount: $amount, description: $description, method: $method, reason: $reason) { id timeline { refund_status } } }", "variables": {"session_id": "385401239", "amount": 200000, "description": "پس دادن کالا", "method": "PAYA", "reason": "CUSTOMER_REQUEST"}}, "answer": {"data": {"AddRefund": {"id": "1234567890", "timeline": {"refund_status": "PENDING"}}}}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "refund_pending", "tracking_code": "1234567890"}
+    },
+    {
+      "name": "refund with a status that the SDKs don't name", "operation": "refund", "payment": {"status": "paid", "tracking_code": "38540123901"},
+      "http": [
+        {"url": "https://next.zarinpal.com/api/v4/graphql/", "answer": {"data": {"Session": [{"id": "385401239"}]}}},
+        {"url": "https://next.zarinpal.com/api/v4/graphql/", "answer": {"data": {"AddRefund": {"id": "1234567890", "timeline": {"refund_status": "NEW"}}}}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "unknown", "tracking_code": "1234567890"},
+      "error": {"code": "unknown_result", "bank_code": "NEW"}
+    },
+    {
+      "name": "refund with a wrong token", "operation": "refund", "payment": {"status": "paid", "tracking_code": "38540123901"},
+      "http": [
+        {"url": "https://next.zarinpal.com/api/v4/graphql/", "http_status": 401, "answer": {"data": null, "errors": [{"readable_code": "UNAUTHORIZED", "message": "invalid access token or data", "fa_message": "خطای احراز هویت", "data": []}]}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "failed"},
+      "error": {"code": "invalid_credentials", "bank_code": "UNAUTHORIZED", "bank_message": "خطای احراز هویت"}
+    },
+    {
+      "name": "refund that Zarinpal refuses", "operation": "refund", "payment": {"status": "paid", "tracking_code": "38540123901"},
+      "http": [
+        {"url": "https://next.zarinpal.com/api/v4/graphql/", "answer": {"data": {"Session": [{"id": "385401239"}]}}},
+        {"url": "https://next.zarinpal.com/api/v4/graphql/", "answer": {"data": null, "errors": [{"message": "?"}]}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_error", "bank_code": "HTTP 200", "bank_message": "?"}
+    },
+    {
+      "name": "refund of a payment that the terminal doesn't have", "operation": "refund", "payment": {"status": "paid", "tracking_code": "38540123901"},
+      "http": [
+        {"url": "https://next.zarinpal.com/api/v4/graphql/", "answer": {"data": {"Session": []}}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "failed"},
+      "error": {"code": "payment_not_found"}
+    },
+    {
+      "name": "refund when the search finds several payments", "operation": "refund", "payment": {"status": "paid", "tracking_code": "38540123901"},
+      "http": [
+        {"url": "https://next.zarinpal.com/api/v4/graphql/", "answer": {"data": {"Session": [{"id": "1"}, {"id": "2"}]}}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "failed"},
+      "error": {"code": "payment_not_found"}
+    },
+    {
+      "name": "refund whose answer is lost", "operation": "refund", "payment": {"status": "paid", "tracking_code": "38540123901"},
+      "http": [
+        {"url": "https://next.zarinpal.com/api/v4/graphql/", "answer": {"data": {"Session": [{"id": "385401239"}]}}},
+        {"url": "https://next.zarinpal.com/api/v4/graphql/", "lost": true}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_result"}
+    },
+    {
+      "name": "refund of an unverified payment", "operation": "refund", "payment": {"status": "pending"},
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "failed"},
+      "error": {"code": "invalid_state"}
+    },
+    {
+      "name": "Zarinpal can't tell where a refund is", "operation": "refund_status", "payment": {"status": "paid", "tracking_code": "38540123901"},
+      "refund": {"id": "9001", "amount": 200000, "status": "refund_pending", "tracking_code": "1234567890"},
+      "expect": {"status": "refund_pending"},
+      "error": {"code": "unsupported"}
     },
     {
       "name": "settle has nothing to do", "operation": "settle", "payment": {"status": "paid"},

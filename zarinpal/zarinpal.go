@@ -19,6 +19,10 @@ import (
 type Gateway struct {
 	Name       string
 	MerchantID string
+	// AccessToken and TerminalID are for refunds: ZARINPAL_ACCESS_TOKEN, a token
+	// of the panel, and ZARINPAL_TERMINAL_ID, the gateway's number there.
+	AccessToken string
+	TerminalID  string
 	// Sandbox pays with no money. ZARINPAL_SANDBOX sets it.
 	Sandbox bool
 }
@@ -62,7 +66,11 @@ func (g *Gateway) Configure(env *config.Env) error {
 	settings := pardakht.ReadSettings(env, g.Info().Name)
 	g.Sandbox = g.Sandbox || settings.Bool("SANDBOX")
 
-	return settings.Require(map[string]*string{"MERCHANT_ID": &g.MerchantID}).Err()
+	return settings.
+		Require(map[string]*string{"MERCHANT_ID": &g.MerchantID}).
+		Optional("ACCESS_TOKEN", &g.AccessToken, "").
+		Optional("TERMINAL_ID", &g.TerminalID, "").
+		Err()
 }
 
 func (g *Gateway) url(path string) string {

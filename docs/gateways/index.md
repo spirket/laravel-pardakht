@@ -18,7 +18,7 @@ Every gateway has start and verify. The rest depends on the service. This is wha
 | `irankish` | ✓ The same day | — | — | — |
 | `asanpardakht` | ✓ Before settle | — | — | ✓ Settle |
 | `sepehr` | ✓ | — | — | — |
-| `zarinpal` | ✓ 30 minutes | Only at the gateway | ✓ | — |
+| `zarinpal` | ✓ 30 minutes | ✓ Whole or part | ✓ | — |
 | `zibal` | — | ✓ Whole or part | ✓ | — |
 | `jibit` | ✓ Some accounts | ✓ Whole or part | ✓ | ✓ Inquiries, payouts |
 | `vandar` | — | ✓ Whole or part | ✓ | ✓ Inquiries, payouts |
@@ -50,8 +50,10 @@ Some of them have conditions:
 - **Pasargad** takes a payment back only until verify, which confirms it at once. After that it has a refund, which needs the customer's whole card number, and no payment has that.
 - **IranKish and Sepehr** reverse only for a terminal that may do it. Ask your bank for it. IranKish does it until 23:45 of the same day.
 - **AsanPardakht** reverses until you settle, and settles by itself 3 hours after the payment.
+- **Zarinpal** needs `ZARINPAL_ACCESS_TOKEN` and `ZARINPAL_TERMINAL_ID` for a refund, and its sandbox has none. We wrote this from Zarinpal's own SDKs, because its documentation has no page about refunds now, and we haven't tried it with a real account. Try a small one first. It can't tell later where a refund is, so `RefundStatus` fails with `unsupported`. If a refund is `unknown`, look in Zarinpal's panel before you send it again.
 - **Zibal** refunds from your company's bank account that is connected to it, and needs `ZIBAL_ACCESS_TOKEN` and `ZIBAL_ACCOUNT_ID`. A whole payment goes back at once when its bank still can.
 - **Shepa** refunds from the balance of its refund service, which you ask it to turn on. It can't tell later where a refund is, so `RefundStatus` fails with `unsupported`.
+- **IranDargah** has a refund, but its documentation gives only the address and not the fields.
 - **PayPing** explains only the status of a paid payment, and the others come as `unknown_error` with its number. It reverses only a payment that started with `isReversible` in the order's `extra`.
 - **Vandar** refunds only the payments that went through Saman or Behpardakht.
 - **Aqaye Pardakht** needs `AQAYEPARDAKHT_ACCOUNT` and `AQAYEPARDAKHT_CODE` for the status. It tells only that the customer paid, and not whether you verified, so the payment stays `pending` until you verify it. A payment that isn't paid is the error `in_progress`.
@@ -90,7 +92,7 @@ Most of the other banks also need the IP of your server, and these are good to k
 
 | Name | Variables | Amounts (toman) | Verify within |
 | --- | --- | --- | --- |
-| `zarinpal` | `ZARINPAL_MERCHANT_ID`, `ZARINPAL_SANDBOX` | to 100,000,000 | |
+| `zarinpal` | `ZARINPAL_MERCHANT_ID`, `ZARINPAL_SANDBOX`, and for refunds `ZARINPAL_ACCESS_TOKEN`, `ZARINPAL_TERMINAL_ID` | to 100,000,000 | |
 | `zibal` | `ZIBAL_MERCHANT` (`zibal` for tests), and for refunds `ZIBAL_ACCESS_TOKEN`, `ZIBAL_ACCOUNT_ID` | 100 to 400,000,000 | |
 | `jibit` | `JIBIT_API_KEY`, `JIBIT_SECRET_KEY`, and other keys for [inquiries](../inquiries/index.md) and [payouts](../payouts/index.md) | 500 to 200,000,000 | |
 | `vandar` | `VANDAR_API_KEY`, and for refunds, [inquiries](../inquiries/index.md), and [payouts](../payouts/index.md) `VANDAR_BUSINESS`, `VANDAR_REFRESH_TOKEN` | from 100 | 20 minutes |

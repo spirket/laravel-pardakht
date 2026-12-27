@@ -6,6 +6,7 @@ use Negahi\Pardakht\Body;
 use Negahi\Pardakht\Callback;
 use Negahi\Pardakht\Code;
 use Negahi\Pardakht\Contracts\ChecksStatus;
+use Negahi\Pardakht\Contracts\Refunds;
 use Negahi\Pardakht\Contracts\Reverses;
 use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
@@ -13,6 +14,7 @@ use Negahi\Pardakht\Money;
 use Negahi\Pardakht\Order;
 use Negahi\Pardakht\Payment;
 use Negahi\Pardakht\PaymentException;
+use Negahi\Pardakht\Refund;
 use Negahi\Pardakht\Status;
 
 /**
@@ -20,7 +22,7 @@ use Negahi\Pardakht\Status;
  *
  * @see https://www.zarinpal.com/docs/paymentGateway/
  */
-final class Zarinpal extends Driver implements ChecksStatus, Reverses
+final class Zarinpal extends Driver implements ChecksStatus, Refunds, Reverses
 {
     public const REQUIRED = ['merchant_id'];
 
@@ -49,6 +51,10 @@ final class Zarinpal extends Driver implements ChecksStatus, Reverses
         -62 => Code::InvalidIp,
         -63 => Code::RefundExpired,
     ];
+
+    private const FIND_SESSION = 'query Sessions($terminal_id: ID, $reference_id: String) { Session(terminal_id: $terminal_id, reference_id: $reference_id) { id } }';
+
+    private const ADD_REFUND = 'mutation AddRefund($session_id: ID!, $amount: BigInteger!, $description: String, $method: InstantPayoutActionTypeEnum, $reason: RefundReasonEnum) { AddRefund(session_id: $session_id, amount: $amount, description: $description, method: $method, reason: $reason) { id timeline { refund_status } } }';
 
     public function info(): Info
     {
@@ -116,6 +122,75 @@ final class Zarinpal extends Driver implements ChecksStatus, Reverses
             'REVERSED' => Status::Reversed,
             default => throw new PaymentException(Code::UnknownError, $status),
         };
+    }
+
+    /**
+     * With the bank's next PAYA transfer. It works as in Zarinpal's own SDKs,
+     * because its documentation has no page about refunds now.
+     */
+    public function refund(Payment $payment, Refund $refund): void
+    {
+        if ($this->settings['sandbox'] ?? false) {
+            throw new PaymentException(Code::Unsupported, '', "Zarinpal's sandbox has no refunds");
+        }
+        if ($this->setting('access_token') === '' || $this->setting('terminal_id') === '') {
+            throw new PaymentException(Code::Unsupported, '', "this needs Zarinpal's access_token and terminal_id");
+        }
+        if ($payment->trackingCode === '') {
+            throw new PaymentException(Code::InvalidState, '', 'the payment has no trackingCode, so it was not verified');
+        }
+        $sessions = $this->graph(self::FIND_SESSION, [
+            'terminal_id' => $this->setting('terminal_id'),
+            'reference_id' => $payment->trackingCode,
+        ])->list('Session');
+        if (count($sessions) !== 1) {
+            throw new PaymentException(Code::PaymentNotFound, '', "the terminal doesn't have one payment with this trackingCode");
+        }
+        $added = $this->graph(self::ADD_REFUND, [
+            'session_id' => $sessions[0]->text('id'),
+            'amount' => $refund->amount->rials,
+            'description' => $refund->reason === '' ? $refund->id : $refund->reason,
+            'method' => 'PAYA',
+            'reason' => 'CUSTOMER_REQUEST',
+        ])->at('AddRefund');
+        $refund->trackingCode = $added->text('id');
+        $status = $added->text('timeline', 'refund_status');
+        // The SDKs name no other status.
+        if ($status !== 'PENDING') {
+            throw new PaymentException(Code::UnknownResult, $status, "look for the refund in Zarinpal's panel");
+        }
+        $refund->status = Status::RefundPending;
+    }
+
+    /** Zarinpal doesn't say how to ask for it. */
+    public function refundStatus(Payment $payment, Refund $refund): void
+    {
+        throw new PaymentException(Code::Unsupported, '', "look for the refund in Zarinpal's panel");
+    }
+
+    /**
+     * What is under "data".
+     *
+     * @param  array<string, mixed>  $variables
+     */
+    private function graph(string $query, array $variables): Body
+    {
+        $res = $this->client->send(
+            'https://next.zarinpal.com/api/v4/graphql/',
+            ['query' => $query, 'variables' => $variables],
+            headers: ['Authorization' => 'Bearer '.$this->setting('access_token')],
+        );
+        $errors = $res->list('errors');
+        if ($res->ok() && $errors === []) {
+            return $res->at('data');
+        }
+        $first = $errors[0] ?? new Body(null);
+
+        throw $res->failure(
+            ['UNAUTHORIZED' => Code::InvalidCredentials],
+            $first->text('readable_code'),
+            $first->text('fa_message') ?: $first->text('message'),
+        );
     }
 
     private function inquire(Payment $payment): string

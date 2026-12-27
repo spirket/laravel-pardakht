@@ -30,6 +30,9 @@ return [
             'driver' => Gateways\Zarinpal::class,
             'merchant_id' => env('ZARINPAL_MERCHANT_ID'),
             'sandbox' => env('ZARINPAL_SANDBOX', false),
+            // For refunds: a token of the panel, and the gateway's number there.
+            'access_token' => env('ZARINPAL_ACCESS_TOKEN'),
+            'terminal_id' => env('ZARINPAL_TERMINAL_ID'),
         ],
         'zibal' => [
             'driver' => Gateways\Zibal::class,

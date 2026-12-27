@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- **Zarinpal:** refund of all or a part of a payment, in all three languages, with `ZARINPAL_ACCESS_TOKEN` and `ZARINPAL_TERMINAL_ID`. It follows Zarinpal's own SDKs, and we haven't tried it with a real account.
+
+A PHP application that published `config/pardakht.php` adds the new settings there too.
+
 ## 0.5.0
 
 More of what NextPay and Aqaye Pardakht offer, in all three languages:
