@@ -70,7 +70,7 @@ final class Parsian extends Driver implements Reverses
             'OrderId' => (string) self::number($order->id),
             'CallBackUrl' => $order->callbackUrl,
             'AdditionalData' => $order->description,
-            'Originator' => $order->customer->mobile,
+            'Originator' => $order->mobile(),
         ]);
         if ($res->text('Status') !== '0' || $res->int('Token') === 0) {
             throw self::failed($res);

@@ -8,9 +8,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use tracing::Instrument;
 
+use crate::accounts::Opened;
 use crate::client::{millis, quietly};
 use crate::run::{Ended, Pardakht, report, standard};
-use crate::{Code, Error, Money, Operation, Result, Status};
+use crate::{Client, Code, Error, Gateway, Money, Operation, Result, Status};
 
 /// A bank account.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -288,9 +289,10 @@ fn compact(number: &str) -> String {
 pub async fn account_of(gateway: &str, card_or_iban: &str) -> Result<Account> {
     let pardakht = Pardakht::resolve().await?;
     let number = compact(card_or_iban);
+    let found = pardakht.find(Operation::Account, gateway, Money::default());
 
-    inquire(Operation::Account, gateway, async {
-        let service = pardakht.gateway(gateway)?;
+    inquire(Operation::Account, gateway, &found, async {
+        let service = at(&found)?;
         valid(IBAN.is_match(&number) || CARD.is_match(&number))?;
         let mut account = service.account_of(&pardakht.client, &number).await?;
         account.bank_code = account.iban.get(4..7).unwrap_or_default().to_owned();
@@ -312,9 +314,10 @@ pub async fn match_person(gateway: &str, mut person: Person) -> Result<Matching>
     for number in [&mut person.card, &mut person.iban, &mut person.birth_date] {
         *number = compact(number);
     }
+    let found = pardakht.find(Operation::Match, gateway, Money::default());
 
-    inquire(Operation::Match, gateway, async {
-        let service = pardakht.gateway(gateway)?;
+    inquire(Operation::Match, gateway, &found, async {
+        let service = at(&found)?;
         let right = |value: &str, form: &Regex| value.is_empty() || form.is_match(value);
         valid(
             right(&person.national_code, &TEN)
@@ -337,9 +340,10 @@ pub async fn match_person(gateway: &str, mut person: Person) -> Result<Matching>
 pub async fn identity_of(gateway: &str, national_code: &str, birth_date: &str) -> Result<Identity> {
     let pardakht = Pardakht::resolve().await?;
     let birth_date = compact(birth_date);
+    let found = pardakht.find(Operation::Identity, gateway, Money::default());
 
-    inquire(Operation::Identity, gateway, async {
-        let service = pardakht.gateway(gateway)?;
+    inquire(Operation::Identity, gateway, &found, async {
+        let service = at(&found)?;
         valid(TEN.is_match(national_code) && DATE.is_match(&birth_date))?;
 
         service.identity_of(&pardakht.client, national_code, &birth_date).await
@@ -355,9 +359,10 @@ pub async fn identity_of(gateway: &str, national_code: &str, birth_date: &str) -
 pub async fn address_of(gateway: &str, postal_code: &str) -> Result<Address> {
     let pardakht = Pardakht::resolve().await?;
     let postal_code = compact(postal_code);
+    let found = pardakht.find(Operation::Address, gateway, Money::default());
 
-    inquire(Operation::Address, gateway, async {
-        let service = pardakht.gateway(gateway)?;
+    inquire(Operation::Address, gateway, &found, async {
+        let service = at(&found)?;
         valid(TEN.is_match(&postal_code))?;
 
         service.address_of(&pardakht.client, &postal_code).await
@@ -374,9 +379,10 @@ pub async fn address_of(gateway: &str, postal_code: &str) -> Result<Address> {
 pub async fn photos_of(gateway: &str, national_code: &str, birth_date: &str) -> Result<Photos> {
     let pardakht = Pardakht::resolve().await?;
     let birth_date = compact(birth_date);
+    let found = pardakht.find(Operation::Photos, gateway, Money::default());
 
-    inquire(Operation::Photos, gateway, async {
-        let service = pardakht.gateway(gateway)?;
+    inquire(Operation::Photos, gateway, &found, async {
+        let service = at(&found)?;
         valid(TEN.is_match(national_code) && DATE.is_match(&birth_date))?;
 
         service.photos_of(&pardakht.client, national_code, &birth_date).await
@@ -392,9 +398,10 @@ pub async fn photos_of(gateway: &str, national_code: &str, birth_date: &str) -> 
 pub async fn foreigner_of(gateway: &str, fida: &str) -> Result<Foreigner> {
     let pardakht = Pardakht::resolve().await?;
     let fida = compact(fida);
+    let found = pardakht.find(Operation::Foreigner, gateway, Money::default());
 
-    inquire(Operation::Foreigner, gateway, async {
-        let service = pardakht.gateway(gateway)?;
+    inquire(Operation::Foreigner, gateway, &found, async {
+        let service = at(&found)?;
         valid(FIDA.is_match(&fida))?;
 
         service.foreigner_of(&pardakht.client, &fida).await
@@ -409,9 +416,10 @@ pub async fn foreigner_of(gateway: &str, fida: &str) -> Result<Foreigner> {
 /// Returns why the gateway didn't tell.
 pub async fn company_of(gateway: &str, national_id: &str) -> Result<Company> {
     let pardakht = Pardakht::resolve().await?;
+    let found = pardakht.find(Operation::Company, gateway, Money::default());
 
-    inquire(Operation::Company, gateway, async {
-        let service = pardakht.gateway(gateway)?;
+    inquire(Operation::Company, gateway, &found, async {
+        let service = at(&found)?;
         valid(COMPANY.is_match(national_id))?;
 
         service.company_of(&pardakht.client, national_id).await
@@ -427,9 +435,10 @@ pub async fn company_of(gateway: &str, national_id: &str) -> Result<Company> {
 /// Returns why the gateway didn't tell.
 pub async fn signers_of(gateway: &str, national_id: &str) -> Result<Signers> {
     let pardakht = Pardakht::resolve().await?;
+    let found = pardakht.find(Operation::Signers, gateway, Money::default());
 
-    inquire(Operation::Signers, gateway, async {
-        let service = pardakht.gateway(gateway)?;
+    inquire(Operation::Signers, gateway, &found, async {
+        let service = at(&found)?;
         valid(COMPANY.is_match(national_id))?;
 
         service.signers_of(&pardakht.client, national_id).await
@@ -444,9 +453,11 @@ pub async fn signers_of(gateway: &str, national_id: &str) -> Result<Signers> {
 /// Returns why the gateway didn't tell.
 pub async fn balance_of(gateway: &str) -> Result<Money> {
     let pardakht = Pardakht::resolve().await?;
+    let found = pardakht.find(Operation::Balance, gateway, Money::default());
 
-    inquire(Operation::Balance, gateway, async {
-        pardakht.gateway(gateway)?.balance(&pardakht.client).await
+    inquire(Operation::Balance, gateway, &found, async {
+        let service = at(&found)?;
+        service.balance(&pardakht.client).await
     })
     .await
 }
@@ -463,9 +474,19 @@ fn valid(valid: bool) -> Result<()> {
     ))
 }
 
+fn at(found: &Result<Opened>) -> Result<&dyn Gateway> {
+    found.as_ref().map_err(Clone::clone)?.gateway()
+}
+
 /// Asks a gateway something that no payment has a part in. It is logged without what was asked and
 /// answered, because that tells who a person is.
-async fn inquire<T>(operation: Operation, gateway: &str, ask: impl Future<Output = Result<T>>) -> Result<T> {
+async fn inquire<T>(
+    operation: Operation,
+    gateway: &str,
+    found: &Result<Opened>,
+    ask: impl Future<Output = Result<T>>,
+) -> Result<T> {
+    let gateway = found.as_ref().map_or(gateway, |one| &one.info.name);
     let span = tracing::info_span!("pardakht", gateway, operation = operation.as_str());
     async {
         let started = Instant::now();
@@ -520,8 +541,12 @@ pub async fn cancel_payout(payout: &Payout) -> Result<Payout> {
     run(Operation::CancelPayout, payout.clone()).await
 }
 
-async fn run(operation: Operation, payout: Payout) -> Result<Payout> {
+async fn run(operation: Operation, mut payout: Payout) -> Result<Payout> {
     let pardakht = Pardakht::resolve().await?;
+    let found = pardakht.find(operation, &payout.gateway, payout.amount);
+    if let Ok(one) = &found {
+        payout.gateway.clone_from(&one.info.name);
+    }
     let span = tracing::info_span!(
         "pardakht",
         payout_id = payout.id,
@@ -529,7 +554,7 @@ async fn run(operation: Operation, payout: Payout) -> Result<Payout> {
         operation = operation.as_str()
     );
     let mut before = payout.clone();
-    let work = finish(pardakht, operation, payout).instrument(span);
+    let work = finish(pardakht.client, found, operation, payout).instrument(span);
     if !operation.changes() {
         return work.await;
     }
@@ -545,9 +570,9 @@ async fn run(operation: Operation, payout: Payout) -> Result<Payout> {
     }
 }
 
-async fn finish(pardakht: Pardakht, operation: Operation, mut payout: Payout) -> Result<Payout> {
+async fn finish(client: Client, found: Result<Opened>, operation: Operation, mut payout: Payout) -> Result<Payout> {
     let started = Instant::now();
-    let error = work(&pardakht, operation, &mut payout)
+    let error = work(&client, found, operation, &mut payout)
         .await
         .err()
         .map(|error| failed(error, operation, &mut payout));
@@ -574,9 +599,9 @@ async fn finish(pardakht: Pardakht, operation: Operation, mut payout: Payout) ->
     error.map_or(Ok(payout), Err)
 }
 
-async fn work(pardakht: &Pardakht, operation: Operation, payout: &mut Payout) -> Result<()> {
-    let gateway = pardakht.gateway(&payout.gateway)?;
-    let client = &pardakht.client;
+async fn work(client: &Client, found: Result<Opened>, operation: Operation, payout: &mut Payout) -> Result<()> {
+    let found = found?;
+    let gateway = found.gateway()?;
     match operation {
         Operation::PayoutStatus => return gateway.payout_status(client, payout).await,
         Operation::CancelPayout => return gateway.cancel_payout(client, payout).await,

@@ -3,9 +3,11 @@
 namespace Negahi\Pardakht\Gateways;
 
 use Illuminate\Support\Carbon;
+use InvalidArgumentException;
 use Negahi\Pardakht\Client;
 use Negahi\Pardakht\Code;
 use Negahi\Pardakht\Contracts\Gateway;
+use Negahi\Pardakht\PayerCheck;
 use Negahi\Pardakht\Payment;
 use Negahi\Pardakht\PaymentException;
 use Negahi\Pardakht\Status;
@@ -24,6 +26,17 @@ abstract class Driver implements Gateway
      */
     public const SERVICES = [];
 
+    /** @var array<string, string> the settings that have a value of their own */
+    public const DEFAULTS = [];
+
+    /**
+     * The checks of the payer that the gateway does only after it turned them on
+     * for the shop's account. The setting payer_checks names those.
+     *
+     * @var list<PayerCheck>
+     */
+    public const PAYER_CHECKS = [];
+
     /** @param  array<string, mixed>  $settings  its entry in the config */
     final public function __construct(
         protected readonly string $name,
@@ -33,7 +46,19 @@ abstract class Driver implements Gateway
 
     protected function setting(string $key): string
     {
-        return (string) ($this->settings[$key] ?? '');
+        return (string) (($this->settings[$key] ?? '') ?: (static::DEFAULTS[$key] ?? ''));
+    }
+
+    /** @return list<PayerCheck> what the setting payer_checks says is on */
+    protected function payerChecks(): array
+    {
+        $names = array_filter(array_map('trim', explode(',', $this->setting('payer_checks'))));
+        $on = array_values(array_filter(static::PAYER_CHECKS, static fn (PayerCheck $check): bool => in_array($check->value, $names, true)));
+        if (count($on) < count($names)) {
+            throw new InvalidArgumentException("pardakht: payer_checks of the gateway [$this->name] can only have ".implode(',', array_column(static::PAYER_CHECKS, 'value')).'.');
+        }
+
+        return $on;
     }
 
     /**

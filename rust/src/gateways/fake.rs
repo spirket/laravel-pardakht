@@ -1,10 +1,10 @@
 use async_trait::async_trait;
 use laravel::config::Env;
 
-use crate::{Callback, Client, Code, Error, Gateway, Info, Kind, Order, Payment, Refund, Result, Status};
+use crate::{Callback, Client, Code, Error, Gateway, Info, Kind, Order, PayerCheck, Payment, Refund, Result, Status};
 
 /// A gateway without a bank, for development and tests. The customer comes straight back, and the
-/// payment is paid. It refuses to start in production.
+/// payment is paid by the order's payer. It refuses to start in production.
 #[derive(Clone, Default)]
 pub struct Fake {
     /// The gateway's name. Empty is `fake`.
@@ -16,7 +16,10 @@ pub struct Fake {
 #[async_trait]
 impl Gateway for Fake {
     fn info(&self) -> Info {
-        Info::new(&self.name, "fake", "درگاه آزمایشی", Kind::Facilitator)
+        Info {
+            payer_checks: vec![PayerCheck::NationalCode, PayerCheck::Mobile, PayerCheck::Cards],
+            ..Info::new(&self.name, "fake", "درگاه آزمایشی", Kind::Facilitator)
+        }
     }
 
     /// Refuses production, where anyone could pay with it.

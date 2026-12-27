@@ -159,6 +159,14 @@
         {"url": "https://sep.shaparak.ir/verifyTxnRandomSessionkey/ipg/ReverseTransaction", "answer": {"ResultCode": -104, "ResultDescription": "ترمینال ارسالی غیرفعال می باشد", "Success": false}}
       ],
       "error": {"code": "merchant_inactive", "status": "paid", "bank_code": "-104"}
+    },
+    {
+      "name": "verify a payment whose card hash is allowed", "operation": "verify",
+      "payment": {"payer": {"cards": {"3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F": "603799******1234"}}},
+      "http": [
+        {"url": "https://sep.shaparak.ir/verifyTxnRandomSessionkey/ipg/VerifyTransaction", "answer": {"TransactionDetail": {"RRN": "14226761817", "RefNum": "50", "MaskedPan": "603799******1234", "HashedPan": "3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F", "TerminalNumber": 2015, "OrginalAmount": 2500000, "AffectiveAmount": 2500000, "StraceDate": "2026-12-26 18:11:06", "StraceNo": "100428"}, "ResultCode": 0, "ResultDescription": "عملیات با موفقیت انجام شد", "Success": true}}
+      ],
+      "expect": {"status": "paid", "card_hash": "3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F", "payer_matched": "yes"}
     }
   ]
 }

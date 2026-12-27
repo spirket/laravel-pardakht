@@ -24,5 +24,5 @@ foreach (Pardakht::available(Money::toman(250_000)) as $gateway) {
 }
 ```
 
-`Gateways`, `gateways`, and `Pardakht::gateways()` return all of them without asking anyone.
+`Gateways`, `gateways`, and `Pardakht::gateways()` return all of them without asking anyone. Of several [accounts](../several/#accounts) at one gateway, `Available` returns only the first that takes the amount.
 

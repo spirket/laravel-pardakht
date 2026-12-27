@@ -32,7 +32,7 @@ impl Gateway for Payfa {
 
     async fn start(&self, client: &Client, order: &Order, payment: &mut Payment) -> Result<()> {
         let body = json!({ "amount": order.amount, "callbackUrl": order.callback_url, "invoiceId": order.id });
-        let body = fields(body, &[("mobileNumber", &order.customer.mobile)], &order.extra);
+        let body = fields(body, &[("mobileNumber", order.mobile())], &order.extra);
         payment.token = self.send(client, "Request", body).await?.text(["paymentId"]);
         payment.redirect_url = format!("https://payment.payfa.ir/v2/api/Transaction/Pay/{}", payment.token);
 

@@ -112,9 +112,7 @@ Dates are in the Iranian calendar. Spaces, dashes, and slashes in cards, IBANs, 
 | Who signs for a company, and its board | Yes, without their national codes | Yes, with two more fees | No |
 | A company and a mobile number or an IBAN | No | Yes | No |
 
-The photos, foreigners, companies, and signers follow the documentation of Vandar and Jibit, and we haven't tried them with a real account.
-
-NextPay documents the whole answer only for who has a national code. The fields of the card and of Shahkar come from another open package, so try these two first. NextPay has an inquiry for an IBAN too, but we don't know the fields of its answer.
+NextPay documents the whole answer only for who has a national code. The fields of the card and of Shahkar come from another open package. NextPay has an inquiry for an IBAN too, but we don't know the fields of its answer.
 
 A pair that the company doesn't have fails with `unsupported`. Names match from a similarity of 80 percent, and `similarity` has the number, so you can decide for yourself.
 

@@ -1,6 +1,6 @@
 # Before you go live with a gateway
 
-The tests used no real merchant account, so try your gateway with a small payment first.
+Six things to do with a new gateway, such as a small payment with a real card.
 
 1. Pay a small amount with a real card, and look at the payment in the gateway's panel.
 2. Cancel a payment, and open the callback of a paid one twice.

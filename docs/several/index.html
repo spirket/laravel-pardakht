@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Several payment gateways at once | Laravel Pardakht</title>
-  <meta name="description" content="Use several gateways, or several accounts of one gateway, each under its own name.">
+  <title>Several payment gateways at once, from .env or your database | Laravel Pardakht</title>
+  <meta name="description" content="Use several gateways, or several accounts of one gateway, from the settings or from your own database.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-pardakht/several/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/several/">
@@ -15,12 +15,12 @@
   <meta property="og:site_name" content="laravel-pardakht">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
-  <meta property="og:title" content="Several payment gateways at once | Laravel Pardakht">
-  <meta property="og:description" content="Use several gateways, or several accounts of one gateway, each under its own name.">
+  <meta property="og:title" content="Several payment gateways at once, from .env or your database | Laravel Pardakht">
+  <meta property="og:description" content="Use several gateways, or several accounts of one gateway, from the settings or from your own database.">
   <meta property="og:url" content="https://spirket.github.io/laravel-pardakht/several/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-pardakht/several/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Several payment gateways at once","description":"Use several gateways, or several accounts of one gateway, each under its own name.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/several/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Several payment gateways at once","item":"https://spirket.github.io/laravel-pardakht/several/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Several payment gateways at once, from .env or your database","description":"Use several gateways, or several accounts of one gateway, from the settings or from your own database.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/several/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Several payment gateways at once, from .env or your database","item":"https://spirket.github.io/laravel-pardakht/several/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../style.css?v=586eecd1">
@@ -52,7 +52,7 @@
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/several/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
         <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../pay/">Take a payment</a></li><li><a href="../gateways/">Gateways</a></li></ul>
-        <strong>Payments</strong><ul><li><a href="../several/" aria-current="page">Several gateways at once</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
+        <strong>Payments</strong><ul><li><a href="../several/" aria-current="page">Several gateways at once</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../payer/">Who must pay</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
         <strong>Other services</strong><ul><li><a href="../inquiries/">Inquiries</a></li><li><a href="../payouts/">Payouts</a></li></ul>
         <strong>When it goes wrong</strong><ul><li><a href="../statuses/">Statuses</a></li><li><a href="../errors/">Errors</a></li><li><a href="../lost/">Lost answers</a></li><li><a href="../logs/">Logs</a></li></ul>
         <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Development and tests</a></li><li><a href="../custom/">Your own gateway</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/">Before you go live</a></li></ul>
@@ -60,8 +60,8 @@
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-pardakht</a><i aria-hidden="true">/</i><span>Payments</span></p>
-      <h1>Several payment gateways at once</h1>
-      <p class="lead">Use several gateways, or several accounts of one gateway, each under its own name.</p>
+      <h1>Several payment gateways at once, from .env or your database</h1>
+      <p class="lead">Use several gateways, or several accounts of one gateway, from the settings or from your own database.</p>
       
       <div class="text">
 <p>All the gateways that you set up are active together, and the order picks one. For a second account of the same gateway, give it another name. Its variables start with that name:</p>
@@ -77,7 +77,7 @@
     <span class="hljs-string">&#x27;driver&#x27;</span> =&gt; <span class="hljs-title class_">Gateways\Zarinpal</span>::<span class="hljs-variable language_">class</span>,
     <span class="hljs-string">&#x27;merchant_id&#x27;</span> =&gt; <span class="hljs-title function_ invoke__">env</span>(<span class="hljs-string">&#x27;SHOP2_MERCHANT_ID&#x27;</span>),
 ],</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>An order without a gateway goes to <code dir="ltr">PARDAKHT_GATEWAY</code>, or to the first one in the list. With <code dir="ltr">fallback</code>, the next gateway is tried when a payment can&#39;t start:</p>
+<p>An order without a gateway goes to <code dir="ltr">PARDAKHT_GATEWAY</code>, or to the first one in the list that takes the amount. With <code dir="ltr">fallback</code>, the next gateway is tried when a payment can&#39;t start:</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr">laravel_pardakht::Order {
     <span class="hljs-comment">// ...</span>
     gateway: <span class="hljs-string">&quot;shop2&quot;</span>.<span class="hljs-title function_ invoke__">into</span>(),
@@ -93,6 +93,61 @@
     fallback: [<span class="hljs-string">&#x27;zarinpal&#x27;</span>],
 );</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>Fallback is only for the start, when no money has moved. The payment&#39;s <code dir="ltr">gateway</code> tells which one took it, and a payment that has started never moves to another.</p>
+<h2 id="accounts"><a href="#accounts">Accounts from your own database</a></h2>
+<p>Give the package a function that returns your accounts, and an admin can change them without a new <code dir="ltr">.env</code> and without a restart:</p>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr">PardakhtServiceProvider::<span class="hljs-title function_ invoke__">new</span>().<span class="hljs-title function_ invoke__">gateways_using</span>(<span class="hljs-keyword">async</span> || {
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">rows</span> = GatewayRow::<span class="hljs-title function_ invoke__">query</span>().<span class="hljs-title function_ invoke__">get</span>().<span class="hljs-keyword">await</span>?;
+
+    <span class="hljs-title function_ invoke__">Ok</span>(rows
+        .<span class="hljs-title function_ invoke__">into_iter</span>()
+        .<span class="hljs-title function_ invoke__">map</span>(|row| GatewayAccount {
+            name: row.name,           <span class="hljs-comment">// &quot;zarinpal-main&quot;</span>
+            driver: row.driver,       <span class="hljs-comment">// &quot;zarinpal&quot;</span>
+            settings: row.settings.<span class="hljs-number">0</span>, <span class="hljs-comment">// {&quot;merchant_id&quot;: &quot;...&quot;}</span>
+            active: row.active,
+            priority: row.priority,             <span class="hljs-comment">// the lowest number goes first</span>
+            limit: row.limit.<span class="hljs-title function_ invoke__">map</span>(Money::rial), <span class="hljs-comment">// of one payment</span>
+        })
+        .<span class="hljs-title function_ invoke__">collect</span>())
+})</code></pre><pre class="go" tabindex="0"><code dir="ltr">pardakht.New().GatewaysUsing(drivers.All(), <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(ctx context.Context)</span></span> ([]pardakht.GatewayAccount, <span class="hljs-type">error</span>) {
+	rows, err := model.Query[models.GatewayRow]().Get(ctx)
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> <span class="hljs-literal">nil</span>, err
+	}
+	accounts := <span class="hljs-built_in">make</span>([]pardakht.GatewayAccount, <span class="hljs-built_in">len</span>(rows))
+	<span class="hljs-keyword">for</span> i, row := <span class="hljs-keyword">range</span> rows {
+		accounts[i] = pardakht.GatewayAccount{
+			Name:     row.Name,       <span class="hljs-comment">// &quot;zarinpal-main&quot;</span>
+			Driver:   row.Driver,     <span class="hljs-comment">// &quot;zarinpal&quot;</span>
+			Settings: row.Settings.V, <span class="hljs-comment">// {&quot;merchant_id&quot;: &quot;...&quot;}</span>
+			Active:   row.Active,
+			Priority: row.Priority,             <span class="hljs-comment">// the lowest number goes first</span>
+			Limit:    pardakht.Rial(row.Limit), <span class="hljs-comment">// of one payment; zero is no limit</span>
+		}
+	}
+
+	<span class="hljs-keyword">return</span> accounts, <span class="hljs-literal">nil</span>
+})</code></pre><pre class="php" tabindex="0" data-file="app/Providers/AppServiceProvider.php"><code dir="ltr"><span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">boot</span>(<span class="hljs-params"></span>): <span class="hljs-title">void</span>
+</span>{
+    <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">gatewaysUsing</span>(fn () =&gt; <span class="hljs-title class_">GatewayRow</span>::<span class="hljs-title function_ invoke__">all</span>()-&gt;<span class="hljs-title function_ invoke__">map</span>(fn (GatewayRow <span class="hljs-variable">$row</span>) =&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">GatewayAccount</span>(
+        name: <span class="hljs-variable">$row</span>-&gt;name,         <span class="hljs-comment">// &quot;zarinpal-main&quot;</span>
+        driver: <span class="hljs-variable">$row</span>-&gt;driver,     <span class="hljs-comment">// &quot;zarinpal&quot;</span>
+        settings: <span class="hljs-variable">$row</span>-&gt;settings, <span class="hljs-comment">// [&#x27;merchant_id&#x27; =&gt; &#x27;...&#x27;]</span>
+        active: <span class="hljs-variable">$row</span>-&gt;active,
+        priority: <span class="hljs-variable">$row</span>-&gt;priority, <span class="hljs-comment">// the lowest number goes first</span>
+        limit: <span class="hljs-variable">$row</span>-&gt;limit === <span class="hljs-literal">null</span> ? <span class="hljs-literal">null</span> : <span class="hljs-title class_">Money</span>::<span class="hljs-title function_ invoke__">rial</span>(<span class="hljs-variable">$row</span>-&gt;limit), <span class="hljs-comment">// of one payment</span>
+    )));
+}</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<p>The function is called once in each operation, and its answer is never kept. A change works at once, also under Octane and in queue workers. In Go, <code dir="ltr">drivers.All()</code> comes from <code dir="ltr">github.com/spirket/laravel-pardakht/drivers</code> and has all gateways.</p>
+<ul>
+<li><strong><code dir="ltr">settings</code></strong> has the names of the gateway&#39;s variables without the first part, in small letters: <code dir="ltr">merchant_id</code> for <code dir="ltr">ZARINPAL_MERCHANT_ID</code>. In PHP they are the names in <code dir="ltr">config/pardakht.php</code>. A setting that is missing never comes from <code dir="ltr">.env</code>. These are secrets, so encrypt the column.</li>
+<li><strong>The order picks</strong> an account by its <code dir="ltr">name</code>. With the name of a driver, such as <code dir="ltr">zarinpal</code>, or without a gateway, it goes to the first active account by <code dir="ltr">priority</code> that takes the amount. <code dir="ltr">PARDAKHT_GATEWAY</code> has no part in it.</li>
+<li><strong><code dir="ltr">limit</code></strong> is the most that one payment may have. A larger one goes to the next account.</li>
+<li><strong>An account that is not <code dir="ltr">active</code></strong> takes no new payment, but its old ones can still be verified and refunded. So turn an account off and never delete it, and never give its name to another one.</li>
+<li><strong>An account with a wrong setting</strong> is left out, with an error in the log, and the others work on.</li>
+<li><strong>Without any account,</strong> the gateways of <code dir="ltr">.env</code> or of your code are used. Payments that started with them can be verified later too.</li>
+<li>When the function fails, nothing is sent. A start fails, and a verify is <code dir="ltr">unknown</code>, so your job tries it again.</li>
+</ul>
 
       </div>
       <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../gateways/"><span>Previous</span><strong>Gateways</strong></a><a class="next" href="../checkout/"><span>Next</span><strong>Checkout page</strong></a></nav>

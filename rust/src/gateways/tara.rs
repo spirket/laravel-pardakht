@@ -64,7 +64,7 @@ impl Gateway for Tara {
         let body = json!({
             "ip": "UNKNOWN",
             "amount": order.amount,
-            "mobile": order.customer.mobile,
+            "mobile": order.mobile(),
             "orderId": order.id,
             "callBackUrl": order.callback_url,
             "vat": order.tax,

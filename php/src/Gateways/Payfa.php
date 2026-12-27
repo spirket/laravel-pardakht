@@ -31,7 +31,7 @@ final class Payfa extends Driver
             'amount' => $order->amount->rials,
             'callbackUrl' => $order->callbackUrl,
             'invoiceId' => $order->id,
-        ] + self::filled(['mobileNumber' => $order->customer->mobile]));
+        ] + self::filled(['mobileNumber' => $order->mobile()]));
         $payment->token = $res->text('paymentId');
         $payment->redirectUrl = "https://payment.payfa.ir/v2/api/Transaction/Pay/$payment->token";
     }

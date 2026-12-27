@@ -56,7 +56,7 @@ impl Gateway for ParsPal {
             "return_url": order.callback_url,
             "order_id": order.id,
             "description": order.description,
-            "payer": { "name": customer.name, "mobile": customer.mobile, "email": customer.email },
+            "payer": { "name": customer.name, "mobile": order.mobile(), "email": customer.email },
         });
         let res = self.send(client, "request", fields(body, &[], &order.extra)).await?;
         if res.text(["status"]) != "ACCEPTED" {

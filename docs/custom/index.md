@@ -134,7 +134,9 @@ final class MyBank extends Driver
 
 Add it to the list in Go and Rust. In PHP, add an entry to `gateways` in `config/pardakht.php` with its class as `driver`. The gateway is active when the settings in `REQUIRED` have values.
 
+For [accounts from your database](../several/#accounts), add it to the map of `drivers.All()` in Go, and with `.driver("mybank", |name| MyBank { name, ..Default::default() })` in Rust, where `info` must return that name. In PHP, the account's `driver` is the class.
+
 ## Give it more
 
-For a refund, reverse, status, inquiry, or payout, Go and PHP have an interface for each, and Rust has a method on the same trait. A bank that needs a posted form fills `redirect_fields`, and `redirect` makes the page.
+For a refund, reverse, status, inquiry, or payout, Go and PHP have an interface for each, and Rust has a method on the same trait. A bank that needs a posted form fills `redirect_fields`, and `redirect` makes the page. A gateway that checks the [payer](../payer/index.md) tells it in the `payer_checks` of its `info`.
 

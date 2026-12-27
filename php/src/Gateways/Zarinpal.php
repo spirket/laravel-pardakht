@@ -12,6 +12,7 @@ use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
 use Negahi\Pardakht\Money;
 use Negahi\Pardakht\Order;
+use Negahi\Pardakht\PayerCheck;
 use Negahi\Pardakht\Payment;
 use Negahi\Pardakht\PaymentException;
 use Negahi\Pardakht\Refund;
@@ -58,7 +59,7 @@ final class Zarinpal extends Driver implements ChecksStatus, Refunds, Reverses
 
     public function info(): Info
     {
-        return new Info($this->name, 'زرین‌پال', Kind::Facilitator, max: Money::toman(100_000_000));
+        return new Info($this->name, 'زرین‌پال', Kind::Facilitator, max: Money::toman(100_000_000), payerChecks: [PayerCheck::Card], hashesCards: true);
     }
 
     private function url(string $path): string
@@ -68,12 +69,16 @@ final class Zarinpal extends Driver implements ChecksStatus, Refunds, Reverses
 
     public function start(Order $order, Payment $payment): void
     {
-        $data = $this->send('request', $order->extra + [
+        $extra = $order->extra;
+        if (isset($extra['metadata']) && $order->payer->card() !== '') {
+            $extra['metadata'] = ['card_pan' => $order->payer->card()] + $extra['metadata'];
+        }
+        $data = $this->send('request', $extra + [
             'amount' => $order->amount->rials,
             'currency' => 'IRR',
             'description' => $order->description === '' ? $order->id : $order->description,
             'callback_url' => $order->callbackUrl,
-            'metadata' => ['order_id' => $order->id] + self::filled(['mobile' => $order->customer->mobile, 'email' => $order->customer->email]),
+            'metadata' => ['order_id' => $order->id] + self::filled(['mobile' => $order->mobile(), 'email' => $order->customer->email, 'card_pan' => $order->payer->card()]),
         ]);
         $payment->token = $data->text('authority');
         $payment->redirectUrl = $this->url("StartPay/$payment->token");
@@ -102,6 +107,7 @@ final class Zarinpal extends Driver implements ChecksStatus, Refunds, Reverses
         $payment->status = Status::Paid;
         $payment->trackingCode = $data->text('ref_id');
         $payment->card = $data->text('card_pan');
+        $payment->cardHash = $data->text('card_hash');
         $payment->alreadyVerified = $data->text('code') === '101';
     }
 

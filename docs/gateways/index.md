@@ -67,12 +67,12 @@ A call that has no ✓ here fails with `unsupported`, and nothing is sent.
 Some of them have conditions:
 
 - **Pasargad** takes a payment back only until verify, which confirms it at once. After that it has a refund, which needs the customer's whole card number, and no payment has that.
-- **Mellat** refunds only a payment that you settled, from the credit that your shop has there; without enough of it, the error is `insufficient_balance`. It may be off for your terminal, so ask Behpardakht for it. A payment can have several refunds, up to its amount. The id of a refund must not be the id of an order too. Mellat finds a refund only by the number of its answer: when that answer was lost the refund stays `unknown`, and a person must look in Mellat's panel before anyone sends it again. `RefundStatus` follows an older guide of the bank, from 2010. We haven't tried refunds with a real account, so try a small one first.
+- **Mellat** refunds only a payment that you settled, from the credit that your shop has there; without enough of it, the error is `insufficient_balance`. It may be off for your terminal, so ask Behpardakht for it. A payment can have several refunds, up to its amount. The id of a refund must not be the id of an order too. Mellat finds a refund only by the number of its answer: when that answer was lost the refund stays `unknown`, and a person must look in Mellat's panel before anyone sends it again. `RefundStatus` follows an older guide of the bank, from 2010.
 - **Sadad and Parsian** have a refund, as a separate service with its own account. For Sadad, the two open packages that call it use different addresses and signatures, and for Parsian there is only one package. We don't guess with money, so these wait for their documentation.
 - **IranKish** also finds a payment whose customer never came back. When its status is `pending`, the customer paid and you didn't verify: call verify with the payment that the status returned, without a callback. A payment that nobody paid is an error, such as `in_progress`.
 - **IranKish and Sepehr** reverse only for a terminal that may do it. Ask your bank for it. IranKish does it until 23:45 of the same day.
 - **AsanPardakht** reverses until you settle, and settles by itself 3 hours after the payment.
-- **Zarinpal** needs `ZARINPAL_ACCESS_TOKEN` and `ZARINPAL_TERMINAL_ID` for a refund, and its sandbox has none. We wrote this from Zarinpal's own SDKs, because its documentation has no page about refunds now, and we haven't tried it with a real account. Try a small one first. It can't tell later where a refund is, so `RefundStatus` fails with `unsupported`. If a refund is `unknown`, look in Zarinpal's panel before you send it again.
+- **Zarinpal** needs `ZARINPAL_ACCESS_TOKEN` and `ZARINPAL_TERMINAL_ID` for a refund, and its sandbox has none. It follows Zarinpal's own SDKs, because its documentation has no page about refunds now. It can't tell later where a refund is, so `RefundStatus` fails with `unsupported`. If a refund is `unknown`, look in Zarinpal's panel before you send it again.
 - **Zibal** refunds from your company's bank account that is connected to it, and needs `ZIBAL_ACCESS_TOKEN` and `ZIBAL_ACCOUNT_ID`. A whole payment goes back at once when its bank still can.
 - **Shepa** refunds from the balance of its refund service, which you ask it to turn on. It can't tell later where a refund is, so `RefundStatus` fails with `unsupported`.
 - **IranDargah** has a refund, but its documentation gives only the address and not the fields.
@@ -134,6 +134,9 @@ PASARGAD_TERMINAL_NUMBER=
 
 # Optional: another address
 # PASARGAD_URL=https://pep.shaparak.ir/dorsa1
+
+# For the payer, only after the gateway turned it on for you
+# PASARGAD_PAYER_CHECKS=national_code,mobile
 ```
 
 **`irankish`**
@@ -143,6 +146,9 @@ IRANKISH_TERMINAL_ID=
 IRANKISH_ACCEPTOR_ID=
 IRANKISH_PASSWORD=
 IRANKISH_PUBLIC_KEY="-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----"
+
+# For the payer, only after the gateway turned it on for you
+# IRANKISH_PAYER_CHECKS=national_code
 ```
 
 **`asanpardakht`**
@@ -162,7 +168,7 @@ SEPEHR_TERMINAL_ID=
 Saman needs three things to know:
 
 - Give Saman the IP of your server, or no payment starts.
-- The customer goes there with a form that the browser posts, so use the package's redirect. The payment page opens only when the browser tells which site it came from, so don't send `Referrer-Policy: no-referrer`.
+- The customer goes there with a form that the browser posts, so use the package's redirect, or [send the form yourself](../pay/#spa). The payment page opens only when the browser tells which site it came from, so don't send `Referrer-Policy: no-referrer`.
 - Saman knows a payment by the receipt in the callback. When the customer never comes back there is no receipt, so verify fails with `in_progress`, and Saman gives the money back after 30 minutes. The package refuses a receipt that came for another payment in the last day. It keeps this in the cache, so use one that all your servers share.
 
 A terminal that has BluPay needs no setting: the payment goes to the address that Saman answers.
@@ -237,6 +243,9 @@ JIBIT_SECRET_KEY=
 # JIBIT_PAYOUT_API_KEY=
 # JIBIT_PAYOUT_SECRET_KEY=
 # JIBIT_PAYOUT_IBAN=
+
+# For the payer, only after the gateway turned it on for you
+# JIBIT_PAYER_CHECKS=national_code,cards
 ```
 
 **`vandar`**
@@ -469,7 +478,7 @@ What each of them wants to know about the order is in [Buy now, pay later](../bn
 | Its own documentation | Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, PayStar, Shepa, ParsPal, IranDargah, Sepordeh, Pasargad, IranKish, AsanPardakht, Digipay, TorobPay, and Mellat |
 | The code of other open packages that work with it | Parsian, Sadad, Sepehr, BitPay, Payfa, SnappPay, Azki Vam, Tara, Bajet, Vibe, and Etebarino |
 
-Mellat follows the guide of Behpardakht itself, version 1.29 from 2023, which another open project keeps. The status of a payment at IranKish follows three open packages, which agree. We found no full documentation of the second group: most of them give it only to their merchants. Test these more carefully: a detail may have changed, or a code may be missing and come as `unknown_error`. If you have the documentation or find a difference, please [open an issue](https://github.com/spirket/laravel-pardakht/issues).
+Mellat follows the guide of Behpardakht itself, version 1.29 from 2023, which another open project keeps. The status of a payment at IranKish follows three open packages, which agree. We found no full documentation of the second group: most of them give it only to their merchants. A code that they don't have comes as `unknown_error`. If you have the documentation or find a difference, please [open an issue](https://github.com/spirket/laravel-pardakht/issues).
 
 IDPay and Pay.ir are left out, because the other packages removed them.
 

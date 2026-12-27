@@ -10,6 +10,7 @@ use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
 use Negahi\Pardakht\Money;
 use Negahi\Pardakht\Order;
+use Negahi\Pardakht\PayerCheck;
 use Negahi\Pardakht\Payment;
 use Negahi\Pardakht\PaymentException;
 use Negahi\Pardakht\Payout;
@@ -92,17 +93,17 @@ final class AqayePardakht extends Driver implements ChecksStatus, PaysOut
 
     public function info(): Info
     {
-        return new Info($this->name, 'آقای پرداخت', Kind::Facilitator, Money::toman(1_000), Money::toman(400_000_000), toman: true);
+        return new Info($this->name, 'آقای پرداخت', Kind::Facilitator, Money::toman(1_000), Money::toman(400_000_000), toman: true, payerChecks: [PayerCheck::Card]);
     }
 
     public function start(Order $order, Payment $payment): void
     {
-        $res = $this->send('create', $order->extra + [
+        $res = $this->send('create', self::filled(['card_number' => $order->payer->card()]) + $order->extra + [
             'amount' => $order->amount->tomans(),
             'callback' => $order->callbackUrl,
             'callback_method' => 'GET',
             'invoice_id' => $order->id,
-        ] + self::filled(['mobile' => $order->customer->mobile, 'email' => $order->customer->email, 'description' => $order->description]));
+        ] + self::filled(['mobile' => $order->mobile(), 'email' => $order->customer->email, 'description' => $order->description]));
         $payment->token = $res->text('transid');
         $payment->redirectUrl = 'https://panel.aqayepardakht.ir/startpay/'.($this->setting('pin') === 'sandbox' ? 'sandbox/' : '').$payment->token;
     }

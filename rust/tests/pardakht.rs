@@ -269,7 +269,7 @@ async fn failures(_app: Application) {
     let error = start(order("zibal")).await.unwrap_err();
     assert_eq!(
         (error.code, &*error.bank_message),
-        (Code::Unsupported, "no gateway has this name")
+        (Code::Unsupported, "no active gateway has this name")
     );
 
     let http = client::fake().with("*", client::response().status(502).body("<html>"));

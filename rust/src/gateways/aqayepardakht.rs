@@ -5,8 +5,8 @@ use serde_json::{Value, json};
 use super::{fields, or, same, together};
 use crate::provider::{setting, variable};
 use crate::{
-    Callback, Client, Code, Error, Gateway, Info, Kind, Money, Order, Payment, Payout, Request, Response, Result,
-    Status,
+    Callback, Client, Code, Error, Gateway, Info, Kind, Money, Order, PayerCheck, Payment, Payout, Request, Response,
+    Result, Status,
 };
 
 /// [Aqaye Pardakht](https://aqayepardakht.ir/api/). The pin `sandbox` pays with no money.
@@ -44,6 +44,7 @@ impl Gateway for AqayePardakht {
             min: Some(Money::toman(1_000)),
             max: Some(Money::toman(400_000_000)),
             toman: true,
+            payer_checks: vec![PayerCheck::Card],
             ..Info::new(&self.name, "aqayepardakht", "آقای پرداخت", Kind::Facilitator)
         }
     }
@@ -68,13 +69,15 @@ impl Gateway for AqayePardakht {
             "invoice_id": order.id,
         });
         let optional = [
-            ("mobile", &*order.customer.mobile),
+            ("mobile", order.mobile()),
             ("email", &order.customer.email),
             ("description", &order.description),
         ];
-        let res = self
-            .send(client, "create", fields(body, &optional, &order.extra))
-            .await?;
+        let mut body = fields(body, &optional, &order.extra);
+        if let Some(card) = order.payer.card() {
+            body["card_number"] = json!(card);
+        }
+        let res = self.send(client, "create", body).await?;
         payment.token = res.text(["transid"]);
         let sandbox = if self.pin == "sandbox" { "sandbox/" } else { "" };
         payment.redirect_url = format!("https://panel.aqayepardakht.ir/startpay/{sandbox}{}", payment.token);

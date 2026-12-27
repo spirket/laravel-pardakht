@@ -3,7 +3,7 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{Code, Error, Money, Result};
+use crate::{Code, Error, ExpectedPayer, Money, PayerMatch, Result};
 
 /// Where a payment or a refund stands. It is the same for all gateways.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -78,6 +78,16 @@ pub struct Payment {
     /// The customer's card, with the middle digits hidden.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub card: String,
+    /// The SHA-256 of the card's number in upper case, where the gateway tells it.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub card_hash: String,
+    /// Whether the order's payer is who paid. It is `None` before [`verify`](crate::verify), and
+    /// for an order without a payer.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub payer_matched: Option<PayerMatch>,
+    /// What `verify` compares the payer with.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub payer: Option<ExpectedPayer>,
     /// What the gateway needs in later requests.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub meta: BTreeMap<String, String>,

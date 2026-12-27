@@ -18,6 +18,9 @@ final class Payment implements Data
      * @param  string  $trackingCode  the gateway's number for the paid payment, which the customer gives to support
      * @param  string  $reference  the bank's own number, where the gateway tells it
      * @param  string  $card  the customer's card, with the middle digits hidden
+     * @param  string  $cardHash  the SHA-256 of the card's number in capital hex, where the gateway tells it
+     * @param  PayerMatch|null  $payerMatched  whether the order's payer paid; verify() sets it, and it is null for an order without a payer
+     * @param  array{enforced?: list<string>, cards?: array<string, string>}  $payer  what verify() compares, never the national code or a whole card
      * @param  array<string, string>  $meta  what the gateway needs in later requests
      * @param  string  $redirectUrl  where the customer pays; with $redirectFields, the browser must post them there
      * @param  array<string, string>  $redirectFields
@@ -36,6 +39,9 @@ final class Payment implements Data
         public string $redirectUrl = '',
         public array $redirectFields = [],
         public bool $alreadyVerified = false,
+        public string $cardHash = '',
+        public ?PayerMatch $payerMatched = null,
+        public array $payer = [],
     ) {}
 
     /** Whether the money is certain. */
@@ -73,6 +79,9 @@ final class Payment implements Data
             redirectUrl: $data['redirect_url'] ?? '',
             redirectFields: $data['redirect_fields'] ?? [],
             alreadyVerified: $data['already_verified'] ?? false,
+            cardHash: $data['card_hash'] ?? '',
+            payerMatched: PayerMatch::tryFrom($data['payer_matched'] ?? ''),
+            payer: $data['payer'] ?? [],
         );
     }
 
@@ -88,10 +97,13 @@ final class Payment implements Data
             'tracking_code' => $this->trackingCode,
             'reference' => $this->reference,
             'card' => $this->card,
+            'card_hash' => $this->cardHash,
+            'payer_matched' => $this->payerMatched?->value,
+            'payer' => $this->payer,
             'meta' => $this->meta,
             'redirect_url' => $this->redirectUrl,
             'redirect_fields' => $this->redirectFields,
             'already_verified' => $this->alreadyVerified,
-        ], static fn (mixed $value): bool => ! in_array($value, ['', [], false], true));
+        ], static fn (mixed $value): bool => ! in_array($value, ['', [], false, null], true));
     }
 }

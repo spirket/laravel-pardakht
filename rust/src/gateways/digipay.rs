@@ -75,7 +75,7 @@ impl Gateway for Digipay {
     async fn start(&self, client: &Client, order: &Order, payment: &mut Payment) -> Result<()> {
         let mut body = json!({
             "amount": order.amount,
-            "cellNumber": order.customer.mobile,
+            "cellNumber": order.mobile(),
             "providerId": order.id,
             "callbackUrl": order.callback_url,
         });

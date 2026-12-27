@@ -74,7 +74,7 @@ func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Pay
 		"sign":            g.sign(order.Amount, order.ID, order.CallbackURL),
 	}
 	customer := order.Customer
-	for name, value := range map[string]string{"name": customer.Name, "phone": customer.Mobile, "mail": customer.Email, "description": order.Description} {
+	for name, value := range map[string]string{"name": customer.Name, "phone": order.Mobile(), "mail": customer.Email, "description": order.Description} {
 		if value != "" {
 			body[name] = value
 		}

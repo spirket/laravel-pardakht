@@ -9,6 +9,7 @@ use Negahi\Pardakht\Contracts\Settles;
 use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
 use Negahi\Pardakht\Order;
+use Negahi\Pardakht\PayerCheck;
 use Negahi\Pardakht\Payment;
 use Negahi\Pardakht\PaymentException;
 use Negahi\Pardakht\Refund;
@@ -16,7 +17,7 @@ use Negahi\Pardakht\Status;
 
 /**
  * A gateway without a bank, for development and tests. The customer comes
- * straight back, and the payment is paid. The setting "fails" has the Code that
+ * straight back, and the payment is paid by the order's payer. The setting "fails" has the Code that
  * every verify fails with instead.
  */
 final class Fake extends Driver implements Refunds, Settles
@@ -25,7 +26,7 @@ final class Fake extends Driver implements Refunds, Settles
 
     public function info(): Info
     {
-        return new Info($this->name, 'درگاه آزمایشی', Kind::Facilitator);
+        return new Info($this->name, 'درگاه آزمایشی', Kind::Facilitator, payerChecks: [PayerCheck::NationalCode, PayerCheck::Mobile, PayerCheck::Cards]);
     }
 
     public function start(Order $order, Payment $payment): void

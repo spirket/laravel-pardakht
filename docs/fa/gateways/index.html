@@ -52,7 +52,7 @@
       <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همهٔ پکیج‌ها</a><a class="other" href="../../gateways/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
       <nav aria-label="راهنما">
         <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../pay/">گرفتن پرداخت</a></li><li><a href="../gateways/" aria-current="page">درگاه‌ها</a></li></ul>
-        <strong>پرداخت‌ها</strong><ul><li><a href="../several/">چند درگاه هم‌زمان</a></li><li><a href="../checkout/">صفحه‌ی انتخاب درگاه</a></li><li><a href="../bnpl/">خرید اقساطی</a></li><li><a href="../refunds/">برگشت پول و کارهای دیگر</a></li></ul>
+        <strong>پرداخت‌ها</strong><ul><li><a href="../several/">چند درگاه هم‌زمان</a></li><li><a href="../checkout/">صفحه‌ی انتخاب درگاه</a></li><li><a href="../payer/">چه کسی باید پرداخت کند</a></li><li><a href="../bnpl/">خرید اقساطی</a></li><li><a href="../refunds/">برگشت پول و کارهای دیگر</a></li></ul>
         <strong>سرویس‌های دیگر</strong><ul><li><a href="../inquiries/">استعلام</a></li><li><a href="../payouts/">واریز به شبا</a></li></ul>
         <strong>وقتی مشکلی پیش می‌آید</strong><ul><li><a href="../statuses/">وضعیت‌ها</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../lost/">پاسخ گم‌شده</a></li><li><a href="../logs/">لاگ</a></li></ul>
         <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/">ذخیره‌ی پرداخت‌ها</a></li><li><a href="../tests/">توسعه و تست</a></li><li><a href="../custom/">درگاه دلخواه</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">قبل از استفاده‌ی واقعی</a></li></ul>
@@ -136,12 +136,12 @@
 <p>بعضی از این‌ها شرط دارند:</p>
 <ul>
 <li><strong>پاسارگاد</strong> فقط تا قبل از تأیید پرداخت را لغو می‌کند، چون تأیید آن را همان لحظه قطعی می‌کند. بعد از آن برگشت پول دارد، ولی شماره‌ی کامل کارت مشتری را می‌خواهد که در هیچ پرداختی نیست.</li>
-<li><strong>ملت</strong> فقط پول پرداختی را برمی‌گرداند که تسویه‌اش کرده‌اید، از اعتباری که فروشگاه شما آنجا دارد؛ اگر کافی نباشد خطای <code dir="ltr">insufficient_balance</code> می‌دهد. ممکن است برای ترمینال شما روشن نباشد، پس از به‌پرداخت بخواهید. یک پرداخت می‌تواند چند برگشت داشته باشد، تا سقف مبلغش. شناسه‌ی برگشت نباید شناسه‌ی یک سفارش هم باشد. ملت برگشت را فقط با شماره‌ای که در پاسخش داده پیدا می‌کند: اگر آن پاسخ گم شود برگشت <code dir="ltr">unknown</code> می‌ماند، و قبل از فرستادن دوباره باید یک نفر پنل ملت را ببیند. <code dir="ltr">RefundStatus</code> از روی راهنمای قدیمی‌تر بانک (سال ۲۰۱۰) است. برگشت پول را با حساب واقعی امتحان نکرده‌ایم، پس اول با مبلغ کم امتحان کنید.</li>
+<li><strong>ملت</strong> فقط پول پرداختی را برمی‌گرداند که تسویه‌اش کرده‌اید، از اعتباری که فروشگاه شما آنجا دارد؛ اگر کافی نباشد خطای <code dir="ltr">insufficient_balance</code> می‌دهد. ممکن است برای ترمینال شما روشن نباشد، پس از به‌پرداخت بخواهید. یک پرداخت می‌تواند چند برگشت داشته باشد، تا سقف مبلغش. شناسه‌ی برگشت نباید شناسه‌ی یک سفارش هم باشد. ملت برگشت را فقط با شماره‌ای که در پاسخش داده پیدا می‌کند: اگر آن پاسخ گم شود برگشت <code dir="ltr">unknown</code> می‌ماند، و قبل از فرستادن دوباره باید یک نفر پنل ملت را ببیند. <code dir="ltr">RefundStatus</code> از روی راهنمای قدیمی‌تر بانک (سال ۲۰۱۰) است.</li>
 <li><strong>سداد و پارسیان</strong> برگشت پول دارند، ولی به شکل سرویسی جدا با حساب خودش. برای سداد، دو پکیج متن‌بازی که صدایش می‌زنند آدرس و امضای متفاوتی دارند، و برای پارسیان فقط یک پکیج هست. با پول حدس نمی‌زنیم، پس این‌ها منتظر مستنداتشان می‌مانند.</li>
 <li><strong>ایران‌کیش</strong> پرداختی را هم که مشتری‌اش برنگشته پیدا می‌کند. اگر وضعیتش <code dir="ltr">pending</code> بود یعنی مشتری پرداخت کرده و شما تأیید نکرده‌اید: تأیید را با همان پرداختی که وضعیت برگردانده و بدون callback صدا بزنید. پرداختی که کسی پولش را نداده خطا می‌دهد، مثل <code dir="ltr">in_progress</code>.</li>
 <li><strong>ایران‌کیش و سپهر</strong> فقط برای ترمینالی لغو می‌کنند که اجازه‌اش را دارد. آن را از بانک بخواهید. ایران‌کیش تا ساعت ۲۳:۴۵ همان روز لغو می‌کند.</li>
 <li><strong>آسان‌پرداخت</strong> تا قبل از تسویه لغو می‌کند، و ۳ ساعت بعد از پرداخت خودش تسویه می‌کند.</li>
-<li><strong>زرین‌پال</strong> برای برگشت پول <code dir="ltr">ZARINPAL_ACCESS_TOKEN</code> و <code dir="ltr">ZARINPAL_TERMINAL_ID</code> می‌خواهد، و محیط تستش آن را ندارد. این را از روی SDKهای خود زرین‌پال نوشتیم، چون مستنداتش الان صفحه‌ای برای برگشت پول ندارد، و با حساب واقعی امتحانش نکرده‌ایم. اول با مبلغ کم امتحان کنید. بعداً نمی‌تواند بگوید برگشت به کجا رسید، پس <code dir="ltr">RefundStatus</code> خطای <code dir="ltr">unsupported</code> می‌دهد. اگر برگشتی <code dir="ltr">unknown</code> شد، قبل از فرستادن دوباره پنل زرین‌پال را ببینید.</li>
+<li><strong>زرین‌پال</strong> برای برگشت پول <code dir="ltr">ZARINPAL_ACCESS_TOKEN</code> و <code dir="ltr">ZARINPAL_TERMINAL_ID</code> می‌خواهد، و محیط تستش آن را ندارد. این از روی SDKهای خود زرین‌پال نوشته شده، چون مستنداتش الان صفحه‌ای برای برگشت پول ندارد. بعداً نمی‌تواند بگوید برگشت به کجا رسید، پس <code dir="ltr">RefundStatus</code> خطای <code dir="ltr">unsupported</code> می‌دهد. اگر برگشتی <code dir="ltr">unknown</code> شد، قبل از فرستادن دوباره پنل زرین‌پال را ببینید.</li>
 <li><strong>زیبال</strong> پول را از حساب بانکی شرکت شما که به آن وصل است برمی‌گرداند، و <code dir="ltr">ZIBAL_ACCESS_TOKEN</code> و <code dir="ltr">ZIBAL_ACCOUNT_ID</code> می‌خواهد. اگر کل پرداخت را برگردانید و بانک هنوز بتواند، پول همان لحظه برمی‌گردد.</li>
 <li><strong>شپا</strong> پول را از موجودی سرویس استردادش برمی‌گرداند، که باید از شپا بخواهید روشنش کند. بعداً نمی‌تواند بگوید برگشت به کجا رسید، پس <code dir="ltr">RefundStatus</code> خطای <code dir="ltr">unsupported</code> می‌دهد.</li>
 <li><strong>ایران‌درگاه</strong> برگشت پول دارد، ولی مستنداتش فقط آدرس آن را گفته و فیلدهایش را نه.</li>
@@ -222,11 +222,17 @@ SADAD_KEY=</code></pre><button type="button" class="copy" aria-label="کپی" ti
 PASARGAD_TERMINAL_NUMBER=
 
 <span class="hljs-comment"># Optional: another address</span>
-<span class="hljs-comment"># PASARGAD_URL=https://pep.shaparak.ir/dorsa1</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure></div>
+<span class="hljs-comment"># PASARGAD_URL=https://pep.shaparak.ir/dorsa1</span>
+
+<span class="hljs-comment"># For the payer, only after the gateway turned it on for you</span>
+<span class="hljs-comment"># PASARGAD_PAYER_CHECKS=national_code,mobile</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure></div>
 <div class="env"><p><span class="who"><img src="../../images/providers/irankish.webp" alt="" width="32" height="32" loading="lazy"><span><strong>ایران‌کیش</strong><code dir="ltr">irankish</code></span></span></p><figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr"><span class="hljs-attr">IRANKISH_TERMINAL_ID</span>=
 <span class="hljs-attr">IRANKISH_ACCEPTOR_ID</span>=
 <span class="hljs-attr">IRANKISH_PASSWORD</span>=
-<span class="hljs-attr">IRANKISH_PUBLIC_KEY</span>=<span class="hljs-string">&quot;-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----&quot;</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure></div>
+<span class="hljs-attr">IRANKISH_PUBLIC_KEY</span>=<span class="hljs-string">&quot;-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----&quot;</span>
+
+<span class="hljs-comment"># For the payer, only after the gateway turned it on for you</span>
+<span class="hljs-comment"># IRANKISH_PAYER_CHECKS=national_code</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure></div>
 <div class="env"><p><span class="who"><span class="letter" aria-hidden="true">آ</span><span><strong>آسان‌پرداخت</strong><code dir="ltr">asanpardakht</code></span></span></p><figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr"><span class="hljs-attr">ASANPARDAKHT_USERNAME</span>=
 <span class="hljs-attr">ASANPARDAKHT_PASSWORD</span>=
 ASANPARDAKHT_MERCHANT_CONFIG_ID=</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure></div>
@@ -235,7 +241,7 @@ ASANPARDAKHT_MERCHANT_CONFIG_ID=</code></pre><button type="button" class="copy" 
 <p>درباره‌ی سامان سه چیز را بدانید:</p>
 <ul>
 <li>آی‌پی سرورتان را به سامان بدهید، وگرنه هیچ پرداختی شروع نمی‌شود.</li>
-<li>مشتری با فرمی به درگاه می‌رود که مرورگر آن را می‌فرستد، پس از redirect خود پکیج استفاده کنید. صفحه‌ی پرداخت فقط وقتی باز می‌شود که مرورگر بگوید از کدام سایت آمده است، پس <code dir="ltr">Referrer-Policy: no-referrer</code> نفرستید.</li>
+<li>مشتری با فرمی به درگاه می‌رود که مرورگر آن را می‌فرستد، پس از redirect خود پکیج استفاده کنید، یا <a href="../pay/#spa">فرم را خودتان بفرستید</a>. صفحه‌ی پرداخت فقط وقتی باز می‌شود که مرورگر بگوید از کدام سایت آمده است، پس <code dir="ltr">Referrer-Policy: no-referrer</code> نفرستید.</li>
 <li>سامان پرداخت را با رسیدی می‌شناسد که در callback می‌آید. اگر مشتری برنگردد رسیدی نیست، پس تأیید خطای <code dir="ltr">in_progress</code> می‌دهد و سامان بعد از ۳۰ دقیقه پول را برمی‌گرداند. پکیج رسیدی را که در یک روز گذشته برای پرداخت دیگری آمده باشد قبول نمی‌کند. این را در cache نگه می‌دارد، پس cache باید بین همه‌ی سرورهایتان مشترک باشد.</li>
 </ul>
 <p>ترمینالی که بلوپی دارد تنظیمی نمی‌خواهد: پرداخت به آدرسی می‌رود که سامان جواب می‌دهد.</p>
@@ -379,7 +385,10 @@ JIBIT_SECRET_KEY=
 <span class="hljs-comment"># For payouts</span>
 <span class="hljs-comment"># JIBIT_PAYOUT_API_KEY=</span>
 <span class="hljs-comment"># JIBIT_PAYOUT_SECRET_KEY=</span>
-<span class="hljs-comment"># JIBIT_PAYOUT_IBAN=</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure></div>
+<span class="hljs-comment"># JIBIT_PAYOUT_IBAN=</span>
+
+<span class="hljs-comment"># For the payer, only after the gateway turned it on for you</span>
+<span class="hljs-comment"># JIBIT_PAYER_CHECKS=national_code,cards</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure></div>
 <div class="env"><p><span class="who"><img src="../../images/providers/vandar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>وندار</strong><code dir="ltr">vandar</code></span></span></p><figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr">VANDAR_API_KEY=
 
 <span class="hljs-comment"># For refunds, inquiries, and payouts</span>
@@ -561,7 +570,7 @@ ETEBARINO_PASSWORD=</code></pre><button type="button" class="copy" aria-label="�
 <td data-label="">پارسیان، سداد، سپهر، بیت‌پی، پی‌فا، اسنپ‌پی، ازکی‌وام، تارا، باجت، وایب و اعتبارینو</td>
 </tr>
 </tbody></table></div>
-<p>ملت از روی راهنمای خود به‌پرداخت، نسخه‌ی ۱٫۲۹ از سال ۱۴۰۲، نوشته شده که یک پروژه‌ی متن‌باز دیگر نگهش داشته است. وضعیت پرداخت ایران‌کیش از روی سه پکیج متن‌باز است که با هم یکی‌اند. از گروه دوم مستندات کاملی پیدا نکردیم: بیشترشان آن را فقط به پذیرنده‌های خودشان می‌دهند. این‌ها را با دقت بیشتری تست کنید: ممکن است جزئیاتی عوض شده باشد، یا کدی در فهرست ما نباشد و <code dir="ltr">unknown_error</code> بیاید. اگر مستندات را دارید یا فرقی دیدید، لطفاً <a href="https://github.com/spirket/laravel-pardakht/issues">یک issue باز کنید</a>.</p>
+<p>ملت از روی راهنمای خود به‌پرداخت، نسخه‌ی ۱٫۲۹ از سال ۱۴۰۲، نوشته شده که یک پروژه‌ی متن‌باز دیگر نگهش داشته است. وضعیت پرداخت ایران‌کیش از روی سه پکیج متن‌باز است که با هم یکی‌اند. از گروه دوم مستندات کاملی پیدا نکردیم: بیشترشان آن را فقط به پذیرنده‌های خودشان می‌دهند. کدی که در آن‌ها نباشد <code dir="ltr">unknown_error</code> می‌آید. اگر مستندات را دارید یا فرقی دیدید، لطفاً <a href="https://github.com/spirket/laravel-pardakht/issues">یک issue باز کنید</a>.</p>
 <p>آیدی‌پی و Pay.ir نیستند، چون پکیج‌های دیگر آن‌ها را حذف کرده‌اند.</p>
 
       </div>

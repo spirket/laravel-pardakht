@@ -68,10 +68,7 @@ impl Gateway for IranDargah {
             "callback_url": order.callback_url,
             "action": "GET", // how the customer comes back
         });
-        let optional = [
-            ("mobile", &*order.customer.mobile),
-            ("description", &*order.description),
-        ];
+        let optional = [("mobile", order.mobile()), ("description", &*order.description)];
         let request = Request::post(self.url("payments"))
             .header("Idempotency-Key", hex(&rand::random::<[u8; 16]>()))
             .json(fields(body, &optional, &order.extra));

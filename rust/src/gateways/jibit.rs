@@ -5,11 +5,11 @@ use sha2::{Digest, Sha256};
 
 use super::{encode, fields, joined, or, owner, same, same_amount, together};
 use crate::client::hex;
-use crate::provider::{settings, variable};
+use crate::provider::{payer_checks, settings, variable};
 use crate::{
     Access, Account, AccountState, Address, Body, Callback, Client, Code, Company, Error, Foreigner, Gateway, Identity,
-    Info, Kind, Matching, Member, Money, Order, Payment, Payout, Person, Refund, Request, Response, Result, Signers,
-    Status,
+    Info, Kind, Matching, Member, Money, Order, PayerCheck, Payment, Payout, Person, Refund, Request, Response, Result,
+    Signers, Status,
 };
 
 /// [Jibit's payment gateway](https://napi.jibit.ir/ppg/v3/static/docs) (PPG), and
@@ -33,6 +33,9 @@ pub struct Jibit {
     pub payout_secret_key: String,
     /// The account that payouts leave, `JIBIT_PAYOUT_IBAN`. The balance needs it.
     pub payout_iban: String,
+    /// What Jibit turned on for the account to check of an order's payer,
+    /// `JIBIT_PAYER_CHECKS`: `national_code,cards`.
+    pub payer_checks: Vec<PayerCheck>,
 }
 
 fn code(bank_code: &str) -> Option<Code> {
@@ -64,6 +67,7 @@ impl Gateway for Jibit {
         Info {
             min: Some(Money::rial(5_000)),
             max: Some(Money::rial(2_000_000_000)),
+            payer_checks: self.payer_checks.clone(),
             ..Info::new(
                 &self.name,
                 "jibit",
@@ -98,7 +102,12 @@ impl Gateway for Jibit {
             self.payout_iban = env.get(&variable(&name, "PAYOUT_IBAN")).unwrap_or_default();
         }
 
-        Ok(())
+        payer_checks(
+            &mut self.payer_checks,
+            env,
+            &name,
+            &[PayerCheck::NationalCode, PayerCheck::Cards],
+        )
     }
 
     async fn start(&self, client: &Client, order: &Order, payment: &mut Payment) -> Result<()> {
@@ -109,10 +118,18 @@ impl Gateway for Jibit {
             "clientReferenceNumber": order.id,
         });
         let optional = [
-            ("payerMobileNumber", &*order.customer.mobile),
+            ("payerMobileNumber", order.mobile()),
             ("description", &order.description),
         ];
-        let body = fields(body, &optional, &order.extra);
+        let mut body = fields(body, &optional, &order.extra);
+        // Only what is on, because Jibit says nothing about the others.
+        for check in self.info().enforces(&order.payer) {
+            if check == PayerCheck::NationalCode {
+                body["payerNationalCode"] = json!(order.payer.national_code);
+            } else {
+                body["payerCardNumbers"] = json!(order.payer.cards);
+            }
+        }
         let res = self
             .send(client, Request::post(format!("{BASE}purchases")).json(body))
             .await?;
@@ -148,6 +165,7 @@ impl Gateway for Jibit {
             or(purchase.text(["pspRRN"]), || sent("pspRRN"))
         });
         payment.card = or(purchase.text(["pspMaskedCardNumber"]), || sent("payerMaskedCardNumber"));
+        payment.card_hash = purchase.text(["pspHashedCardNumber"]);
 
         let state = purchase.text(["state"]);
         let reason = match state.as_str() {

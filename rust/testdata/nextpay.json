@@ -85,6 +85,22 @@
         {"url": "https://nextpay.org/nx/gateway/verify", "answer": {"code": -93}}
       ],
       "error": {"code": "refund_failed", "status": "paid", "bank_code": "-93"}
+    },
+    {
+      "name": "start for the owner of one card", "operation": "start",
+      "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"name": "سارا", "mobile": "09121234567"}, "payer": {"cards": ["6037991234561234"]}},
+      "http": [
+        {"url": "https://nextpay.org/nx/gateway/token", "sent": {"allowed_card": "6037991234561234"}, "answer": {"code": -1, "trans_id": "f7c07568-c6d1-4bee-87b1-4a9e5ed2e4c1"}}
+      ],
+      "expect": {"token": "f7c07568-c6d1-4bee-87b1-4a9e5ed2e4c1", "payer": {"enforced": ["card"], "cards": {"3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F": "603799******1234"}}}
+    },
+    {
+      "name": "verify a payment from another card", "operation": "verify",
+      "payment": {"payer": {"enforced": ["card"], "cards": {"3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F": "603799******1234"}}},
+      "http": [
+        {"url": "https://nextpay.org/nx/gateway/verify", "answer": {"code": 0, "amount": 2500000, "order_id": "1001", "card_holder": "5022-29**-****-5020", "customer_phone": "09121234567", "Shaparak_Ref_Id": "141005059061", "custom": null}}
+      ],
+      "expect": {"status": "paid", "payer_matched": "no"}
     }
   ]
 }

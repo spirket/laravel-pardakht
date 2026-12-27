@@ -104,8 +104,8 @@ func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Pay
 		"ReturnUrl":      order.CallbackURL,
 		"AdditionalData": order.Description,
 	}
-	if order.Customer.Mobile != "" {
-		body["UserId"] = order.Customer.Mobile
+	if order.Mobile() != "" {
+		body["UserId"] = order.Mobile()
 	}
 	maps.Copy(body, order.Extra)
 	res, err := g.send(ctx, "/api/v0/Request/PaymentRequest", body, g.TerminalID+";"+id+";"+strconv.FormatInt(order.Amount.Rial(), 10))

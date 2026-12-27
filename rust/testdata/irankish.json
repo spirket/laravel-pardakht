@@ -1,6 +1,6 @@
 {
   "gateway": "irankish",
-  "env": {"IRANKISH_TERMINAL_ID": "08001234", "IRANKISH_ACCEPTOR_ID": "992180001234567", "IRANKISH_PASSWORD": "0A1B2C3D4E5F6071", "IRANKISH_PUBLIC_KEY": "-----BEGIN PUBLIC KEY-----\\nMIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDHUR/aTn8NfQgmVG0dAArxdPJG\\nMxXFWaYxORuYNOBmFFyNR2JgaV676iuUIjq+mb0cFDxNuuJd+lPABhqcXlRZTFsd\\nMAmEuriXKfX5BufQkq+T3BW+PSc50BlHCuQVDsGvTXVypl68IMy3vlMylAFrQKsk\\nXunE2JzoKBYgY6ScoQIDAQAB\\n-----END PUBLIC KEY-----\\n"},
+  "env": {"IRANKISH_TERMINAL_ID": "08001234", "IRANKISH_ACCEPTOR_ID": "992180001234567", "IRANKISH_PASSWORD": "0A1B2C3D4E5F6071", "IRANKISH_PUBLIC_KEY": "-----BEGIN PUBLIC KEY-----\\nMIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDHUR/aTn8NfQgmVG0dAArxdPJG\\nMxXFWaYxORuYNOBmFFyNR2JgaV676iuUIjq+mb0cFDxNuuJd+lPABhqcXlRZTFsd\\nMAmEuriXKfX5BufQkq+T3BW+PSc50BlHCuQVDsGvTXVypl68IMy3vlMylAFrQKsk\\nXunE2JzoKBYgY6ScoQIDAQAB\\n-----END PUBLIC KEY-----\\n", "IRANKISH_PAYER_CHECKS": "national_code"},
   "order": {"id": "1001", "amount": 250000, "callback_url": "https://shop.test/callback", "description": "سفارش ۱۰۰۱", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}},
   "payment": {"id": "1001", "gateway": "irankish", "status": "pending", "amount": 250000, "token": "TK1"},
   "callback": {"token": "TK1", "responseCode": "00", "retrievalReferenceNumber": "7001", "systemTraceAuditNumber": "12", "maskedPan": "627412******1234", "amount": "250000"},
@@ -139,6 +139,21 @@
         {"url": "https://ikc.shaparak.ir/api/v3/confirmation/purchase", "sent": {"terminalId": "08001234", "retrievalReferenceNumber": "7001", "systemTraceAuditNumber": "12", "tokenIdentity": "TK1"}, "answer": {"responseCode": "00", "status": true, "result": {"amount": "250000"}}}
       ],
       "expect": {"status": "paid", "tracking_code": "7001"}
+    },
+    {
+      "name": "start for a payer", "operation": "start",
+      "order": {"id": "1001", "amount": 250000, "callback_url": "https://shop.test/callback", "description": "سفارش ۱۰۰۱", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}, "payer": {"national_code": "0012345679"}},
+      "http": [
+        {"url": "https://ikc.shaparak.ir/api/v3/tokenization/make", "sent": {"request": {"additionalParameters": [{"key": "nationalId", "value": "0012345679"}]}}, "answer": {"responseCode": "00", "status": true, "result": {"token": "TK1"}}}
+      ],
+      "expect": {"token": "TK1", "payer": {"enforced": ["national_code"]}}
+    },
+    {
+      "name": "the card is not of the national code", "operation": "verify",
+      "payment": {"payer": {"enforced": ["national_code"]}},
+      "callback": {"token": "TK1", "responseCode": "31"},
+      "expect": {"payer_matched": "no"},
+      "error": {"code": "payer_mismatch", "status": "failed", "bank_code": "31"}
     }
   ]
 }

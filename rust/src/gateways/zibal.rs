@@ -5,8 +5,8 @@ use serde_json::{Map, Value, json};
 use super::{fields, joined, or, same, together};
 use crate::provider::{setting, variable};
 use crate::{
-    Body, Callback, Client, Code, Error, Gateway, Info, Kind, Money, Order, Payment, Refund, Request, Response, Result,
-    Status,
+    Body, Callback, Client, Code, Error, Gateway, Info, Kind, Money, Order, PayerCheck, Payment, Refund, Request,
+    Response, Result, Status,
 };
 
 /// [Zibal](https://help.zibal.ir/ipg), with the refunds of [its platform](https://help.zibal.ir/platform/).
@@ -69,6 +69,7 @@ impl Gateway for Zibal {
         Info {
             min: Some(Money::rial(1_000)),
             max: Some(Money::rial(4_000_000_000)),
+            payer_checks: vec![PayerCheck::NationalCode, PayerCheck::Mobile, PayerCheck::Cards],
             ..Info::new(&self.name, "zibal", "زیبال", Kind::Facilitator)
         }
     }
@@ -90,10 +91,20 @@ impl Gateway for Zibal {
 
     async fn start(&self, client: &Client, order: &Order, payment: &mut Payment) -> Result<()> {
         let body = json!({ "amount": order.amount, "callbackUrl": order.callback_url, "orderId": order.id });
-        let optional = [("description", &*order.description), ("mobile", &order.customer.mobile)];
-        let res = self
-            .send(client, "request", fields(body, &optional, &order.extra))
-            .await?;
+        let optional = [("description", &*order.description), ("mobile", order.mobile())];
+        let mut body = fields(body, &optional, &order.extra);
+        let payer = &order.payer;
+        if !payer.national_code.is_empty() {
+            body["nationalCode"] = json!(payer.national_code);
+        }
+        if !payer.mobile.is_empty() {
+            body["mobile"] = json!(payer.mobile);
+            body["checkMobileWithCard"] = json!(true);
+        }
+        if !payer.cards.is_empty() {
+            body["allowedCards"] = json!(payer.cards);
+        }
+        let res = self.send(client, "request", body).await?;
         payment.token = res.text(["trackId"]);
         payment.redirect_url = format!("https://gateway.zibal.ir/start/{}", payment.token);
 

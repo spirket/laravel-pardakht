@@ -58,8 +58,8 @@ func (g *Gateway) Configure(env *config.Env) error {
 // the "basketItems" with the brand and product type that Bajet has numbers for.
 func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Payment, error) {
 	body := map[string]any{"orderId": order.ID, "amount": order.Amount, "returnUrl": order.CallbackURL}
-	if order.Customer.Mobile != "" {
-		body["mobile"] = order.Customer.Mobile
+	if order.Mobile() != "" {
+		body["mobile"] = order.Mobile()
 	}
 	maps.Copy(body, order.Extra)
 	res, err := g.send(ctx, "order", body)

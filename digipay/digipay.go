@@ -89,7 +89,7 @@ func (g *Gateway) Configure(env *config.Env) error {
 func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Payment, error) {
 	body := map[string]any{
 		"amount":      order.Amount,
-		"cellNumber":  order.Customer.Mobile,
+		"cellNumber":  order.Mobile(),
 		"providerId":  order.ID,
 		"callbackUrl": order.CallbackURL,
 	}

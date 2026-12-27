@@ -1,6 +1,6 @@
 # خطاهای پرداخت
 
-حدود ۶۵۰ کد درگاه‌ها به ۳۲ کد تبدیل می‌شوند، و کد و پیام خود بانک هم کنارشان هست.
+حدود ۶۵۰ کد درگاه‌ها به ۳۳ کد تبدیل می‌شوند، و کد و پیام خود بانک هم کنارشان هست.
 
 همه‌ی کارها یک نوع خطا می‌دهند:
 
@@ -40,7 +40,7 @@ try {
 | --- | --- |
 | `invalid_ip`، `invalid_merchant`، `invalid_merchant_or_ip`، `invalid_credentials`، `merchant_inactive`، `not_allowed`، `invalid_callback_url` | **حساب یا تنظیمات شما.** یک نفر باید درستش کند |
 | `invalid_request`، `amount_out_of_range`، `duplicate_order`، `too_many_requests`، `unsupported` | **درخواست.** پولی کم نشده است |
-| `canceled`، `not_paid`، `customer_not_eligible` | **مشتری** پرداخت نکرد، یا سرویس اعتباری او را نپذیرفت |
+| `canceled`، `not_paid`، `payer_mismatch`، `customer_not_eligible` | **مشتری** پرداخت نکرد، کارتش مال [پرداخت‌کننده](../payer/index.md) نبود، یا سرویس اعتباری او را نپذیرفت |
 | `payment_not_found`، `callback_mismatch`، `amount_mismatch`، `verify_expired`، `invalid_state`، `in_progress` | **پرداخت** این کار را نمی‌تواند، یا الان نمی‌تواند. بعد از `verify_expired` پول به مشتری برمی‌گردد |
 | `refund_not_allowed`، `refund_expired`، `refund_exceeds_payment`، `refund_not_found`، `refund_failed` | **برگشت پول** |
 | `not_found`، `insufficient_balance` | **استعلام یا واریز.** شرکت چیزی با این شماره ندارد، یا حساب شما نزد آن پول کافی ندارد |

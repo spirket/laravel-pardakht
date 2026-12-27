@@ -14,11 +14,15 @@ The packages have a light CQRS. An action changes something at a gateway, a quer
 | `queries.go`, `rust/src/queries.rs`, the second half of `php/src/Pardakht.php` | The gateways, what is available, and the status of payments and refunds |
 | `services.go`, `rust/src/services.rs`, the end of the queries in `php/src/Pardakht.php` | Inquiries and payouts, which have no payment. `vandar`, `jibit`, and `nextpay` have them, and `aqayepardakht` has payouts |
 | `run.go`, `rust/src/run.rs`, `php/src/Runner.php` | What is the same for every operation: the lock, the status after an error, logs, the store, and the event |
+| `accounts.go`, `rust/src/accounts.rs`, `php/src/{Gateways,GatewayAccount}.php` | Which gateway an operation gets: the accounts of the application, asked once in each operation and never kept, or the ones of the settings |
+| `payer.go`, `rust/src/payer.rs`, `php/src/Payer*.php` | Who must pay, what a gateway enforces of it, and whether they are who paid |
+| `drivers/`, `rust/src/gateways/mod.rs`, `Gateways::DRIVERS` | The names that an account's driver can have |
+| `publish.go`, `rust/src/publish.rs`, `php/src/PardakhtServiceProvider.php` | Copying the migration into the application |
 | `http.go`, `rust/src/{client,body}.rs`, `php/src/{Client,Body,Response}.php` | Requests, answers, and access tokens |
 | `gateway.go`, `rust/src/gateway.rs`, `php/src/{Contracts,Gateways/Driver.php}` | What a gateway is |
 | `zarinpal/` and the like, `rust/src/gateways/`, `php/src/Gateways/` | One gateway each |
 | `mask.*`, `php/src/Mask.php` | What never goes to a log |
-| `store.*`, `php/src/Store.php` | The two tables that are off by default |
+| `store.*`, `php/src/Store.php` | The two tables, which only the application's own migration makes. The migration is in `database/migrations/`, `rust/database/migrations/`, and `php/database/migrations/` |
 | `testdata/*.json` | The requests, answers, and results of each gateway, which all three packages test. `rust/testdata/` has a copy |
 | `tools/docs/` | `build.js`, which makes the site from `README.md` and `README.fa.md`: each `##` heading is a page |
 | `docs/` | The site on GitHub Pages. Only `style.css`, `site.js`, `fonts/`, and `images/` are written by hand |
@@ -28,7 +32,7 @@ The packages have a light CQRS. An action changes something at a gateway, a quer
 1. Read its own documentation. If it isn't public, take the facts from other open packages that work with it, and only what they agree on. Write your own code, say in the gateway's comment that it follows them, and add it to the second row of "Where each gateway comes from".
 2. Write its cases in `testdata/<name>.json`: start, verify, verify again, a customer who canceled, a callback of another payment, another amount, a lost answer, no callback, and each other operation. Copy the file to `rust/testdata/`.
 3. Write the gateway in the three languages. `nextpay` is a short example, `jibit` has access tokens and refunds, and `torobpay` has a credit service.
-4. Add it to `cases_test.go`, `rust/tests/gateways.rs`, `rust/src/gateways/mod.rs`, and `php/config/pardakht.php`.
+4. Add it to `drivers/drivers.go`, `rust/tests/gateways.rs`, `rust/src/gateways/mod.rs`, `php/src/Gateways.php`, and `php/config/pardakht.php`.
 5. Add it to the tables in both READMEs and to the lists in `composer.json`, the skill, and `rust/README.md`.
 
 ## Checks
@@ -54,6 +58,11 @@ PostgreSQL and MySQL are tested only when `PARDAKHT_TEST_POSTGRES_URL` and `PARD
 - Keys, tokens, and whole card numbers never go to a log, an error, or the store.
 - Logs, the store, the cache, and listeners can't fail a payment.
 - What an inquiry asks and answers never goes to a log, and it has no event.
+- Nothing of the package is loaded by itself: no migration, route, or view. The application publishes them.
+- An answer of the application about its accounts is never kept after the operation, because Octane and queue workers live long.
+- `payer_checks` has only what the gateway's documentation says that it enforces. A check that the gateway must turn on for the shop comes from `PAYER_CHECKS`. A card's hash comes only from the gateway's own answer, never from the callback.
+- The payer's national code and whole cards never go on the payment.
+- The guide doesn't tell what was tested or not.
 - Tests never use a real account.
 - Write each change of the guide in `README.md` and `README.fa.md`, then build the site. Never edit a page in `docs/`. A new `##` heading needs its name in `order` in `build.js`, with a title and a summary in both languages, and a new `###` heading its name in `parts`.
 - `docs/` and `tools/` have a `go.mod` only to keep them out of the module that Go downloads.

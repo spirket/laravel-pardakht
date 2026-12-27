@@ -68,7 +68,7 @@ impl Gateway for Saman {
             "ResNum": order.id,
             "RedirectUrl": order.callback_url,
         });
-        let mobile = &order.customer.mobile;
+        let mobile = order.mobile();
         let optional = [("CellNumber", mobile.strip_prefix('0').unwrap_or(mobile))];
         let request = Request::post("https://sep.shaparak.ir/onlinepg/onlinepg");
         let res = client.send(request.json(fields(body, &optional, &order.extra))).await?;
@@ -121,6 +121,7 @@ impl Gateway for Saman {
         payment.status = Status::Paid;
         payment.tracking_code = res.text(["TransactionDetail", "RRN"]);
         payment.card = res.text(["TransactionDetail", "MaskedPan"]);
+        payment.card_hash = res.text(["TransactionDetail", "HashedPan"]);
         payment.already_verified = bank_code == "2";
 
         Ok(())

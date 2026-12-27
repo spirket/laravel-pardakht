@@ -65,7 +65,7 @@ impl Gateway for PayStar {
         });
         let optional = [
             ("name", &*customer.name),
-            ("phone", &customer.mobile),
+            ("phone", order.mobile()),
             ("mail", &customer.email),
             ("description", &order.description),
         ];

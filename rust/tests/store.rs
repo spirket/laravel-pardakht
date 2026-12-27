@@ -2,6 +2,9 @@ use laravel::Application;
 use laravel_pardakht::gateways::Fake;
 use laravel_pardakht::{Money, Order, PardakhtServiceProvider, Refund, Status, find, history, refund, start, verify};
 
+// The package only copies its migration, so an application has it as its own.
+laravel::db::migrations!(fn migrations = "database/migrations");
+
 fn application(url: &str) -> Application {
     Application::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
@@ -9,6 +12,7 @@ fn application(url: &str) -> Application {
         .with_providers(|providers| {
             providers.add(PardakhtServiceProvider::new().gateway(Fake::default()));
         })
+        .with_migrations(migrations())
         .refresh_database()
         .create()
 }

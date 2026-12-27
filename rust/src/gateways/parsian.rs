@@ -62,7 +62,7 @@ impl Gateway for Parsian {
             ("OrderId", number(&order.id).to_string()),
             ("CallBackUrl", order.callback_url.clone()),
             ("AdditionalData", order.description.clone()),
-            ("Originator", order.customer.mobile.clone()),
+            ("Originator", order.mobile().to_owned()),
         ];
         let res = self.call(client, SALE, "SalePaymentRequest", own).await?;
         if res.text(["Status"]) != "0" || res.int(["Token"]) == 0 {

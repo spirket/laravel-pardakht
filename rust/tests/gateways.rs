@@ -13,10 +13,10 @@ use laravel_pardakht::gateways::{
     SnappPay, Tara, TorobPay, Vandar, Vibe, Zarinpal, Zibal,
 };
 use laravel_pardakht::{
-    Callback, Customer, Delivery, Item, ItemKind, Money, Order, PardakhtServiceProvider, Payment, Payout, Person,
-    Refund, Result, account_of, address_of, balance_of, cancel_payout, company_of, deliver, foreigner_of, identity_of,
-    match_person, payout_status, photos_of, refund, refund_status, reverse, send_payout, settle, signers_of, start,
-    status, update, verify,
+    Callback, Customer, Delivery, Item, ItemKind, Money, Order, PardakhtServiceProvider, Payer, Payment, Payout,
+    Person, Refund, Result, account_of, address_of, balance_of, cancel_payout, company_of, deliver, foreigner_of,
+    identity_of, match_person, payout_status, photos_of, refund, refund_status, reverse, send_payout, settle,
+    signers_of, start, status, update, verify,
 };
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
@@ -297,6 +297,16 @@ fn order(data: &Value) -> Order {
                 },
             })
             .collect(),
+        payer: Payer {
+            national_code: string(&data["payer"]["national_code"]),
+            mobile: string(&data["payer"]["mobile"]),
+            cards: data["payer"]["cards"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(string)
+                .collect(),
+        },
         discount: money(&data["discount"]),
         tax: money(&data["tax"]),
         shipping: money(&data["shipping"]),

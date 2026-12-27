@@ -34,6 +34,9 @@ type Gateway struct {
 	// PayoutIBAN is the account that payouts leave, from JIBIT_PAYOUT_IBAN. The
 	// balance needs it.
 	PayoutIBAN string
+	// PayerChecks is what Jibit turned on for the account to check of an order's
+	// payer, from JIBIT_PAYER_CHECKS: national_code,cards.
+	PayerChecks []pardakht.PayerCheck
 }
 
 // New returns the account of the JIBIT_ variables.
@@ -76,7 +79,7 @@ func (g *Gateway) Info() pardakht.Info {
 		kind = pardakht.Services
 	}
 
-	return pardakht.Info{Name: cmp.Or(g.Name, "jibit"), Title: "جیبیت", Kind: kind, Min: pardakht.Rial(5_000), Max: pardakht.Rial(2_000_000_000)}
+	return pardakht.Info{Name: cmp.Or(g.Name, "jibit"), Title: "جیبیت", Kind: kind, Min: pardakht.Rial(5_000), Max: pardakht.Rial(2_000_000_000), PayerChecks: g.PayerChecks}
 }
 
 // Configure reads the settings.
@@ -85,19 +88,27 @@ func (g *Gateway) Configure(env *config.Env) error {
 		map[string]*string{"API_KEY": &g.APIKey, "SECRET_KEY": &g.SecretKey},
 		map[string]*string{"INQUIRY_API_KEY": &g.InquiryAPIKey, "INQUIRY_SECRET_KEY": &g.InquirySecretKey},
 		map[string]*string{"PAYOUT_API_KEY": &g.PayoutAPIKey, "PAYOUT_SECRET_KEY": &g.PayoutSecretKey},
-	).Optional("PAYOUT_IBAN", &g.PayoutIBAN, "").Err()
+	).Optional("PAYOUT_IBAN", &g.PayoutIBAN, "").PayerChecks(&g.PayerChecks, pardakht.PayerNationalCode, pardakht.PayerCards).Err()
 }
 
 // Start registers a payment. Jibit takes an order's ID only once.
 func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Payment, error) {
 	body := map[string]any{"amount": order.Amount, "currency": "IRR", "callbackUrl": order.CallbackURL, "clientReferenceNumber": order.ID}
-	if order.Customer.Mobile != "" {
-		body["payerMobileNumber"] = order.Customer.Mobile
+	if order.Mobile() != "" {
+		body["payerMobileNumber"] = order.Mobile()
 	}
 	if order.Description != "" {
 		body["description"] = order.Description
 	}
 	maps.Copy(body, order.Extra)
+	// Only what is on, because Jibit says nothing about the others.
+	for _, check := range g.Info().Enforces(order.Payer) {
+		if check == pardakht.PayerNationalCode {
+			body["payerNationalCode"] = order.Payer.NationalCode
+		} else {
+			body["payerCardNumbers"] = order.Payer.Cards
+		}
+	}
 	res, err := g.send(ctx, http.MethodPost, "purchases", body)
 	if err != nil {
 		return pardakht.Payment{}, err
@@ -131,6 +142,7 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 	}
 	payment.TrackingCode = cmp.Or(purchase.Text("pspRrn"), purchase.Text("pspRRN"), callback.Get("pspRRN"))
 	payment.Card = cmp.Or(purchase.Text("pspMaskedCardNumber"), callback.Get("payerMaskedCardNumber"))
+	payment.CardHash = purchase.Text("pspHashedCardNumber")
 
 	switch state := purchase.Text("state"); state {
 	case "SUCCESS", "MANUALLY_SUCCESS":

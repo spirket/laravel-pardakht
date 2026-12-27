@@ -189,6 +189,54 @@ Route::match(['get', 'post'], '/payments/{order}/callback', [PaymentController::
 $middleware->validateCsrfTokens(except: ['payments/*/callback']);
 ```
 
+## Send the customer from an SPA
+
+`redirect_url` and `redirect_fields` are a part of the stable API, and all that a browser needs. `Redirect`, `redirect`, and `Pardakht::redirect()` are only a help for pages that the server makes. For Vue, React, or a mobile application, answer the start with these two:
+
+```go
+return web.JSON(map[string]any{
+	"redirect_url":    payment.RedirectURL,
+	"redirect_fields": payment.RedirectFields,
+})
+```
+
+```rust
+Ok(Json(json!({
+    "redirect_url": payment.redirect_url,
+    "redirect_fields": payment.redirect_fields,
+})))
+```
+
+```php
+return response()->json([
+    'redirect_url' => $payment->redirectUrl,
+    'redirect_fields' => $payment->redirectFields,
+]);
+```
+
+With fields, the browser must post them as a form. Without them, it only opens the address:
+
+```js
+function goToGateway({ redirect_url, redirect_fields }) {
+  const fields = Object.entries(redirect_fields ?? {});
+  if (!fields.length) {
+    location.assign(redirect_url);
+    return;
+  }
+  const form = Object.assign(document.createElement("form"), { method: "POST", action: redirect_url });
+  for (const [name, value] of fields) {
+    form.append(Object.assign(document.createElement("input"), { type: "hidden", name, value }));
+  }
+  document.body.append(form);
+  form.submit();
+}
+```
+
+- Send the form from the page itself, never with `fetch`, because the customer has to go there.
+- Every value in `redirect_fields` is a text, and the names must stay as they are.
+- Send only these two to the browser, and not the whole payment.
+- The callback is still a route of your server. After verify, send the customer from there to a page of the SPA.
+
 ## Four things to remember
 
 - **Don't ask for a login on the callback.** Browsers don't send the session's cookie with a `POST` from another site.
@@ -206,6 +254,9 @@ $middleware->validateCsrfTokens(except: ['payments/*/callback']);
 | `tracking_code` | The number to show to the customer |
 | `reference` | The bank's own number, where the gateway tells it |
 | `card` | The card, with its middle digits hidden |
+| `card_hash` | The SHA-256 of the card's number, where the gateway tells it |
+| `payer_matched` | `yes`, `no`, or `unknown`, for an order with a [payer](../payer/index.md) |
+| `payer` | What verify compares the payer with |
 | `already_verified` | An earlier call verified it |
 | `redirect_url`, `redirect_fields` | Where the customer pays |
 | `meta` | What the gateway needs later |

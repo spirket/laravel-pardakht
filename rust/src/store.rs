@@ -3,8 +3,6 @@ use serde::Serialize;
 
 use crate::{OperationFinished, Payment, mask};
 
-laravel::db::migrations!(pub fn migrations = "migrations");
-
 /// One operation in the history of a payment.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, db::FromRow)]
 #[allow(missing_docs)]

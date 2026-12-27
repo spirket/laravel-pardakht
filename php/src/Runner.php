@@ -28,26 +28,31 @@ final class Runner
      * @template T of object
      *
      * @param  class-string<T>  $contract  what the gateway must be able to do
-     * @param  Closure(T): mixed  $work  changes the payment and the refund
+     * @param  Closure(T, Info): mixed  $work  changes the payment and the refund
+     * @param  Gateways|null  $gateways  what start() and available() asked for before
      *
      * @throws PaymentException
      */
-    public function run(Operation $operation, string $contract, Payment $payment, ?Refund $refund, Closure $work): void
+    public function run(Operation $operation, string $contract, Payment $payment, ?Refund $refund, Closure $work, ?Gateways $gateways = null): void
     {
-        $this->reach($operation, $contract, $payment->gateway, ['payment_id' => $payment->id], function (object $gateway) use ($operation, $payment, $work): void {
-            $operation->changes() ? $this->locked($payment, static fn (): mixed => $work($gateway)) : $work($gateway);
+        $this->reach($operation, $contract, $payment->gateway, ['payment_id' => $payment->id], function (object $gateway, Info $info) use ($operation, $payment, $work): void {
+            $payment->gateway = $info->name;
+            $operation->changes() ? $this->locked($payment, static fn (): mixed => $work($gateway, $info)) : $work($gateway, $info);
         }, function (?PaymentException $error, int $ms) use ($operation, $payment, $refund): void {
             if ($error !== null) {
                 if ($refund !== null) {
                     $refund->status = $error->status ??= self::refundStatus($error->reason, $operation, $refund->status);
                 } else {
                     $payment->status = $error->status ??= self::paymentStatus($error->reason, $operation, $payment->status);
+                    if ($error->reason === Code::PayerMismatch) {
+                        $payment->payerMatched = PayerMatch::No;
+                    }
                 }
                 $error->payment = $payment;
                 $error->refund = $refund;
             }
             $this->record(new OperationFinished($operation, $payment, $refund, $error, $ms));
-        });
+        }, $gateways, $payment->amount);
     }
 
     /**
@@ -62,7 +67,10 @@ final class Runner
      */
     public function payout(Operation $operation, string $contract, Payout $payout, Closure $work): void
     {
-        $this->reach($operation, $contract, $payout->gateway, ['payout_id' => $payout->id], $work, function (?PaymentException $error, int $ms) use ($operation, $payout): void {
+        $this->reach($operation, $contract, $payout->gateway, ['payout_id' => $payout->id], static function (object $gateway, Info $info) use ($payout, $work): void {
+            $payout->gateway = $info->name;
+            $work($gateway);
+        }, function (?PaymentException $error, int $ms) use ($operation, $payout): void {
             if ($error !== null) {
                 $payout->status = $error->status ??= self::payoutStatus($error->reason, $operation, $payout->status);
                 $error->payout = $payout;
@@ -99,31 +107,38 @@ final class Runner
     }
 
     /**
-     * Does work at the gateway with this name, when it can do the operation.
+     * Does work at the gateway with this name, when it can do the operation. The
+     * application is asked for its accounts here, once for each operation.
      *
      * @template T of object
      * @template TResult
      *
      * @param  class-string<T>  $contract
      * @param  array<string, string>  $context
-     * @param  Closure(T): TResult  $work
+     * @param  Closure(T, Info): TResult  $work
      * @param  Closure(PaymentException|null, int): void  $end  gets the error and the duration
      * @return TResult
      *
      * @throws PaymentException
      */
-    private function reach(Operation $operation, string $contract, string $name, array $context, Closure $work, Closure $end): mixed
+    private function reach(Operation $operation, string $contract, string $name, array $context, Closure $work, Closure $end, ?Gateways $gateways = null, ?Money $amount = null): mixed
     {
         $started = hrtime(true);
         $before = $this->client->context;
         $this->client->context = $context + ['gateway' => $name, 'operation' => $operation->value];
         [$result, $error] = [null, null];
         try {
-            $gateway = $this->gateways->find($name);
-            if (! $gateway instanceof $contract) {
-                throw new PaymentException(Code::Unsupported, '', $gateway === null ? 'no gateway has this name' : '');
+            $gateways ??= $this->gateways->now();
+            $opened = $operation->continues() ? $gateways->of($name) : $gateways->open($name, $amount);
+            if ($opened === null) {
+                throw new PaymentException(Code::Unsupported, '', $name === '' ? 'no gateway is active' : 'no active gateway has this name');
             }
-            $result = $work($gateway);
+            [$gateway, $info] = $opened;
+            $this->client->context['gateway'] = $name = $info->name;
+            if (! $gateway instanceof $contract) {
+                throw new PaymentException(Code::Unsupported);
+            }
+            $result = $work($gateway, $info);
         } catch (Throwable $e) {
             $error = self::standard($e, $operation, $name);
         }
@@ -152,7 +167,7 @@ final class Runner
         return match (true) {
             $operation === Operation::Start => Status::Failed,
             $operation === Operation::Verify && $code === Code::Canceled => Status::Canceled,
-            $operation === Operation::Verify && in_array($code, [Code::NotPaid, Code::VerifyExpired, Code::AmountMismatch], true) => Status::Failed,
+            $operation === Operation::Verify && in_array($code, [Code::NotPaid, Code::VerifyExpired, Code::AmountMismatch, Code::PayerMismatch], true) => Status::Failed,
             in_array($operation, [Operation::Verify, Operation::Settle, Operation::Reverse], true) && $code->uncertain() => Status::Unknown,
             default => $now,
         };

@@ -52,7 +52,7 @@
       <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همهٔ پکیج‌ها</a><a class="other" href="../../stored/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
       <nav aria-label="راهنما">
         <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../pay/">گرفتن پرداخت</a></li><li><a href="../gateways/">درگاه‌ها</a></li></ul>
-        <strong>پرداخت‌ها</strong><ul><li><a href="../several/">چند درگاه هم‌زمان</a></li><li><a href="../checkout/">صفحه‌ی انتخاب درگاه</a></li><li><a href="../bnpl/">خرید اقساطی</a></li><li><a href="../refunds/">برگشت پول و کارهای دیگر</a></li></ul>
+        <strong>پرداخت‌ها</strong><ul><li><a href="../several/">چند درگاه هم‌زمان</a></li><li><a href="../checkout/">صفحه‌ی انتخاب درگاه</a></li><li><a href="../payer/">چه کسی باید پرداخت کند</a></li><li><a href="../bnpl/">خرید اقساطی</a></li><li><a href="../refunds/">برگشت پول و کارهای دیگر</a></li></ul>
         <strong>سرویس‌های دیگر</strong><ul><li><a href="../inquiries/">استعلام</a></li><li><a href="../payouts/">واریز به شبا</a></li></ul>
         <strong>وقتی مشکلی پیش می‌آید</strong><ul><li><a href="../statuses/">وضعیت‌ها</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../lost/">پاسخ گم‌شده</a></li><li><a href="../logs/">لاگ</a></li></ul>
         <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/" aria-current="page">ذخیره‌ی پرداخت‌ها</a></li><li><a href="../tests/">توسعه و تست</a></li><li><a href="../custom/">درگاه دلخواه</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">قبل از استفاده‌ی واقعی</a></li></ul>
@@ -64,7 +64,32 @@
       <p class="lead">دو جدول پکیج، که تا خودتان روشن نکنید خاموش‌اند.</p>
       
       <div class="text">
-<p>با <code dir="ltr">PARDAKHT_STORE=true</code> پکیج هر پرداخت را در <code dir="ltr">pardakht_payments</code> و هر عملیات را با کد بانک در <code dir="ltr">pardakht_events</code> نگه می‌دارد. بعد از روشن کردنش migrationها را اجرا کنید. در Rust این feature را هم اضافه کنید: <code dir="ltr">cargo add laravel-pardakht --features store</code>.</p>
+<p>با <code dir="ltr">PARDAKHT_STORE=true</code> پکیج هر پرداخت را در <code dir="ltr">pardakht_payments</code> و هر عملیات را با کد بانک در <code dir="ltr">pardakht_events</code> نگه می‌دارد. در Rust این feature را هم اضافه کنید: <code dir="ltr">cargo add laravel-pardakht --features store</code>.</p>
+<p>پکیج هیچ‌وقت خودش جدولی نمی‌سازد. migration آن را به برنامه‌ی خودتان کپی کنید، که آنجا می‌توانید تغییرش هم بدهید، و <code dir="ltr">migrate</code> را اجرا کنید:</p>
+<div class="table names" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr><td data-label="
+
+"><strong>Go</strong></td>
+<td data-label=""><code dir="ltr">laravel pardakht:publish migrations</code></td>
+</tr>
+<tr><td data-label="
+
+"><strong>Rust</strong></td>
+<td data-label=""><code dir="ltr">laravel pardakht:publish migrations</code></td>
+</tr>
+<tr><td data-label="
+
+"><strong>PHP</strong></td>
+<td data-label=""><code dir="ltr">php artisan vendor:publish --tag=pardakht-migrations</code></td>
+</tr>
+</tbody></table></div>
+<p>در Go خطی را که دستور نشان می‌دهد به <code dir="ltr">All</code> در <code dir="ltr">database/migrations/migrations.go</code> اضافه کنید. در Rust برنامه را دوباره build کنید. فایلی که از قبل باشد عوض نمی‌شود.</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">payment</span> = laravel_pardakht::<span class="hljs-title function_ invoke__">find</span>(&amp;id).<span class="hljs-keyword">await</span>?;
 <span class="hljs-keyword">let</span> <span class="hljs-variable">events</span> = laravel_pardakht::<span class="hljs-title function_ invoke__">history</span>(&amp;id).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr">payment, err := pardakht.Find(ctx, id)
 events, err := pardakht.History(ctx, id)</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-variable">$payment</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">find</span>(<span class="hljs-variable">$id</span>);

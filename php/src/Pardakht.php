@@ -36,35 +36,38 @@ final class Pardakht
         private readonly Client $client,
         private readonly Cache $cache,
         private readonly ?Store $store,
-        private readonly ?string $default,
     ) {}
 
     /**
      * Registers a payment at the order's gateway. Save the payment before you
      * send the customer to it with redirect().
      *
-     * When it fails and the order has a fallback, those gateways are tried. The
-     * payment tells which one took it, and the exception is the last gateway's.
+     * An order without a gateway goes to the first one that takes its amount: the
+     * config's default, or the first of your accounts by priority. When it fails
+     * and the order has a fallback, those gateways are tried. The payment tells
+     * which one took it, and the exception is the last gateway's.
      *
      * @throws PaymentException
      */
     public function start(Order $order): Payment
     {
-        $names = [$order->gateway ?? $this->default ?? $this->gateways->first(), ...$order->fallback];
+        $gateways = $this->gateways->now();
+        $names = [$order->gateway ?? '', ...$order->fallback];
         $last = array_key_last($names);
         foreach ($names as $i => $name) {
             $payment = new Payment($order->id, $name, $order->amount);
             try {
-                $this->runner->run(Operation::Start, Gateway::class, $payment, null, static function (Gateway $gateway) use ($order, $payment): void {
+                $this->runner->run(Operation::Start, Gateway::class, $payment, null, static function (Gateway $gateway, Info $info) use ($order, $payment): void {
                     $order->check();
-                    if ($gateway->info()->kind === Kind::Services) {
+                    if ($info->kind === Kind::Services) {
                         throw new PaymentException(Code::Unsupported, '', 'the gateway has no settings for payments');
                     }
-                    if (! $gateway->info()->takes($order->amount)) {
+                    if (! $info->takes($order->amount)) {
                         throw new PaymentException(Code::AmountOutOfRange);
                     }
                     $gateway->start($order, $payment);
-                });
+                    $payment->payer = $order->payer->kept($info);
+                }, $gateways);
 
                 return $payment;
             } catch (PaymentException $e) {
@@ -77,7 +80,12 @@ final class Pardakht
         throw new LogicException; // the last gateway returned or threw
     }
 
-    /** Sends the customer to the gateway. Some banks need a posted form, which the page sends by itself. */
+    /**
+     * Sends the customer to the gateway, for an application whose pages come from
+     * the server. A front end of your own can do it with $redirectUrl and
+     * $redirectFields of the payment instead: it opens the URL, or posts the
+     * fields there in a form when there are any.
+     */
     public function redirect(Payment $payment): RedirectResponse|Page
     {
         if ($payment->redirectFields === []) {
@@ -114,6 +122,10 @@ final class Pardakht
      * status is Unknown, call it again from a job, with a null callback when you
      * no longer have it.
      *
+     * For an order with a payer, look at payerMatched too. No is a paid payment
+     * whose money came from someone else, so give it back with reverse() or
+     * refund().
+     *
      * @param  Request|array<string, mixed>|null  $callback
      *
      * @throws PaymentException
@@ -127,7 +139,7 @@ final class Pardakht
             return $payment;
         }
         $fields = $callback instanceof Request ? $callback->input() : $callback;
-        $this->runner->run(Operation::Verify, Gateway::class, $payment, null, function (Gateway $gateway) use ($payment, $fields): void {
+        $this->runner->run(Operation::Verify, Gateway::class, $payment, null, function (Gateway $gateway, Info $info) use ($payment, $fields): void {
             $this->client->log('info', 'callback', ['callback' => Mask::fields($fields ?? [])]);
             if ($payment->status === Status::Reversed || $payment->token === '') {
                 throw new PaymentException(Code::InvalidState, '', "the payment can't be verified");
@@ -144,6 +156,8 @@ final class Pardakht
                 return;
             }
             $gateway->verify($payment, $fields === null ? null : new Callback($fields));
+            $payment->cardHash = preg_match('/^[0-9a-f]{64}$/iD', $payment->cardHash) === 1 ? strtoupper($payment->cardHash) : '';
+            $payment->payerMatched = Payer::matched($payment, $info);
             $this->client->quietly('not cached', fn (): bool => $this->cache->put($key, $payment->toArray(), 86400));
         });
 
@@ -238,16 +252,17 @@ final class Pardakht
         return $payment;
     }
 
-    /** @return list<Info> the gateways that the config has settings for */
+    /** @return list<Info> the active accounts by priority, or the gateways that the config has settings for */
     public function gateways(): array
     {
-        return array_map(static fn (Gateway $gateway): Info => $gateway->info(), array_values($this->gateways->all()));
+        return array_column($this->gateways->now()->active(), 1);
     }
 
     /**
      * The gateways that take the amount, for a checkout page. It asks the
      * services that decide by themselves, and leaves out those that refuse or
-     * don't answer in 5 seconds.
+     * don't answer in 5 seconds. Of several accounts at one gateway, only the first
+     * that takes the amount is here.
      *
      * @return list<Info>
      */
@@ -255,10 +270,11 @@ final class Pardakht
     {
         $timeout = $this->client->timeout;
         $this->client->timeout = min(5, $timeout);
-        $available = [];
-        foreach ($this->gateways->all() as $name => $gateway) {
-            $info = $gateway->info();
-            if (! $info->takes($amount)) {
+        [$available, $drivers] = [[], []];
+        $gateways = $this->gateways->now();
+        foreach ($gateways->active() as $name => [$gateway, $info]) {
+            $driver = $gateways->driver($name);
+            if (! $info->takes($amount) || isset($drivers[$driver])) {
                 continue;
             }
             if ($gateway instanceof ChecksEligibility) {
@@ -266,7 +282,7 @@ final class Pardakht
                 try {
                     $this->runner->run(Operation::Eligible, ChecksEligibility::class, new Payment('', $name, $amount), null, static function (ChecksEligibility $gateway) use (&$note, $amount): void {
                         $note = $gateway->eligible($amount);
-                    });
+                    }, $gateways);
                 } catch (PaymentException) {
                     // It is in the log, and the service is left out.
                 }
@@ -276,6 +292,9 @@ final class Pardakht
                 $info = $info->with($note);
             }
             $available[] = $info;
+            if ($driver !== '') {
+                $drivers[$driver] = true;
+            }
         }
         $this->client->timeout = $timeout;
 
@@ -501,7 +520,7 @@ final class Pardakht
 
     private function store(): Store
     {
-        return $this->store ?? throw new LogicException('pardakht: set PARDAKHT_STORE=true in .env, and run the migrations.');
+        return $this->store ?? throw new LogicException('pardakht: set PARDAKHT_STORE=true in .env, and publish and run the migrations.');
     }
 
     private function forget(Payment $payment): void

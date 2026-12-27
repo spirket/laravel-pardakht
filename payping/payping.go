@@ -77,12 +77,15 @@ func (g *Gateway) Configure(env *config.Env) error {
 func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Payment, error) {
 	body := map[string]any{"amount": order.Amount.Toman(), "returnUrl": order.CallbackURL, "clientRefId": order.ID}
 	customer := order.Customer
-	for name, value := range map[string]string{"payerIdentity": cmp.Or(customer.Mobile, customer.Email), "payerName": customer.Name, "description": order.Description} {
+	for name, value := range map[string]string{"payerIdentity": cmp.Or(order.Mobile(), customer.Email), "payerName": customer.Name, "description": order.Description} {
 		if value != "" {
 			body[name] = value
 		}
 	}
 	maps.Copy(body, order.Extra)
+	if order.Payer.NationalCode != "" {
+		body["nationalCode"] = order.Payer.NationalCode
+	}
 	res, err := g.send(ctx, "pay", body)
 	if err != nil {
 		return pardakht.Payment{}, err
@@ -134,6 +137,7 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 	payment.Status = pardakht.StatusPaid
 	payment.TrackingCode = payment.Meta["payment_ref_id"]
 	payment.Card = cmp.Or(res.Text("cardNumber"), payment.Card)
+	payment.CardHash = res.Text("cardHashPan")
 
 	return payment, nil
 }

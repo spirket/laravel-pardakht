@@ -52,7 +52,7 @@
       <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همهٔ پکیج‌ها</a><a class="other" href="../../settings/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
       <nav aria-label="راهنما">
         <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../pay/">گرفتن پرداخت</a></li><li><a href="../gateways/">درگاه‌ها</a></li></ul>
-        <strong>پرداخت‌ها</strong><ul><li><a href="../several/">چند درگاه هم‌زمان</a></li><li><a href="../checkout/">صفحه‌ی انتخاب درگاه</a></li><li><a href="../bnpl/">خرید اقساطی</a></li><li><a href="../refunds/">برگشت پول و کارهای دیگر</a></li></ul>
+        <strong>پرداخت‌ها</strong><ul><li><a href="../several/">چند درگاه هم‌زمان</a></li><li><a href="../checkout/">صفحه‌ی انتخاب درگاه</a></li><li><a href="../payer/">چه کسی باید پرداخت کند</a></li><li><a href="../bnpl/">خرید اقساطی</a></li><li><a href="../refunds/">برگشت پول و کارهای دیگر</a></li></ul>
         <strong>سرویس‌های دیگر</strong><ul><li><a href="../inquiries/">استعلام</a></li><li><a href="../payouts/">واریز به شبا</a></li></ul>
         <strong>وقتی مشکلی پیش می‌آید</strong><ul><li><a href="../statuses/">وضعیت‌ها</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../lost/">پاسخ گم‌شده</a></li><li><a href="../logs/">لاگ</a></li></ul>
         <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/">ذخیره‌ی پرداخت‌ها</a></li><li><a href="../tests/">توسعه و تست</a></li><li><a href="../custom/">درگاه دلخواه</a></li><li><a href="../settings/" aria-current="page">تنظیمات</a></li><li><a href="../live/">قبل از استفاده‌ی واقعی</a></li></ul>
@@ -75,7 +75,7 @@
 <tbody><tr><td data-label="
 
 متغیر"><code dir="ltr">PARDAKHT_GATEWAY</code></td>
-<td data-label="پیش‌فرض">اولین درگاهی که پرداخت می‌گیرد</td>
+<td data-label="پیش‌فرض">اولین درگاهی که مبلغ را می‌پذیرد</td>
 <td data-label="">درگاه سفارشی که درگاه ندارد</td>
 </tr>
 <tr><td data-label="
@@ -94,7 +94,7 @@
 
 متغیر"><code dir="ltr">PARDAKHT_STORE</code></td>
 <td data-label="پیش‌فرض"><code dir="ltr">false</code></td>
-<td data-label="">پرداخت‌ها و رویدادها را در دو جدول نگه می‌دارد</td>
+<td data-label="">پرداخت‌ها و رویدادها را در <a href="../stored/">دو جدول</a> نگه می‌دارد</td>
 </tr>
 <tr><td data-label="
 
@@ -115,7 +115,7 @@
 <td data-label="">در PHP محل cache</td>
 </tr>
 </tbody></table></div>
-<p>در PHP فایل config را با <code dir="ltr">php artisan vendor:publish --tag=pardakht-config</code> بگیرید.</p>
+<p>در PHP فایل config را با <code dir="ltr">php artisan vendor:publish --tag=pardakht-config</code> بگیرید. درگاه‌های <a href="../several/#accounts">دیتابیس خودتان</a> قبل از درگاه‌های تنظیمات می‌آیند.</p>
 
       </div>
       <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../custom/"><span>قبلی</span><strong>درگاه دلخواه</strong></a><a class="next" href="../live/"><span>بعدی</span><strong>قبل از استفاده‌ی واقعی</strong></a></nav>

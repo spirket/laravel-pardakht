@@ -182,6 +182,59 @@
     {
       "name": "settle has nothing to do", "operation": "settle", "payment": {"status": "paid"},
       "expect": {"status": "paid"}
+    },
+    {
+      "name": "start for the owner of one card", "operation": "start",
+      "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"mobile": "09121234567"}, "payer": {"cards": ["6037991234561234"]}},
+      "http": [
+        {"url": "https://payment.zarinpal.com/pg/v4/payment/request.json", "sent": {"metadata": {"card_pan": "6037991234561234", "mobile": "09121234567"}}, "answer": {"data": {"code": 100, "message": "Success", "authority": "A0000000000000000000000000000wwOGYpd", "fee_type": "Merchant", "fee": 100}, "errors": []}}
+      ],
+      "expect": {"token": "A0000000000000000000000000000wwOGYpd", "payer": {"enforced": ["card"], "cards": {"3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F": "603799******1234"}}}
+    },
+    {
+      "name": "start for the owner of two cards, which the gateway can not lock", "operation": "start",
+      "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"mobile": "09121234567"}, "payer": {"national_code": "0012345679", "cards": ["6037991234561234", "5022291111115995"]}},
+      "http": [
+        {"url": "https://payment.zarinpal.com/pg/v4/payment/request.json", "sent": {"metadata": {"card_pan": null}}, "answer": {"data": {"code": 100, "message": "Success", "authority": "A0000000000000000000000000000wwOGYpd", "fee_type": "Merchant", "fee": 100}, "errors": []}}
+      ],
+      "expect": {"token": "A0000000000000000000000000000wwOGYpd", "payer": {"enforced": [], "cards": {"3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F": "603799******1234", "48EEF7641C3F48B44C1F2E83DB8B77930DD71621F15DFB2023D23D3BFA2B6977": "502229******5995"}}}
+    },
+    {
+      "name": "verify a payment from an allowed card", "operation": "verify",
+      "payment": {"payer": {"cards": {"3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F": "603799******1234", "48EEF7641C3F48B44C1F2E83DB8B77930DD71621F15DFB2023D23D3BFA2B6977": "502229******5995"}}},
+      "http": [
+        {"url": "https://payment.zarinpal.com/pg/v4/payment/verify.json", "answer": {"data": {"code": 100, "message": "Verified", "card_hash": "48EEF7641C3F48B44C1F2E83DB8B77930DD71621F15DFB2023D23D3BFA2B6977", "card_pan": "502229******5995", "ref_id": 201, "fee_type": "Merchant", "fee": 0}, "errors": []}}
+      ],
+      "expect": {"status": "paid", "card_hash": "48EEF7641C3F48B44C1F2E83DB8B77930DD71621F15DFB2023D23D3BFA2B6977", "payer_matched": "yes"}
+    },
+    {
+      "name": "verify a payment from another card", "operation": "verify",
+      "payment": {"payer": {"cards": {"3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F": "603799******1234"}}},
+      "http": [
+        {"url": "https://payment.zarinpal.com/pg/v4/payment/verify.json", "answer": {"data": {"code": 100, "message": "Verified", "card_hash": "48EEF7641C3F48B44C1F2E83DB8B77930DD71621F15DFB2023D23D3BFA2B6977", "card_pan": "502229******5995", "ref_id": 201, "fee_type": "Merchant", "fee": 0}, "errors": []}}
+      ],
+      "expect": {"status": "paid", "card_hash": "48EEF7641C3F48B44C1F2E83DB8B77930DD71621F15DFB2023D23D3BFA2B6977", "payer_matched": "no"}
+    },
+    {
+      "name": "verify a payment from another card with the same start and end", "operation": "verify",
+      "payment": {"payer": {"cards": {"3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F": "603799******1234"}}},
+      "http": [
+        {"url": "https://payment.zarinpal.com/pg/v4/payment/verify.json", "answer": {"data": {"code": 100, "message": "Verified", "card_hash": "838b860a143dedbf598951c9ea54631f2313602c9939ea9088fa54349ebbc63f", "card_pan": "603799******1234", "ref_id": 201, "fee_type": "Merchant", "fee": 0}, "errors": []}}
+      ],
+      "expect": {"status": "paid", "card_hash": "838B860A143DEDBF598951C9EA54631F2313602C9939EA9088FA54349EBBC63F", "payer_matched": "no"}
+    },
+    {
+      "name": "verify a payment whose national code nothing proves", "operation": "verify",
+      "payment": {"payer": {"enforced": []}},
+      "http": [
+        {"url": "https://payment.zarinpal.com/pg/v4/payment/verify.json", "answer": {"data": {"code": 100, "message": "Verified", "card_hash": "48EEF7641C3F48B44C1F2E83DB8B77930DD71621F15DFB2023D23D3BFA2B6977", "card_pan": "502229******5995", "ref_id": 201, "fee_type": "Merchant", "fee": 0}, "errors": []}}
+      ],
+      "expect": {"status": "paid", "payer_matched": "unknown"}
+    },
+    {
+      "name": "start with a card that is not whole sends nothing", "operation": "start",
+      "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"mobile": "09121234567"}, "payer": {"cards": ["603799******1234"]}},
+      "error": {"code": "invalid_request", "status": "failed"}
     }
   ]
 }

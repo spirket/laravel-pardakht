@@ -1,6 +1,6 @@
 {
   "gateway": "pasargad",
-  "env": {"PASARGAD_USERNAME": "user", "PASARGAD_PASSWORD": "pass", "PASARGAD_TERMINAL_NUMBER": "88"},
+  "env": {"PASARGAD_USERNAME": "user", "PASARGAD_PASSWORD": "pass", "PASARGAD_TERMINAL_NUMBER": "88", "PASARGAD_PAYER_CHECKS": "national_code"},
   "login": {"url": "https://pep.shaparak.ir/dorsa1/token/getToken", "answer": {"resultCode": 0, "token": "T0KEN"}},
   "order": {"id": "1001", "amount": 250000, "callback_url": "https://shop.test/callback", "description": "سفارش ۱۰۰۱", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}},
   "payment": {"id": "1001", "gateway": "pasargad", "status": "pending", "amount": 250000, "token": "U1"},
@@ -129,6 +129,32 @@
         {"url": "https://pep.shaparak.ir/dorsa1/api/payment/verify-transactions", "answer": {"resultCode": 13029, "resultMsg": "confirmed"}}
       ],
       "error": {"code": "invalid_state", "status": "paid", "bank_code": "13029", "bank_message": "confirmed"}
+    },
+    {
+      "name": "start for a payer, without the mobile that the contract does not check", "operation": "start",
+      "order": {"id": "1001", "amount": 250000, "callback_url": "https://shop.test/callback", "description": "سفارش ۱۰۰۱", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}, "payer": {"national_code": "0012345679", "mobile": "09121234567", "cards": ["6037991234561234"]}},
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/purchase", "sent": {"nationalCode": "0012345679", "pans": "6037991234561234", "mobileNumber": null}, "answer": {"resultCode": 0, "resultMsg": "Successful", "data": {"urlId": "U1", "url": "https://pep.shaparak.ir/U1"}}}
+      ],
+      "expect": {"token": "U1", "payer": {"enforced": ["card", "national_code"], "cards": {"3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F": "603799******1234"}}}
+    },
+    {
+      "name": "verify a payment from an allowed card", "operation": "verify",
+      "payment": {"payer": {"enforced": ["card"], "cards": {"3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F": "603799******1234"}}},
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/payment-inquiry", "answer": {"resultCode": 0, "resultMsg": "Successful", "data": {"status": 0, "amount": 250000, "referenceNumber": "1425", "trackId": "9", "cardNumber": "603799******1234"}}},
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/confirm-transactions", "answer": {"resultCode": 0, "resultMsg": "Successful", "data": {"maskedCardNumber": "603799******1234", "referenceNumber": "1425", "hashedCardNumber": "3bf0ef05d67f6bcdc1e15185e58bd67b0e54fdb7dbef03062ef0e9fcc01ce91f"}}}
+      ],
+      "expect": {"status": "paid", "card_hash": "3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F", "payer_matched": "yes"}
+    },
+    {
+      "name": "verify a payment from a card that is not of the national code", "operation": "verify",
+      "payment": {"payer": {"enforced": ["national_code"]}},
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/payment-inquiry", "answer": {"resultCode": 0, "resultMsg": "Successful", "data": {"status": 13323, "amount": 250000}}}
+      ],
+      "expect": {"payer_matched": "no"},
+      "error": {"code": "payer_mismatch", "status": "failed", "bank_code": "13323"}
     }
   ]
 }

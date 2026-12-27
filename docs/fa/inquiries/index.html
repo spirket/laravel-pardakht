@@ -52,7 +52,7 @@
       <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همهٔ پکیج‌ها</a><a class="other" href="../../inquiries/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
       <nav aria-label="راهنما">
         <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../pay/">گرفتن پرداخت</a></li><li><a href="../gateways/">درگاه‌ها</a></li></ul>
-        <strong>پرداخت‌ها</strong><ul><li><a href="../several/">چند درگاه هم‌زمان</a></li><li><a href="../checkout/">صفحه‌ی انتخاب درگاه</a></li><li><a href="../bnpl/">خرید اقساطی</a></li><li><a href="../refunds/">برگشت پول و کارهای دیگر</a></li></ul>
+        <strong>پرداخت‌ها</strong><ul><li><a href="../several/">چند درگاه هم‌زمان</a></li><li><a href="../checkout/">صفحه‌ی انتخاب درگاه</a></li><li><a href="../payer/">چه کسی باید پرداخت کند</a></li><li><a href="../bnpl/">خرید اقساطی</a></li><li><a href="../refunds/">برگشت پول و کارهای دیگر</a></li></ul>
         <strong>سرویس‌های دیگر</strong><ul><li><a href="../inquiries/" aria-current="page">استعلام</a></li><li><a href="../payouts/">واریز به شبا</a></li></ul>
         <strong>وقتی مشکلی پیش می‌آید</strong><ul><li><a href="../statuses/">وضعیت‌ها</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../lost/">پاسخ گم‌شده</a></li><li><a href="../logs/">لاگ</a></li></ul>
         <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/">ذخیره‌ی پرداخت‌ها</a></li><li><a href="../tests/">توسعه و تست</a></li><li><a href="../custom/">درگاه دلخواه</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">قبل از استفاده‌ی واقعی</a></li></ul>
@@ -252,8 +252,7 @@ matching, err = pardakht.Match(ctx, <span class="hljs-string">&quot;jibit&quot;<
 <td data-label="نکست‌پی">ندارد</td>
 </tr>
 </tbody></table></div>
-<p>عکس، اتباع، شرکت و صاحبان امضا از روی مستندات وندار و جیبیت نوشته شده‌اند و با حساب واقعی امتحانشان نکرده‌ایم.</p>
-<p>نکست‌پی پاسخ کامل را فقط برای مشخصات صاحب کد ملی مستند کرده است. فیلدهای پاسخ کارت و شاهکار را از یک پکیج متن‌باز دیگر گرفته‌ایم، پس اول این دو را امتحان کنید. نکست‌پی استعلام شبا هم دارد، ولی فیلدهای پاسخش را نمی‌دانیم.</p>
+<p>نکست‌پی پاسخ کامل را فقط برای مشخصات صاحب کد ملی مستند کرده است. فیلدهای پاسخ کارت و شاهکار را از یک پکیج متن‌باز دیگر گرفته‌ایم. نکست‌پی استعلام شبا هم دارد، ولی فیلدهای پاسخش را نمی‌دانیم.</p>
 <p>ترکیبی که شرکت ندارد خطای <code dir="ltr">unsupported</code> می‌دهد. اسم‌ها از ۸۰ درصد شباهت به بالا یکی حساب می‌شوند، و <code dir="ltr">similarity</code> خود عدد را دارد تا خودتان هم بتوانید تصمیم بگیرید.</p>
 <h2 id="nothing"><a href="#nothing">وقتی چیزی پیدا نشود</a></h2>
 <p>شماره‌ای که شرکت آن را نمی‌شناسد خطای <code dir="ltr">not_found</code> می‌دهد. دو چیزی که مال یک نفر نیستند خطا نیستند: <code dir="ltr">matched</code> برابر false است. اگر حساب شما نزد شرکت پول کافی نداشته باشد خطا <code dir="ltr">insufficient_balance</code> است. خطای استعلام وضعیت ندارد، چون پرداختی در کار نیست.</p>

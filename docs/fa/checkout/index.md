@@ -26,5 +26,5 @@ foreach (Pardakht::available(Money::toman(250_000)) as $gateway) {
 ```
 
 
-`Gateways`، `gateways` و `Pardakht::gateways()` همه را بدون پرسیدن از کسی برمی‌گردانند.
+`Gateways`، `gateways` و `Pardakht::gateways()` همه را بدون پرسیدن از کسی برمی‌گردانند. اگر از یک درگاه چند [حساب](../several/#accounts) داشته باشید، `Available` فقط اولین حسابی را برمی‌گرداند که مبلغ را می‌پذیرد.
 

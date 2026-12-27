@@ -50,7 +50,7 @@ impl Gateway for Bajet {
     /// and product type that Bajet has numbers for.
     async fn start(&self, client: &Client, order: &Order, payment: &mut Payment) -> Result<()> {
         let body = json!({ "orderId": order.id, "amount": order.amount, "returnUrl": order.callback_url });
-        let body = fields(body, &[("mobile", &order.customer.mobile)], &order.extra);
+        let body = fields(body, &[("mobile", order.mobile())], &order.extra);
         let res = self.send(client, "order", body).await?;
         payment.token = res.text(["referenceId"]);
         payment.redirect_url = res.text(["referUrl"]);

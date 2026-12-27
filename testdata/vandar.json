@@ -85,6 +85,37 @@
         {"url": "https://ipg.vandar.io/api/v4/transaction", "answer": {"status": 1, "amount": "2500000.00", "transId": 160390912932, "refnumber": "GmshtyjwKSu5", "trackingCode": "255354", "factorNumber": "1001", "cardNumber": "603799******7999", "code": 1, "message": "wait"}}
       ],
       "expect": {"status": "pending"}
+    },
+    {
+      "name": "start for a payer", "operation": "start",
+      "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"name": "سارا", "mobile": "09121234567"}, "payer": {"national_code": "0012345679", "cards": ["6037991234561234", "5022291111115995"]}},
+      "http": [
+        {"url": "https://ipg.vandar.io/api/v4/send", "sent": {"national_code": "0012345679", "valid_card_number": ["6037991234561234", "5022291111115995"], "mobile_number": "09121234567"}, "answer": {"status": 1, "token": "P4YM3NT"}}
+      ],
+      "expect": {"token": "P4YM3NT", "payer": {"enforced": ["national_code", "cards"], "cards": {"3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F": "603799******1234", "48EEF7641C3F48B44C1F2E83DB8B77930DD71621F15DFB2023D23D3BFA2B6977": "502229******5995"}}}
+    },
+    {
+      "name": "start for a national code without its mobile sends nothing", "operation": "start",
+      "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "payer": {"national_code": "0012345679"}},
+      "error": {"code": "invalid_request", "status": "failed"}
+    },
+    {
+      "name": "verify a payment from an allowed card", "operation": "verify",
+      "payment": {"payer": {"enforced": ["cards"], "cards": {"3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F": "603799******1234"}}},
+      "http": [
+        {"url": "https://ipg.vandar.io/api/v4/transaction", "answer": {"status": 1, "amount": "2500000.00", "transId": 160390912932, "refnumber": "GmshtyjwKSu5", "trackingCode": "255354", "factorNumber": "1001", "cardNumber": "603799******1234", "code": 1, "message": "wait", "cid": "3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F"}},
+        {"url": "https://ipg.vandar.io/api/v4/verify", "answer": {"status": 1, "amount": "2500000.00", "realAmount": 2495000, "wage": "5000", "transId": 160390912932}}
+      ],
+      "expect": {"status": "paid", "card_hash": "3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F", "payer_matched": "yes"}
+    },
+    {
+      "name": "verify a payment from another card", "operation": "verify",
+      "payment": {"payer": {"enforced": ["cards"], "cards": {"3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F": "603799******1234"}}},
+      "http": [
+        {"url": "https://ipg.vandar.io/api/v4/transaction", "answer": {"status": 1, "amount": "2500000.00", "transId": 160390912932, "refnumber": "GmshtyjwKSu5", "trackingCode": "255354", "factorNumber": "1001", "cardNumber": "502229******5995", "code": 1, "message": "wait", "cid": "48EEF7641C3F48B44C1F2E83DB8B77930DD71621F15DFB2023D23D3BFA2B6977"}},
+        {"url": "https://ipg.vandar.io/api/v4/verify", "answer": {"status": 1, "amount": "2500000.00", "realAmount": 2495000, "wage": "5000", "transId": 160390912932}}
+      ],
+      "expect": {"status": "paid", "card_hash": "48EEF7641C3F48B44C1F2E83DB8B77930DD71621F15DFB2023D23D3BFA2B6977", "payer_matched": "no"}
     }
   ]
 }

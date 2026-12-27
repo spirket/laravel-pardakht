@@ -20,74 +20,10 @@ import (
 	"go.laravel.com/laraveltest"
 
 	pardakht "github.com/spirket/laravel-pardakht"
-	"github.com/spirket/laravel-pardakht/aqayepardakht"
-	"github.com/spirket/laravel-pardakht/asanpardakht"
-	"github.com/spirket/laravel-pardakht/azki"
-	"github.com/spirket/laravel-pardakht/bajet"
-	"github.com/spirket/laravel-pardakht/bitpay"
-	"github.com/spirket/laravel-pardakht/digipay"
-	"github.com/spirket/laravel-pardakht/etebarino"
-	"github.com/spirket/laravel-pardakht/irandargah"
-	"github.com/spirket/laravel-pardakht/irankish"
-	"github.com/spirket/laravel-pardakht/jibit"
-	"github.com/spirket/laravel-pardakht/mellat"
-	"github.com/spirket/laravel-pardakht/nextpay"
-	"github.com/spirket/laravel-pardakht/novinopay"
-	"github.com/spirket/laravel-pardakht/parsian"
-	"github.com/spirket/laravel-pardakht/parspal"
-	"github.com/spirket/laravel-pardakht/pasargad"
-	"github.com/spirket/laravel-pardakht/payfa"
-	"github.com/spirket/laravel-pardakht/payping"
-	"github.com/spirket/laravel-pardakht/paystar"
-	"github.com/spirket/laravel-pardakht/sadad"
-	"github.com/spirket/laravel-pardakht/saman"
-	"github.com/spirket/laravel-pardakht/sepal"
-	"github.com/spirket/laravel-pardakht/sepehr"
-	"github.com/spirket/laravel-pardakht/sepordeh"
-	"github.com/spirket/laravel-pardakht/shepa"
-	"github.com/spirket/laravel-pardakht/snapppay"
-	"github.com/spirket/laravel-pardakht/tara"
-	"github.com/spirket/laravel-pardakht/torobpay"
-	"github.com/spirket/laravel-pardakht/vandar"
-	"github.com/spirket/laravel-pardakht/vibe"
-	"github.com/spirket/laravel-pardakht/zarinpal"
-	"github.com/spirket/laravel-pardakht/zibal"
+	"github.com/spirket/laravel-pardakht/drivers"
 )
 
-var gateways = map[string]func() pardakht.Gateway{
-	"zarinpal":      func() pardakht.Gateway { return zarinpal.New() },
-	"digipay":       func() pardakht.Gateway { return digipay.New() },
-	"torobpay":      func() pardakht.Gateway { return torobpay.New() },
-	"zibal":         func() pardakht.Gateway { return zibal.New() },
-	"jibit":         func() pardakht.Gateway { return jibit.New() },
-	"vandar":        func() pardakht.Gateway { return vandar.New() },
-	"payping":       func() pardakht.Gateway { return payping.New() },
-	"nextpay":       func() pardakht.Gateway { return nextpay.New() },
-	"aqayepardakht": func() pardakht.Gateway { return aqayepardakht.New() },
-	"novinopay":     func() pardakht.Gateway { return novinopay.New() },
-	"saman":         func() pardakht.Gateway { return saman.New() },
-	"sepal":         func() pardakht.Gateway { return sepal.New() },
-	"asanpardakht":  func() pardakht.Gateway { return asanpardakht.New() },
-	"azki":          func() pardakht.Gateway { return azki.New() },
-	"bajet":         func() pardakht.Gateway { return bajet.New() },
-	"bitpay":        func() pardakht.Gateway { return bitpay.New() },
-	"etebarino":     func() pardakht.Gateway { return etebarino.New() },
-	"irandargah":    func() pardakht.Gateway { return irandargah.New() },
-	"irankish":      func() pardakht.Gateway { return irankish.New() },
-	"mellat":        func() pardakht.Gateway { return mellat.New() },
-	"parsian":       func() pardakht.Gateway { return parsian.New() },
-	"parspal":       func() pardakht.Gateway { return parspal.New() },
-	"pasargad":      func() pardakht.Gateway { return pasargad.New() },
-	"payfa":         func() pardakht.Gateway { return payfa.New() },
-	"sadad":         func() pardakht.Gateway { return sadad.New() },
-	"sepehr":        func() pardakht.Gateway { return sepehr.New() },
-	"sepordeh":      func() pardakht.Gateway { return sepordeh.New() },
-	"shepa":         func() pardakht.Gateway { return shepa.New() },
-	"snapppay":      func() pardakht.Gateway { return snapppay.New() },
-	"tara":          func() pardakht.Gateway { return tara.New() },
-	"vibe":          func() pardakht.Gateway { return vibe.New() },
-	"paystar":       func() pardakht.Gateway { return paystar.New() },
-}
+var gateways = drivers.All()
 
 type object = map[string]any
 
@@ -172,7 +108,7 @@ func TestGateways(t *testing.T) {
 
 func (s suite) run(t *testing.T, i int) {
 	c := s.Cases[i]
-	client := laraveltest.New(t, laravel.Options{Packages: []laravel.Package{pardakht.New(gateways[s.Gateway]())}}, laraveltest.Env(s.Env))
+	client := laraveltest.New(t, laravel.Options{Packages: []laravel.Package{pardakht.New(gateways[s.Gateway](""))}}, laraveltest.Env(s.Env))
 	ctx := client.Context()
 
 	expected, logins := c.HTTP, 0
@@ -337,7 +273,7 @@ func body(r *httpclienttest.Request) object {
 func readOrder(t *testing.T, data json.RawMessage) pardakht.Order {
 	t.Helper()
 	var order pardakht.Order
-	decoder := json.NewDecoder(io.NopCloser(strings.NewReader(strings.NewReplacer(`"callback_url"`, `"CallbackURL"`, `"postal_code"`, `"PostalCode"`).Replace(string(data)))))
+	decoder := json.NewDecoder(io.NopCloser(strings.NewReader(strings.NewReplacer(`"callback_url"`, `"CallbackURL"`, `"postal_code"`, `"PostalCode"`, `"national_code"`, `"NationalCode"`).Replace(string(data)))))
 	if err := decoder.Decode(&order); err != nil {
 		t.Fatal(err)
 	}

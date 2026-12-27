@@ -92,8 +92,8 @@ impl Gateway for AsanPardakht {
         payment.token = res.text([]);
         payment.redirect_url = "https://asan.shaparak.ir".to_owned();
         payment.redirect_fields = [("RefId".to_owned(), payment.token.clone())].into();
-        if !order.customer.mobile.is_empty() {
-            let mobile = order.customer.mobile.clone();
+        if !order.mobile().is_empty() {
+            let mobile = order.mobile().to_owned();
             payment.redirect_fields.insert("mobileap".to_owned(), mobile);
         }
 

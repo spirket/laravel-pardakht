@@ -57,7 +57,7 @@ func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Pay
 	body := map[string]any{
 		"ip":                  "UNKNOWN",
 		"amount":              order.Amount,
-		"mobile":              order.Customer.Mobile,
+		"mobile":              order.Mobile(),
 		"orderId":             order.ID,
 		"callBackUrl":         order.CallbackURL,
 		"vat":                 order.Tax,

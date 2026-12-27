@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Keep the payments in the database | Laravel Pardakht</title>
-  <meta name="description" content="The package's two tables, which are off unless you turn them on.">
+  <meta name="description" content="The package's two tables, which exist only when you publish their migration.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-pardakht/stored/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/stored/">
@@ -16,11 +16,11 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
   <meta property="og:title" content="Keep the payments in the database | Laravel Pardakht">
-  <meta property="og:description" content="The package's two tables, which are off unless you turn them on.">
+  <meta property="og:description" content="The package's two tables, which exist only when you publish their migration.">
   <meta property="og:url" content="https://spirket.github.io/laravel-pardakht/stored/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-pardakht/stored/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Keep the payments in the database","description":"The package's two tables, which are off unless you turn them on.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/stored/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Keep the payments in the database","item":"https://spirket.github.io/laravel-pardakht/stored/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Keep the payments in the database","description":"The package's two tables, which exist only when you publish their migration.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/stored/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Keep the payments in the database","item":"https://spirket.github.io/laravel-pardakht/stored/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../style.css?v=586eecd1">
@@ -52,7 +52,7 @@
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/stored/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
         <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../pay/">Take a payment</a></li><li><a href="../gateways/">Gateways</a></li></ul>
-        <strong>Payments</strong><ul><li><a href="../several/">Several gateways at once</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
+        <strong>Payments</strong><ul><li><a href="../several/">Several gateways at once</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../payer/">Who must pay</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
         <strong>Other services</strong><ul><li><a href="../inquiries/">Inquiries</a></li><li><a href="../payouts/">Payouts</a></li></ul>
         <strong>When it goes wrong</strong><ul><li><a href="../statuses/">Statuses</a></li><li><a href="../errors/">Errors</a></li><li><a href="../lost/">Lost answers</a></li><li><a href="../logs/">Logs</a></li></ul>
         <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/" aria-current="page">Stored payments</a></li><li><a href="../tests/">Development and tests</a></li><li><a href="../custom/">Your own gateway</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/">Before you go live</a></li></ul>
@@ -61,10 +61,35 @@
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-pardakht</a><i aria-hidden="true">/</i><span>Reference</span></p>
       <h1>Keep the payments in the database</h1>
-      <p class="lead">The package's two tables, which are off unless you turn them on.</p>
+      <p class="lead">The package's two tables, which exist only when you publish their migration.</p>
       
       <div class="text">
-<p>With <code dir="ltr">PARDAKHT_STORE=true</code> the package keeps each payment in <code dir="ltr">pardakht_payments</code>, and each operation with its bank code in <code dir="ltr">pardakht_events</code>. Run the migrations after you turn it on. In Rust, add the feature: <code dir="ltr">cargo add laravel-pardakht --features store</code>.</p>
+<p>With <code dir="ltr">PARDAKHT_STORE=true</code> the package keeps each payment in <code dir="ltr">pardakht_payments</code>, and each operation with its bank code in <code dir="ltr">pardakht_events</code>. In Rust, add the feature: <code dir="ltr">cargo add laravel-pardakht --features store</code>.</p>
+<p>The package never makes a table by itself. Copy its migration into your application, where you can change it, and run <code dir="ltr">migrate</code>:</p>
+<div class="table names" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr><td data-label="
+
+"><strong>Go</strong></td>
+<td data-label=""><code dir="ltr">laravel pardakht:publish migrations</code></td>
+</tr>
+<tr><td data-label="
+
+"><strong>Rust</strong></td>
+<td data-label=""><code dir="ltr">laravel pardakht:publish migrations</code></td>
+</tr>
+<tr><td data-label="
+
+"><strong>PHP</strong></td>
+<td data-label=""><code dir="ltr">php artisan vendor:publish --tag=pardakht-migrations</code></td>
+</tr>
+</tbody></table></div>
+<p>In Go, add the line that the command prints to <code dir="ltr">All</code> in <code dir="ltr">database/migrations/migrations.go</code>. In Rust, build the application again. A file that is already there stays as it is.</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">payment</span> = laravel_pardakht::<span class="hljs-title function_ invoke__">find</span>(&amp;id).<span class="hljs-keyword">await</span>?;
 <span class="hljs-keyword">let</span> <span class="hljs-variable">events</span> = laravel_pardakht::<span class="hljs-title function_ invoke__">history</span>(&amp;id).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr">payment, err := pardakht.Find(ctx, id)
 events, err := pardakht.History(ctx, id)</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-variable">$payment</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">find</span>(<span class="hljs-variable">$id</span>);

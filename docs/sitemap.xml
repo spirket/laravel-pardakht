@@ -37,6 +37,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/checkout/"/>
   </url>
   <url>
+    <loc>https://spirket.github.io/laravel-pardakht/payer/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/payer/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/payer/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/payer/"/>
+  </url>
+  <url>
     <loc>https://spirket.github.io/laravel-pardakht/bnpl/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/bnpl/"/>
     <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/bnpl/"/>
@@ -155,6 +161,12 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/checkout/"/>
     <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/checkout/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/checkout/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/payer/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/payer/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/payer/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/payer/"/>
   </url>
   <url>
     <loc>https://spirket.github.io/laravel-pardakht/fa/bnpl/</loc>

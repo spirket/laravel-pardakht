@@ -9,8 +9,8 @@ use crate::client::{keep, newest};
 use crate::provider::settings;
 use crate::{
     Access, Account, AccountState, Address, Body, Callback, Client, Code, Company, Error, Foreigner, Gateway, Identity,
-    Info, Kind, Matching, Member, Money, Order, Payment, Payout, Person, Photos, Refund, Request, Response, Result,
-    Signers, Status,
+    Info, Kind, Matching, Member, Money, Order, PayerCheck, Payment, Payout, Person, Photos, Refund, Request, Response,
+    Result, Signers, Status,
 };
 
 /// [Vandar](https://docs.vandar.io). Payments need `api_key`, and refunds, payouts, and inquiries
@@ -45,6 +45,8 @@ impl Gateway for Vandar {
     fn info(&self) -> Info {
         Info {
             min: Some(Money::rial(1_000)),
+            payer_checks: vec![PayerCheck::NationalCode, PayerCheck::Cards],
+            hashes_cards: true,
             ..Info::new(
                 &self.name,
                 "vandar",
@@ -76,12 +78,24 @@ impl Gateway for Vandar {
     }
 
     async fn start(&self, client: &Client, order: &Order, payment: &mut Payment) -> Result<()> {
+        let payer = &order.payer;
+        let invalid = |message: &str| Err(Error::new(Code::InvalidRequest, "", message));
+        if !payer.national_code.is_empty() && order.mobile().is_empty() {
+            return invalid("Vandar checks the national code only with the payer's mobile");
+        }
+        if payer.cards.len() > 10 {
+            return invalid("Vandar takes at most 10 cards");
+        }
         let body = json!({ "amount": order.amount, "callback_url": order.callback_url, "factorNumber": order.id });
-        let optional = [
-            ("mobile_number", &*order.customer.mobile),
-            ("description", &order.description),
-        ];
-        let res = self.send(client, "send", fields(body, &optional, &order.extra)).await?;
+        let optional = [("mobile_number", order.mobile()), ("description", &order.description)];
+        let mut body = fields(body, &optional, &order.extra);
+        if !payer.national_code.is_empty() {
+            body["national_code"] = json!(payer.national_code);
+        }
+        if !payer.cards.is_empty() {
+            body["valid_card_number"] = json!(payer.cards);
+        }
+        let res = self.send(client, "send", body).await?;
         if res.text(["status"]) != "1" {
             return Err(failure(&res));
         }
@@ -118,6 +132,7 @@ impl Gateway for Vandar {
         payment.tracking_code = res.text(["transId"]);
         payment.reference = or(res.text(["trackingCode"]), || res.text(["refnumber"]));
         payment.card = res.text(["cardNumber"]);
+        payment.card_hash = or(res.text(["cid"]), || res.text(["CID"]));
         payment.already_verified = state == "2";
 
         if !payment.already_verified {

@@ -69,7 +69,7 @@ impl Gateway for Sepal {
         });
         let optional = [
             ("payerName", &*customer.name),
-            ("payerMobile", &customer.mobile),
+            ("payerMobile", order.mobile()),
             ("payerEmail", &customer.email),
             ("description", &order.description),
         ];

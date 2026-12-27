@@ -27,6 +27,8 @@ final class Digipay extends Driver implements Delivers, Refunds
 {
     public const REQUIRED = ['client_id', 'client_secret', 'username', 'password'];
 
+    public const DEFAULTS = ['url' => 'https://api.mydigipay.com/digipay/api'];
+
     /** The type of a purchase whose callback doesn't tell one. */
     private const WALLET = '11';
 
@@ -76,7 +78,7 @@ final class Digipay extends Driver implements Delivers, Refunds
         ]];
         $res = $this->send('POST', 'tickets/business', '11', $order->extra + [
             'amount' => $order->amount->rials,
-            'cellNumber' => $order->customer->mobile,
+            'cellNumber' => $order->mobile(),
             'providerId' => $order->id,
             'callbackUrl' => $order->callbackUrl,
         ] + $basket);

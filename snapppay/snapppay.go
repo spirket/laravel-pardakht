@@ -61,7 +61,7 @@ func (g *Gateway) Eligible(ctx context.Context, amount pardakht.Money) (pardakht
 // Start registers a payment. The items and the customer's mobile are required.
 func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Payment, error) {
 	body := cart(order)
-	mobile := order.Customer.Mobile
+	mobile := order.Mobile()
 	if local, ok := strings.CutPrefix(mobile, "0"); ok {
 		mobile = "+98" + local
 	}

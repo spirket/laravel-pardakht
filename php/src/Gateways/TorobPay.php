@@ -30,6 +30,8 @@ final class TorobPay extends Driver implements ChecksEligibility, ChecksStatus, 
 {
     public const REQUIRED = ['client_id', 'client_secret', 'username', 'password'];
 
+    public const DEFAULTS = ['url' => 'https://cpg.torobpay.com'];
+
     // TorobPay uses one number for several things, so each call has its own codes.
     private const LOGIN_CODES = [
         1000 => Code::InvalidCredentials,
@@ -79,7 +81,7 @@ final class TorobPay extends Driver implements ChecksEligibility, ChecksStatus, 
     {
         $customer = $order->customer;
         $res = $this->send(self::START_CODES, 'POST', 'payment/v1/token', $order->extra + self::cart($order) + [
-            'mobile' => $customer->mobile,
+            'mobile' => $order->mobile(),
             'returnURL' => $order->callbackUrl,
             'transactionId' => $order->id,
             'address' => $customer->address,
@@ -87,7 +89,7 @@ final class TorobPay extends Driver implements ChecksEligibility, ChecksStatus, 
             'customer_full_name' => $customer->name,
             'city' => $customer->city,
             'province' => $customer->province,
-            'registration_phone_number' => $customer->mobile,
+            'registration_phone_number' => $order->mobile(),
         ]);
         $payment->token = $res->text('paymentToken');
         $payment->redirectUrl = $res->text('paymentPageUrl');

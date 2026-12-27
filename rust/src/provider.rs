@@ -1,20 +1,22 @@
+use std::collections::BTreeMap;
 use std::mem;
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use laravel::config::{Config, Env, Section};
 use laravel::container::{Container, Registrar};
 use laravel::foundation::ServiceProvider;
 use laravel::time::ExactDuration;
 
+use crate::accounts::{Accounts, Among, Driver, Opened};
 use crate::run::Pardakht;
-use crate::{Client, Gateway, Kind};
+use crate::{Client, Gateway, GatewayAccount, PayerCheck};
 
 /// The package's settings. To set them in code, change the section in the application's
 /// `with_config`.
 #[derive(Clone, Debug, PartialEq, Section)]
 pub struct PardakhtConfig {
     /// The gateway of an order that names none. Without it, the first gateway of the provider that takes
-    /// payments.
+    /// the amount. Accounts of [`PardakhtServiceProvider::gateways_using`] go by their priority instead.
     #[env("PARDAKHT_GATEWAY")]
     pub default: Option<String>,
     /// How long one request to a gateway may take.
@@ -23,7 +25,8 @@ pub struct PardakhtConfig {
     /// Adds what is sent and received to the log, without the secrets.
     #[env("PARDAKHT_LOG_BODIES", default = false)]
     pub log_bodies: bool,
-    /// Keeps payments and their events in two tables. It needs the crate's feature `store`.
+    /// Keeps payments and their events in two tables. It needs the crate's feature `store`, and the
+    /// migration that `pardakht:publish migrations` copies into the application.
     #[env("PARDAKHT_STORE", default = false)]
     pub store: bool,
 }
@@ -53,6 +56,9 @@ pub struct PardakhtServiceProvider(Mutex<Gateways>);
 #[derive(Default)]
 struct Gateways {
     all: Vec<Box<dyn Gateway>>,
+    drivers: BTreeMap<String, Driver>,
+    accounts: Option<Accounts>,
+    app_env: String,
     wrong: Vec<String>,
 }
 
@@ -70,6 +76,48 @@ impl PardakhtServiceProvider {
         self
     }
 
+    /// Takes the accounts from the application, for example from a table that its admins edit, and
+    /// not from the environment. `accounts` is called once in each operation, and its answer is
+    /// never kept, so a change works at once. When it returns no accounts, the provider's own
+    /// gateways are used.
+    ///
+    /// ```
+    /// use laravel_pardakht::{GatewayAccount, Money, PardakhtServiceProvider};
+    ///
+    /// let provider = PardakhtServiceProvider::new().gateways_using(async || {
+    ///     // Read them from your own table here.
+    ///     Ok(vec![GatewayAccount {
+    ///         name: "zarinpal-main".into(),
+    ///         driver: "zarinpal".into(),
+    ///         settings: [("merchant_id".into(), "...".into())].into(),
+    ///         active: true,
+    ///         priority: 1,
+    ///         limit: Some(Money::toman(50_000_000)),
+    ///     }])
+    /// });
+    /// ```
+    #[must_use]
+    pub fn gateways_using<F, Fut>(self, accounts: F) -> Self
+    where
+        F: Fn() -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = laravel::Result<Vec<GatewayAccount>>> + Send + 'static,
+    {
+        self.lock().accounts = Some(Arc::new(move || Box::pin(accounts())));
+
+        self
+    }
+
+    /// Adds a gateway of the application's own to those that an account can have as its driver.
+    /// `make` gets the account's name, which the gateway's `info` must have. All gateways of the
+    /// package are already there.
+    #[must_use]
+    pub fn driver<G: Gateway>(self, name: &str, make: impl Fn(String) -> G + Send + Sync + 'static) -> Self {
+        let make: Driver = Arc::new(move |name| Box::new(make(name)));
+        self.lock().drivers.insert(name.to_owned(), make);
+
+        self
+    }
+
     fn lock(&self) -> std::sync::MutexGuard<'_, Gateways> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -79,7 +127,14 @@ impl ServiceProvider for PardakhtServiceProvider {
     fn config(&self, config: &mut Config, env: &Env) {
         config.discover(env!("CARGO_CRATE_NAME"), env);
 
-        let Gateways { all, wrong } = &mut *self.lock();
+        let Gateways {
+            all,
+            wrong,
+            accounts,
+            app_env,
+            ..
+        } = &mut *self.lock();
+        *app_env = env.get("APP_ENV").unwrap_or_else(|| "production".to_owned());
         let mut names = Vec::new();
         for gateway in all {
             wrong.extend(gateway.configure(env).err());
@@ -89,35 +144,36 @@ impl ServiceProvider for PardakhtServiceProvider {
             }
             names.push(name);
         }
-        if names.is_empty() {
-            wrong.push("the provider needs a gateway".to_owned());
+        if names.is_empty() && accounts.is_none() {
+            wrong.push("the provider needs a gateway, or the accounts of `gateways_using`".to_owned());
         }
     }
 
     fn register(&self, app: &mut Registrar) {
         let config = app.config().section::<PardakhtConfig>().clone();
-        let Gateways { all, wrong } = &mut *self.lock();
-        let default = config
-            .default
-            .or_else(|| {
-                let mut infos = all.iter().map(|gateway| gateway.info());
-                let first = infos.clone().next()?;
-                Some(infos.find(|info| info.kind != Kind::Services).unwrap_or(first).name)
-            })
-            .unwrap_or_default();
-        if !all.is_empty() && !all.iter().any(|gateway| gateway.info().name == default) {
+        let Gateways {
+            all,
+            drivers,
+            accounts,
+            app_env,
+            wrong,
+        } = &mut *self.lock();
+        let default = config.default.unwrap_or_default();
+        if !default.is_empty() && !all.iter().any(|gateway| gateway.info().name == default) {
             wrong.push(format!("the default gateway `{default}` is not in the provider"));
         }
         #[cfg(feature = "store")]
-        if config.store {
-            app.migrations().add(crate::store::migrations());
-        }
+        app.commands().add::<crate::publish::publish>();
         #[cfg(not(feature = "store"))]
         if config.store {
             wrong.push("PARDAKHT_STORE needs the feature `store` of laravel-pardakht".to_owned());
         }
         app.instance(Pardakht {
-            gateways: mem::take(all).into(),
+            gateways: mem::take(all).into_iter().map(Opened::new).collect(),
+            drivers: mem::take(drivers).into(),
+            accounts: accounts.take(),
+            among: Among::Own,
+            app_env: mem::take(app_env),
             default,
             client: Client {
                 timeout: config.timeout,
@@ -166,6 +222,34 @@ pub(crate) fn settings(env: &Env, gateway: &str, groups: &mut [&mut [(&str, &mut
         for (name, field) in first.iter_mut() {
             setting(field, env, gateway, name);
         }
+    }
+}
+
+/// Fills what the gateway checks of the payer from the variable `PAYER_CHECKS`, a list such as
+/// `national_code,cards`. It is for a gateway that checks the payer only after it turned that on
+/// for the shop's account, and `can` has the checks that it has.
+pub(crate) fn payer_checks(
+    field: &mut Vec<PayerCheck>,
+    env: &Env,
+    gateway: &str,
+    can: &[PayerCheck],
+) -> std::result::Result<(), String> {
+    let variable = variable(gateway, "PAYER_CHECKS");
+    let wrong = |check: &str| {
+        let can: Vec<_> = can.iter().map(|check| check.as_str()).collect();
+        format!("{variable} can't have `{check}`, only `{}`", can.join("` and `"))
+    };
+    if field.is_empty() {
+        let names: String = env.get(&variable).unwrap_or_default();
+        for name in names.split(',').map(str::trim).filter(|name| !name.is_empty()) {
+            let check = can.iter().find(|check| check.as_str() == name);
+            field.push(*check.ok_or_else(|| wrong(name))?);
+        }
+    }
+
+    match field.iter().find(|check| !can.contains(check)) {
+        Some(check) => Err(wrong(check.as_str())),
+        None => Ok(()),
     }
 }
 

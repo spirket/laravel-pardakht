@@ -19,9 +19,11 @@ return [
     // All servers of the application must share it.
     'cache' => env('PARDAKHT_CACHE_STORE'),
 
-    // Keeps payments and their events in two tables. Run the migrations after you turn it on.
+    // Keeps payments and their events in two tables. Publish their migration first:
+    // php artisan vendor:publish --tag=pardakht-migrations
     'store' => env('PARDAKHT_STORE', false),
 
+    // The gateways when Pardakht::gatewaysUsing() gives no accounts.
     // A gateway is active when its settings are in .env, and all of these can be active at once.
     // For a second account, copy an entry under another name, such as 'shop2'.
     'gateways' => [
@@ -51,6 +53,8 @@ return [
             'payout_api_key' => env('JIBIT_PAYOUT_API_KEY'),
             'payout_secret_key' => env('JIBIT_PAYOUT_SECRET_KEY'),
             'payout_iban' => env('JIBIT_PAYOUT_IBAN'), // the account that payouts leave
+            // The checks of the payer that Jibit turned on for you: national_code,cards
+            'payer_checks' => env('JIBIT_PAYER_CHECKS'),
         ],
         'vandar' => [
             'driver' => Gateways\Vandar::class,
@@ -149,6 +153,7 @@ return [
             'password' => env('PASARGAD_PASSWORD'),
             'terminal_number' => env('PASARGAD_TERMINAL_NUMBER'),
             'url' => env('PASARGAD_URL', 'https://pep.shaparak.ir/dorsa1'),
+            'payer_checks' => env('PASARGAD_PAYER_CHECKS'), // those of your contract: national_code,mobile
         ],
         'irankish' => [
             'driver' => Gateways\IranKish::class,
@@ -156,6 +161,7 @@ return [
             'acceptor_id' => env('IRANKISH_ACCEPTOR_ID'),
             'password' => env('IRANKISH_PASSWORD'),
             'public_key' => env('IRANKISH_PUBLIC_KEY'),
+            'payer_checks' => env('IRANKISH_PAYER_CHECKS'), // national_code, when IranKish turned it on
         ],
         'asanpardakht' => [
             'driver' => Gateways\AsanPardakht::class,

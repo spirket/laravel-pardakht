@@ -9,6 +9,8 @@ use Negahi\Pardakht\Contracts\Reverses;
 use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
 use Negahi\Pardakht\Order;
+use Negahi\Pardakht\Payer;
+use Negahi\Pardakht\PayerCheck;
 use Negahi\Pardakht\Payment;
 use Negahi\Pardakht\PaymentException;
 use Negahi\Pardakht\Response;
@@ -22,6 +24,10 @@ use Negahi\Pardakht\Status;
 final class Pasargad extends Driver implements ChecksStatus, Reverses
 {
     public const REQUIRED = ['username', 'password', 'terminal_number'];
+
+    public const DEFAULTS = ['url' => 'https://pep.shaparak.ir/dorsa1'];
+
+    public const PAYER_CHECKS = [PayerCheck::NationalCode, PayerCheck::Mobile];
 
     private const CODES = [
         '1' => Code::NotPaid,
@@ -41,6 +47,7 @@ final class Pasargad extends Driver implements ChecksStatus, Reverses
         '13021' => Code::Canceled,
         '13022' => Code::NotPaid,
         '13025' => Code::NotPaid,
+        '13027' => Code::PayerMismatch, // the mobile is not of the card's owner
         '13028' => Code::InvalidCallbackUrl,
         '13029' => Code::InvalidState, // it was confirmed
         '13030' => Code::NotPaid,
@@ -64,6 +71,7 @@ final class Pasargad extends Driver implements ChecksStatus, Reverses
         '13300' => Code::MerchantInactive,
         '13301' => Code::InvalidMerchant,
         '13303' => Code::InvalidCredentials,
+        '13323' => Code::PayerMismatch, // the national code is not of the card's owner
         '13319' => Code::GatewayError,
         '13329' => Code::GatewayError,
         '13343' => Code::InvalidMerchant,
@@ -81,12 +89,12 @@ final class Pasargad extends Driver implements ChecksStatus, Reverses
 
     public function info(): Info
     {
-        return new Info($this->name, 'پاسارگاد', Kind::Bank);
+        return new Info($this->name, 'پاسارگاد', Kind::Bank, payerChecks: [PayerCheck::Card, ...$this->payerChecks()], hashesCards: true);
     }
 
     public function start(Order $order, Payment $payment): void
     {
-        $res = $this->send('purchase', $order->extra + [
+        $res = $this->send('purchase', $this->payer($order->payer) + $order->extra + [
             'invoice' => (string) self::number($order->id),
             'invoiceDate' => self::tehran('Y/m/d H:i:s'),
             'amount' => $order->amount->rials,
@@ -97,6 +105,18 @@ final class Pasargad extends Driver implements ChecksStatus, Reverses
         ]);
         $payment->token = $res->text('data', 'urlId');
         $payment->redirectUrl = $res->text('data', 'url');
+    }
+
+    /** @return array<string, string> the national code and the mobile only when the contract has their checks */
+    private function payer(Payer $payer): array
+    {
+        $on = $this->payerChecks();
+
+        return self::filled([
+            'nationalCode' => in_array(PayerCheck::NationalCode, $on, true) ? $payer->nationalCode : '',
+            'mobileNumber' => in_array(PayerCheck::Mobile, $on, true) ? $payer->mobile : '',
+            'pans' => $payer->card(), // Pasargad doesn't explain how to write more than one
+        ]);
     }
 
     /** Asks what the customer paid, and then for the money. */
@@ -124,10 +144,12 @@ final class Pasargad extends Driver implements ChecksStatus, Reverses
         self::sameAmount($res->int('data', 'amount'), $payment);
         $payment->trackingCode = $res->text('data', 'referenceNumber');
         $payment->card = $res->text('data', 'cardNumber');
+        $payment->cardHash = $res->text('data', 'hashedCardNumber');
         if (! $payment->alreadyVerified) {
             $res = $this->send('confirm-transactions', self::named($payment), ...self::DONE);
             $payment->alreadyVerified = $res->text('resultCode') !== '0';
             $payment->card = $res->text('data', 'maskedCardNumber') ?: $payment->card;
+            $payment->cardHash = $res->text('data', 'hashedCardNumber') ?: $payment->cardHash;
         }
         $payment->status = Status::Paid;
     }

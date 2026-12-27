@@ -43,6 +43,15 @@ const (
 	OpCancelPayout Operation = "cancel_payout"
 )
 
+// continues reports whether the operation is of a payment or a payout that
+// started, so an account that is turned off still does it.
+func (o Operation) continues() bool {
+	return slices.Contains([]Operation{
+		OpVerify, OpSettle, OpReverse, OpRefund, OpDeliver, OpUpdate, OpStatus,
+		OpRefundStatus, OpPayoutStatus, OpCancelPayout,
+	}, o)
+}
+
 // changes reports whether the operation changes something at the gateway.
 func (o Operation) changes() bool {
 	return !slices.Contains([]Operation{
@@ -64,14 +73,26 @@ type Event struct {
 // run does one operation at the payment's gateway, and everything around it
 // that is the same for all gateways. work changes payment and refund.
 func run[C any](ctx context.Context, op Operation, payment *Payment, refund *Refund, work func(ctx context.Context, gateway C) error) error {
+	ctx = steady(ctx, op)
+
+	return runAmong(ctx, from(ctx).ask(ctx), op, payment, refund, func(ctx context.Context, gateway C, _ Info) error { return work(ctx, gateway) })
+}
+
+// runAmong is run for what asked for the accounts before. work gets the
+// gateway's info with the limit of its account.
+func runAmong[C any](ctx context.Context, a among, op Operation, payment *Payment, refund *Refund, work func(ctx context.Context, gateway C, info Info) error) error {
 	p, started := from(ctx), time.Now()
+	found, err := p.find(a, op, payment.Gateway, payment.Amount)
+	if err == nil {
+		payment.Gateway = found.info.Name
+	}
 	ctx = log.With(ctx, "payment_id", payment.ID, "gateway", payment.Gateway, "operation", string(op))
-	e := reach(ctx, op, payment.Gateway, func(ctx context.Context, gateway C) error {
+	e := reach(ctx, op, payment.Gateway, found, err, func(ctx context.Context, gateway C) error {
 		if op.changes() {
-			return locked(ctx, p, payment, func() error { return work(ctx, gateway) })
+			return locked(ctx, p, payment, func() error { return work(ctx, gateway, found.info) })
 		}
 
-		return work(ctx, gateway)
+		return work(ctx, gateway, found.info)
 	})
 	if e != nil {
 		if e.Status == "" {
@@ -85,6 +106,9 @@ func run[C any](ctx context.Context, op Operation, payment *Payment, refund *Ref
 			refund.Status = e.Status
 		} else {
 			payment.Status = e.Status
+			if e.Code == PayerMismatch {
+				payment.PayerMatched = PayerNo
+			}
 		}
 	}
 	p.record(ctx, Event{op, *payment, refund, e, time.Since(started)})
@@ -95,19 +119,23 @@ func run[C any](ctx context.Context, op Operation, payment *Payment, refund *Ref
 	return nil
 }
 
-// reach does work at the gateway with this name, when it can do the operation.
-func reach[C any](ctx context.Context, op Operation, name string, work func(ctx context.Context, gateway C) error) *Error {
+// steady returns a context for the operation. A customer who closes the browser
+// must not stop a request that moves money.
+func steady(ctx context.Context, op Operation) context.Context {
 	if op.changes() {
-		// A customer who closes the browser must not stop a request that moves
-		// money.
-		ctx = context.WithoutCancel(ctx)
+		return context.WithoutCancel(ctx)
 	}
-	gateway := from(ctx).named[name]
-	if able, ok := gateway.(C); ok {
+
+	return ctx
+}
+
+// reach does work at the gateway that was found, when it can do the operation.
+func reach[C any](ctx context.Context, op Operation, name string, found *opened, err error, work func(ctx context.Context, gateway C) error) *Error {
+	if err != nil {
+		return standard(err, op, name)
+	}
+	if able, ok := found.gateway.(C); ok {
 		return standard(work(ctx, able), op, name)
-	}
-	if gateway == nil {
-		return standard(Fail(Unsupported, "", "no gateway has this name"), op, name)
 	}
 
 	return standard(Fail(Unsupported, "", ""), op, name)

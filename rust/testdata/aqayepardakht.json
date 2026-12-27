@@ -72,6 +72,14 @@
         {"url": "https://panel.aqayepardakht.ir/api/v2/verify", "lost": true}
       ],
       "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "start for the owner of one card", "operation": "start",
+      "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"name": "سارا", "mobile": "09121234567"}, "payer": {"cards": ["6037991234561234"]}},
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/create", "sent": {"card_number": "6037991234561234"}, "answer": {"status": "success", "transid": "7e1ec5f2"}}
+      ],
+      "expect": {"token": "7e1ec5f2", "payer": {"enforced": ["card"], "cards": {"3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F": "603799******1234"}}}
     }
   ]
 }

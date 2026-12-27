@@ -12,9 +12,10 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 use super::{fields, number, same};
-use crate::provider::setting;
+use crate::provider::{payer_checks, setting};
 use crate::{
-    Callback, Client, Code, Error, Gateway, Info, Kind, Money, Order, Payment, Request, Response, Result, Status,
+    Callback, Client, Code, Error, Gateway, Info, Kind, Money, Order, PayerCheck, Payment, Request, Response, Result,
+    Status,
 };
 
 /// [`IranKish`](https://www.irankish.com/page/download_module).
@@ -30,14 +31,19 @@ pub struct IranKish {
     pub password: String,
     /// `IRANKISH_PUBLIC_KEY`, the PEM that `IranKish` gives, on one line or more.
     pub public_key: String,
+    /// `national_code` when `IranKish` turned on that it checks the order's payer,
+    /// `IRANKISH_PAYER_CHECKS`.
+    pub payer_checks: Vec<PayerCheck>,
 }
 
 const HOST: &str = "https://ikc.shaparak.ir";
 
 fn code(bank_code: &str) -> Option<Code> {
     Some(match bank_code {
-        "02" | "05" | "14" | "31" | "34" | "51" | "54" | "55" | "56" | "62" | "65" | "75" | "78" | "79" | "906"
-        | "921" => Code::NotPaid,
+        "02" | "05" | "14" | "34" | "51" | "54" | "55" | "56" | "62" | "65" | "75" | "78" | "79" | "906" | "921" => {
+            Code::NotPaid
+        }
+        "31" => Code::PayerMismatch,
         "03" | "909" | "915" | "916" => Code::InvalidMerchant,
         "12" | "30" | "64" | "901" | "902" | "905" | "910" | "911" | "913" | "919" => Code::InvalidRequest,
         "13" | "61" | "928" => Code::AmountOutOfRange,
@@ -58,7 +64,10 @@ fn code(bank_code: &str) -> Option<Code> {
 #[async_trait]
 impl Gateway for IranKish {
     fn info(&self) -> Info {
-        Info::new(&self.name, "irankish", "ایران‌کیش", Kind::Bank)
+        Info {
+            payer_checks: self.payer_checks.clone(),
+            ..Info::new(&self.name, "irankish", "ایران‌کیش", Kind::Bank)
+        }
     }
 
     fn configure(&mut self, env: &Env) -> std::result::Result<(), String> {
@@ -68,7 +77,7 @@ impl Gateway for IranKish {
         setting(&mut self.password, env, &name, "PASSWORD");
         setting(&mut self.public_key, env, &name, "PUBLIC_KEY");
 
-        Ok(())
+        payer_checks(&mut self.payer_checks, env, &name, &[PayerCheck::NationalCode])
     }
 
     async fn start(&self, client: &Client, order: &Order, payment: &mut Payment) -> Result<()> {
@@ -83,9 +92,13 @@ impl Gateway for IranKish {
             "billInfo": null,
             "paymentId": null,
         });
+        let mut request = fields(request, &[], &order.extra);
+        if !self.info().enforces(&order.payer).is_empty() {
+            request["additionalParameters"] = json!([{ "key": "nationalId", "value": order.payer.national_code }]);
+        }
         let body = json!({
             "authenticationEnvelope": self.envelope(order.amount)?,
-            "request": fields(request, &[], &order.extra),
+            "request": request,
         });
         let url = format!("{HOST}/api/v3/tokenization/make");
         let res = client.send(Request::post(url).json(body)).await?;
@@ -105,10 +118,10 @@ impl Gateway for IranKish {
             same(callback.get("token"), &payment.token, "token")?;
             let bank_code = callback.get("responseCode");
             if bank_code != "00" {
-                let code = if bank_code == "17" {
-                    Code::Canceled
-                } else {
-                    Code::NotPaid
+                let code = match bank_code {
+                    "17" => Code::Canceled,
+                    "31" => Code::PayerMismatch,
+                    _ => Code::NotPaid,
                 };
                 return Err(Error::new(code, bank_code, ""));
             }

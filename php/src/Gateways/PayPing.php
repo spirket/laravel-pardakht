@@ -68,11 +68,11 @@ final class PayPing extends Driver implements ChecksStatus, Reverses
     public function start(Order $order, Payment $payment): void
     {
         $customer = $order->customer;
-        $res = $this->send('pay', $order->extra + [
+        $res = $this->send('pay', self::filled(['nationalCode' => $order->payer->nationalCode]) + $order->extra + [
             'amount' => $order->amount->tomans(),
             'returnUrl' => $order->callbackUrl,
             'clientRefId' => $order->id,
-        ] + self::filled(['payerIdentity' => $customer->mobile ?: $customer->email, 'payerName' => $customer->name, 'description' => $order->description]));
+        ] + self::filled(['payerIdentity' => $order->mobile() ?: $customer->email, 'payerName' => $customer->name, 'description' => $order->description]));
         if (! $res->ok()) {
             throw self::failure($res);
         }
@@ -117,6 +117,7 @@ final class PayPing extends Driver implements ChecksStatus, Reverses
         $payment->status = Status::Paid;
         $payment->trackingCode = $payment->meta['payment_ref_id'];
         $payment->card = $res->text('cardNumber') ?: $payment->card;
+        $payment->cardHash = $res->text('cardHashPan');
     }
 
     /** Works for 30 minutes. */

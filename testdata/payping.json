@@ -112,6 +112,22 @@
         {"method": "GET", "url": "https://api.payping.ir/v3/report/ABC123", "headers": {"Authorization": "Bearer T0KEN"}, "http_status": 404, "answer": {}}
       ],
       "error": {"code": "payment_not_found", "status": "pending", "bank_code": "404"}
+    },
+    {
+      "name": "start for a national code, which PayPing does not say it enforces", "operation": "start",
+      "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"name": "سارا", "mobile": "09121234567"}, "payer": {"national_code": "0012345679"}},
+      "http": [
+        {"url": "https://api.payping.ir/v3/pay", "sent": {"nationalCode": "0012345679"}, "answer": {"paymentCode": "ABC123", "url": "https://api.payping.ir/v3/pay/start/ABC123", "amount": 250000}}
+      ],
+      "expect": {"token": "ABC123", "payer": {"enforced": []}}
+    },
+    {
+      "name": "verify a payment whose card hash is allowed", "operation": "verify",
+      "payment": {"payer": {"cards": {"3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F": "603799******1234"}}},
+      "http": [
+        {"url": "https://api.payping.ir/v3/pay/verify", "answer": {"amount": 250000, "cardNumber": "603799******1234", "clientRefId": "1001", "paymentRefId": 778899, "code": "ABC123", "cardHashPan": "3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F"}}
+      ],
+      "expect": {"status": "paid", "card_hash": "3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F", "payer_matched": "yes"}
     }
   ]
 }

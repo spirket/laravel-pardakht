@@ -11,6 +11,8 @@ use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
 use Negahi\Pardakht\Money;
 use Negahi\Pardakht\Order;
+use Negahi\Pardakht\Payer;
+use Negahi\Pardakht\PayerCheck;
 use Negahi\Pardakht\Payment;
 use Negahi\Pardakht\PaymentException;
 use Negahi\Pardakht\Refund;
@@ -85,18 +87,29 @@ final class Zibal extends Driver implements ChecksStatus, Refunds
 
     public function info(): Info
     {
-        return new Info($this->name, 'زیبال', Kind::Facilitator, Money::rial(1_000), Money::rial(4_000_000_000));
+        return new Info($this->name, 'زیبال', Kind::Facilitator, Money::rial(1_000), Money::rial(4_000_000_000), payerChecks: [PayerCheck::NationalCode, PayerCheck::Mobile, PayerCheck::Cards]);
     }
 
     public function start(Order $order, Payment $payment): void
     {
-        $res = $this->send('request', $order->extra + [
+        $res = $this->send('request', self::payer($order->payer) + $order->extra + [
             'amount' => $order->amount->rials,
             'callbackUrl' => $order->callbackUrl,
             'orderId' => $order->id,
-        ] + self::filled(['description' => $order->description, 'mobile' => $order->customer->mobile]));
+        ] + self::filled(['description' => $order->description, 'mobile' => $order->mobile()]));
         $payment->token = $res->text('trackId');
         $payment->redirectUrl = "https://gateway.zibal.ir/start/$payment->token";
+    }
+
+    /** @return array<string, mixed> */
+    private static function payer(Payer $payer): array
+    {
+        return array_filter([
+            'nationalCode' => $payer->nationalCode,
+            'allowedCards' => $payer->cards,
+            'checkMobileWithCard' => $payer->mobile !== '',
+            'mobile' => $payer->mobile,
+        ]);
     }
 
     public function verify(Payment $payment, ?Callback $callback): void

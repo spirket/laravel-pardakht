@@ -24,6 +24,8 @@ final class Bajet extends Driver implements ChecksStatus
 {
     public const REQUIRED = ['username', 'password', 'terminal_id'];
 
+    public const DEFAULTS = ['url' => 'https://jetpay.mybajet.ir'];
+
     public function info(): Info
     {
         return new Info($this->name, 'باجت', Kind::PayLater);
@@ -39,7 +41,7 @@ final class Bajet extends Driver implements ChecksStatus
             'orderId' => $order->id,
             'amount' => $order->amount->rials,
             'returnUrl' => $order->callbackUrl,
-        ] + self::filled(['mobile' => $order->customer->mobile]));
+        ] + self::filled(['mobile' => $order->mobile()]));
         $payment->token = $res->text('referenceId');
         $payment->redirectUrl = $res->text('referUrl');
     }

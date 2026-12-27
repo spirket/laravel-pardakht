@@ -15,6 +15,7 @@ use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
 use Negahi\Pardakht\Money;
 use Negahi\Pardakht\Order;
+use Negahi\Pardakht\PayerCheck;
 use Negahi\Pardakht\Payment;
 use Negahi\Pardakht\PaymentException;
 use Negahi\Pardakht\Response;
@@ -68,16 +69,23 @@ final class Vandar extends Driver implements CancelsPayouts, ChecksStatus, HasPh
 
     public function info(): Info
     {
-        return new Info($this->name, 'وندار', $this->setting('api_key') === '' ? Kind::Services : Kind::Facilitator, Money::rial(1_000));
+        return new Info($this->name, 'وندار', $this->setting('api_key') === '' ? Kind::Services : Kind::Facilitator, Money::rial(1_000), payerChecks: [PayerCheck::NationalCode, PayerCheck::Cards], hashesCards: true);
     }
 
     public function start(Order $order, Payment $payment): void
     {
-        $res = $this->send('send', $order->extra + [
+        $payer = $order->payer;
+        if ($payer->nationalCode !== '' && $order->mobile() === '') {
+            throw new PaymentException(Code::InvalidRequest, '', "Vandar checks the national code only with the payer's mobile");
+        }
+        if (count($payer->cards) > 10) {
+            throw new PaymentException(Code::InvalidRequest, '', 'Vandar takes at most 10 cards');
+        }
+        $res = $this->send('send', array_filter(['national_code' => $payer->nationalCode, 'valid_card_number' => $payer->cards]) + $order->extra + [
             'amount' => $order->amount->rials,
             'callback_url' => $order->callbackUrl,
             'factorNumber' => $order->id,
-        ] + self::filled(['mobile_number' => $order->customer->mobile, 'description' => $order->description]));
+        ] + self::filled(['mobile_number' => $order->mobile(), 'description' => $order->description]));
         if ($res->text('status') !== '1') {
             throw self::failure($res);
         }
@@ -112,6 +120,7 @@ final class Vandar extends Driver implements CancelsPayouts, ChecksStatus, HasPh
         $payment->trackingCode = $res->text('transId');
         $payment->reference = $res->text('trackingCode') ?: $res->text('refnumber');
         $payment->card = $res->text('cardNumber');
+        $payment->cardHash = $res->text('cid') ?: $res->text('CID');
         $payment->alreadyVerified = $code === '2';
 
         if (! $payment->alreadyVerified) {

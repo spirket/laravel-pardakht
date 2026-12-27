@@ -33,8 +33,8 @@ type (
 	Photographer interface {
 		PhotosOf(ctx context.Context, nationalCode, birthDate string) (Photos, error)
 	}
-	// Payer is a gateway with [SendPayout], [PayoutStatus], and [BalanceOf].
-	Payer interface {
+	// PayoutSender is a gateway with [SendPayout], [PayoutStatus], and [BalanceOf].
+	PayoutSender interface {
 		SendPayout(ctx context.Context, payout Payout) (Payout, error)
 		PayoutStatus(ctx context.Context, payout Payout) (Payout, error)
 		Balance(ctx context.Context) (Money, error)
@@ -265,16 +265,20 @@ func AddressOf(ctx context.Context, gateway, postalCode string) (Address, error)
 
 // BalanceOf returns the money that payouts can use.
 func BalanceOf(ctx context.Context, gateway string) (Money, error) {
-	return inquire(ctx, OpBalance, gateway, true, func(ctx context.Context, gateway Payer) (Money, error) { return gateway.Balance(ctx) })
+	return inquire(ctx, OpBalance, gateway, true, func(ctx context.Context, gateway PayoutSender) (Money, error) { return gateway.Balance(ctx) })
 }
 
 // inquire asks a gateway something that no payment has a part in. It is logged
 // without what was asked and answered, because that tells who a person is.
 func inquire[C, T any](ctx context.Context, op Operation, gateway string, valid bool, ask func(ctx context.Context, gateway C) (T, error)) (T, error) {
-	started := time.Now()
+	p, started := from(ctx), time.Now()
+	found, err := p.find(p.ask(ctx), op, gateway, Money{})
+	if err == nil {
+		gateway = found.info.Name
+	}
 	ctx = log.With(ctx, "gateway", gateway, "operation", string(op))
 	var answer T
-	e := reach(ctx, op, gateway, func(ctx context.Context, gateway C) (err error) {
+	e := reach(ctx, op, gateway, found, err, func(ctx context.Context, gateway C) (err error) {
 		if !valid {
 			return Fail(InvalidRequest, "", "a number or date doesn't have the right form")
 		}
@@ -331,7 +335,7 @@ func SendPayout(ctx context.Context, payout Payout) (Payout, error) {
 	payout.Status = cmp.Or(payout.Status, StatusPending)
 	payout.IBAN = strings.ToUpper(spaces.Replace(payout.IBAN))
 
-	return runPayout(ctx, OpPayout, payout, func(ctx context.Context, gateway Payer) (Payout, error) {
+	return runPayout(ctx, OpPayout, payout, func(ctx context.Context, gateway PayoutSender, payout Payout) (Payout, error) {
 		switch {
 		case payout.Status != StatusPending || payout.TrackingCode != "":
 			return payout, &Error{Code: InvalidState, Status: payout.Status, BankMessage: "the payout was sent before"}
@@ -346,23 +350,28 @@ func SendPayout(ctx context.Context, payout Payout) (Payout, error) {
 // PayoutStatus asks where a payout stands. A bank can also send a paid one
 // back, for example when the account is closed, and then it is failed.
 func PayoutStatus(ctx context.Context, payout Payout) (Payout, error) {
-	return runPayout(ctx, OpPayoutStatus, payout, func(ctx context.Context, gateway Payer) (Payout, error) {
+	return runPayout(ctx, OpPayoutStatus, payout, func(ctx context.Context, gateway PayoutSender, payout Payout) (Payout, error) {
 		return gateway.PayoutStatus(ctx, payout)
 	})
 }
 
 // CancelPayout takes back a payout that the bank didn't start yet.
 func CancelPayout(ctx context.Context, payout Payout) (Payout, error) {
-	return runPayout(ctx, OpCancelPayout, payout, func(ctx context.Context, gateway PayoutCanceler) (Payout, error) {
+	return runPayout(ctx, OpCancelPayout, payout, func(ctx context.Context, gateway PayoutCanceler, payout Payout) (Payout, error) {
 		return gateway.CancelPayout(ctx, payout)
 	})
 }
 
-func runPayout[C any](ctx context.Context, op Operation, payout Payout, work func(ctx context.Context, gateway C) (Payout, error)) (Payout, error) {
-	started := time.Now()
+func runPayout[C any](ctx context.Context, op Operation, payout Payout, work func(ctx context.Context, gateway C, payout Payout) (Payout, error)) (Payout, error) {
+	p, started := from(ctx), time.Now()
+	ctx = steady(ctx, op)
+	found, err := p.find(p.ask(ctx), op, payout.Gateway, payout.Amount)
+	if err == nil {
+		payout.Gateway = found.info.Name
+	}
 	ctx = log.With(ctx, "payout_id", payout.ID, "gateway", payout.Gateway, "operation", string(op))
-	e := reach(ctx, op, payout.Gateway, func(ctx context.Context, gateway C) (err error) {
-		payout, err = work(ctx, gateway)
+	e := reach(ctx, op, payout.Gateway, found, err, func(ctx context.Context, gateway C) (err error) {
+		payout, err = work(ctx, gateway, payout)
 
 		return err
 	})

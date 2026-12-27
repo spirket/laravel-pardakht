@@ -76,7 +76,7 @@ func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Pay
 		[2]string{"OrderId", pardakht.Number(order.ID)},
 		[2]string{"CallBackUrl", order.CallbackURL},
 		[2]string{"AdditionalData", order.Description},
-		[2]string{"Originator", order.Customer.Mobile},
+		[2]string{"Originator", order.Mobile()},
 	)
 	if err != nil {
 		return pardakht.Payment{}, err

@@ -8,6 +8,7 @@ use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
 use Negahi\Pardakht\Money;
 use Negahi\Pardakht\Order;
+use Negahi\Pardakht\PayerCheck;
 use Negahi\Pardakht\Payment;
 use Negahi\Pardakht\PaymentException;
 use Negahi\Pardakht\Response;
@@ -45,18 +46,18 @@ final class NovinoPay extends Driver
 
     public function info(): Info
     {
-        return new Info($this->name, 'نوینو', Kind::Facilitator, Money::rial(20_000), Money::rial(4_000_000_000));
+        return new Info($this->name, 'نوینو', Kind::Facilitator, Money::rial(20_000), Money::rial(4_000_000_000), payerChecks: [PayerCheck::Card]);
     }
 
     public function start(Order $order, Payment $payment): void
     {
         $customer = $order->customer;
-        $res = $this->send('request', $order->extra + [
+        $res = $this->send('request', self::filled(['card_pan' => $order->payer->card()]) + $order->extra + [
             'amount' => $order->amount->rials,
             'callback_url' => $order->callbackUrl,
             'callback_method' => 'GET',
             'invoice_id' => $order->id,
-        ] + self::filled(['description' => $order->description, 'name' => $customer->name, 'mobile' => $customer->mobile, 'email' => $customer->email]));
+        ] + self::filled(['description' => $order->description, 'name' => $customer->name, 'mobile' => $order->mobile(), 'email' => $customer->email]));
         $payment->token = $res->text('data', 'authority');
         $payment->redirectUrl = $res->text('data', 'payment_url');
     }

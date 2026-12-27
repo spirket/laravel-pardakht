@@ -24,6 +24,7 @@ import (
 	"go.laravel.com/web"
 
 	pardakht "github.com/spirket/laravel-pardakht"
+	"github.com/spirket/laravel-pardakht/database/migrations"
 	"github.com/spirket/laravel-pardakht/digipay"
 	"github.com/spirket/laravel-pardakht/fake"
 	"github.com/spirket/laravel-pardakht/saman"
@@ -191,8 +192,9 @@ func TestStore(t *testing.T) {
 				t.Skip("no database")
 			}
 			client := laraveltest.New(t, laravel.Options{
-				Packages: []laravel.Package{pardakht.New(fake.New())},
-				Drivers:  []db.Driver{sqlite.Driver, postgres.Driver, mysql.Driver},
+				Packages:   []laravel.Package{pardakht.New(fake.New())},
+				Migrations: migrations.All, // as an application that published them
+				Drivers:    []db.Driver{sqlite.Driver, postgres.Driver, mysql.Driver},
 			}, laraveltest.RefreshDatabase, laraveltest.Env(map[string]string{"PARDAKHT_STORE": "true", "DATABASE_URL": address}))
 			ctx := client.Context()
 
