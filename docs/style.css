@@ -771,3 +771,20 @@ th { font-size: .9375rem; }
 @media (max-width: 40rem) {
   .filter .tabs button { padding-inline: .5rem; font-size: .8125rem; gap: .3rem; }
 }
+
+/* A gateway's lines of .env in a box of its own, with its logo and name on top */
+.envs { display: grid; gap: .75rem; margin-block: 1.25rem 2rem; }
+.env { min-inline-size: 0; border: 1px solid var(--line); border-radius: .75rem; background: var(--panel); overflow: hidden; }
+.env > p { margin: 0; padding: .65rem .9rem; border-block-end: 1px solid var(--line); }
+.env .who { display: flex; align-items: center; gap: .65rem; }
+.env .who img, .env .who .letter { inline-size: 2rem; block-size: 2rem; flex: none; padding: .2rem; border-radius: 6px; background: #fff; object-fit: contain; }
+.env .who .letter { display: grid; place-items: center; background: var(--page); box-shadow: inset 0 0 0 1px var(--edge); color: var(--quiet); font-weight: 700; }
+.env .who strong { display: block; color: var(--ink); font-size: .9375rem; font-weight: 650; line-height: 1.3; }
+.env .who code { display: block; padding: 0; background: none; color: var(--quiet); font-size: .75rem; }
+.env .code { margin: 0; border-radius: 0; background: none; }
+.env .code pre { min-block-size: 100%; }
+.env .hljs-comment { opacity: .75; }
+@media (min-width: 52rem) {
+  .envs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.ticks thead th button { white-space: nowrap; }

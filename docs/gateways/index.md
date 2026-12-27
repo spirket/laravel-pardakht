@@ -15,7 +15,7 @@ In the table:
 - **—** the gateway's own documentation doesn't have it.
 - **?** we didn't find the gateway's full documentation, so it may have this. Ask the gateway.
 
-| Gateway | Cancel a payment (reverse) | Give money back (refund) | Ask about a payment (status) | More |
+| Gateway | Cancel a payment | Give money back | Ask about a payment | More |
 | --- | --- | --- | --- | --- |
 | **Banks** | | | | |
 | `saman` | ✓ Up to 50 minutes | — | — | — |
@@ -79,18 +79,82 @@ Some of them have conditions:
 
 ## Banks
 
-| Name | Variables | Amounts (toman) | Verify within |
-| --- | --- | --- | --- |
-| `saman` | `SAMAN_TERMINAL_ID` | | 30 minutes |
-| `mellat` | `MELLAT_TERMINAL_ID`, `MELLAT_USERNAME`, `MELLAT_PASSWORD` | | |
-| `parsian` | `PARSIAN_PIN` | | |
-| `sadad` | `SADAD_MERCHANT_ID`, `SADAD_TERMINAL_ID`, `SADAD_KEY` | | |
-| `pasargad` | `PASARGAD_USERNAME`, `PASARGAD_PASSWORD`, `PASARGAD_TERMINAL_NUMBER`, `PASARGAD_URL` (optional) | | 10 minutes |
-| `irankish` | `IRANKISH_TERMINAL_ID`, `IRANKISH_ACCEPTOR_ID`, `IRANKISH_PASSWORD`, `IRANKISH_PUBLIC_KEY` | | |
-| `asanpardakht` | `ASANPARDAKHT_USERNAME`, `ASANPARDAKHT_PASSWORD`, `ASANPARDAKHT_MERCHANT_CONFIG_ID` | | 30 minutes |
-| `sepehr` | `SEPEHR_TERMINAL_ID` | | |
+| Name | Amounts (toman) | Verify within |
+| --- | --- | --- |
+| `saman` | | 30 minutes |
+| `mellat` | | |
+| `parsian` | | |
+| `sadad` | | |
+| `pasargad` | | 10 minutes |
+| `irankish` | | |
+| `asanpardakht` | | 30 minutes |
+| `sepehr` | | |
 
 An empty cell means that we know no limit. An amount outside the limits fails with `amount_out_of_range` before anything is sent.
+
+Copy the lines of your gateway to `.env`:
+
+**`saman`**
+
+```ini
+SAMAN_TERMINAL_ID=
+```
+
+**`mellat`**
+
+```ini
+MELLAT_TERMINAL_ID=
+MELLAT_USERNAME=
+MELLAT_PASSWORD=
+```
+
+**`parsian`**
+
+```ini
+PARSIAN_PIN=
+```
+
+**`sadad`**
+
+```ini
+SADAD_MERCHANT_ID=
+SADAD_TERMINAL_ID=
+SADAD_KEY=
+```
+
+**`pasargad`**
+
+```ini
+PASARGAD_USERNAME=
+PASARGAD_PASSWORD=
+PASARGAD_TERMINAL_NUMBER=
+
+# Optional: another address
+# PASARGAD_URL=https://pep.shaparak.ir/dorsa1
+```
+
+**`irankish`**
+
+```ini
+IRANKISH_TERMINAL_ID=
+IRANKISH_ACCEPTOR_ID=
+IRANKISH_PASSWORD=
+IRANKISH_PUBLIC_KEY="-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----"
+```
+
+**`asanpardakht`**
+
+```ini
+ASANPARDAKHT_USERNAME=
+ASANPARDAKHT_PASSWORD=
+ASANPARDAKHT_MERCHANT_CONFIG_ID=
+```
+
+**`sepehr`**
+
+```ini
+SEPEHR_TERMINAL_ID=
+```
 
 Saman needs three things to know:
 
@@ -109,24 +173,183 @@ Most of the other banks also need the IP of your server, and these are good to k
 
 ## Facilitators
 
-| Name | Variables | Amounts (toman) | Verify within |
-| --- | --- | --- | --- |
-| `zarinpal` | `ZARINPAL_MERCHANT_ID`, `ZARINPAL_SANDBOX`, and for refunds `ZARINPAL_ACCESS_TOKEN`, `ZARINPAL_TERMINAL_ID` | to 100,000,000 | |
-| `zibal` | `ZIBAL_MERCHANT` (`zibal` for tests), and for refunds `ZIBAL_ACCESS_TOKEN`, `ZIBAL_ACCOUNT_ID` | 100 to 400,000,000 | |
-| `jibit` | `JIBIT_API_KEY`, `JIBIT_SECRET_KEY`, and other keys for [inquiries](../inquiries/index.md) and [payouts](../payouts/index.md) | 500 to 200,000,000 | |
-| `vandar` | `VANDAR_API_KEY`, and for refunds, [inquiries](../inquiries/index.md), and [payouts](../payouts/index.md) `VANDAR_BUSINESS`, `VANDAR_REFRESH_TOKEN` | from 100 | 20 minutes |
-| `payping` | `PAYPING_TOKEN` | | 10 minutes |
-| `nextpay` | `NEXTPAY_API_KEY`, and other keys for [inquiries](../inquiries/index.md) and [payouts](../payouts/index.md) | | 10 minutes |
-| `aqayepardakht` | `AQAYEPARDAKHT_PIN` (`sandbox` for tests), and for the status and [payouts](../payouts/index.md) `AQAYEPARDAKHT_ACCOUNT`, `AQAYEPARDAKHT_CODE` | 1,000 to 400,000,000 | |
-| `novinopay` | `NOVINOPAY_MERCHANT_ID` (`test` for tests) | 2,000 to 400,000,000 | 10 minutes |
-| `sepal` | `SEPAL_API_KEY`, `SEPAL_SANDBOX` | from 10,000 | |
-| `paystar` | `PAYSTAR_GATEWAY_ID`, `PAYSTAR_SIGN_KEY` | 10,000 to 50,000,000 | 10 minutes |
-| `bitpay` | `BITPAY_API_KEY` | from 100 | |
-| `shepa` | `SHEPA_API_KEY`, `SHEPA_SANDBOX` | | 15 minutes |
-| `parspal` | `PARSPAL_API_KEY`, `PARSPAL_SANDBOX` | | |
-| `irandargah` | `IRANDARGAH_TOKEN`, `IRANDARGAH_SANDBOX` | 10,000 to 400,000,000 | |
-| `payfa` | `PAYFA_API_KEY` | | |
-| `sepordeh` | `SEPORDEH_MERCHANT_ID`, `SEPORDEH_SANDBOX` | | |
+| Name | Amounts (toman) | Verify within |
+| --- | --- | --- |
+| `zarinpal` | to 100,000,000 | |
+| `zibal` | 100 to 400,000,000 | |
+| `jibit` | 500 to 200,000,000 | |
+| `vandar` | from 100 | 20 minutes |
+| `payping` | | 10 minutes |
+| `nextpay` | | 10 minutes |
+| `aqayepardakht` | 1,000 to 400,000,000 | |
+| `novinopay` | 2,000 to 400,000,000 | 10 minutes |
+| `sepal` | from 10,000 | |
+| `paystar` | 10,000 to 50,000,000 | 10 minutes |
+| `bitpay` | from 100 | |
+| `shepa` | | 15 minutes |
+| `parspal` | | |
+| `irandargah` | 10,000 to 400,000,000 | |
+| `payfa` | | |
+| `sepordeh` | | |
+
+Copy the lines of your gateway to `.env`:
+
+**`zarinpal`**
+
+```ini
+ZARINPAL_MERCHANT_ID=
+
+# For tests
+# ZARINPAL_SANDBOX=true
+
+# For refunds
+# ZARINPAL_ACCESS_TOKEN=
+# ZARINPAL_TERMINAL_ID=
+```
+
+**`zibal`**
+
+```ini
+ZIBAL_MERCHANT=
+
+# For tests
+# ZIBAL_MERCHANT=zibal
+
+# For refunds
+# ZIBAL_ACCESS_TOKEN=
+# ZIBAL_ACCOUNT_ID=
+```
+
+**`jibit`**
+
+```ini
+JIBIT_API_KEY=
+JIBIT_SECRET_KEY=
+
+# For inquiries
+# JIBIT_INQUIRY_API_KEY=
+# JIBIT_INQUIRY_SECRET_KEY=
+
+# For payouts
+# JIBIT_PAYOUT_API_KEY=
+# JIBIT_PAYOUT_SECRET_KEY=
+# JIBIT_PAYOUT_IBAN=
+```
+
+**`vandar`**
+
+```ini
+VANDAR_API_KEY=
+
+# For refunds, inquiries, and payouts
+# VANDAR_BUSINESS=
+# VANDAR_REFRESH_TOKEN=
+```
+
+**`payping`**
+
+```ini
+PAYPING_TOKEN=
+```
+
+**`nextpay`**
+
+```ini
+NEXTPAY_API_KEY=
+
+# For inquiries
+# NEXTPAY_INQUIRY_API=
+
+# For payouts
+# NEXTPAY_WID=
+# NEXTPAY_AUTH=
+```
+
+**`aqayepardakht`**
+
+```ini
+AQAYEPARDAKHT_PIN=
+
+# For tests
+# AQAYEPARDAKHT_PIN=sandbox
+
+# For the status and payouts
+# AQAYEPARDAKHT_ACCOUNT=
+# AQAYEPARDAKHT_CODE=
+```
+
+**`novinopay`**
+
+```ini
+NOVINOPAY_MERCHANT_ID=
+
+# For tests
+# NOVINOPAY_MERCHANT_ID=test
+```
+
+**`sepal`**
+
+```ini
+SEPAL_API_KEY=
+
+# For tests
+# SEPAL_SANDBOX=true
+```
+
+**`paystar`**
+
+```ini
+PAYSTAR_GATEWAY_ID=
+PAYSTAR_SIGN_KEY=
+```
+
+**`bitpay`**
+
+```ini
+BITPAY_API_KEY=
+```
+
+**`shepa`**
+
+```ini
+SHEPA_API_KEY=
+
+# For tests
+# SHEPA_SANDBOX=true
+```
+
+**`parspal`**
+
+```ini
+PARSPAL_API_KEY=
+
+# For tests
+# PARSPAL_SANDBOX=true
+```
+
+**`irandargah`**
+
+```ini
+IRANDARGAH_TOKEN=
+
+# For tests
+# IRANDARGAH_SANDBOX=true
+```
+
+**`payfa`**
+
+```ini
+PAYFA_API_KEY=
+```
+
+**`sepordeh`**
+
+```ini
+SEPORDEH_MERCHANT_ID=
+
+# For tests
+# SEPORDEH_SANDBOX=true
+```
 
 **Vandar's refresh token** is what refunds, inquiries, and payouts work with, and it needs care:
 
@@ -138,16 +361,101 @@ A refund at Vandar leaves your wallet, and its answer can't be asked again when 
 
 ## Credit services
 
-| Name | Variables | Amounts (toman) | Verify within |
-| --- | --- | --- | --- |
-| `digipay` | `DIGIPAY_CLIENT_ID`, `DIGIPAY_CLIENT_SECRET`, `DIGIPAY_USERNAME`, `DIGIPAY_PASSWORD`, `DIGIPAY_URL` (optional) | | 3 minutes |
-| `torobpay` | `TOROBPAY_CLIENT_ID`, `TOROBPAY_CLIENT_SECRET`, `TOROBPAY_USERNAME`, `TOROBPAY_PASSWORD`, `TOROBPAY_URL` (optional) | 20,000 to 100,000,000 | 10 minutes |
-| `snapppay` | `SNAPPPAY_CLIENT_ID`, `SNAPPPAY_CLIENT_SECRET`, `SNAPPPAY_USERNAME`, `SNAPPPAY_PASSWORD`, `SNAPPPAY_URL` (optional) | | |
-| `azki` | `AZKI_MERCHANT_ID`, `AZKI_KEY`, `AZKI_URL` (optional) | | |
-| `tara` | `TARA_USERNAME`, `TARA_PASSWORD`, `TARA_SERVICE_ID` (optional), `TARA_URL` (optional) | | |
-| `bajet` | `BAJET_USERNAME`, `BAJET_PASSWORD`, `BAJET_TERMINAL_ID`, `BAJET_URL` (optional) | | |
-| `vibe` | `VIBE_API_KEY` | | |
-| `etebarino` | `ETEBARINO_MERCHANT_CODE`, `ETEBARINO_TERMINAL_CODE`, `ETEBARINO_USERNAME`, `ETEBARINO_PASSWORD` | | |
+| Name | Amounts (toman) | Verify within |
+| --- | --- | --- |
+| `digipay` | | 3 minutes |
+| `torobpay` | 20,000 to 100,000,000 | 10 minutes |
+| `snapppay` | | |
+| `azki` | | |
+| `tara` | | |
+| `bajet` | | |
+| `vibe` | | |
+| `etebarino` | | |
+
+Copy the lines of your gateway to `.env`:
+
+**`digipay`**
+
+```ini
+DIGIPAY_CLIENT_ID=
+DIGIPAY_CLIENT_SECRET=
+DIGIPAY_USERNAME=
+DIGIPAY_PASSWORD=
+
+# Optional: another address
+# DIGIPAY_URL=https://api.mydigipay.com/digipay/api
+```
+
+**`torobpay`**
+
+```ini
+TOROBPAY_CLIENT_ID=
+TOROBPAY_CLIENT_SECRET=
+TOROBPAY_USERNAME=
+TOROBPAY_PASSWORD=
+
+# Optional: another address
+# TOROBPAY_URL=https://cpg.torobpay.com
+```
+
+**`snapppay`**
+
+```ini
+SNAPPPAY_CLIENT_ID=
+SNAPPPAY_CLIENT_SECRET=
+SNAPPPAY_USERNAME=
+SNAPPPAY_PASSWORD=
+
+# Optional: another address
+# SNAPPPAY_URL=https://api.snapppay.ir
+```
+
+**`azki`**
+
+```ini
+AZKI_MERCHANT_ID=
+AZKI_KEY=
+
+# Optional: another address
+# AZKI_URL=https://api.azkivam.com
+```
+
+**`tara`**
+
+```ini
+TARA_USERNAME=
+TARA_PASSWORD=
+
+# Optional
+# TARA_SERVICE_ID=101
+# TARA_URL=https://pay.tara360.ir
+```
+
+**`bajet`**
+
+```ini
+BAJET_USERNAME=
+BAJET_PASSWORD=
+BAJET_TERMINAL_ID=
+
+# Optional: another address
+# BAJET_URL=https://jetpay.mybajet.ir
+```
+
+**`vibe`**
+
+```ini
+VIBE_API_KEY=
+```
+
+**`etebarino`**
+
+```ini
+ETEBARINO_MERCHANT_CODE=
+ETEBARINO_TERMINAL_CODE=
+ETEBARINO_USERNAME=
+ETEBARINO_PASSWORD=
+```
 
 What each of them wants to know about the order is in [Buy now, pay later](../bnpl/index.md).
 

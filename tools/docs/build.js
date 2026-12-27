@@ -23,7 +23,7 @@ const version = require("crypto")
 const order = ["install", "pay", "gateways", "several", "checkout", "bnpl", "refunds", "inquiries", "payouts", "statuses", "errors", "lost", "logs", "events", "stored", "tests", "custom", "settings", "live"];
 // The parts of a page that "On this page" lists, in the order of its "###" headings.
 const parts = {
-  pay: ["column", "start", "callback", "routes", "remember", "payment"],
+  pay: ["column", "start", "callback", "routes", "remember", "payment", "database"],
   gateways: ["banks", "facilitators", "credit", "sources"],
   bnpl: ["order", "needs", "after"],
   inquiries: ["setup", "ask", "services", "nothing"],
@@ -503,6 +503,10 @@ function article(page, text) {
     })
     .replace(/<p>\{\{code (\d+)\}\}<\/p>/g, (_, at) => figure(found[at], text))
     .replace(/<table>[^]*?<\/table>/g, (table) => (table.includes("✓") ? ticks(table, text, tables++ > 0) : `<div class="table names" tabindex="0">${withNames(table, text)}</div>`))
+    // A gateway's name in bold code, alone on its line and followed by its lines of .env, is a box with the gateway's logo
+    // and name over the lines. Boxes that follow each other stand side by side.
+    .replace(/<p><strong><code>([a-z-]+)<\/code><\/strong><\/p>\s*(<figure class="code prompt"[^]*?<\/figure>)/g, (all, id, lines) => (who(id, text) ? `<div class="env"><p>${who(id, text)}</p>${lines}</div>` : all))
+    .replace(/(?:<div class="env">[^]*?<\/figure><\/div>\s*)+/g, (boxes) => `<div class="envs">${boxes}</div>\n`)
     // Where the text says what a mark of the table means, it shows the mark as the table draws it.
     .replace(/(^|[\s>])<strong>\?<\/strong>/gm, (_, before) => `${before}<span class="mark maybe" role="img" aria-label="${text.maybe}">?</span>`)
     .replace(/(^|[\s>])(?:<strong>([✓—])<\/strong>|([✓—])(?=\s(?:means|یعنی)))/gm, (_, before, bold, plain) => {

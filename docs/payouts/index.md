@@ -61,7 +61,7 @@ try {
 } catch (PaymentException $e) {
     $payout = $e->payout;
 }
-// Save $payout->toArray(). Payout::fromArray() reads it.
+// Save it: a JSON column with the cast Payout::class keeps it.
 ```
 
 Each company wants something of its own:

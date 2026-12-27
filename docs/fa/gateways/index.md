@@ -15,7 +15,7 @@
 - **—** یعنی در مستندات خود درگاه نیست.
 - **?** یعنی مستندات کامل درگاه را پیدا نکردیم، پس شاید آن را داشته باشد. از خود درگاه بپرسید.
 
-| درگاه | لغو پرداخت (reverse) | پس دادن پول (refund) | پرسیدن وضعیت (status) | کارهای دیگر |
+| درگاه | لغو پرداخت | پس دادن پول | پرسیدن وضعیت | کارهای دیگر |
 | --- | --- | --- | --- | --- |
 | **بانک‌ها** | | | | |
 | `saman` | ✓ تا ۵۰ دقیقه بعد | — | — | — |
@@ -79,18 +79,84 @@
 
 ## بانک‌ها
 
-| اسم | متغیرها | مبلغ (تومان) | مهلت تأیید |
-| --- | --- | --- | --- |
-| `saman` | `SAMAN_TERMINAL_ID` | | ۳۰ دقیقه |
-| `mellat` | `MELLAT_TERMINAL_ID`، `MELLAT_USERNAME`، `MELLAT_PASSWORD` | | |
-| `parsian` | `PARSIAN_PIN` | | |
-| `sadad` | `SADAD_MERCHANT_ID`، `SADAD_TERMINAL_ID`، `SADAD_KEY` | | |
-| `pasargad` | `PASARGAD_USERNAME`، `PASARGAD_PASSWORD`، `PASARGAD_TERMINAL_NUMBER`، `PASARGAD_URL` (اختیاری) | | ۱۰ دقیقه |
-| `irankish` | `IRANKISH_TERMINAL_ID`، `IRANKISH_ACCEPTOR_ID`، `IRANKISH_PASSWORD`، `IRANKISH_PUBLIC_KEY` | | |
-| `asanpardakht` | `ASANPARDAKHT_USERNAME`، `ASANPARDAKHT_PASSWORD`، `ASANPARDAKHT_MERCHANT_CONFIG_ID` | | ۳۰ دقیقه |
-| `sepehr` | `SEPEHR_TERMINAL_ID` | | |
+| اسم | مبلغ (تومان) | مهلت تأیید |
+| --- | --- | --- |
+| `saman` | | ۳۰ دقیقه |
+| `mellat` | | |
+| `parsian` | | |
+| `sadad` | | |
+| `pasargad` | | ۱۰ دقیقه |
+| `irankish` | | |
+| `asanpardakht` | | ۳۰ دقیقه |
+| `sepehr` | | |
 
 خانه‌ی خالی یعنی محدودیتی نمی‌شناسیم. مبلغ خارج از محدوده، قبل از فرستادن هر درخواستی خطای `amount_out_of_range` می‌دهد.
+
+خط‌های درگاه خودتان را در `.env` بگذارید:
+
+
+**`saman`**
+
+```ini
+SAMAN_TERMINAL_ID=
+```
+
+**`mellat`**
+
+```ini
+MELLAT_TERMINAL_ID=
+MELLAT_USERNAME=
+MELLAT_PASSWORD=
+```
+
+**`parsian`**
+
+```ini
+PARSIAN_PIN=
+```
+
+**`sadad`**
+
+```ini
+SADAD_MERCHANT_ID=
+SADAD_TERMINAL_ID=
+SADAD_KEY=
+```
+
+**`pasargad`**
+
+```ini
+PASARGAD_USERNAME=
+PASARGAD_PASSWORD=
+PASARGAD_TERMINAL_NUMBER=
+
+# Optional: another address
+# PASARGAD_URL=https://pep.shaparak.ir/dorsa1
+```
+
+**`irankish`**
+
+```ini
+IRANKISH_TERMINAL_ID=
+IRANKISH_ACCEPTOR_ID=
+IRANKISH_PASSWORD=
+IRANKISH_PUBLIC_KEY="-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----"
+```
+
+**`asanpardakht`**
+
+```ini
+ASANPARDAKHT_USERNAME=
+ASANPARDAKHT_PASSWORD=
+ASANPARDAKHT_MERCHANT_CONFIG_ID=
+```
+
+**`sepehr`**
+
+```ini
+SEPEHR_TERMINAL_ID=
+```
+
 
 درباره‌ی سامان سه چیز را بدانید:
 
@@ -109,24 +175,185 @@
 
 ## پرداخت‌یارها
 
-| اسم | متغیرها | مبلغ (تومان) | مهلت تأیید |
-| --- | --- | --- | --- |
-| `zarinpal` | `ZARINPAL_MERCHANT_ID`، `ZARINPAL_SANDBOX`، و برای برگشت پول `ZARINPAL_ACCESS_TOKEN`، `ZARINPAL_TERMINAL_ID` | تا ۱۰۰٬۰۰۰٬۰۰۰ | |
-| `zibal` | `ZIBAL_MERCHANT` (برای تست `zibal`)، و برای برگشت پول `ZIBAL_ACCESS_TOKEN`، `ZIBAL_ACCOUNT_ID` | ۱۰۰ تا ۴۰۰٬۰۰۰٬۰۰۰ | |
-| `jibit` | `JIBIT_API_KEY`، `JIBIT_SECRET_KEY`، و کلیدهای جدا برای [استعلام](../inquiries/index.md) و [واریز](../payouts/index.md) | ۵۰۰ تا ۲۰۰٬۰۰۰٬۰۰۰ | |
-| `vandar` | `VANDAR_API_KEY`، و برای برگشت پول، [استعلام](../inquiries/index.md) و [واریز](../payouts/index.md) `VANDAR_BUSINESS`، `VANDAR_REFRESH_TOKEN` | از ۱۰۰ | ۲۰ دقیقه |
-| `payping` | `PAYPING_TOKEN` | | ۱۰ دقیقه |
-| `nextpay` | `NEXTPAY_API_KEY`، و کلیدهای جدا برای [استعلام](../inquiries/index.md) و [واریز](../payouts/index.md) | | ۱۰ دقیقه |
-| `aqayepardakht` | `AQAYEPARDAKHT_PIN` (برای تست `sandbox`)، و برای وضعیت و [واریز](../payouts/index.md) `AQAYEPARDAKHT_ACCOUNT`، `AQAYEPARDAKHT_CODE` | ۱٬۰۰۰ تا ۴۰۰٬۰۰۰٬۰۰۰ | |
-| `novinopay` | `NOVINOPAY_MERCHANT_ID` (برای تست `test`) | ۲٬۰۰۰ تا ۴۰۰٬۰۰۰٬۰۰۰ | ۱۰ دقیقه |
-| `sepal` | `SEPAL_API_KEY`، `SEPAL_SANDBOX` | از ۱۰٬۰۰۰ | |
-| `paystar` | `PAYSTAR_GATEWAY_ID`، `PAYSTAR_SIGN_KEY` | ۱۰٬۰۰۰ تا ۵۰٬۰۰۰٬۰۰۰ | ۱۰ دقیقه |
-| `bitpay` | `BITPAY_API_KEY` | از ۱۰۰ | |
-| `shepa` | `SHEPA_API_KEY`، `SHEPA_SANDBOX` | | ۱۵ دقیقه |
-| `parspal` | `PARSPAL_API_KEY`، `PARSPAL_SANDBOX` | | |
-| `irandargah` | `IRANDARGAH_TOKEN`، `IRANDARGAH_SANDBOX` | ۱۰٬۰۰۰ تا ۴۰۰٬۰۰۰٬۰۰۰ | |
-| `payfa` | `PAYFA_API_KEY` | | |
-| `sepordeh` | `SEPORDEH_MERCHANT_ID`، `SEPORDEH_SANDBOX` | | |
+| اسم | مبلغ (تومان) | مهلت تأیید |
+| --- | --- | --- |
+| `zarinpal` | تا ۱۰۰٬۰۰۰٬۰۰۰ | |
+| `zibal` | ۱۰۰ تا ۴۰۰٬۰۰۰٬۰۰۰ | |
+| `jibit` | ۵۰۰ تا ۲۰۰٬۰۰۰٬۰۰۰ | |
+| `vandar` | از ۱۰۰ | ۲۰ دقیقه |
+| `payping` | | ۱۰ دقیقه |
+| `nextpay` | | ۱۰ دقیقه |
+| `aqayepardakht` | ۱٬۰۰۰ تا ۴۰۰٬۰۰۰٬۰۰۰ | |
+| `novinopay` | ۲٬۰۰۰ تا ۴۰۰٬۰۰۰٬۰۰۰ | ۱۰ دقیقه |
+| `sepal` | از ۱۰٬۰۰۰ | |
+| `paystar` | ۱۰٬۰۰۰ تا ۵۰٬۰۰۰٬۰۰۰ | ۱۰ دقیقه |
+| `bitpay` | از ۱۰۰ | |
+| `shepa` | | ۱۵ دقیقه |
+| `parspal` | | |
+| `irandargah` | ۱۰٬۰۰۰ تا ۴۰۰٬۰۰۰٬۰۰۰ | |
+| `payfa` | | |
+| `sepordeh` | | |
+
+خط‌های درگاه خودتان را در `.env` بگذارید:
+
+
+**`zarinpal`**
+
+```ini
+ZARINPAL_MERCHANT_ID=
+
+# For tests
+# ZARINPAL_SANDBOX=true
+
+# For refunds
+# ZARINPAL_ACCESS_TOKEN=
+# ZARINPAL_TERMINAL_ID=
+```
+
+**`zibal`**
+
+```ini
+ZIBAL_MERCHANT=
+
+# For tests
+# ZIBAL_MERCHANT=zibal
+
+# For refunds
+# ZIBAL_ACCESS_TOKEN=
+# ZIBAL_ACCOUNT_ID=
+```
+
+**`jibit`**
+
+```ini
+JIBIT_API_KEY=
+JIBIT_SECRET_KEY=
+
+# For inquiries
+# JIBIT_INQUIRY_API_KEY=
+# JIBIT_INQUIRY_SECRET_KEY=
+
+# For payouts
+# JIBIT_PAYOUT_API_KEY=
+# JIBIT_PAYOUT_SECRET_KEY=
+# JIBIT_PAYOUT_IBAN=
+```
+
+**`vandar`**
+
+```ini
+VANDAR_API_KEY=
+
+# For refunds, inquiries, and payouts
+# VANDAR_BUSINESS=
+# VANDAR_REFRESH_TOKEN=
+```
+
+**`payping`**
+
+```ini
+PAYPING_TOKEN=
+```
+
+**`nextpay`**
+
+```ini
+NEXTPAY_API_KEY=
+
+# For inquiries
+# NEXTPAY_INQUIRY_API=
+
+# For payouts
+# NEXTPAY_WID=
+# NEXTPAY_AUTH=
+```
+
+**`aqayepardakht`**
+
+```ini
+AQAYEPARDAKHT_PIN=
+
+# For tests
+# AQAYEPARDAKHT_PIN=sandbox
+
+# For the status and payouts
+# AQAYEPARDAKHT_ACCOUNT=
+# AQAYEPARDAKHT_CODE=
+```
+
+**`novinopay`**
+
+```ini
+NOVINOPAY_MERCHANT_ID=
+
+# For tests
+# NOVINOPAY_MERCHANT_ID=test
+```
+
+**`sepal`**
+
+```ini
+SEPAL_API_KEY=
+
+# For tests
+# SEPAL_SANDBOX=true
+```
+
+**`paystar`**
+
+```ini
+PAYSTAR_GATEWAY_ID=
+PAYSTAR_SIGN_KEY=
+```
+
+**`bitpay`**
+
+```ini
+BITPAY_API_KEY=
+```
+
+**`shepa`**
+
+```ini
+SHEPA_API_KEY=
+
+# For tests
+# SHEPA_SANDBOX=true
+```
+
+**`parspal`**
+
+```ini
+PARSPAL_API_KEY=
+
+# For tests
+# PARSPAL_SANDBOX=true
+```
+
+**`irandargah`**
+
+```ini
+IRANDARGAH_TOKEN=
+
+# For tests
+# IRANDARGAH_SANDBOX=true
+```
+
+**`payfa`**
+
+```ini
+PAYFA_API_KEY=
+```
+
+**`sepordeh`**
+
+```ini
+SEPORDEH_MERCHANT_ID=
+
+# For tests
+# SEPORDEH_SANDBOX=true
+```
+
 
 **refresh token وندار** برای برگشت پول، استعلام و واریز لازم است و مراقبت می‌خواهد:
 
@@ -138,16 +365,103 @@
 
 ## سرویس‌های اعتباری
 
-| اسم | متغیرها | مبلغ (تومان) | مهلت تأیید |
-| --- | --- | --- | --- |
-| `digipay` | `DIGIPAY_CLIENT_ID`، `DIGIPAY_CLIENT_SECRET`، `DIGIPAY_USERNAME`، `DIGIPAY_PASSWORD`، `DIGIPAY_URL` (اختیاری) | | ۳ دقیقه |
-| `torobpay` | `TOROBPAY_CLIENT_ID`، `TOROBPAY_CLIENT_SECRET`، `TOROBPAY_USERNAME`، `TOROBPAY_PASSWORD`، `TOROBPAY_URL` (اختیاری) | ۲۰٬۰۰۰ تا ۱۰۰٬۰۰۰٬۰۰۰ | ۱۰ دقیقه |
-| `snapppay` | `SNAPPPAY_CLIENT_ID`، `SNAPPPAY_CLIENT_SECRET`، `SNAPPPAY_USERNAME`، `SNAPPPAY_PASSWORD`، `SNAPPPAY_URL` (اختیاری) | | |
-| `azki` | `AZKI_MERCHANT_ID`، `AZKI_KEY`، `AZKI_URL` (اختیاری) | | |
-| `tara` | `TARA_USERNAME`، `TARA_PASSWORD`، `TARA_SERVICE_ID` (اختیاری)، `TARA_URL` (اختیاری) | | |
-| `bajet` | `BAJET_USERNAME`، `BAJET_PASSWORD`، `BAJET_TERMINAL_ID`، `BAJET_URL` (اختیاری) | | |
-| `vibe` | `VIBE_API_KEY` | | |
-| `etebarino` | `ETEBARINO_MERCHANT_CODE`، `ETEBARINO_TERMINAL_CODE`، `ETEBARINO_USERNAME`، `ETEBARINO_PASSWORD` | | |
+| اسم | مبلغ (تومان) | مهلت تأیید |
+| --- | --- | --- |
+| `digipay` | | ۳ دقیقه |
+| `torobpay` | ۲۰٬۰۰۰ تا ۱۰۰٬۰۰۰٬۰۰۰ | ۱۰ دقیقه |
+| `snapppay` | | |
+| `azki` | | |
+| `tara` | | |
+| `bajet` | | |
+| `vibe` | | |
+| `etebarino` | | |
+
+خط‌های درگاه خودتان را در `.env` بگذارید:
+
+
+**`digipay`**
+
+```ini
+DIGIPAY_CLIENT_ID=
+DIGIPAY_CLIENT_SECRET=
+DIGIPAY_USERNAME=
+DIGIPAY_PASSWORD=
+
+# Optional: another address
+# DIGIPAY_URL=https://api.mydigipay.com/digipay/api
+```
+
+**`torobpay`**
+
+```ini
+TOROBPAY_CLIENT_ID=
+TOROBPAY_CLIENT_SECRET=
+TOROBPAY_USERNAME=
+TOROBPAY_PASSWORD=
+
+# Optional: another address
+# TOROBPAY_URL=https://cpg.torobpay.com
+```
+
+**`snapppay`**
+
+```ini
+SNAPPPAY_CLIENT_ID=
+SNAPPPAY_CLIENT_SECRET=
+SNAPPPAY_USERNAME=
+SNAPPPAY_PASSWORD=
+
+# Optional: another address
+# SNAPPPAY_URL=https://api.snapppay.ir
+```
+
+**`azki`**
+
+```ini
+AZKI_MERCHANT_ID=
+AZKI_KEY=
+
+# Optional: another address
+# AZKI_URL=https://api.azkivam.com
+```
+
+**`tara`**
+
+```ini
+TARA_USERNAME=
+TARA_PASSWORD=
+
+# Optional
+# TARA_SERVICE_ID=101
+# TARA_URL=https://pay.tara360.ir
+```
+
+**`bajet`**
+
+```ini
+BAJET_USERNAME=
+BAJET_PASSWORD=
+BAJET_TERMINAL_ID=
+
+# Optional: another address
+# BAJET_URL=https://jetpay.mybajet.ir
+```
+
+**`vibe`**
+
+```ini
+VIBE_API_KEY=
+```
+
+**`etebarino`**
+
+```ini
+ETEBARINO_MERCHANT_CODE=
+ETEBARINO_TERMINAL_CODE=
+ETEBARINO_USERNAME=
+ETEBARINO_PASSWORD=
+```
+
 
 این که هر کدام چه چیزی از سفارش می‌خواهد در [خرید اقساطی](../bnpl/index.md) آمده است.
 

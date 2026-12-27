@@ -17,7 +17,7 @@ let result = verify(&payment, None).await;
 
 ```php
 // Every few minutes, for the payments that are pending or unknown:
-$payment = Pardakht::verify(Payment::fromArray($order->payment), null);
+$payment = Pardakht::verify($order->payment, null);
 ```
 
 

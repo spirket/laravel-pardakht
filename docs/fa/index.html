@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://spirket.github.io/laravel-pardakht/fa/#site","name":"laravel-pardakht","alternateName":"درگاه پرداخت برای لاراول: پکیج Laravel Pardakht برای PHP، Go و Rust","url":"https://spirket.github.io/laravel-pardakht/fa/","inLanguage":"fa"},{"@type":"SoftwareSourceCode","@id":"https://spirket.github.io/laravel-pardakht/#package","name":"laravel-pardakht","alternateName":["Laravel Pardakht","Laravel Iranian payment gateway","درگاه پرداخت لاراول"],"description":"Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 18 more Iranian gateways, and buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more services, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.","url":"https://spirket.github.io/laravel-pardakht/","codeRepository":"https://github.com/spirket/laravel-pardakht","programmingLanguage":["Rust","Go","PHP"],"license":"https://opensource.org/license/mit","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"}}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=91732b83">
+  <link rel="stylesheet" href="../style.css?v=586eecd1">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=91732b83" defer></script>
+  <script src="../site.js?v=586eecd1" defer></script>
 </head>
 <body class="home" data-home="./">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -125,7 +125,7 @@
         amount: <span class="hljs-title class_">Money</span>::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">250_000</span>),
         callbackUrl: <span class="hljs-title function_ invoke__">route</span>(<span class="hljs-string">&#x27;payments.callback&#x27;</span>, <span class="hljs-variable">$order</span>),
     ));
-    <span class="hljs-variable">$order</span>-&gt;<span class="hljs-title function_ invoke__">update</span>([<span class="hljs-string">&#x27;payment&#x27;</span> =&gt; <span class="hljs-variable">$payment</span>-&gt;<span class="hljs-title function_ invoke__">toArray</span>()]);
+    <span class="hljs-variable">$order</span>-&gt;<span class="hljs-title function_ invoke__">update</span>([<span class="hljs-string">&#x27;payment&#x27;</span> =&gt; <span class="hljs-variable">$payment</span>]);
 
     <span class="hljs-keyword">return</span> <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">redirect</span>(<span class="hljs-variable">$payment</span>);
 }</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>

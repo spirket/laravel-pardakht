@@ -18,7 +18,9 @@ pub payment: Option<Json<Payment>>, // in models::Order; Json is laravel::db::Js
 ```
 
 ```php
-protected $casts = ['payment' => 'array']; // in App\Models\Order
+use Negahi\Pardakht\Payment;
+
+protected $casts = ['payment' => Payment::class]; // in App\Models\Order
 ```
 
 
@@ -81,7 +83,7 @@ public function pay(Order $order)
         amount: Money::toman(250_000),
         callbackUrl: route('payments.callback', $order),
     ));
-    $order->update(['payment' => $payment->toArray()]);
+    $order->update(['payment' => $payment]);
 
     return Pardakht::redirect($payment);
 }
@@ -149,7 +151,7 @@ pub async fn callback(mut order: Order, request: Request) -> laravel::Result<Str
 public function callback(Request $request, Order $order)
 {
     abort_if($order->payment === null, 404);
-    $payment = Payment::fromArray($order->payment);
+    $payment = $order->payment;
     $reason = null;
     try {
         $payment = Pardakht::verify($payment, $request);
@@ -158,7 +160,7 @@ public function callback(Request $request, Order $order)
         $payment = $e->payment ?? $payment;
         $reason = $e->reason;
     }
-    $order->update(['payment' => $payment->toArray()]);
+    $order->update(['payment' => $payment]);
 
     return match (true) {
         $payment->paid() => "پرداخت شد. کد پیگیری: $payment->trackingCode",
@@ -216,5 +218,40 @@ $middleware->validateCsrfTokens(except: ['payments/*/callback']);
 | `redirect_url`، `redirect_fields` | جایی که مشتری پرداخت می‌کند |
 | `meta` | چیزهایی که درگاه بعداً لازم دارد |
 
-Go و Rust همین فیلدها را به سبک خودشان دارند و در PHP به شکل `$payment->trackingCode` هستند. کل پرداخت را ذخیره کنید، چون کارهای بعدی به همه‌ی آن نیاز دارند: در Go و Rust همان‌طور که هست، و در PHP با `toArray()` و `Payment::fromArray()`.
+Go و Rust همین فیلدها را به سبک خودشان دارند و در PHP به شکل `$payment->trackingCode` هستند.
+
+## ذخیره در دیتابیس
+
+خروجی پکیج همیشه یک شیء با نوع مشخص است، نه یک آرایه‌ی بی‌نام‌ونشان، و برای همه‌ی درگاه‌ها یکی است: پرداخت، برگشت پول، واریز و جواب هر استعلام. همه‌ی این‌ها در یک ستون JSON ذخیره می‌شوند و به همان شکل برمی‌گردند:
+
+
+```go
+Payment *db.JSON[pardakht.Payment] `json:"payment"` // a JSON column that can be null
+Refund  *db.JSON[pardakht.Refund]  `json:"refund"`
+Account *db.JSON[pardakht.Account] `json:"account"` // the answer of an inquiry
+```
+
+```rust
+pub payment: Option<Json<Payment>>, // a JSON column that can be null
+pub refund: Option<Json<Refund>>,
+pub account: Option<Json<Account>>, // the answer of an inquiry
+```
+
+```php
+protected $casts = [
+    'payment' => Payment::class, // a JSON column that can be null
+    'refund' => Refund::class,
+    'account' => Account::class, // the answer of an inquiry
+];
+
+$order->update(['payment' => $payment]);
+$order->payment->trackingCode; // it is a Payment again
+
+// Without a model, or for an API:
+$array = $payment->toArray();
+$payment = Payment::fromArray($array);
+```
+
+
+کل پرداخت را ذخیره کنید، چون کارهای بعدی به همه‌ی آن نیاز دارند. اگر می‌خواهید با بخشی از آن جست‌وجو کنید، مثلاً کد پیگیری، آن را در یک ستون جدا هم نگه دارید، یا بگذارید پکیج [پرداخت‌ها را ذخیره کند](../stored/index.md).
 

@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Send money to an IBAN with Vandar, Jibit, NextPay, and Aqaye Pardakht","description":"Send money to an IBAN once, follow it, and know what to do when the answer is lost.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/payouts/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Send money to an IBAN with Vandar, Jibit, NextPay, and Aqaye Pardakht","item":"https://spirket.github.io/laravel-pardakht/payouts/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=91732b83">
+  <link rel="stylesheet" href="../style.css?v=586eecd1">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=91732b83" defer></script>
+  <script src="../site.js?v=586eecd1" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -107,7 +107,7 @@
 } <span class="hljs-keyword">catch</span> (PaymentException <span class="hljs-variable">$e</span>) {
     <span class="hljs-variable">$payout</span> = <span class="hljs-variable">$e</span>-&gt;payout;
 }
-<span class="hljs-comment">// Save $payout-&gt;toArray(). Payout::fromArray() reads it.</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<span class="hljs-comment">// Save it: a JSON column with the cast Payout::class keeps it.</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>Each company wants something of its own:</p>
 <ul>
 <li><strong>Vandar</strong> requires the <code dir="ltr">reason</code>, one of the central bank&#39;s codes, such as <code dir="ltr">GDDS</code>, and the amount must be whole tomans.</li>

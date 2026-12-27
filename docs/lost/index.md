@@ -16,7 +16,7 @@ let result = verify(&payment, None).await;
 
 ```php
 // Every few minutes, for the payments that are pending or unknown:
-$payment = Pardakht::verify(Payment::fromArray($order->payment), null);
+$payment = Pardakht::verify($order->payment, null);
 ```
 
 It is safe to repeat. Where a second verify is an error at the gateway, the package asks for the status first. Stop after an hour or so, and let a person look at what is still `unknown`. A payment whose customer never came back is `in_progress` until its time ends.
