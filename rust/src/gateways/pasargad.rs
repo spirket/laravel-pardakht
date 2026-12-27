@@ -2,10 +2,11 @@ use async_trait::async_trait;
 use laravel::config::Env;
 use serde_json::{Value, json};
 
-use super::{fields, number, same, same_amount, tehran};
-use crate::provider::{setting, variable};
+use super::{fields, number, or, same, same_amount, tehran};
+use crate::provider::{payer_checks, setting, variable};
 use crate::{
-    Access, Callback, Client, Code, Error, Gateway, Info, Kind, Order, Payment, Request, Response, Result, Status,
+    Access, Callback, Client, Code, Error, Gateway, Info, Kind, Order, PayerCheck, Payment, Request, Response, Result,
+    Status,
 };
 
 /// [Pasargad Electronic Payment](https://github.com/pep-ipg/Dorsa-IPG-pasargad) (PEP).
@@ -21,11 +22,16 @@ pub struct Pasargad {
     pub terminal_number: String,
     /// `PASARGAD_URL`, for another server.
     pub url: String,
+    /// What the contract has to check of an order's payer, `PASARGAD_PAYER_CHECKS`:
+    /// `national_code,mobile`.
+    pub payer_checks: Vec<PayerCheck>,
 }
 
 fn code(bank_code: &str) -> Option<Code> {
     Some(match bank_code {
         "1" | "13022" | "13025" | "13030" | "13033" | "13082" => Code::NotPaid,
+        // The mobile, or the national code, is not of the card's owner.
+        "13027" | "13323" => Code::PayerMismatch,
         "2" => Code::UnknownResult,
         "401" | "13001" | "13002" | "13004" | "13008" | "13303" | "13352" | "13407" => Code::InvalidCredentials,
         "500" | "13005" | "13084" | "13085" | "13091" | "13096" | "13319" | "13329" => Code::GatewayError,
@@ -51,7 +57,14 @@ const DONE: &[&str] = &["13029", "13046"];
 #[async_trait]
 impl Gateway for Pasargad {
     fn info(&self) -> Info {
-        Info::new(&self.name, "pasargad", "پاسارگاد", Kind::Bank)
+        let mut checks = vec![PayerCheck::Card];
+        checks.extend(&self.payer_checks);
+
+        Info {
+            payer_checks: checks,
+            hashes_cards: true,
+            ..Info::new(&self.name, "pasargad", "پاسارگاد", Kind::Bank)
+        }
     }
 
     fn configure(&mut self, env: &Env) -> std::result::Result<(), String> {
@@ -65,7 +78,12 @@ impl Gateway for Pasargad {
                 .unwrap_or_else(|| "https://pep.shaparak.ir/dorsa1".to_owned());
         }
 
-        Ok(())
+        payer_checks(
+            &mut self.payer_checks,
+            env,
+            &name,
+            &[PayerCheck::NationalCode, PayerCheck::Mobile],
+        )
     }
 
     async fn start(&self, client: &Client, order: &Order, payment: &mut Payment) -> Result<()> {
@@ -78,9 +96,16 @@ impl Gateway for Pasargad {
             "terminalNumber": self.terminal_number,
             "callbackApi": order.callback_url,
         });
-        let res = self
-            .send(client, "purchase", fields(body, &[], &order.extra), &[])
-            .await?;
+        let mut body = fields(body, &[], &order.extra);
+        for check in self.info().enforces(&order.payer) {
+            match check {
+                PayerCheck::NationalCode => body["nationalCode"] = json!(order.payer.national_code),
+                PayerCheck::Mobile => body["mobileNumber"] = json!(order.payer.mobile),
+                // Pasargad doesn't explain how to write more than one.
+                _ => body["pans"] = json!(order.payer.card()),
+            }
+        }
+        let res = self.send(client, "purchase", body, &[]).await?;
         payment.token = res.text(["data", "urlId"]);
         payment.redirect_url = res.text(["data", "url"]);
 
@@ -113,6 +138,7 @@ impl Gateway for Pasargad {
         same_amount(res.int(["data", "amount"]), payment)?;
         payment.tracking_code = res.text(["data", "referenceNumber"]);
         payment.card = res.text(["data", "cardNumber"]);
+        payment.card_hash = res.text(["data", "hashedCardNumber"]);
         if !payment.already_verified {
             let res = self.send(client, "confirm-transactions", named(payment), DONE).await?;
             payment.already_verified = res.text(["resultCode"]) != "0";
@@ -120,6 +146,7 @@ impl Gateway for Pasargad {
             if !card.is_empty() {
                 payment.card = card;
             }
+            payment.card_hash = or(res.text(["data", "hashedCardNumber"]), || payment.card_hash.clone());
         }
         payment.status = Status::Paid;
 

@@ -2,18 +2,30 @@ package pardakht
 
 import (
 	"context"
+	"log/slog"
+	"slices"
 	"sync"
 	"time"
 )
 
-// Gateways returns the gateways of the application, in the order of [New].
+// Gateways returns the active accounts by priority, or the gateways of [New] in
+// their order. When the accounts can't be read, it is empty and the log has why.
 func Gateways(ctx context.Context) []Info {
 	var all []Info
-	for _, gateway := range from(ctx).gateways {
-		all = append(all, gateway.Info())
+	for _, one := range from(ctx).listed(ctx).active() {
+		all = append(all, one.info)
 	}
 
 	return all
+}
+
+func (p *Pardakht) listed(ctx context.Context) among {
+	gateways := p.ask(ctx)
+	if gateways.err != nil {
+		slog.ErrorContext(ctx, "pardakht: no gateways", "error", gateways.err)
+	}
+
+	return gateways
 }
 
 // Choice is a gateway that takes an amount.
@@ -25,25 +37,24 @@ type Choice struct {
 
 // Available returns the gateways that take amount, for a checkout page. It
 // asks the services that decide by themselves, all at once, and leaves out
-// those that refuse or don't answer in 5 seconds.
+// those that refuse or don't answer in 5 seconds. Of several accounts at one
+// gateway, only the first that takes the amount is here.
 func Available(ctx context.Context, amount Money) []Choice {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 
-	all := from(ctx).gateways
+	gateways := from(ctx).listed(ctx)
+	all := slices.DeleteFunc(gateways.active(), func(one *opened) bool { return !one.info.takes(amount) })
 	notes := make([]Eligibility, len(all))
 	var wait sync.WaitGroup
-	for i, gateway := range all {
-		if !gateway.Info().takes(amount) {
-			continue
-		}
-		if _, asks := gateway.(EligibilityChecker); !asks {
+	for i, one := range all {
+		if _, asks := one.gateway.(EligibilityChecker); !asks {
 			notes[i].Eligible = true
 			continue
 		}
 		wait.Go(func() {
-			payment := Payment{Gateway: gateway.Info().Name, Amount: amount}
-			_ = run(ctx, OpEligible, &payment, nil, func(ctx context.Context, gateway EligibilityChecker) (err error) {
+			payment := Payment{Gateway: one.info.Name, Amount: amount}
+			_ = runAmong(ctx, gateways, OpEligible, &payment, nil, func(ctx context.Context, gateway EligibilityChecker, _ Info) (err error) {
 				notes[i], err = gateway.Eligible(ctx, amount)
 
 				return err
@@ -53,9 +64,11 @@ func Available(ctx context.Context, amount Money) []Choice {
 	wait.Wait()
 
 	var choices []Choice
-	for i, gateway := range all {
-		if notes[i].Eligible {
-			choices = append(choices, Choice{gateway.Info(), notes[i]})
+	drivers := map[string]bool{}
+	for i, one := range all {
+		if notes[i].Eligible && !drivers[one.driver] {
+			choices = append(choices, Choice{one.info, notes[i]})
+			drivers[one.driver] = one.driver != ""
 		}
 	}
 

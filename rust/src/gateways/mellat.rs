@@ -86,8 +86,8 @@ impl Gateway for Mellat {
         check(&bank_code, &[])?;
         payment.redirect_url = format!("{HOST}startpay.mellat");
         payment.redirect_fields = [("RefId".to_owned(), token.clone())].into();
-        if !order.customer.mobile.is_empty() {
-            let mobile = order.customer.mobile.clone();
+        if !order.mobile().is_empty() {
+            let mobile = order.mobile().to_owned();
             payment.redirect_fields.insert("MobileNo".to_owned(), mobile);
         }
         payment.token = token;

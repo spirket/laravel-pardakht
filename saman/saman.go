@@ -61,7 +61,7 @@ func (g *Gateway) Configure(env *config.Env) error {
 // Start registers a payment, which the customer has 20 minutes for.
 func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Payment, error) {
 	body := map[string]any{"action": "token", "TerminalId": g.TerminalID, "Amount": order.Amount, "ResNum": order.ID, "RedirectUrl": order.CallbackURL}
-	if mobile := strings.TrimPrefix(order.Customer.Mobile, "0"); mobile != "" {
+	if mobile := strings.TrimPrefix(order.Mobile(), "0"); mobile != "" {
 		body["CellNumber"] = mobile
 	}
 	maps.Copy(body, order.Extra)
@@ -123,6 +123,7 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 	payment.Status = pardakht.StatusPaid
 	payment.TrackingCode = res.Text("TransactionDetail", "RRN")
 	payment.Card = res.Text("TransactionDetail", "MaskedPan")
+	payment.CardHash = res.Text("TransactionDetail", "HashedPan")
 	payment.AlreadyVerified = code == "2"
 
 	return payment, nil

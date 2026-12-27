@@ -22,6 +22,12 @@ final class StoreTest extends TestCase
             : ['driver' => 'sqlite', 'database' => ':memory:']);
     }
 
+    /** As the application does after it published them. */
+    protected function defineDatabaseMigrations(): void
+    {
+        $this->loadMigrationsFrom(dirname(__DIR__).'/database/migrations');
+    }
+
     public function test_store(): void
     {
         $payment = Pardakht::start(new Order('1', Money::toman(250_000), 'https://shop.test/callback', gateway: 'fake'));

@@ -15,6 +15,8 @@ use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
 use Negahi\Pardakht\Money;
 use Negahi\Pardakht\Order;
+use Negahi\Pardakht\Payer;
+use Negahi\Pardakht\PayerCheck;
 use Negahi\Pardakht\Payment;
 use Negahi\Pardakht\PaymentException;
 use Negahi\Pardakht\Refund;
@@ -33,6 +35,8 @@ final class Jibit extends Driver implements ChecksStatus, Inquires, InquiresRegi
     public const REQUIRED = ['api_key', 'secret_key'];
 
     public const SERVICES = [['inquiry_api_key', 'inquiry_secret_key'], ['payout_api_key', 'payout_secret_key']];
+
+    public const PAYER_CHECKS = [PayerCheck::NationalCode, PayerCheck::Cards];
 
     private const URL = 'https://napi.jibit.ir/ppg/v3/';
 
@@ -86,19 +90,30 @@ final class Jibit extends Driver implements ChecksStatus, Inquires, InquiresRegi
 
     public function info(): Info
     {
-        return new Info($this->name, 'جیبیت', $this->setting('api_key') === '' ? Kind::Services : Kind::Facilitator, Money::rial(5_000), Money::rial(2_000_000_000));
+        return new Info($this->name, 'جیبیت', $this->setting('api_key') === '' ? Kind::Services : Kind::Facilitator, Money::rial(5_000), Money::rial(2_000_000_000), payerChecks: $this->payerChecks());
     }
 
     public function start(Order $order, Payment $payment): void
     {
-        $res = $this->send('POST', 'purchases', $order->extra + [
+        $res = $this->send('POST', 'purchases', $this->payer($order->payer) + $order->extra + [
             'amount' => $order->amount->rials,
             'currency' => 'IRR',
             'callbackUrl' => $order->callbackUrl,
             'clientReferenceNumber' => $order->id,
-        ] + self::filled(['payerMobileNumber' => $order->customer->mobile, 'description' => $order->description]));
+        ] + self::filled(['payerMobileNumber' => $order->mobile(), 'description' => $order->description]));
         $payment->token = $res->text('purchaseIdStr') ?: $res->text('purchaseId');
         $payment->redirectUrl = $res->text('pspSwitchingUrl');
+    }
+
+    /** @return array<string, mixed> only what is on, because Jibit says nothing about the others */
+    private function payer(Payer $payer): array
+    {
+        $on = $this->payerChecks();
+
+        return array_filter([
+            'payerNationalCode' => in_array(PayerCheck::NationalCode, $on, true) ? $payer->nationalCode : '',
+            'payerCardNumbers' => in_array(PayerCheck::Cards, $on, true) ? $payer->cards : [],
+        ]);
     }
 
     /** Jibit's answer has only a status, so the purchase comes first with the amount and the bank's number. */
@@ -116,6 +131,7 @@ final class Jibit extends Driver implements ChecksStatus, Inquires, InquiresRegi
         self::sameAmount($purchase->int('amount'), $payment);
         $payment->trackingCode = $purchase->text('pspRrn') ?: $purchase->text('pspRRN') ?: (string) $callback?->get('pspRRN');
         $payment->card = $purchase->text('pspMaskedCardNumber') ?: (string) $callback?->get('payerMaskedCardNumber');
+        $payment->cardHash = $purchase->text('pspHashedCardNumber');
 
         $state = $purchase->text('state');
         $wrong = match ($state) {

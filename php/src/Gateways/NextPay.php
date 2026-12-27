@@ -10,6 +10,7 @@ use Negahi\Pardakht\Contracts\Reverses;
 use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
 use Negahi\Pardakht\Order;
+use Negahi\Pardakht\PayerCheck;
 use Negahi\Pardakht\Payment;
 use Negahi\Pardakht\Response;
 use Negahi\Pardakht\Status;
@@ -94,17 +95,17 @@ final class NextPay extends Driver implements Inquires, PaysOut, Reverses
 
     public function info(): Info
     {
-        return new Info($this->name, 'نکست‌پی', $this->setting('api_key') === '' ? Kind::Services : Kind::Facilitator);
+        return new Info($this->name, 'نکست‌پی', $this->setting('api_key') === '' ? Kind::Services : Kind::Facilitator, payerChecks: [PayerCheck::Card]);
     }
 
     public function start(Order $order, Payment $payment): void
     {
-        $res = $this->send('token', '-1', $order->extra + [
+        $res = $this->send('token', '-1', self::filled(['allowed_card' => $order->payer->card()]) + $order->extra + [
             'order_id' => $order->id,
             'amount' => $order->amount->rials,
             'currency' => 'IRR',
             'callback_uri' => $order->callbackUrl,
-        ] + self::filled(['customer_phone' => $order->customer->mobile, 'payer_name' => $order->customer->name, 'payer_desc' => $order->description]));
+        ] + self::filled(['customer_phone' => $order->mobile(), 'payer_name' => $order->customer->name, 'payer_desc' => $order->description]));
         $payment->token = $res->text('trans_id');
         $payment->redirectUrl = "https://nextpay.org/nx/gateway/payment/$payment->token";
     }

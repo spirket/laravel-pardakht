@@ -1,6 +1,7 @@
 #![doc = include_str!("../README.md")]
 #![warn(missing_docs)]
 
+mod accounts;
 mod actions;
 mod body;
 mod callback;
@@ -11,8 +12,11 @@ pub mod gateways;
 mod mask;
 mod money;
 mod order;
+mod payer;
 mod payment;
 mod provider;
+#[cfg(feature = "store")]
+mod publish;
 mod queries;
 mod redirect;
 mod run;
@@ -21,6 +25,7 @@ mod soap;
 #[cfg(feature = "store")]
 mod store;
 
+pub use accounts::GatewayAccount;
 pub use actions::{deliver, refund, reverse, settle, start, update, verify};
 pub use body::Body;
 pub use callback::Callback;
@@ -29,6 +34,7 @@ pub use error::{Code, Error, Result};
 pub use gateway::{Delivery, Eligibility, Gateway, Info, Kind};
 pub use money::Money;
 pub use order::{Customer, Item, ItemKind, Order};
+pub use payer::{ExpectedPayer, Payer, PayerCheck, PayerMatch};
 pub use payment::{Payment, Refund, Status};
 pub use provider::{PardakhtConfig, PardakhtServiceProvider, setting};
 pub use queries::{available, gateways, refund_status, status};

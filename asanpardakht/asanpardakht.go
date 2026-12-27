@@ -123,8 +123,8 @@ func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Pay
 	}
 	token := res.Text()
 	fields := map[string]string{"RefId": token}
-	if order.Customer.Mobile != "" {
-		fields["mobileap"] = order.Customer.Mobile
+	if order.Mobile() != "" {
+		fields["mobileap"] = order.Mobile()
 	}
 
 	return pardakht.Payment{Token: token, RedirectURL: "https://asan.shaparak.ir", RedirectFields: fields}, nil

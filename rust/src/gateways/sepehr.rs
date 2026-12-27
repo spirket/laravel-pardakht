@@ -51,10 +51,7 @@ impl Gateway for Sepehr {
             "Amount": order.amount,
             "callbackURL": order.callback_url,
         });
-        let optional = [
-            ("CellNumber", &*order.customer.mobile),
-            ("Payload", &*order.description),
-        ];
+        let optional = [("CellNumber", order.mobile()), ("Payload", &*order.description)];
         let res = send(client, "GetToken", fields(body, &optional, &order.extra)).await?;
         let bank_code = res.text(["Status"]);
         payment.token = res.text(["Accesstoken"]);

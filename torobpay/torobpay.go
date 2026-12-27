@@ -92,7 +92,7 @@ func (g *Gateway) Eligible(ctx context.Context, amount pardakht.Money) (pardakht
 func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Payment, error) {
 	body := cart(order)
 	maps.Copy(body, map[string]any{
-		"mobile":                    order.Customer.Mobile,
+		"mobile":                    order.Mobile(),
 		"returnURL":                 order.CallbackURL,
 		"transactionId":             order.ID,
 		"address":                   order.Customer.Address,
@@ -100,7 +100,7 @@ func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Pay
 		"customer_full_name":        order.Customer.Name,
 		"city":                      order.Customer.City,
 		"province":                  order.Customer.Province,
-		"registration_phone_number": order.Customer.Mobile,
+		"registration_phone_number": order.Mobile(),
 	})
 	maps.Copy(body, order.Extra)
 	res, err := g.send(ctx, startCodes, http.MethodPost, "payment/v1/token", body)

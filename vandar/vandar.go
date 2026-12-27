@@ -45,7 +45,7 @@ func (g *Gateway) Info() pardakht.Info {
 		kind = pardakht.Services
 	}
 
-	return pardakht.Info{Name: cmp.Or(g.Name, "vandar"), Title: "وندار", Kind: kind, Min: pardakht.Rial(1_000)}
+	return pardakht.Info{Name: cmp.Or(g.Name, "vandar"), Title: "وندار", Kind: kind, Min: pardakht.Rial(1_000), PayerChecks: []pardakht.PayerCheck{pardakht.PayerNationalCode, pardakht.PayerCards}, HashesCards: true}
 }
 
 // Configure reads the settings.
@@ -58,14 +58,27 @@ func (g *Gateway) Configure(env *config.Env) error {
 
 // Start registers a payment.
 func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Payment, error) {
+	payer := order.Payer
+	if payer.NationalCode != "" && order.Mobile() == "" {
+		return pardakht.Payment{}, pardakht.Fail(pardakht.InvalidRequest, "", "Vandar checks the national code only with the payer's mobile")
+	}
+	if len(payer.Cards) > 10 {
+		return pardakht.Payment{}, pardakht.Fail(pardakht.InvalidRequest, "", "Vandar takes at most 10 cards")
+	}
 	body := map[string]any{"amount": order.Amount, "callback_url": order.CallbackURL, "factorNumber": order.ID}
-	if order.Customer.Mobile != "" {
-		body["mobile_number"] = order.Customer.Mobile
+	if order.Mobile() != "" {
+		body["mobile_number"] = order.Mobile()
 	}
 	if order.Description != "" {
 		body["description"] = order.Description
 	}
 	maps.Copy(body, order.Extra)
+	if payer.NationalCode != "" {
+		body["national_code"] = payer.NationalCode
+	}
+	if len(payer.Cards) > 0 {
+		body["valid_card_number"] = payer.Cards
+	}
 	res, err := g.send(ctx, "send", body)
 	if err != nil {
 		return pardakht.Payment{}, err
@@ -111,6 +124,7 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 	payment.TrackingCode = res.Text("transId")
 	payment.Reference = cmp.Or(res.Text("trackingCode"), res.Text("refnumber"))
 	payment.Card = res.Text("cardNumber")
+	payment.CardHash = cmp.Or(res.Text("cid"), res.Text("CID"))
 
 	if !payment.AlreadyVerified {
 		if res, err = g.send(ctx, "verify", map[string]any{"token": payment.Token}); err != nil {

@@ -46,7 +46,7 @@ final class Sepehr extends Driver implements Reverses
             'InvoiceID' => (string) self::number($order->id),
             'Amount' => (string) $order->amount->rials,
             'callbackURL' => $order->callbackUrl,
-            'CellNumber' => $order->customer->mobile,
+            'CellNumber' => $order->mobile(),
             'Payload' => $order->description,
         ]));
         $payment->token = $res->text('Accesstoken');

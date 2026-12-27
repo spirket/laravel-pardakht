@@ -66,12 +66,12 @@ impl Gateway for SnappPay {
 
     /// The items and the customer's mobile are required.
     async fn start(&self, client: &Client, order: &Order, payment: &mut Payment) -> Result<()> {
-        let mobile = &order.customer.mobile;
+        let mobile = order.mobile();
         let mut body = cart(order);
         body["mobile"] = json!(
             mobile
                 .strip_prefix('0')
-                .map_or_else(|| mobile.clone(), |local| format!("+98{local}"))
+                .map_or_else(|| mobile.to_owned(), |local| format!("+98{local}"))
         );
         body["returnURL"] = json!(order.callback_url);
         body["transactionId"] = json!(order.id);

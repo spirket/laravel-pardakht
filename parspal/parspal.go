@@ -72,7 +72,7 @@ func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Pay
 		"return_url":  order.CallbackURL,
 		"order_id":    order.ID,
 		"description": order.Description,
-		"payer":       map[string]string{"name": order.Customer.Name, "mobile": order.Customer.Mobile, "email": order.Customer.Email},
+		"payer":       map[string]string{"name": order.Customer.Name, "mobile": order.Mobile(), "email": order.Customer.Email},
 	}
 	maps.Copy(body, order.Extra)
 	res, err := g.send(ctx, "request", body)

@@ -10,9 +10,11 @@ use laravel::time::ExactDuration;
 use serde::{Deserialize, Serialize};
 use tracing::Instrument;
 
+use crate::accounts::{Accounts, Among, Driver, Opened};
 use crate::client::{key, millis, quietly};
 use crate::{
-    Callback, Client, Code, Delivery, Eligibility, Error, Gateway, Kind, Order, Payment, Refund, Result, Status, mask,
+    Callback, Client, Code, Delivery, Eligibility, Error, Kind, Order, PayerMatch, Payment, Refund, Result, Status,
+    mask, payer,
 };
 
 /// What was asked of a gateway, as logs and events name it.
@@ -71,6 +73,24 @@ impl Operation {
             Self::PayoutStatus => "payout_status",
             Self::CancelPayout => "cancel_payout",
         }
+    }
+
+    /// Whether the operation is of a payment or a payout that started, so an account that is turned
+    /// off still does it.
+    pub(crate) const fn continues(self) -> bool {
+        matches!(
+            self,
+            Self::Verify
+                | Self::Settle
+                | Self::Reverse
+                | Self::Refund
+                | Self::Deliver
+                | Self::Update
+                | Self::Status
+                | Self::RefundStatus
+                | Self::PayoutStatus
+                | Self::CancelPayout
+        )
     }
 
     /// Whether the operation changes something at the gateway.
@@ -157,7 +177,14 @@ pub struct Subject {
 /// The package in the application's container.
 #[derive(Clone)]
 pub struct Pardakht {
-    pub gateways: Arc<[Box<dyn Gateway>]>,
+    /// Those of the provider.
+    pub gateways: Arc<[Opened]>,
+    pub drivers: Arc<BTreeMap<String, Driver>>,
+    pub accounts: Option<Accounts>,
+    /// Those of this operation.
+    pub among: Among,
+    pub app_env: String,
+    /// The gateway of an order that names none, or an empty name.
     pub default: String,
     pub client: Client,
     #[cfg(feature = "store")]
@@ -165,26 +192,26 @@ pub struct Pardakht {
 }
 
 impl Pardakht {
+    /// The package for one operation, for which it asks the application for its accounts.
     pub async fn resolve() -> Result<Self> {
-        match laravel::resolve::<Self>().await {
-            Ok(service) => Ok((*service).clone()),
-            Err(error) => Err(Error::caused(Code::UnknownError, error)),
-        }
-    }
+        let service = laravel::resolve::<Self>().await;
+        let service = service.map_err(|error| Error::caused(Code::UnknownError, error))?;
+        let among = service.ask().await;
 
-    /// The gateway with this name.
-    pub fn gateway(&self, name: &str) -> Result<&dyn Gateway> {
-        self.gateways
-            .iter()
-            .map(|gateway| &**gateway)
-            .find(|gateway| gateway.info().name == name)
-            .ok_or_else(|| Error::new(Code::Unsupported, "", "no gateway has this name"))
+        Ok(Self {
+            among,
+            ..(*service).clone()
+        })
     }
 
     /// Does one operation at the payment's gateway, and everything around it that is the same for
     /// all gateways.
-    pub async fn run(self, command: Command, subject: Subject) -> Result<Subject> {
+    pub async fn run(self, command: Command, mut subject: Subject) -> Result<Subject> {
         let operation = command.operation();
+        let found = self.find(operation, &subject.payment.gateway, subject.payment.amount);
+        if let Ok(one) = &found {
+            subject.payment.gateway.clone_from(&one.info.name);
+        }
         let span = tracing::info_span!(
             "pardakht",
             payment_id = subject.payment.id,
@@ -192,13 +219,13 @@ impl Pardakht {
             operation = operation.as_str()
         );
         if !operation.changes() {
-            return self.finish(command, subject).instrument(span).await;
+            return self.finish(found, command, subject).instrument(span).await;
         }
 
         // A customer who closes the browser must not stop a request that moves money, so it runs in
         // its own task.
         let before = subject.clone();
-        let work = async move { self.finish(command, subject).await }.instrument(span);
+        let work = async move { self.finish(found, command, subject).await }.instrument(span);
         match task::spawn(work).await {
             Ok(result) => result,
             Err(panicked) => {
@@ -212,13 +239,13 @@ impl Pardakht {
         }
     }
 
-    async fn finish(self, command: Command, mut subject: Subject) -> Result<Subject> {
+    async fn finish(self, found: Result<Opened>, command: Command, mut subject: Subject) -> Result<Subject> {
         let started = Instant::now();
         let operation = command.operation();
-        let result = if operation.changes() {
-            self.locked(command, &mut subject).await
-        } else {
-            self.work(command, &mut subject).await
+        let result = match found {
+            Ok(one) if operation.changes() => self.locked(&one, command, &mut subject).await,
+            Ok(one) => self.work(&one, command, &mut subject).await,
+            Err(error) => Err(error),
         };
         let error = result.err().map(|error| failed(error, operation, &mut subject));
         let event = OperationFinished {
@@ -234,10 +261,10 @@ impl Pardakht {
     }
 
     /// Runs the command while no other request changes the payment.
-    async fn locked(&self, command: Command, subject: &mut Subject) -> Result<()> {
+    async fn locked(&self, one: &Opened, command: Command, subject: &mut Subject) -> Result<()> {
         let payment = &subject.payment;
         if payment.token.is_empty() {
-            return self.work(command, subject).await; // it has not started
+            return self.work(one, command, subject).await; // it has not started
         }
         let name = key(&["lock", &payment.gateway, &payment.token]);
         let timeout = self.client.timeout;
@@ -252,7 +279,7 @@ impl Pardakht {
                 Err(error) => tracing::error!(%error, "pardakht: no lock"),
             }
         }
-        let result = self.work(command, subject).await;
+        let result = self.work(one, command, subject).await;
         if let (true, Some(lock)) = (held, &lock) {
             quietly("not unlocked", lock.release().await);
         }
@@ -260,29 +287,33 @@ impl Pardakht {
         result
     }
 
-    async fn work(&self, command: Command, subject: &mut Subject) -> Result<()> {
+    async fn work(&self, one: &Opened, command: Command, subject: &mut Subject) -> Result<()> {
         let Subject {
             payment,
             refund,
             eligibility,
         } = subject;
-        let gateway = self.gateway(&payment.gateway)?;
+        let (gateway, info) = (one.gateway()?, &one.info);
         let client = &self.client;
         let mut none = Refund::default();
         let refund = refund.as_mut().unwrap_or(&mut none);
         match command {
-            Command::Start(order) => {
+            Command::Start(mut order) => {
                 order.check(true)?;
-                if gateway.info().kind == Kind::Services {
+                if info.kind == Kind::Services {
                     let message = "the gateway has no settings for payments";
                     return Err(Error::new(Code::Unsupported, "", message));
                 }
-                if !gateway.info().takes(order.amount) {
+                if !info.takes(order.amount) {
                     return Err(Error::new(Code::AmountOutOfRange, "", ""));
                 }
-                gateway.start(client, &order, payment).await
+                order.gateway.clone_from(&info.name);
+                order.payer = order.payer.clean().unwrap_or_default();
+                gateway.start(client, &order, payment).await?;
+                payment.payer = order.payer.expected(info);
+                Ok(())
             }
-            Command::Verify(callback) => self.verify(gateway, payment, callback.as_ref()).await,
+            Command::Verify(callback) => self.verify(one, payment, callback.as_ref()).await,
             Command::Settle => gateway.settle(client, payment).await,
             Command::Reverse => {
                 forget(payment).await;
@@ -318,7 +349,7 @@ impl Pardakht {
         }
     }
 
-    async fn verify(&self, gateway: &dyn Gateway, payment: &mut Payment, callback: Option<&Callback>) -> Result<()> {
+    async fn verify(&self, one: &Opened, payment: &mut Payment, callback: Option<&Callback>) -> Result<()> {
         let empty = BTreeMap::new();
         let fields = callback.map_or(&empty, |callback| &callback.0);
         let masked = mask::form(fields.iter().map(|(name, value)| (&**name, &**value)));
@@ -334,7 +365,8 @@ impl Pardakht {
             payment.already_verified = true;
             return Ok(());
         }
-        gateway.verify(&self.client, payment, callback).await?;
+        one.gateway()?.verify(&self.client, payment, callback).await?;
+        payer::compare(payment, &one.info);
         let day = ExactDuration::from(std::time::Duration::from_secs(86_400));
         quietly("not cached", cache::put(&key, &*payment, day).await);
 
@@ -458,6 +490,9 @@ fn failed(error: Error, operation: Operation, subject: &mut Subject) -> Error {
             payment.status = error
                 .status
                 .unwrap_or_else(|| payment_status(error.code, operation, payment.status));
+            if error.code == Code::PayerMismatch {
+                payment.payer_matched = Some(PayerMatch::No);
+            }
             payment.status
         }
     };
@@ -472,7 +507,9 @@ const fn payment_status(code: Code, operation: Operation, now: Status) -> Status
     match (operation, code) {
         (Operation::Start, _) => Status::Failed,
         (Operation::Verify, Code::Canceled) => Status::Canceled,
-        (Operation::Verify, Code::NotPaid | Code::VerifyExpired | Code::AmountMismatch) => Status::Failed,
+        (Operation::Verify, Code::NotPaid | Code::PayerMismatch | Code::VerifyExpired | Code::AmountMismatch) => {
+            Status::Failed
+        }
         (Operation::Verify | Operation::Settle | Operation::Reverse, _) if code.uncertain() => Status::Unknown,
         _ => now,
     }

@@ -10,6 +10,7 @@ use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
 use Negahi\Pardakht\Money;
 use Negahi\Pardakht\Order;
+use Negahi\Pardakht\PayerCheck;
 use Negahi\Pardakht\Payment;
 use Negahi\Pardakht\PaymentException;
 use Negahi\Pardakht\Response;
@@ -24,6 +25,8 @@ final class IranKish extends Driver implements ChecksStatus, Reverses
 {
     public const REQUIRED = ['terminal_id', 'acceptor_id', 'password', 'public_key'];
 
+    public const PAYER_CHECKS = [PayerCheck::NationalCode];
+
     private const HOST = 'https://ikc.shaparak.ir';
 
     private const CODES = [
@@ -36,7 +39,7 @@ final class IranKish extends Driver implements ChecksStatus, Reverses
         '17' => Code::Canceled,
         '25' => Code::PaymentNotFound,
         '30' => Code::InvalidRequest,
-        '31' => Code::NotPaid,
+        '31' => Code::PayerMismatch,
         '34' => Code::NotPaid,
         '40' => Code::Unsupported,
         '51' => Code::NotPaid,
@@ -86,14 +89,16 @@ final class IranKish extends Driver implements ChecksStatus, Reverses
 
     public function info(): Info
     {
-        return new Info($this->name, 'ایران‌کیش', Kind::Bank);
+        return new Info($this->name, 'ایران‌کیش', Kind::Bank, payerChecks: $this->payerChecks());
     }
 
     public function start(Order $order, Payment $payment): void
     {
+        $payer = $order->payer->nationalCode === '' || $this->payerChecks() === [] ? []
+            : ['additionalParameters' => [['key' => 'nationalId', 'value' => $order->payer->nationalCode]]];
         $res = $this->client->send(self::HOST.'/api/v3/tokenization/make', [
             'authenticationEnvelope' => $this->envelope($order->amount),
-            'request' => $order->extra + [
+            'request' => $payer + $order->extra + [
                 'acceptorId' => $this->setting('acceptor_id'),
                 'terminalId' => $this->setting('terminal_id'),
                 'transactionType' => 'Purchase',
@@ -120,7 +125,11 @@ final class IranKish extends Driver implements ChecksStatus, Reverses
             self::same($callback->get('token'), $payment->token, 'token');
             $code = $callback->get('responseCode');
             if ($code !== '00') {
-                throw new PaymentException($code === '17' ? Code::Canceled : Code::NotPaid, $code);
+                throw new PaymentException(match ($code) {
+                    '17' => Code::Canceled,
+                    '31' => Code::PayerMismatch,
+                    default => Code::NotPaid,
+                }, $code);
             }
             $receipt = $callback->get('retrievalReferenceNumber');
             if ($receipt === '') {

@@ -43,6 +43,8 @@ pub enum Code {
     NotPaid,
     /// The credit service refuses this customer.
     CustomerNotEligible,
+    /// Another person's card, or another card, tried to pay. The money goes back to it.
+    PayerMismatch,
     /// The gateway has no such payment.
     PaymentNotFound,
     /// The callback is of another payment.
@@ -98,6 +100,7 @@ impl Code {
             Self::Canceled => "canceled",
             Self::NotPaid => "not_paid",
             Self::CustomerNotEligible => "customer_not_eligible",
+            Self::PayerMismatch => "payer_mismatch",
             Self::PaymentNotFound => "payment_not_found",
             Self::CallbackMismatch => "callback_mismatch",
             Self::AmountMismatch => "amount_mismatch",

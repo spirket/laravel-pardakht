@@ -1,6 +1,6 @@
 use serde_json::{Map, Value};
 
-use crate::{Code, Error, Money, Result};
+use crate::{Code, Error, Money, Payer, Result};
 
 /// What the customer pays for.
 #[derive(Clone, Debug, Default)]
@@ -19,6 +19,8 @@ pub struct Order {
     pub fallback: Vec<String>,
     /// The buyer. Credit services need most of it.
     pub customer: Customer,
+    /// Who must pay, when that matters.
+    pub payer: Payer,
     /// What is in the cart, which credit services need.
     pub items: Vec<Item>,
     /// What is taken off the items' total.
@@ -82,6 +84,15 @@ impl Order {
         Money::rial(items + self.tax.rials() + self.shipping.rials())
     }
 
+    /// The payer's mobile number, or the buyer's.
+    pub fn mobile(&self) -> &str {
+        if self.payer.mobile.is_empty() {
+            &self.customer.mobile
+        } else {
+            &self.payer.mobile
+        }
+    }
+
     pub(crate) fn check(&self, needs_callback: bool) -> Result<()> {
         let wrong = if self.id.is_empty() {
             "the order has no id"
@@ -91,6 +102,8 @@ impl Order {
             "the order has no callback_url"
         } else if !self.items.is_empty() && self.items_total().rials() - self.discount.rials() != self.amount.rials() {
             "the amount is not the total of the items, tax, and shipping less the discount"
+        } else if self.payer.clean().is_none() {
+            "the payer needs a national code of 10 digits, a mobile like 09121234567, and cards of 16 digits"
         } else {
             return Ok(());
         };

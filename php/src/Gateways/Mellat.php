@@ -88,7 +88,7 @@ final class Mellat extends Driver implements ChecksStatus, Refunds, Reverses, Se
         self::check($code);
         $payment->token = $token;
         $payment->redirectUrl = self::HOST.'startpay.mellat';
-        $payment->redirectFields = self::filled(['RefId' => $token, 'MobileNo' => $order->customer->mobile]);
+        $payment->redirectFields = self::filled(['RefId' => $token, 'MobileNo' => $order->mobile()]);
     }
 
     /** Without settle after it, the money goes back. */

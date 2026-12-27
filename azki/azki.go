@@ -94,7 +94,7 @@ func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Pay
 		"redirect_uri":  order.CallbackURL,
 		"fallback_uri":  order.CallbackURL,
 		"provider_id":   order.ID,
-		"mobile_number": order.Customer.Mobile,
+		"mobile_number": order.Mobile(),
 		"merchant_id":   g.MerchantID,
 		"description":   order.Description,
 		"items":         items,

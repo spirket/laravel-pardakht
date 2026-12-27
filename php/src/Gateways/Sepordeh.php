@@ -42,7 +42,7 @@ final class Sepordeh extends Driver implements ChecksStatus
             'amount' => (string) $order->amount->tomans(),
             'callback' => $order->callbackUrl,
             'orderId' => $order->id,
-            'phone' => $order->customer->mobile,
+            'phone' => $order->mobile(),
             'description' => $order->description,
         ]));
         $payment->token = $res->text('information', 'invoice_id');

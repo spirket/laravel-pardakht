@@ -58,7 +58,7 @@ var codes = map[string]pardakht.Code{
 
 // Info returns the name and limits.
 func (g *Gateway) Info() pardakht.Info {
-	return pardakht.Info{Name: cmp.Or(g.Name, "zarinpal"), Title: "زرین‌پال", Kind: pardakht.Facilitator, Max: pardakht.Toman(100_000_000)}
+	return pardakht.Info{Name: cmp.Or(g.Name, "zarinpal"), Title: "زرین‌پال", Kind: pardakht.Facilitator, Max: pardakht.Toman(100_000_000), PayerChecks: []pardakht.PayerCheck{pardakht.PayerCard}, HashesCards: true}
 }
 
 // Configure reads the settings.
@@ -83,9 +83,9 @@ func (g *Gateway) url(path string) string {
 
 // Start registers a payment.
 func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Payment, error) {
-	metadata := map[string]string{"order_id": order.ID}
-	if order.Customer.Mobile != "" {
-		metadata["mobile"] = order.Customer.Mobile
+	metadata := map[string]any{"order_id": order.ID}
+	if order.Mobile() != "" {
+		metadata["mobile"] = order.Mobile()
 	}
 	if order.Customer.Email != "" {
 		metadata["email"] = order.Customer.Email
@@ -98,6 +98,19 @@ func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Pay
 		"metadata":     metadata,
 	}
 	maps.Copy(body, order.Extra)
+	if card := order.Payer.Card(); card != "" {
+		switch own := body["metadata"].(type) {
+		case map[string]any:
+			metadata = maps.Clone(own)
+		case map[string]string:
+			metadata = map[string]any{}
+			for name, value := range own {
+				metadata[name] = value
+			}
+		}
+		metadata["card_pan"] = card
+		body["metadata"] = metadata
+	}
 	data, err := g.send(ctx, "request", body)
 	if err != nil {
 		return pardakht.Payment{}, err
@@ -134,6 +147,7 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 	payment.Status = pardakht.StatusPaid
 	payment.TrackingCode = data.Text("ref_id")
 	payment.Card = data.Text("card_pan")
+	payment.CardHash = data.Text("card_hash")
 	payment.AlreadyVerified = data.Text("code") == "101"
 
 	return payment, nil

@@ -15,6 +15,7 @@ use Negahi\Pardakht\Item;
 use Negahi\Pardakht\ItemKind;
 use Negahi\Pardakht\Money;
 use Negahi\Pardakht\Order;
+use Negahi\Pardakht\Payer;
 use Negahi\Pardakht\Payment;
 use Negahi\Pardakht\PaymentException;
 use Negahi\Pardakht\Payout;
@@ -170,6 +171,7 @@ final class GatewaysTest extends TestCase
             discount: Money::rial($data['discount'] ?? 0),
             tax: Money::rial($data['tax'] ?? 0),
             shipping: Money::rial($data['shipping'] ?? 0),
+            payer: new Payer($data['payer']['national_code'] ?? '', $data['payer']['mobile'] ?? '', $data['payer']['cards'] ?? []),
         );
     }
 

@@ -51,7 +51,7 @@ impl Gateway for Sepordeh {
             "callback": order.callback_url,
             "orderId": order.id,
         });
-        let optional = [("phone", &*order.customer.mobile), ("description", &*order.description)];
+        let optional = [("phone", order.mobile()), ("description", &*order.description)];
         let res = self.send(client, "add", fields(body, &optional, &order.extra)).await?;
         payment.token = res.text(["information", "invoice_id"]);
         if res.text(["status"]) != "200" || payment.token.is_empty() {

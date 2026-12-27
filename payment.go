@@ -12,14 +12,16 @@ type Order struct {
 	CallbackURL string
 	Description string
 
-	// Gateway is the name of the gateway to pay through. It is the default
-	// gateway when it is empty.
+	// Gateway is the name of the gateway to pay through, or of an account. It is
+	// the default gateway when it is empty.
 	Gateway string
 	// Fallback has the gateways to try, in order, when the payment can't start
 	// at Gateway. A payment that has started never moves to another gateway.
 	Fallback []string
 
 	Customer Customer
+	// Payer is who must pay, for a shop that has to know whose money it is.
+	Payer Payer
 
 	// Items, Discount, Tax, and Shipping are what buy now, pay later services
 	// ask for. With items, Amount must be their total plus Tax and Shipping
@@ -68,6 +70,7 @@ const (
 )
 
 func (o Order) check() error {
+	_, valid := o.Payer.clean()
 	switch {
 	case o.ID == "":
 		return Fail(InvalidRequest, "", "the order has no ID")
@@ -75,6 +78,8 @@ func (o Order) check() error {
 		return Fail(InvalidRequest, "", "the amount must be more than zero")
 	case o.CallbackURL == "":
 		return Fail(InvalidRequest, "", "the order has no CallbackURL")
+	case !valid:
+		return Fail(InvalidRequest, "", "the payer needs a national code of 10 digits, a mobile like 09121234567, and cards of 16 digits")
 	case len(o.Items) > 0 && o.ItemsTotal().rials-o.Discount.rials != o.Amount.rials:
 		return Fail(InvalidRequest, "", "the amount is not the total of the items, tax, and shipping less the discount")
 	}
@@ -137,11 +142,20 @@ type Payment struct {
 	Reference string `json:"reference,omitzero"`
 	// Card is the customer's card, with the middle digits hidden.
 	Card string `json:"card,omitzero"`
+	// CardHash is the SHA-256 of the card's number in capital hex, where the
+	// gateway tells it.
+	CardHash string `json:"card_hash,omitzero"`
+	// PayerMatched tells whether the order's payer paid. [Verify] sets it, and it
+	// is empty for an order without a payer.
+	PayerMatched PayerMatch `json:"payer_matched,omitzero"`
+	// Payer is what [Verify] compares.
+	Payer *ExpectedPayer `json:"payer,omitzero"`
 	// Meta has what the gateway needs in later requests.
 	Meta map[string]string `json:"meta,omitzero"`
 
 	// RedirectURL is where the customer pays. When RedirectFields has fields,
-	// the browser must post them there. [Redirect] does either.
+	// the browser must post them there. [Redirect] does either, and so can a front
+	// end of your own.
 	RedirectURL    string            `json:"redirect_url,omitzero"`
 	RedirectFields map[string]string `json:"redirect_fields,omitzero"`
 

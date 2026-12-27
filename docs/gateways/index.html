@@ -52,7 +52,7 @@
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/gateways/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
         <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../pay/">Take a payment</a></li><li><a href="../gateways/" aria-current="page">Gateways</a></li></ul>
-        <strong>Payments</strong><ul><li><a href="../several/">Several gateways at once</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
+        <strong>Payments</strong><ul><li><a href="../several/">Several gateways at once</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../payer/">Who must pay</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
         <strong>Other services</strong><ul><li><a href="../inquiries/">Inquiries</a></li><li><a href="../payouts/">Payouts</a></li></ul>
         <strong>When it goes wrong</strong><ul><li><a href="../statuses/">Statuses</a></li><li><a href="../errors/">Errors</a></li><li><a href="../lost/">Lost answers</a></li><li><a href="../logs/">Logs</a></li></ul>
         <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Development and tests</a></li><li><a href="../custom/">Your own gateway</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/">Before you go live</a></li></ul>
@@ -136,12 +136,12 @@
 <p>Some of them have conditions:</p>
 <ul>
 <li><strong>Pasargad</strong> takes a payment back only until verify, which confirms it at once. After that it has a refund, which needs the customer&#39;s whole card number, and no payment has that.</li>
-<li><strong>Mellat</strong> refunds only a payment that you settled, from the credit that your shop has there; without enough of it, the error is <code dir="ltr">insufficient_balance</code>. It may be off for your terminal, so ask Behpardakht for it. A payment can have several refunds, up to its amount. The id of a refund must not be the id of an order too. Mellat finds a refund only by the number of its answer: when that answer was lost the refund stays <code dir="ltr">unknown</code>, and a person must look in Mellat&#39;s panel before anyone sends it again. <code dir="ltr">RefundStatus</code> follows an older guide of the bank, from 2010. We haven&#39;t tried refunds with a real account, so try a small one first.</li>
+<li><strong>Mellat</strong> refunds only a payment that you settled, from the credit that your shop has there; without enough of it, the error is <code dir="ltr">insufficient_balance</code>. It may be off for your terminal, so ask Behpardakht for it. A payment can have several refunds, up to its amount. The id of a refund must not be the id of an order too. Mellat finds a refund only by the number of its answer: when that answer was lost the refund stays <code dir="ltr">unknown</code>, and a person must look in Mellat&#39;s panel before anyone sends it again. <code dir="ltr">RefundStatus</code> follows an older guide of the bank, from 2010.</li>
 <li><strong>Sadad and Parsian</strong> have a refund, as a separate service with its own account. For Sadad, the two open packages that call it use different addresses and signatures, and for Parsian there is only one package. We don&#39;t guess with money, so these wait for their documentation.</li>
 <li><strong>IranKish</strong> also finds a payment whose customer never came back. When its status is <code dir="ltr">pending</code>, the customer paid and you didn&#39;t verify: call verify with the payment that the status returned, without a callback. A payment that nobody paid is an error, such as <code dir="ltr">in_progress</code>.</li>
 <li><strong>IranKish and Sepehr</strong> reverse only for a terminal that may do it. Ask your bank for it. IranKish does it until 23:45 of the same day.</li>
 <li><strong>AsanPardakht</strong> reverses until you settle, and settles by itself 3 hours after the payment.</li>
-<li><strong>Zarinpal</strong> needs <code dir="ltr">ZARINPAL_ACCESS_TOKEN</code> and <code dir="ltr">ZARINPAL_TERMINAL_ID</code> for a refund, and its sandbox has none. We wrote this from Zarinpal&#39;s own SDKs, because its documentation has no page about refunds now, and we haven&#39;t tried it with a real account. Try a small one first. It can&#39;t tell later where a refund is, so <code dir="ltr">RefundStatus</code> fails with <code dir="ltr">unsupported</code>. If a refund is <code dir="ltr">unknown</code>, look in Zarinpal&#39;s panel before you send it again.</li>
+<li><strong>Zarinpal</strong> needs <code dir="ltr">ZARINPAL_ACCESS_TOKEN</code> and <code dir="ltr">ZARINPAL_TERMINAL_ID</code> for a refund, and its sandbox has none. It follows Zarinpal&#39;s own SDKs, because its documentation has no page about refunds now. It can&#39;t tell later where a refund is, so <code dir="ltr">RefundStatus</code> fails with <code dir="ltr">unsupported</code>. If a refund is <code dir="ltr">unknown</code>, look in Zarinpal&#39;s panel before you send it again.</li>
 <li><strong>Zibal</strong> refunds from your company&#39;s bank account that is connected to it, and needs <code dir="ltr">ZIBAL_ACCESS_TOKEN</code> and <code dir="ltr">ZIBAL_ACCOUNT_ID</code>. A whole payment goes back at once when its bank still can.</li>
 <li><strong>Shepa</strong> refunds from the balance of its refund service, which you ask it to turn on. It can&#39;t tell later where a refund is, so <code dir="ltr">RefundStatus</code> fails with <code dir="ltr">unsupported</code>.</li>
 <li><strong>IranDargah</strong> has a refund, but its documentation gives only the address and not the fields.</li>
@@ -222,11 +222,17 @@ SADAD_KEY=</code></pre><button type="button" class="copy" aria-label="Copy" titl
 PASARGAD_TERMINAL_NUMBER=
 
 <span class="hljs-comment"># Optional: another address</span>
-<span class="hljs-comment"># PASARGAD_URL=https://pep.shaparak.ir/dorsa1</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure></div>
+<span class="hljs-comment"># PASARGAD_URL=https://pep.shaparak.ir/dorsa1</span>
+
+<span class="hljs-comment"># For the payer, only after the gateway turned it on for you</span>
+<span class="hljs-comment"># PASARGAD_PAYER_CHECKS=national_code,mobile</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure></div>
 <div class="env"><p><span class="who"><img src="../images/providers/irankish.webp" alt="" width="32" height="32" loading="lazy"><span><strong>IranKish</strong><code dir="ltr">irankish</code></span></span></p><figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr"><span class="hljs-attr">IRANKISH_TERMINAL_ID</span>=
 <span class="hljs-attr">IRANKISH_ACCEPTOR_ID</span>=
 <span class="hljs-attr">IRANKISH_PASSWORD</span>=
-<span class="hljs-attr">IRANKISH_PUBLIC_KEY</span>=<span class="hljs-string">&quot;-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----&quot;</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure></div>
+<span class="hljs-attr">IRANKISH_PUBLIC_KEY</span>=<span class="hljs-string">&quot;-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----&quot;</span>
+
+<span class="hljs-comment"># For the payer, only after the gateway turned it on for you</span>
+<span class="hljs-comment"># IRANKISH_PAYER_CHECKS=national_code</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure></div>
 <div class="env"><p><span class="who"><span class="letter" aria-hidden="true">A</span><span><strong>AsanPardakht</strong><code dir="ltr">asanpardakht</code></span></span></p><figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr"><span class="hljs-attr">ASANPARDAKHT_USERNAME</span>=
 <span class="hljs-attr">ASANPARDAKHT_PASSWORD</span>=
 ASANPARDAKHT_MERCHANT_CONFIG_ID=</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure></div>
@@ -235,7 +241,7 @@ ASANPARDAKHT_MERCHANT_CONFIG_ID=</code></pre><button type="button" class="copy" 
 <p>Saman needs three things to know:</p>
 <ul>
 <li>Give Saman the IP of your server, or no payment starts.</li>
-<li>The customer goes there with a form that the browser posts, so use the package&#39;s redirect. The payment page opens only when the browser tells which site it came from, so don&#39;t send <code dir="ltr">Referrer-Policy: no-referrer</code>.</li>
+<li>The customer goes there with a form that the browser posts, so use the package&#39;s redirect, or <a href="../pay/#spa">send the form yourself</a>. The payment page opens only when the browser tells which site it came from, so don&#39;t send <code dir="ltr">Referrer-Policy: no-referrer</code>.</li>
 <li>Saman knows a payment by the receipt in the callback. When the customer never comes back there is no receipt, so verify fails with <code dir="ltr">in_progress</code>, and Saman gives the money back after 30 minutes. The package refuses a receipt that came for another payment in the last day. It keeps this in the cache, so use one that all your servers share.</li>
 </ul>
 <p>A terminal that has BluPay needs no setting: the payment goes to the address that Saman answers.</p>
@@ -379,7 +385,10 @@ JIBIT_SECRET_KEY=
 <span class="hljs-comment"># For payouts</span>
 <span class="hljs-comment"># JIBIT_PAYOUT_API_KEY=</span>
 <span class="hljs-comment"># JIBIT_PAYOUT_SECRET_KEY=</span>
-<span class="hljs-comment"># JIBIT_PAYOUT_IBAN=</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure></div>
+<span class="hljs-comment"># JIBIT_PAYOUT_IBAN=</span>
+
+<span class="hljs-comment"># For the payer, only after the gateway turned it on for you</span>
+<span class="hljs-comment"># JIBIT_PAYER_CHECKS=national_code,cards</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure></div>
 <div class="env"><p><span class="who"><img src="../images/providers/vandar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Vandar</strong><code dir="ltr">vandar</code></span></span></p><figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr">VANDAR_API_KEY=
 
 <span class="hljs-comment"># For refunds, inquiries, and payouts</span>
@@ -561,7 +570,7 @@ ETEBARINO_PASSWORD=</code></pre><button type="button" class="copy" aria-label="C
 <td data-label="">Parsian, Sadad, Sepehr, BitPay, Payfa, SnappPay, Azki Vam, Tara, Bajet, Vibe, and Etebarino</td>
 </tr>
 </tbody></table></div>
-<p>Mellat follows the guide of Behpardakht itself, version 1.29 from 2023, which another open project keeps. The status of a payment at IranKish follows three open packages, which agree. We found no full documentation of the second group: most of them give it only to their merchants. Test these more carefully: a detail may have changed, or a code may be missing and come as <code dir="ltr">unknown_error</code>. If you have the documentation or find a difference, please <a href="https://github.com/spirket/laravel-pardakht/issues">open an issue</a>.</p>
+<p>Mellat follows the guide of Behpardakht itself, version 1.29 from 2023, which another open project keeps. The status of a payment at IranKish follows three open packages, which agree. We found no full documentation of the second group: most of them give it only to their merchants. A code that they don&#39;t have comes as <code dir="ltr">unknown_error</code>. If you have the documentation or find a difference, please <a href="https://github.com/spirket/laravel-pardakht/issues">open an issue</a>.</p>
 <p>IDPay and Pay.ir are left out, because the other packages removed them.</p>
 
       </div>

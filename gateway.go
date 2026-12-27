@@ -83,6 +83,11 @@ type Info struct {
 	// Toman tells that the gateway counts in tomans, so it can't take an
 	// amount whose rials don't end in a zero.
 	Toman bool `json:"toman,omitzero"`
+	// PayerChecks is what the gateway really enforces of an order's [Payer].
+	PayerChecks []PayerCheck `json:"payer_checks,omitempty"`
+	// HashesCards tells that [Verify] brings the SHA-256 of the card's number, so
+	// allowed cards are always compared.
+	HashesCards bool `json:"hashes_cards,omitzero"`
 }
 
 func (i Info) takes(amount Money) bool {

@@ -52,7 +52,7 @@ func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Pay
 		"InvoiceID":   pardakht.Number(order.ID),
 		"Amount":      strconv.FormatInt(order.Amount.Rial(), 10),
 		"callbackURL": order.CallbackURL,
-		"CellNumber":  order.Customer.Mobile,
+		"CellNumber":  order.Mobile(),
 		"Payload":     order.Description,
 	}, order.Extra))
 	if err != nil {

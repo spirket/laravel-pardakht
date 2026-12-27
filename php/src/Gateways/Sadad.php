@@ -86,7 +86,7 @@ final class Sadad extends Driver
             'LocalDateTime' => self::tehran('m/d/Y g:i:s a'),
             'ReturnUrl' => $order->callbackUrl,
             'AdditionalData' => $order->description,
-        ] + self::filled(['UserId' => $order->customer->mobile]), $this->setting('terminal_id').";$id;".$order->amount->rials);
+        ] + self::filled(['UserId' => $order->mobile()]), $this->setting('terminal_id').";$id;".$order->amount->rials);
         $payment->token = $res->text('Token');
         $payment->redirectUrl = self::HOST.'/Purchase?Token='.urlencode($payment->token);
     }

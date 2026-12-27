@@ -52,7 +52,7 @@ var codes = map[string]pardakht.Code{
 
 // Info returns the name and limits.
 func (g *Gateway) Info() pardakht.Info {
-	return pardakht.Info{Name: cmp.Or(g.Name, "aqayepardakht"), Title: "آقای پرداخت", Kind: pardakht.Facilitator, Min: pardakht.Toman(1_000), Max: pardakht.Toman(400_000_000), Toman: true}
+	return pardakht.Info{Name: cmp.Or(g.Name, "aqayepardakht"), Title: "آقای پرداخت", Kind: pardakht.Facilitator, Min: pardakht.Toman(1_000), Max: pardakht.Toman(400_000_000), Toman: true, PayerChecks: []pardakht.PayerCheck{pardakht.PayerCard}}
 }
 
 // Configure reads the settings.
@@ -67,12 +67,15 @@ func (g *Gateway) Configure(env *config.Env) error {
 // Start registers a payment.
 func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Payment, error) {
 	body := map[string]any{"amount": order.Amount.Toman(), "callback": order.CallbackURL, "callback_method": "GET", "invoice_id": order.ID}
-	for name, value := range map[string]string{"mobile": order.Customer.Mobile, "email": order.Customer.Email, "description": order.Description} {
+	for name, value := range map[string]string{"mobile": order.Mobile(), "email": order.Customer.Email, "description": order.Description} {
 		if value != "" {
 			body[name] = value
 		}
 	}
 	maps.Copy(body, order.Extra)
+	if card := order.Payer.Card(); card != "" {
+		body["card_number"] = card
+	}
 	res, err := g.send(ctx, "create", body)
 	if err != nil {
 		return pardakht.Payment{}, err

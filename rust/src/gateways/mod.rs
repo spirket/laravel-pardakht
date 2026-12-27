@@ -73,7 +73,55 @@ pub use vibe::Vibe;
 pub use zarinpal::Zarinpal;
 pub use zibal::Zibal;
 
-use crate::{Body, Code, Error, Payment, Result, Status};
+use crate::{Body, Code, Error, Gateway, Payment, Result, Status};
+
+macro_rules! drivers {
+    ($($driver:literal: $gateway:ident,)*) => {
+        /// The gateway that an account names as its driver, with the account's name.
+        pub(crate) fn open(driver: &str, name: &str) -> Option<Box<dyn Gateway>> {
+            Some(match driver {
+                $($driver => Box::new($gateway { name: name.to_owned(), ..Default::default() }),)*
+                _ => return None,
+            })
+        }
+    };
+}
+
+drivers! {
+    "aqayepardakht": AqayePardakht,
+    "asanpardakht": AsanPardakht,
+    "azki": Azki,
+    "bajet": Bajet,
+    "bitpay": BitPay,
+    "digipay": Digipay,
+    "etebarino": Etebarino,
+    "fake": Fake,
+    "irandargah": IranDargah,
+    "irankish": IranKish,
+    "jibit": Jibit,
+    "mellat": Mellat,
+    "nextpay": NextPay,
+    "novinopay": NovinoPay,
+    "parsian": Parsian,
+    "parspal": ParsPal,
+    "pasargad": Pasargad,
+    "payfa": Payfa,
+    "payping": PayPing,
+    "paystar": PayStar,
+    "sadad": Sadad,
+    "saman": Saman,
+    "sepal": Sepal,
+    "sepehr": Sepehr,
+    "sepordeh": Sepordeh,
+    "shepa": Shepa,
+    "snapppay": SnappPay,
+    "tara": Tara,
+    "torobpay": TorobPay,
+    "vandar": Vandar,
+    "vibe": Vibe,
+    "zarinpal": Zarinpal,
+    "zibal": Zibal,
+}
 
 /// The body with the optional fields that are not empty, and then the order's own fields.
 fn fields(mut body: Value, optional: &[(&str, &str)], extra: &Map<String, Value>) -> Value {

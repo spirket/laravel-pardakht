@@ -91,7 +91,7 @@ func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Pay
 		"callback_url": order.CallbackURL,
 		"action":       http.MethodGet, // how the customer comes back
 	}
-	for name, value := range map[string]string{"mobile": order.Customer.Mobile, "description": order.Description} {
+	for name, value := range map[string]string{"mobile": order.Mobile(), "description": order.Description} {
 		if value != "" {
 			body[name] = value
 		}

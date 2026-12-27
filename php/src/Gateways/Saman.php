@@ -60,7 +60,7 @@ final class Saman extends Driver implements Reverses
             'Amount' => $order->amount->rials,
             'ResNum' => $order->id,
             'RedirectUrl' => $order->callbackUrl,
-        ] + self::filled(['CellNumber' => preg_replace('/^0/', '', $order->customer->mobile) ?? '']));
+        ] + self::filled(['CellNumber' => preg_replace('/^0/', '', $order->mobile()) ?? '']));
         if ($res->text('status') !== '1') {
             throw $res->failure(self::START_CODES, $res->text('errorCode'), $res->text('errorDesc'));
         }
@@ -103,6 +103,7 @@ final class Saman extends Driver implements Reverses
         $payment->status = Status::Paid;
         $payment->trackingCode = $res->text('TransactionDetail', 'RRN');
         $payment->card = $res->text('TransactionDetail', 'MaskedPan');
+        $payment->cardHash = $res->text('TransactionDetail', 'HashedPan');
         $payment->alreadyVerified = $code === '2';
     }
 

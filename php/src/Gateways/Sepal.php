@@ -56,7 +56,7 @@ final class Sepal extends Driver implements ChecksStatus
             'callbackUrl' => $order->callbackUrl,
             'callbackMethod' => 'get',
             'invoiceNumber' => $order->id,
-        ] + self::filled(['payerName' => $customer->name, 'payerMobile' => $customer->mobile, 'payerEmail' => $customer->email, 'description' => $order->description]));
+        ] + self::filled(['payerName' => $customer->name, 'payerMobile' => $order->mobile(), 'payerEmail' => $customer->email, 'description' => $order->description]));
         $payment->token = $res->text('paymentNumber');
         $payment->redirectUrl = $this->url($payment->token);
     }

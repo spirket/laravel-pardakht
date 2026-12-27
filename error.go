@@ -29,6 +29,7 @@ const (
 	// The customer and the payment.
 	Canceled            Code = "canceled"
 	NotPaid             Code = "not_paid"
+	PayerMismatch       Code = "payer_mismatch" // the card is not of the order's payer, and the money stays with the customer
 	CustomerNotEligible Code = "customer_not_eligible"
 	PaymentNotFound     Code = "payment_not_found"
 	CallbackMismatch    Code = "callback_mismatch" // the callback is of another payment
@@ -114,7 +115,7 @@ func (e *Error) paymentStatus(now Status) Status {
 		return StatusFailed
 	case e.Operation == OpVerify && e.Code == Canceled:
 		return StatusCanceled
-	case e.Operation == OpVerify && (e.Code == NotPaid || e.Code == VerifyExpired || e.Code == AmountMismatch):
+	case e.Operation == OpVerify && (e.Code == NotPaid || e.Code == VerifyExpired || e.Code == AmountMismatch || e.Code == PayerMismatch):
 		return StatusFailed
 	case e.uncertain() && (e.Operation == OpVerify || e.Operation == OpSettle || e.Operation == OpReverse):
 		return StatusUnknown

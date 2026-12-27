@@ -52,7 +52,7 @@ func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Pay
 		"api":         g.APIKey,
 		"amount":      strconv.FormatInt(order.Amount.Rial(), 10),
 		"callback":    order.CallbackURL,
-		"mobile":      order.Customer.Mobile,
+		"mobile":      order.Mobile(),
 		"email":       order.Customer.Email,
 		"description": order.Description,
 	}, order.Extra)})

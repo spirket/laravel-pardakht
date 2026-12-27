@@ -26,6 +26,8 @@ final class Azki extends Driver implements ChecksStatus, Reverses
 {
     public const REQUIRED = ['merchant_id', 'key'];
 
+    public const DEFAULTS = ['url' => 'https://api.azkivam.com'];
+
     private const CODES = [
         '1' => Code::GatewayError,
         '2' => Code::PaymentNotFound,
@@ -74,7 +76,7 @@ final class Azki extends Driver implements ChecksStatus, Reverses
             'redirect_uri' => $order->callbackUrl,
             'fallback_uri' => $order->callbackUrl,
             'provider_id' => $order->id,
-            'mobile_number' => $order->customer->mobile,
+            'mobile_number' => $order->mobile(),
             'merchant_id' => $this->setting('merchant_id'),
             'description' => $order->description,
             'items' => array_map(static fn (Item $item): array => [

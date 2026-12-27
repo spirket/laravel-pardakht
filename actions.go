@@ -14,33 +14,36 @@ import (
 // Start registers a payment at the order's gateway. Save the payment before
 // you send the customer to it with [Redirect].
 //
-// When it fails and the order has a Fallback, Start tries those gateways. The
-// payment tells which one took it, and the error is the last gateway's.
+// An order without a Gateway goes to the first one that takes its amount: the
+// default gateway, or the first account by priority. When it fails and the order
+// has a Fallback, Start tries those gateways. The payment tells which one took
+// it, and the error is the last gateway's.
 func Start(ctx context.Context, order Order) (Payment, error) {
-	if order.Gateway == "" {
-		order.Gateway = from(ctx).config.Default
-	}
+	ctx = steady(ctx, OpStart)
+	gateways := from(ctx).ask(ctx)
 
 	var payment Payment
 	var err error
 	for _, name := range append([]string{order.Gateway}, order.Fallback...) {
-		order.Gateway = name
 		payment = Payment{ID: order.ID, Gateway: name, Status: StatusPending, Amount: order.Amount}
-		err = run(ctx, OpStart, &payment, nil, func(ctx context.Context, gateway Gateway) error {
+		err = runAmong(ctx, gateways, OpStart, &payment, nil, func(ctx context.Context, gateway Gateway, info Info) error {
 			if err := order.check(); err != nil {
 				return err
 			}
-			if gateway.Info().Kind == Services {
+			if info.Kind == Services {
 				return Fail(Unsupported, "", "the gateway has no settings for payments")
 			}
-			if !gateway.Info().takes(order.Amount) {
+			if !info.takes(order.Amount) {
 				return Fail(AmountOutOfRange, "", "")
 			}
+			order.Gateway = info.Name
+			order.Payer, _ = order.Payer.clean()
 			started, err := gateway.Start(ctx, order)
 			if err != nil {
 				return err
 			}
 			started.ID, started.Gateway, started.Status, started.Amount = payment.ID, payment.Gateway, payment.Status, payment.Amount
+			started.Payer = order.Payer.expected(info)
 			payment = started
 
 			return nil
@@ -53,8 +56,10 @@ func Start(ctx context.Context, order Order) (Payment, error) {
 	return payment, err
 }
 
-// Redirect sends the customer to the gateway. Some banks need a posted form,
-// which the page sends by itself.
+// Redirect sends the customer to the gateway, for an application whose pages
+// come from the server. A front end of your own can do it with RedirectURL and
+// RedirectFields of the payment instead: it opens the URL, or posts the fields
+// there in a form when there are any.
 func Redirect(payment Payment) *web.Response {
 	if len(payment.RedirectFields) == 0 {
 		return web.Redirect(payment.RedirectURL)
@@ -81,13 +86,18 @@ func Callback(r *web.Request) url.Values {
 // AlreadyVerified, and two calls at once wait for each other. When the status
 // is [StatusUnknown], call it again from a job, with a nil callback when you
 // no longer have it.
+//
+// For an order with a Payer, look at PayerMatched too. [PayerNo] is a paid
+// payment whose money came from someone else, so give it back with [Reverse] or
+// [RefundPayment].
 func Verify(ctx context.Context, payment Payment, callback url.Values) (Payment, error) {
 	if payment.Paid() {
 		payment.AlreadyVerified = true
 
 		return payment, nil
 	}
-	err := run(ctx, OpVerify, &payment, nil, func(ctx context.Context, gateway Gateway) error {
+	ctx = steady(ctx, OpVerify)
+	err := runAmong(ctx, from(ctx).ask(ctx), OpVerify, &payment, nil, func(ctx context.Context, gateway Gateway, info Info) error {
 		slog.InfoContext(ctx, "pardakht: callback", "callback", maskForm(callback))
 		if payment.Status == StatusReversed || payment.Token == "" {
 			return Fail(InvalidState, "", "the payment can't be verified")
@@ -105,6 +115,7 @@ func Verify(ctx context.Context, payment Payment, callback url.Values) (Payment,
 		if err != nil {
 			return err
 		}
+		payment.matchPayer(info)
 		if err := cache.Put(ctx, key, payment, 24*time.Hour); err != nil {
 			slog.ErrorContext(ctx, "pardakht: not cached", "error", err)
 		}

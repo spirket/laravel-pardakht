@@ -25,6 +25,9 @@ type Gateway struct {
 	Password       string
 	TerminalNumber string
 	URL            string
+	// PayerChecks is what the contract has to check of an order's payer, from
+	// PASARGAD_PAYER_CHECKS: national_code,mobile.
+	PayerChecks []pardakht.PayerCheck
 }
 
 // New returns the terminal of the PASARGAD_ variables.
@@ -48,6 +51,7 @@ var codes = map[string]pardakht.Code{
 	"13021": pardakht.Canceled,
 	"13022": pardakht.NotPaid,
 	"13025": pardakht.NotPaid,
+	"13027": pardakht.PayerMismatch, // the mobile is not of the card's owner
 	"13028": pardakht.InvalidCallbackURL,
 	"13029": pardakht.InvalidState, // it was confirmed
 	"13030": pardakht.NotPaid,
@@ -71,6 +75,7 @@ var codes = map[string]pardakht.Code{
 	"13300": pardakht.MerchantInactive,
 	"13301": pardakht.InvalidMerchant,
 	"13303": pardakht.InvalidCredentials,
+	"13323": pardakht.PayerMismatch, // the national code is not of the card's owner
 	"13319": pardakht.GatewayError,
 	"13329": pardakht.GatewayError,
 	"13343": pardakht.InvalidMerchant,
@@ -88,7 +93,7 @@ var done = map[string]bool{"13029": true, "13046": true}
 
 // Info returns the name.
 func (g *Gateway) Info() pardakht.Info {
-	return pardakht.Info{Name: cmp.Or(g.Name, "pasargad"), Title: "پاسارگاد", Kind: pardakht.Bank}
+	return pardakht.Info{Name: cmp.Or(g.Name, "pasargad"), Title: "پاسارگاد", Kind: pardakht.Bank, PayerChecks: append([]pardakht.PayerCheck{pardakht.PayerCard}, g.PayerChecks...), HashesCards: true}
 }
 
 // Configure reads the settings.
@@ -96,6 +101,7 @@ func (g *Gateway) Configure(env *config.Env) error {
 	return pardakht.ReadSettings(env, g.Info().Name).
 		Require(map[string]*string{"USERNAME": &g.Username, "PASSWORD": &g.Password, "TERMINAL_NUMBER": &g.TerminalNumber}).
 		Optional("URL", &g.URL, "https://pep.shaparak.ir/dorsa1").
+		PayerChecks(&g.PayerChecks, pardakht.PayerNationalCode, pardakht.PayerMobile).
 		Err()
 }
 
@@ -111,6 +117,16 @@ func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Pay
 		"callbackApi":    order.CallbackURL,
 	}
 	maps.Copy(body, order.Extra)
+	for _, check := range g.Info().Enforces(order.Payer) {
+		switch check {
+		case pardakht.PayerNationalCode:
+			body["nationalCode"] = order.Payer.NationalCode
+		case pardakht.PayerMobile:
+			body["mobileNumber"] = order.Payer.Mobile
+		default:
+			body["pans"] = order.Payer.Card() // Pasargad doesn't explain how to write more than one
+		}
+	}
 	res, err := g.send(ctx, "purchase", body)
 	if err != nil {
 		return pardakht.Payment{}, err
@@ -151,6 +167,7 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 	}
 	payment.TrackingCode = paid.Text("referenceNumber")
 	payment.Card = paid.Text("cardNumber")
+	payment.CardHash = paid.Text("hashedCardNumber")
 	if !payment.AlreadyVerified {
 		res, err := g.send(ctx, "confirm-transactions", named(payment))
 		if done[res.Text("resultCode")] {
@@ -159,6 +176,7 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 			return payment, err
 		}
 		payment.Card = cmp.Or(res.Text("data", "maskedCardNumber"), payment.Card)
+		payment.CardHash = cmp.Or(res.Text("data", "hashedCardNumber"), payment.CardHash)
 	}
 	payment.Status = pardakht.StatusPaid
 

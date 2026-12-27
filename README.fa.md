@@ -5,20 +5,21 @@
 با این پکیج از [Laravel Go](https://github.com/laravel/go-framework)، [Laravel Rust](https://github.com/laravel/rust-framework) و [Laravel برای PHP](https://github.com/laravel/framework) نسخه‌های ۱۰ تا ۱۳ پرداخت می‌گیرید: از طریق ۲۴ درگاه مثل ملت، سامان، سداد، پارسیان، پاسارگاد، زرین‌پال، زیبال، جیبیت و وندار، و خرید اعتباری و اقساطی (BNPL) با ۸ سرویس مثل اسنپ‌پی، دیجی‌پی، ترب‌پی، ازکی‌وام و تارا. [English](README.md)
 
 - **خروجی یکسان:** همه‌ی درگاه‌ها یک نوع سفارش می‌گیرند و یک نوع پرداخت برمی‌گردانند.
-- **خطای یکسان:** حدود ۶۵۰ کد درگاه‌ها به ۳۲ کد و ۹ وضعیت استاندارد تبدیل می‌شوند. مثلاً `115` زیبال و `166` پی‌پینگ هر دو `invalid_ip` هستند، و کد و پیام خود بانک را هم دارید.
-- **چند درگاه هم‌زمان،** و چند حساب از یک درگاه، هر کدام با اسم خودش.
+- **خطای یکسان:** حدود ۶۵۰ کد درگاه‌ها به ۳۳ کد و ۹ وضعیت استاندارد تبدیل می‌شوند. مثلاً `115` زیبال و `166` پی‌پینگ هر دو `invalid_ip` هستند، و کد و پیام خود بانک را هم دارید.
+- **چند درگاه هم‌زمان،** و چند حساب از یک درگاه، از `.env` یا از دیتابیس خودتان، هر کدام با اولویت و سقف خودش.
+- **چه کسی پول داده:** به سفارش یک پرداخت‌کننده بدهید تا تأیید بگوید پول از کارت خود او آمده یا نه، در درگاه‌هایی که می‌توانند ثابتش کنند.
 - **امن برای پول:** برای callback تکراری، دو callback هم‌زمان، callback یک پرداخت دیگر، مبلغ اشتباه و پاسخی که گم شده، قاعده و تست جدا دارد.
 - **ریال و تومان قاطی نمی‌شوند،** چون مبلغ همیشه با `rial(...)` یا `toman(...)` ساخته می‌شود.
 - **لاگ کامل** از همه‌ی درخواست‌ها، بدون کلید، توکن و شماره‌ی کامل کارت.
 - **استعلام و واریز** با وندار، جیبیت و نکست‌پی، و واریز با آقای پرداخت: این که کارت یا شبا مال کیست، موبایل مال صاحب کد ملی هست یا نه، چه کسی برای یک شرکت امضا می‌کند، و فرستادن پول به یک شبا.
-- **بدون جدول اجباری:** پرداخت را کنار سفارش خودتان نگه دارید، یا دو جدول پکیج را روشن کنید.
+- **دیتابیس مال شماست:** پکیج هیچ migration، route یا view را خودش اضافه نمی‌کند. پرداخت را کنار سفارش خودتان نگه دارید، یا دو جدول پکیج را publish کنید.
 - **رفتار یکسان در هر سه زبان:** هر سه با درخواست‌ها و پاسخ‌های یکسان تست می‌شوند.
 
-تست‌ها با پاسخ‌هایی اجرا می‌شوند که برای ۲۰ درگاه از روی مستندات خودشان، و برای [۱۲ درگاه دیگر](#sources-fa) از روی کد پکیج‌های دیگر نوشته شده‌اند. با حساب واقعی تست نشده است، پس قبل از استفاده‌ی واقعی [درگاه خودتان را با یک پرداخت کوچک امتحان کنید](#live-fa).
+فهرست [هر درگاه از روی چه نوشته شده است](#sources-fa) می‌گوید کدام درگاه‌ها از روی مستندات خودشان نوشته شده‌اند. هر درگاه تازه را [قبل از استفاده‌ی واقعی](#live-fa) با یک پرداخت کوچک شروع کنید.
 
 ## فهرست
 
-[نصب](#install-fa) · [گرفتن پرداخت](#pay-fa) · [درگاه‌ها](#gateways-fa) · [چند درگاه هم‌زمان](#several-fa) · [صفحه‌ی انتخاب درگاه](#checkout-fa) · [خرید اقساطی](#bnpl-fa) · [برگشت پول و کارهای دیگر](#refund-fa) · [استعلام](#inquiries-fa) · [واریز به شبا](#payouts-fa) · [وضعیت‌ها](#statuses-fa) · [خطاها](#errors-fa) · [پاسخ گم‌شده](#lost-fa) · [لاگ](#logs-fa) · [رویدادها](#events-fa) · [ذخیره‌ی پرداخت‌ها](#store-fa) · [توسعه و تست](#fake-fa) · [درگاه دلخواه](#own-fa) · [تنظیمات](#settings-fa) · [قبل از استفاده‌ی واقعی](#live-fa)
+[نصب](#install-fa) · [گرفتن پرداخت](#pay-fa) · [درگاه‌ها](#gateways-fa) · [چند درگاه هم‌زمان](#several-fa) · [صفحه‌ی انتخاب درگاه](#checkout-fa) · [چه کسی باید پرداخت کند](#payer-fa) · [خرید اقساطی](#bnpl-fa) · [برگشت پول و کارهای دیگر](#refund-fa) · [استعلام](#inquiries-fa) · [واریز به شبا](#payouts-fa) · [وضعیت‌ها](#statuses-fa) · [خطاها](#errors-fa) · [پاسخ گم‌شده](#lost-fa) · [لاگ](#logs-fa) · [رویدادها](#events-fa) · [ذخیره‌ی پرداخت‌ها](#store-fa) · [توسعه و تست](#fake-fa) · [درگاه دلخواه](#own-fa) · [تنظیمات](#settings-fa) · [قبل از استفاده‌ی واقعی](#live-fa)
 
 <a name="install-fa"></a>
 
@@ -291,6 +292,64 @@ $middleware->validateCsrfTokens(except: ['payments/*/callback']);
 
 <div dir="rtl">
 
+<a name="spa-fa"></a>
+
+### فرستادن مشتری از SPA
+
+`redirect_url` و `redirect_fields` بخشی از API پایدار پکیج‌اند و مرورگر به چیز دیگری نیاز ندارد. `Redirect`، `redirect` و `Pardakht::redirect()` فقط کمکی برای صفحه‌هایی هستند که سرور می‌سازد. برای Vue، React یا اپلیکیشن موبایل، در پاسخ شروع پرداخت همین دو را بفرستید:
+
+</div>
+
+```go
+return web.JSON(map[string]any{
+	"redirect_url":    payment.RedirectURL,
+	"redirect_fields": payment.RedirectFields,
+})
+```
+
+```rust
+Ok(Json(json!({
+    "redirect_url": payment.redirect_url,
+    "redirect_fields": payment.redirect_fields,
+})))
+```
+
+```php
+return response()->json([
+    'redirect_url' => $payment->redirectUrl,
+    'redirect_fields' => $payment->redirectFields,
+]);
+```
+
+<div dir="rtl">
+
+اگر فیلدی باشد، مرورگر باید آن‌ها را با یک فرم POST کند. اگر نباشد، فقط آدرس را باز می‌کند:
+
+</div>
+
+```js
+function goToGateway({ redirect_url, redirect_fields }) {
+  const fields = Object.entries(redirect_fields ?? {});
+  if (!fields.length) {
+    location.assign(redirect_url);
+    return;
+  }
+  const form = Object.assign(document.createElement("form"), { method: "POST", action: redirect_url });
+  for (const [name, value] of fields) {
+    form.append(Object.assign(document.createElement("input"), { type: "hidden", name, value }));
+  }
+  document.body.append(form);
+  form.submit();
+}
+```
+
+<div dir="rtl">
+
+- فرم را از خود صفحه بفرستید، نه با `fetch`، چون مشتری باید به آنجا برود.
+- همه‌ی مقدارهای `redirect_fields` متن هستند و اسم‌ها نباید عوض شوند.
+- فقط همین دو را به مرورگر بفرستید، نه کل پرداخت را.
+- callback همچنان یک آدرس از سرور شماست. بعد از تأیید، مشتری را از آنجا به یک صفحه‌ی SPA بفرستید.
+
 ### چهار نکته‌ی مهم
 
 - **روی callback لاگین نخواهید.** مرورگر با `POST` از یک سایت دیگر، کوکی session را نمی‌فرستد.
@@ -308,6 +367,9 @@ $middleware->validateCsrfTokens(except: ['payments/*/callback']);
 | `tracking_code` | کد پیگیری که به مشتری نشان می‌دهید |
 | `reference` | شماره‌ی خود بانک، اگر درگاه آن را بگوید |
 | `card` | شماره‌ی کارت، با رقم‌های وسطِ پنهان |
+| `card_hash` | هش SHA-256 شماره‌ی کارت، اگر درگاه آن را بگوید |
+| `payer_matched` | `yes`، `no` یا `unknown`، برای سفارشی که [پرداخت‌کننده](#payer-fa) دارد |
+| `payer` | چیزی که تأیید، پرداخت‌کننده را با آن مقایسه می‌کند |
 | `already_verified` | قبلاً یک بار تأیید شده است |
 | `redirect_url`، `redirect_fields` | جایی که مشتری پرداخت می‌کند |
 | `meta` | چیزهایی که درگاه بعداً لازم دارد |
@@ -420,12 +482,12 @@ $payment = Payment::fromArray($array);
 بعضی از این‌ها شرط دارند:
 
 - **پاسارگاد** فقط تا قبل از تأیید پرداخت را لغو می‌کند، چون تأیید آن را همان لحظه قطعی می‌کند. بعد از آن برگشت پول دارد، ولی شماره‌ی کامل کارت مشتری را می‌خواهد که در هیچ پرداختی نیست.
-- **ملت** فقط پول پرداختی را برمی‌گرداند که تسویه‌اش کرده‌اید، از اعتباری که فروشگاه شما آنجا دارد؛ اگر کافی نباشد خطای `insufficient_balance` می‌دهد. ممکن است برای ترمینال شما روشن نباشد، پس از به‌پرداخت بخواهید. یک پرداخت می‌تواند چند برگشت داشته باشد، تا سقف مبلغش. شناسه‌ی برگشت نباید شناسه‌ی یک سفارش هم باشد. ملت برگشت را فقط با شماره‌ای که در پاسخش داده پیدا می‌کند: اگر آن پاسخ گم شود برگشت `unknown` می‌ماند، و قبل از فرستادن دوباره باید یک نفر پنل ملت را ببیند. `RefundStatus` از روی راهنمای قدیمی‌تر بانک (سال ۲۰۱۰) است. برگشت پول را با حساب واقعی امتحان نکرده‌ایم، پس اول با مبلغ کم امتحان کنید.
+- **ملت** فقط پول پرداختی را برمی‌گرداند که تسویه‌اش کرده‌اید، از اعتباری که فروشگاه شما آنجا دارد؛ اگر کافی نباشد خطای `insufficient_balance` می‌دهد. ممکن است برای ترمینال شما روشن نباشد، پس از به‌پرداخت بخواهید. یک پرداخت می‌تواند چند برگشت داشته باشد، تا سقف مبلغش. شناسه‌ی برگشت نباید شناسه‌ی یک سفارش هم باشد. ملت برگشت را فقط با شماره‌ای که در پاسخش داده پیدا می‌کند: اگر آن پاسخ گم شود برگشت `unknown` می‌ماند، و قبل از فرستادن دوباره باید یک نفر پنل ملت را ببیند. `RefundStatus` از روی راهنمای قدیمی‌تر بانک (سال ۲۰۱۰) است.
 - **سداد و پارسیان** برگشت پول دارند، ولی به شکل سرویسی جدا با حساب خودش. برای سداد، دو پکیج متن‌بازی که صدایش می‌زنند آدرس و امضای متفاوتی دارند، و برای پارسیان فقط یک پکیج هست. با پول حدس نمی‌زنیم، پس این‌ها منتظر مستنداتشان می‌مانند.
 - **ایران‌کیش** پرداختی را هم که مشتری‌اش برنگشته پیدا می‌کند. اگر وضعیتش `pending` بود یعنی مشتری پرداخت کرده و شما تأیید نکرده‌اید: تأیید را با همان پرداختی که وضعیت برگردانده و بدون callback صدا بزنید. پرداختی که کسی پولش را نداده خطا می‌دهد، مثل `in_progress`.
 - **ایران‌کیش و سپهر** فقط برای ترمینالی لغو می‌کنند که اجازه‌اش را دارد. آن را از بانک بخواهید. ایران‌کیش تا ساعت ۲۳:۴۵ همان روز لغو می‌کند.
 - **آسان‌پرداخت** تا قبل از تسویه لغو می‌کند، و ۳ ساعت بعد از پرداخت خودش تسویه می‌کند.
-- **زرین‌پال** برای برگشت پول `ZARINPAL_ACCESS_TOKEN` و `ZARINPAL_TERMINAL_ID` می‌خواهد، و محیط تستش آن را ندارد. این را از روی SDKهای خود زرین‌پال نوشتیم، چون مستنداتش الان صفحه‌ای برای برگشت پول ندارد، و با حساب واقعی امتحانش نکرده‌ایم. اول با مبلغ کم امتحان کنید. بعداً نمی‌تواند بگوید برگشت به کجا رسید، پس `RefundStatus` خطای `unsupported` می‌دهد. اگر برگشتی `unknown` شد، قبل از فرستادن دوباره پنل زرین‌پال را ببینید.
+- **زرین‌پال** برای برگشت پول `ZARINPAL_ACCESS_TOKEN` و `ZARINPAL_TERMINAL_ID` می‌خواهد، و محیط تستش آن را ندارد. این از روی SDKهای خود زرین‌پال نوشته شده، چون مستنداتش الان صفحه‌ای برای برگشت پول ندارد. بعداً نمی‌تواند بگوید برگشت به کجا رسید، پس `RefundStatus` خطای `unsupported` می‌دهد. اگر برگشتی `unknown` شد، قبل از فرستادن دوباره پنل زرین‌پال را ببینید.
 - **زیبال** پول را از حساب بانکی شرکت شما که به آن وصل است برمی‌گرداند، و `ZIBAL_ACCESS_TOKEN` و `ZIBAL_ACCOUNT_ID` می‌خواهد. اگر کل پرداخت را برگردانید و بانک هنوز بتواند، پول همان لحظه برمی‌گردد.
 - **شپا** پول را از موجودی سرویس استردادش برمی‌گرداند، که باید از شپا بخواهید روشنش کند. بعداً نمی‌تواند بگوید برگشت به کجا رسید، پس `RefundStatus` خطای `unsupported` می‌دهد.
 - **ایران‌درگاه** برگشت پول دارد، ولی مستنداتش فقط آدرس آن را گفته و فیلدهایش را نه.
@@ -491,6 +553,9 @@ PASARGAD_TERMINAL_NUMBER=
 
 # Optional: another address
 # PASARGAD_URL=https://pep.shaparak.ir/dorsa1
+
+# For the payer, only after the gateway turned it on for you
+# PASARGAD_PAYER_CHECKS=national_code,mobile
 ```
 
 **`irankish`**
@@ -500,6 +565,9 @@ IRANKISH_TERMINAL_ID=
 IRANKISH_ACCEPTOR_ID=
 IRANKISH_PASSWORD=
 IRANKISH_PUBLIC_KEY="-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----"
+
+# For the payer, only after the gateway turned it on for you
+# IRANKISH_PAYER_CHECKS=national_code
 ```
 
 **`asanpardakht`**
@@ -521,7 +589,7 @@ SEPEHR_TERMINAL_ID=
 درباره‌ی سامان سه چیز را بدانید:
 
 - آی‌پی سرورتان را به سامان بدهید، وگرنه هیچ پرداختی شروع نمی‌شود.
-- مشتری با فرمی به درگاه می‌رود که مرورگر آن را می‌فرستد، پس از redirect خود پکیج استفاده کنید. صفحه‌ی پرداخت فقط وقتی باز می‌شود که مرورگر بگوید از کدام سایت آمده است، پس `Referrer-Policy: no-referrer` نفرستید.
+- مشتری با فرمی به درگاه می‌رود که مرورگر آن را می‌فرستد، پس از redirect خود پکیج استفاده کنید، یا [فرم را خودتان بفرستید](#spa-fa). صفحه‌ی پرداخت فقط وقتی باز می‌شود که مرورگر بگوید از کدام سایت آمده است، پس `Referrer-Policy: no-referrer` نفرستید.
 - سامان پرداخت را با رسیدی می‌شناسد که در callback می‌آید. اگر مشتری برنگردد رسیدی نیست، پس تأیید خطای `in_progress` می‌دهد و سامان بعد از ۳۰ دقیقه پول را برمی‌گرداند. پکیج رسیدی را که در یک روز گذشته برای پرداخت دیگری آمده باشد قبول نمی‌کند. این را در cache نگه می‌دارد، پس cache باید بین همه‌ی سرورهایتان مشترک باشد.
 
 ترمینالی که بلوپی دارد تنظیمی نمی‌خواهد: پرداخت به آدرسی می‌رود که سامان جواب می‌دهد.
@@ -600,6 +668,9 @@ JIBIT_SECRET_KEY=
 # JIBIT_PAYOUT_API_KEY=
 # JIBIT_PAYOUT_SECRET_KEY=
 # JIBIT_PAYOUT_IBAN=
+
+# For the payer, only after the gateway turned it on for you
+# JIBIT_PAYER_CHECKS=national_code,cards
 ```
 
 **`vandar`**
@@ -842,7 +913,7 @@ ETEBARINO_PASSWORD=
 | مستندات خودش | سامان، زرین‌پال، زیبال، جیبیت، وندار، پی‌پینگ، نکست‌پی، آقای پرداخت، نوینو، سپال، پی‌استار، شپا، پارس‌پال، ایران درگاه، سپرده، پاسارگاد، ایران‌کیش، آسان‌پرداخت، دیجی‌پی، ترب‌پی و ملت |
 | کد پکیج‌های متن‌باز دیگری که با آن کار می‌کنند | پارسیان، سداد، سپهر، بیت‌پی، پی‌فا، اسنپ‌پی، ازکی‌وام، تارا، باجت، وایب و اعتبارینو |
 
-ملت از روی راهنمای خود به‌پرداخت، نسخه‌ی ۱٫۲۹ از سال ۱۴۰۲، نوشته شده که یک پروژه‌ی متن‌باز دیگر نگهش داشته است. وضعیت پرداخت ایران‌کیش از روی سه پکیج متن‌باز است که با هم یکی‌اند. از گروه دوم مستندات کاملی پیدا نکردیم: بیشترشان آن را فقط به پذیرنده‌های خودشان می‌دهند. این‌ها را با دقت بیشتری تست کنید: ممکن است جزئیاتی عوض شده باشد، یا کدی در فهرست ما نباشد و `unknown_error` بیاید. اگر مستندات را دارید یا فرقی دیدید، لطفاً [یک issue باز کنید](https://github.com/spirket/laravel-pardakht/issues).
+ملت از روی راهنمای خود به‌پرداخت، نسخه‌ی ۱٫۲۹ از سال ۱۴۰۲، نوشته شده که یک پروژه‌ی متن‌باز دیگر نگهش داشته است. وضعیت پرداخت ایران‌کیش از روی سه پکیج متن‌باز است که با هم یکی‌اند. از گروه دوم مستندات کاملی پیدا نکردیم: بیشترشان آن را فقط به پذیرنده‌های خودشان می‌دهند. کدی که در آن‌ها نباشد `unknown_error` می‌آید. اگر مستندات را دارید یا فرقی دیدید، لطفاً [یک issue باز کنید](https://github.com/spirket/laravel-pardakht/issues).
 
 آیدی‌پی و Pay.ir نیستند، چون پکیج‌های دیگر آن‌ها را حذف کرده‌اند.
 
@@ -879,7 +950,7 @@ PardakhtServiceProvider::new()
 
 <div dir="rtl">
 
-سفارشی که درگاه ندارد به `PARDAKHT_GATEWAY` می‌رود، یا به اولین درگاه فهرست. با `fallback`، اگر پرداخت شروع نشود درگاه بعدی امتحان می‌شود:
+سفارشی که درگاه ندارد به `PARDAKHT_GATEWAY` می‌رود، یا به اولین درگاه فهرست که مبلغ را بپذیرد. با `fallback`، اگر پرداخت شروع نشود درگاه بعدی امتحان می‌شود:
 
 </div>
 
@@ -912,6 +983,81 @@ new PaymentOrder(
 
 این جایگزینی فقط برای شروع است که هنوز پولی جابه‌جا نشده. فیلد `gateway` پرداخت می‌گوید کدام درگاه آن را گرفت، و پرداختی که شروع شده هیچ‌وقت به درگاه دیگری نمی‌رود.
 
+<a name="accounts-fa"></a>
+
+### حساب‌ها از دیتابیس خودتان
+
+به پکیج یک تابع بدهید که حساب‌هایتان را برگرداند، تا ادمین بتواند بدون تغییر `.env` و بدون restart آن‌ها را عوض کند:
+
+</div>
+
+```go
+pardakht.New().GatewaysUsing(drivers.All(), func(ctx context.Context) ([]pardakht.GatewayAccount, error) {
+	rows, err := model.Query[models.GatewayRow]().Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	accounts := make([]pardakht.GatewayAccount, len(rows))
+	for i, row := range rows {
+		accounts[i] = pardakht.GatewayAccount{
+			Name:     row.Name,       // "zarinpal-main"
+			Driver:   row.Driver,     // "zarinpal"
+			Settings: row.Settings.V, // {"merchant_id": "..."}
+			Active:   row.Active,
+			Priority: row.Priority,             // the lowest number goes first
+			Limit:    pardakht.Rial(row.Limit), // of one payment; zero is no limit
+		}
+	}
+
+	return accounts, nil
+})
+```
+
+```rust
+PardakhtServiceProvider::new().gateways_using(async || {
+    let rows = GatewayRow::query().get().await?;
+
+    Ok(rows
+        .into_iter()
+        .map(|row| GatewayAccount {
+            name: row.name,           // "zarinpal-main"
+            driver: row.driver,       // "zarinpal"
+            settings: row.settings.0, // {"merchant_id": "..."}
+            active: row.active,
+            priority: row.priority,             // the lowest number goes first
+            limit: row.limit.map(Money::rial), // of one payment
+        })
+        .collect())
+})
+```
+
+```php
+// app/Providers/AppServiceProvider.php
+public function boot(): void
+{
+    Pardakht::gatewaysUsing(fn () => GatewayRow::all()->map(fn (GatewayRow $row) => new GatewayAccount(
+        name: $row->name,         // "zarinpal-main"
+        driver: $row->driver,     // "zarinpal"
+        settings: $row->settings, // ['merchant_id' => '...']
+        active: $row->active,
+        priority: $row->priority, // the lowest number goes first
+        limit: $row->limit === null ? null : Money::rial($row->limit), // of one payment
+    )));
+}
+```
+
+<div dir="rtl">
+
+این تابع در هر عملیات یک بار صدا زده می‌شود و جوابش هیچ‌وقت نگه داشته نمی‌شود. پس هر تغییری همان لحظه اثر می‌کند، زیر Octane و در queue worker هم. در Go تابع `drivers.All()` از `github.com/spirket/laravel-pardakht/drivers` می‌آید و همه‌ی درگاه‌ها را دارد.
+
+- **`settings`** اسم متغیرهای درگاه را بدون بخش اول و با حروف کوچک دارد: `merchant_id` برای `ZARINPAL_MERCHANT_ID`. در PHP همان اسم‌های `config/pardakht.php` است. تنظیمی که نباشد هیچ‌وقت از `.env` پر نمی‌شود. این‌ها محرمانه‌اند، پس ستونش را رمزنگاری کنید.
+- **سفارش** حساب را با `name` آن انتخاب می‌کند. اگر اسم یک driver مثل `zarinpal` را بدهید، یا درگاهی ندهید، سفارش به اولین حساب فعال به ترتیب `priority` می‌رود که مبلغ را بپذیرد. `PARDAKHT_GATEWAY` در این نقشی ندارد.
+- **`limit`** بیشترین مبلغ یک پرداخت است. پرداخت بزرگ‌تر به حساب بعدی می‌رود.
+- **حسابی که `active` نیست** پرداخت تازه نمی‌گیرد، ولی پرداخت‌های قبلی‌اش همچنان تأیید می‌شوند و پولشان برمی‌گردد. پس حساب را خاموش کنید و هیچ‌وقت پاکش نکنید، و اسمش را به حساب دیگری ندهید.
+- **حسابی که تنظیم اشتباهی دارد** کنار گذاشته می‌شود و خطایش در لاگ می‌آید، و بقیه کار می‌کنند.
+- **اگر هیچ حسابی نباشد،** درگاه‌های `.env` یا کد شما استفاده می‌شوند. پرداختی هم که با آن‌ها شروع شده بعداً تأیید می‌شود.
+- اگر تابع خطا بدهد، چیزی فرستاده نمی‌شود. شروع شکست می‌خورد و تأیید `unknown` می‌شود، تا job شما دوباره امتحانش کند.
+
 <a name="checkout-fa"></a>
 
 ## صفحه‌ی انتخاب درگاه
@@ -942,7 +1088,154 @@ foreach (Pardakht::available(Money::toman(250_000)) as $gateway) {
 
 <div dir="rtl">
 
-`Gateways`، `gateways` و `Pardakht::gateways()` همه را بدون پرسیدن از کسی برمی‌گردانند.
+`Gateways`، `gateways` و `Pardakht::gateways()` همه را بدون پرسیدن از کسی برمی‌گردانند. اگر از یک درگاه چند [حساب](#accounts-fa) داشته باشید، `Available` فقط اولین حسابی را برمی‌گرداند که مبلغ را می‌پذیرد.
+
+<a name="payer-fa"></a>
+
+## چه کسی باید پرداخت کند
+
+کیف پول، صرافی یا وام‌دهنده باید بداند که پول از حساب خود مشتری آمده است. به سفارش یک `payer` بدهید و هر چه از او می‌دانید پر کنید: کد ملی، موبایل، یا کارت‌هایی که اجازه‌ی پرداخت دارند:
+
+</div>
+
+```go
+payment, err := pardakht.Start(ctx, pardakht.Order{
+	// ...
+	Payer: pardakht.Payer{
+		NationalCode: "0012345679",
+		Mobile:       "09121234567",
+		Cards:        []string{"6037991234561234"},
+	},
+})
+```
+
+```rust
+let payment = start(laravel_pardakht::Order {
+    // ...
+    payer: Payer {
+        national_code: "0012345679".into(),
+        mobile: "09121234567".into(),
+        cards: vec!["6037991234561234".into()],
+    },
+    ..Default::default()
+})
+.await?;
+```
+
+```php
+$payment = Pardakht::start(new PaymentOrder(
+    // ...
+    payer: new Payer(
+        nationalCode: '0012345679',
+        mobile: '09121234567',
+        cards: ['6037991234561234'],
+    ),
+));
+```
+
+<div dir="rtl">
+
+هر درگاه این‌ها را در فیلدهای خودش می‌گیرد. `customer` که خریدار است چیز دیگری است: درگاه‌ها فقط صفحه‌شان را با آن پر می‌کنند.
+
+### هر درگاه چه چیزی را اجرا می‌کند
+
+| درگاه | کد ملی | موبایل | کارت‌ها | هش کارت |
+| --- | --- | --- | --- | --- |
+| `zibal` | ✓ | ✓ | ✓ هر چند تا | — |
+| `vandar` | ✓ همراه موبایل | — | ✓ تا ۱۰ کارت | ✓ |
+| `jibit` | با تنظیم | — | با تنظیم | فقط بله |
+| `pasargad` | با تنظیم | با تنظیم | ✓ فقط یکی | ✓ |
+| `irankish` | با تنظیم | — | — | — |
+| `zarinpal` | — | — | ✓ فقط یکی | ✓ |
+| `nextpay` | — | — | ✓ فقط یکی | — |
+| `aqayepardakht` | — | — | ✓ فقط یکی | — |
+| `novinopay` | — | — | ✓ فقط یکی | — |
+| `payping` | — | — | — | فقط بله |
+| `saman` | — | — | — | فقط بله |
+
+درگاه‌هایی که اینجا نیستند هیچ‌کدام از این‌ها را ندارند. درگاهی که فقط یک کارت می‌گیرد، اگر چند کارت مجاز داشته باشید چیزی به آن فرستاده نمی‌شود، و تأیید خودش کارت را مقایسه می‌کند.
+
+**هش کارت** همان SHA-256 شماره‌ی کارت است که تأیید، کارت‌های مجاز را با آن مقایسه می‌کند. **فقط بله** یعنی اگر هش یکی باشد کارت مجاز قطعی است، ولی هش متفاوت چیزی را ثابت نمی‌کند، چون درگاه توضیح نداده آن را چطور می‌سازد.
+
+**همراه موبایل** یعنی وندار کد ملی را فقط وقتی بررسی می‌کند که موبایل هم باشد.
+
+**با تنظیم** یعنی درگاه فقط بعد از این که آن را برای حساب شما روشن کند بررسی‌اش می‌کند. اول از درگاه بخواهید، و بعد آن را در `JIBIT_PAYER_CHECKS`، `PASARGAD_PAYER_CHECKS` یا `IRANKISH_PAYER_CHECKS` بنویسید، مثلاً `national_code,cards`. بدون این تنظیم، پکیج نمی‌گوید که درگاه آن را اجرا می‌کند.
+
+قبل از نشان دادن درگاه‌ها بپرسید، و آن‌هایی را که نمی‌توانند از پرداخت‌کننده‌ی شما مطمئن شوند کنار بگذارید:
+
+</div>
+
+```go
+for _, gateway := range pardakht.Available(ctx, amount) {
+	if len(gateway.Enforces(payer)) > 0 {
+		// It makes sure of these parts of the payer.
+	}
+}
+```
+
+```rust
+for gateway in available(amount).await? {
+    if !gateway.enforces(&payer).is_empty() {
+        // It makes sure of these parts of the payer.
+    }
+}
+```
+
+```php
+foreach (Pardakht::available($amount) as $gateway) {
+    if ($gateway->enforces($payer) !== []) {
+        // It makes sure of these parts of the payer.
+    }
+}
+```
+
+<div dir="rtl">
+
+### تأیید چه می‌گوید
+
+</div>
+
+```go
+payment, err := pardakht.Verify(ctx, payment, pardakht.Callback(r))
+switch payment.PayerMatched {
+case pardakht.PayerYes: // the payer is who paid
+case pardakht.PayerNo: // another card paid: give the money back
+case pardakht.PayerUnknown: // nobody can tell
+}
+```
+
+```rust
+let payment = verify(&payment, Callback::from(&request)).await?;
+match payment.payer_matched {
+    Some(PayerMatch::Yes) => {}     // the payer is who paid
+    Some(PayerMatch::No) => {}      // another card paid: give the money back
+    Some(PayerMatch::Unknown) => {} // nobody can tell
+    None => {}                      // the order had no payer
+}
+```
+
+```php
+$payment = Pardakht::verify($payment, $request);
+match ($payment->payerMatched) {
+    PayerMatch::Yes => null,     // the payer is who paid
+    PayerMatch::No => null,      // another card paid: give the money back
+    PayerMatch::Unknown => null, // nobody can tell
+    null => null,                // the order had no payer
+};
+```
+
+<div dir="rtl">
+
+| `payer_matched` | |
+| --- | --- |
+| `yes` | درگاه از پرداخت‌کننده مطمئن شده، یا هش کارت یکی از کارت‌های مجاز است |
+| `no` | کارت دیگری پرداخت کرده است |
+| `unknown` | درگاه چیزی از آن را اجرا نمی‌کند، و شماره‌ی پنهان کارت هم خلافش را نمی‌گوید |
+
+- **پرداختی که `no` دارد همچنان پرداخت‌شده است.** پول نزد شماست. سفارش را تحویل ندهید و پول را با `reverse` یا `refund` برگردانید.
+- **`yes` درباره‌ی چیزهایی است که در `payer.enforced` آمده‌اند.** اگر آنجا `card` یا `cards` باشد، فقط کارت مقایسه شده است، نه کد ملی.
+- درگاهی که قبل از گرفتن پول بفهمد کارت مال کس دیگری است خطای `payer_mismatch` می‌دهد و پرداخت `failed` می‌شود.
+- پرداخت هیچ‌وقت کد ملی یا شماره‌ی کامل کارت را نگه نمی‌دارد. هش SHA-256 کارت‌های مجاز را با رقم‌های اول و آخرشان دارد، و از روی این دو می‌شود شماره را پیدا کرد. پس ستون پرداخت را خصوصی نگه دارید و کل پرداخت را هیچ‌وقت به مرورگر نفرستید.
 
 <a name="bnpl-fa"></a>
 
@@ -1227,9 +1520,7 @@ $matching = Pardakht::match('jibit', new Person(companyId: '10101234567', iban: 
 | صاحبان امضا و هیئت مدیره‌ی شرکت | دارد، بدون کد ملی اعضا | دارد، با دو کارمزد بیشتر | ندارد |
 | شرکت و موبایل یا شبا | ندارد | دارد | ندارد |
 
-عکس، اتباع، شرکت و صاحبان امضا از روی مستندات وندار و جیبیت نوشته شده‌اند و با حساب واقعی امتحانشان نکرده‌ایم.
-
-نکست‌پی پاسخ کامل را فقط برای مشخصات صاحب کد ملی مستند کرده است. فیلدهای پاسخ کارت و شاهکار را از یک پکیج متن‌باز دیگر گرفته‌ایم، پس اول این دو را امتحان کنید. نکست‌پی استعلام شبا هم دارد، ولی فیلدهای پاسخش را نمی‌دانیم.
+نکست‌پی پاسخ کامل را فقط برای مشخصات صاحب کد ملی مستند کرده است. فیلدهای پاسخ کارت و شاهکار را از یک پکیج متن‌باز دیگر گرفته‌ایم. نکست‌پی استعلام شبا هم دارد، ولی فیلدهای پاسخش را نمی‌دانیم.
 
 ترکیبی که شرکت ندارد خطای `unsupported` می‌دهد. اسم‌ها از ۸۰ درصد شباهت به بالا یکی حساب می‌شوند، و `similarity` خود عدد را دارد تا خودتان هم بتوانید تصمیم بگیرید.
 
@@ -1427,7 +1718,7 @@ try {
 | --- | --- |
 | `invalid_ip`، `invalid_merchant`، `invalid_merchant_or_ip`، `invalid_credentials`، `merchant_inactive`، `not_allowed`، `invalid_callback_url` | **حساب یا تنظیمات شما.** یک نفر باید درستش کند |
 | `invalid_request`، `amount_out_of_range`، `duplicate_order`، `too_many_requests`، `unsupported` | **درخواست.** پولی کم نشده است |
-| `canceled`، `not_paid`، `customer_not_eligible` | **مشتری** پرداخت نکرد، یا سرویس اعتباری او را نپذیرفت |
+| `canceled`، `not_paid`، `payer_mismatch`، `customer_not_eligible` | **مشتری** پرداخت نکرد، کارتش مال [پرداخت‌کننده](#payer-fa) نبود، یا سرویس اعتباری او را نپذیرفت |
 | `payment_not_found`، `callback_mismatch`، `amount_mismatch`، `verify_expired`، `invalid_state`، `in_progress` | **پرداخت** این کار را نمی‌تواند، یا الان نمی‌تواند. بعد از `verify_expired` پول به مشتری برمی‌گردد |
 | `refund_not_allowed`، `refund_expired`، `refund_exceeds_payment`، `refund_not_found`، `refund_failed` | **برگشت پول** |
 | `not_found`، `insufficient_balance` | **استعلام یا واریز.** شرکت چیزی با این شماره ندارد، یا حساب شما نزد آن پول کافی ندارد |
@@ -1533,7 +1824,21 @@ Event::listen(function (OperationFinished $event) {
 
 ## ذخیره‌ی پرداخت‌ها
 
-با `PARDAKHT_STORE=true` پکیج هر پرداخت را در `pardakht_payments` و هر عملیات را با کد بانک در `pardakht_events` نگه می‌دارد. بعد از روشن کردنش migrationها را اجرا کنید. در Rust این feature را هم اضافه کنید: `cargo add laravel-pardakht --features store`.
+با `PARDAKHT_STORE=true` پکیج هر پرداخت را در `pardakht_payments` و هر عملیات را با کد بانک در `pardakht_events` نگه می‌دارد. در Rust این feature را هم اضافه کنید: `cargo add laravel-pardakht --features store`.
+
+پکیج هیچ‌وقت خودش جدولی نمی‌سازد. migration آن را به برنامه‌ی خودتان کپی کنید، که آنجا می‌توانید تغییرش هم بدهید، و `migrate` را اجرا کنید:
+
+</div>
+
+| | |
+| --- | --- |
+| **Go** | `laravel pardakht:publish migrations` |
+| **Rust** | `laravel pardakht:publish migrations` |
+| **PHP** | `php artisan vendor:publish --tag=pardakht-migrations` |
+
+<div dir="rtl">
+
+در Go خطی را که دستور نشان می‌دهد به `All` در `database/migrations/migrations.go` اضافه کنید. در Rust برنامه را دوباره build کنید. فایلی که از قبل باشد عوض نمی‌شود.
 
 </div>
 
@@ -1560,7 +1865,7 @@ $events = Pardakht::history($id);
 
 ## توسعه و تست
 
-درگاه `fake` بدون بانک پرداخت می‌کند. مشتری مستقیم برمی‌گردد و پرداخت `paid` می‌شود. در محیط production کار نمی‌کند.
+درگاه `fake` بدون بانک پرداخت می‌کند. مشتری مستقیم برمی‌گردد و پرداخت `paid` می‌شود، و اگر سفارش پرداخت‌کننده داشته باشد به اسم او. در محیط production کار نمی‌کند.
 
 </div>
 
@@ -1726,9 +2031,11 @@ final class MyBank extends Driver
 
 در Go و Rust آن را به فهرست اضافه کنید. در PHP یک ورودی به `gateways` در `config/pardakht.php` اضافه کنید که `driver` آن همین کلاس باشد. درگاه وقتی فعال است که تنظیمات `REQUIRED` مقدار داشته باشند.
 
+برای [حساب‌های دیتابیس](#accounts-fa)، در Go آن را به map تابع `drivers.All()` اضافه کنید، و در Rust با `.driver("mybank", |name| MyBank { name, ..Default::default() })` که `info` هم باید همان اسم را برگرداند. در PHP، `driver` حساب همان کلاس است.
+
 ### امکانات بیشتر
 
-برای برگشت پول، لغو، وضعیت، استعلام و واریز، در Go و PHP یک interface جدا هست و در Rust یک متد روی همان trait. اگر بانک فرم `POST` بخواهد، `redirect_fields` را پر کنید تا `redirect` صفحه‌اش را بسازد.
+برای برگشت پول، لغو، وضعیت، استعلام و واریز، در Go و PHP یک interface جدا هست و در Rust یک متد روی همان trait. اگر بانک فرم `POST` بخواهد، `redirect_fields` را پر کنید تا `redirect` صفحه‌اش را بسازد. درگاهی که [پرداخت‌کننده](#payer-fa) را بررسی می‌کند آن را در `payer_checks` از `info` می‌گوید.
 
 <a name="settings-fa"></a>
 
@@ -1736,15 +2043,15 @@ final class MyBank extends Driver
 
 | متغیر | پیش‌فرض | |
 | --- | --- | --- |
-| `PARDAKHT_GATEWAY` | اولین درگاهی که پرداخت می‌گیرد | درگاه سفارشی که درگاه ندارد |
+| `PARDAKHT_GATEWAY` | اولین درگاهی که مبلغ را می‌پذیرد | درگاه سفارشی که درگاه ندارد |
 | `PARDAKHT_TIMEOUT` | `30` | حداکثر ثانیه برای هر درخواست |
 | `PARDAKHT_LOG_BODIES` | `false` | متن درخواست و پاسخ را به لاگ اضافه می‌کند |
-| `PARDAKHT_STORE` | `false` | پرداخت‌ها و رویدادها را در دو جدول نگه می‌دارد |
+| `PARDAKHT_STORE` | `false` | پرداخت‌ها و رویدادها را در [دو جدول](#store-fa) نگه می‌دارد |
 | `PARDAKHT_FAKE` | `false` | در PHP درگاه `fake` را روشن می‌کند |
 | `PARDAKHT_LOG_CHANNEL` | کانال لاراول | در PHP کانال لاگ |
 | `PARDAKHT_CACHE_STORE` | cache لاراول | در PHP محل cache |
 
-در PHP فایل config را با `php artisan vendor:publish --tag=pardakht-config` بگیرید.
+در PHP فایل config را با `php artisan vendor:publish --tag=pardakht-config` بگیرید. درگاه‌های [دیتابیس خودتان](#accounts-fa) قبل از درگاه‌های تنظیمات می‌آیند.
 
 <a name="live-fa"></a>
 

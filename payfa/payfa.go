@@ -39,8 +39,8 @@ func (g *Gateway) Configure(env *config.Env) error {
 // Start registers a payment.
 func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Payment, error) {
 	body := map[string]any{"amount": order.Amount, "callbackUrl": order.CallbackURL, "invoiceId": order.ID}
-	if order.Customer.Mobile != "" {
-		body["mobileNumber"] = order.Customer.Mobile
+	if order.Mobile() != "" {
+		body["mobileNumber"] = order.Mobile()
 	}
 	maps.Copy(body, order.Extra)
 	res, err := g.send(ctx, "Request", body)

@@ -102,7 +102,7 @@ final class AsanPardakht extends Driver implements Reverses, Settles
         $this->check($res, self::START_CODES);
         $payment->token = $res->text();
         $payment->redirectUrl = 'https://asan.shaparak.ir';
-        $payment->redirectFields = self::filled(['RefId' => $payment->token, 'mobileap' => $order->customer->mobile]);
+        $payment->redirectFields = self::filled(['RefId' => $payment->token, 'mobileap' => $order->mobile()]);
     }
 
     /**

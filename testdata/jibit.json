@@ -1,6 +1,6 @@
 {
   "gateway": "jibit",
-  "env": {"JIBIT_API_KEY": "key", "JIBIT_SECRET_KEY": "s3cret"},
+  "env": {"JIBIT_API_KEY": "key", "JIBIT_SECRET_KEY": "s3cret", "JIBIT_PAYER_CHECKS": "national_code,cards"},
   "login": {"url": "https://napi.jibit.ir/ppg/v3/tokens", "answer": {"accessToken": "T0KEN", "refreshToken": "R"}},
   "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"name": "سارا", "mobile": "09121234567"}},
   "payment": {"id": "1001", "gateway": "jibit", "status": "pending", "amount": 2500000, "token": "3301"},
@@ -131,6 +131,32 @@
         {"method": "GET", "url": "https://napi.jibit.ir/ppg/v3/purchases/refunds/3301", "answer": {"transfers": [{"transferID": "tr-0", "amount": 1000000, "state": "TRANSFERRED"}]}}
       ],
       "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "start for a payer", "operation": "start",
+      "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"name": "سارا", "mobile": "09121234567"}, "payer": {"national_code": "0012345679", "mobile": "09121234567", "cards": ["6037991234561234", "5022291111115995"]}},
+      "http": [
+        {"url": "https://napi.jibit.ir/ppg/v3/purchases", "sent": {"payerNationalCode": "0012345679", "payerCardNumbers": ["6037991234561234", "5022291111115995"], "payerMobileNumber": "09121234567"}, "answer": {"purchaseId": 3301, "purchaseIdStr": "3301", "pspSwitchingUrl": "https://napi.jibit.ir/ppg/v3/purchases/3301/payments"}}
+      ],
+      "expect": {"token": "3301", "payer": {"enforced": ["national_code", "cards"], "cards": {"3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F": "603799******1234", "48EEF7641C3F48B44C1F2E83DB8B77930DD71621F15DFB2023D23D3BFA2B6977": "502229******5995"}}}
+    },
+    {
+      "name": "verify a payment whose card hash is allowed", "operation": "verify",
+      "payment": {"payer": {"cards": {"48EEF7641C3F48B44C1F2E83DB8B77930DD71621F15DFB2023D23D3BFA2B6977": "502229******5995"}}},
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ppg/v3/purchases?purchaseId=3301", "answer": {"pageNumber": 1, "elements": [{"purchaseId": 3301, "amount": 2500000, "state": "READY_TO_VERIFY", "pspRrn": "900100", "pspMaskedCardNumber": "502229******5995", "pspHashedCardNumber": "48EEF7641C3F48B44C1F2E83DB8B77930DD71621F15DFB2023D23D3BFA2B6977"}]}},
+        {"url": "https://napi.jibit.ir/ppg/v3/purchases/3301/verify", "answer": {"status": "SUCCESSFUL"}}
+      ],
+      "expect": {"status": "paid", "card_hash": "48EEF7641C3F48B44C1F2E83DB8B77930DD71621F15DFB2023D23D3BFA2B6977", "payer_matched": "yes"}
+    },
+    {
+      "name": "verify a payment whose hash Jibit does not explain", "operation": "verify",
+      "payment": {"payer": {"cards": {"48EEF7641C3F48B44C1F2E83DB8B77930DD71621F15DFB2023D23D3BFA2B6977": "502229******5995"}}},
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ppg/v3/purchases?purchaseId=3301", "answer": {"pageNumber": 1, "elements": [{"purchaseId": 3301, "amount": 2500000, "state": "READY_TO_VERIFY", "pspRrn": "900100", "pspMaskedCardNumber": "502229******5995", "pspHashedCardNumber": "2D711642B726B04401627CA9FBAC32F5C8530FB1903CC4DB02258717921A4881"}]}},
+        {"url": "https://napi.jibit.ir/ppg/v3/purchases/3301/verify", "answer": {"status": "SUCCESSFUL"}}
+      ],
+      "expect": {"status": "paid", "card_hash": "2D711642B726B04401627CA9FBAC32F5C8530FB1903CC4DB02258717921A4881", "payer_matched": "unknown"}
     }
   ]
 }

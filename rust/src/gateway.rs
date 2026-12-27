@@ -5,8 +5,8 @@ use laravel::config::Env;
 use serde::Serialize;
 
 use crate::{
-    Account, Address, Callback, Client, Code, Company, Error, Foreigner, Identity, Matching, Money, Order, Payment,
-    Payout, Person, Photos, Refund, Result, Signers,
+    Account, Address, Callback, Client, Code, Company, Error, Foreigner, Identity, Matching, Money, Order, PayerCheck,
+    Payment, Payout, Person, Photos, Refund, Result, Signers,
 };
 
 /// A bank or service that takes payments. Only `info`, `start`, and `verify` are required; what a
@@ -175,6 +175,13 @@ pub struct Info {
     pub max: Option<Money>,
     /// It counts in tomans, so it can't take an amount whose rials don't end in a zero.
     pub toman: bool,
+    /// What the gateway really enforces of an order's [`Payer`](crate::Payer).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub payer_checks: Vec<PayerCheck>,
+    /// [`verify`](crate::verify) brings the SHA-256 of the card's number, so allowed cards are
+    /// always compared.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub hashes_cards: bool,
     /// The service's words for the customer, such as the installments. Only
     /// [`available`](crate::available) has it.
     pub note: Option<Eligibility>,
@@ -190,6 +197,8 @@ impl Info {
             min: None,
             max: None,
             toman: false,
+            payer_checks: Vec::new(),
+            hashes_cards: false,
             note: None,
         }
     }

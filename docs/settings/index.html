@@ -52,7 +52,7 @@
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/settings/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
         <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../pay/">Take a payment</a></li><li><a href="../gateways/">Gateways</a></li></ul>
-        <strong>Payments</strong><ul><li><a href="../several/">Several gateways at once</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
+        <strong>Payments</strong><ul><li><a href="../several/">Several gateways at once</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../payer/">Who must pay</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
         <strong>Other services</strong><ul><li><a href="../inquiries/">Inquiries</a></li><li><a href="../payouts/">Payouts</a></li></ul>
         <strong>When it goes wrong</strong><ul><li><a href="../statuses/">Statuses</a></li><li><a href="../errors/">Errors</a></li><li><a href="../lost/">Lost answers</a></li><li><a href="../logs/">Logs</a></li></ul>
         <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Development and tests</a></li><li><a href="../custom/">Your own gateway</a></li><li><a href="../settings/" aria-current="page">Settings</a></li><li><a href="../live/">Before you go live</a></li></ul>
@@ -75,7 +75,7 @@
 <tbody><tr><td data-label="
 
 Variable"><code dir="ltr">PARDAKHT_GATEWAY</code></td>
-<td data-label="Unless set">The first one that takes payments</td>
+<td data-label="Unless set">The first one that takes the amount</td>
 <td data-label="">The gateway of an order that names none</td>
 </tr>
 <tr><td data-label="
@@ -94,7 +94,7 @@ Variable"><code dir="ltr">PARDAKHT_LOG_BODIES</code></td>
 
 Variable"><code dir="ltr">PARDAKHT_STORE</code></td>
 <td data-label="Unless set"><code dir="ltr">false</code></td>
-<td data-label="">Keeps payments and events in two tables</td>
+<td data-label="">Keeps payments and events in <a href="../stored/">two tables</a></td>
 </tr>
 <tr><td data-label="
 
@@ -115,7 +115,7 @@ Variable"><code dir="ltr">PARDAKHT_CACHE_STORE</code></td>
 <td data-label="">PHP: the cache store</td>
 </tr>
 </tbody></table></div>
-<p>In PHP, get the config file with <code dir="ltr">php artisan vendor:publish --tag=pardakht-config</code>.</p>
+<p>In PHP, get the config file with <code dir="ltr">php artisan vendor:publish --tag=pardakht-config</code>. The gateways of <a href="../several/#accounts">your own database</a> come before those of the settings.</p>
 
       </div>
       <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../custom/"><span>Previous</span><strong>Your own gateway</strong></a><a class="next" href="../live/"><span>Next</span><strong>Before you go live</strong></a></nav>

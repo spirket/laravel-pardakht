@@ -5,7 +5,8 @@ use serde_json::{Value, json};
 use super::{fields, same};
 use crate::provider::setting;
 use crate::{
-    Callback, Client, Code, Error, Gateway, Info, Kind, Money, Order, Payment, Request, Response, Result, Status,
+    Callback, Client, Code, Error, Gateway, Info, Kind, Money, Order, PayerCheck, Payment, Request, Response, Result,
+    Status,
 };
 
 /// [NovinoPay](https://novinopay.com/docs). The merchant `test` pays with no money.
@@ -41,6 +42,7 @@ impl Gateway for NovinoPay {
         Info {
             min: Some(Money::rial(20_000)),
             max: Some(Money::rial(4_000_000_000)),
+            payer_checks: vec![PayerCheck::Card],
             ..Info::new(&self.name, "novinopay", "نوینو", Kind::Facilitator)
         }
     }
@@ -63,12 +65,14 @@ impl Gateway for NovinoPay {
         let optional = [
             ("description", &*order.description),
             ("name", &customer.name),
-            ("mobile", &customer.mobile),
+            ("mobile", order.mobile()),
             ("email", &customer.email),
         ];
-        let res = self
-            .send(client, "request", fields(body, &optional, &order.extra))
-            .await?;
+        let mut body = fields(body, &optional, &order.extra);
+        if let Some(card) = order.payer.card() {
+            body["card_pan"] = json!(card);
+        }
+        let res = self.send(client, "request", body).await?;
         payment.token = res.text(["data", "authority"]);
         payment.redirect_url = res.text(["data", "payment_url"]);
 

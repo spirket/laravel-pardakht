@@ -38,6 +38,9 @@ type Gateway struct {
 	AcceptorID string
 	Password   string
 	PublicKey  string // the PEM that IranKish gives, on one line or more
+	// PayerChecks is national_code when IranKish turned on that it checks the
+	// order's payer. IRANKISH_PAYER_CHECKS sets it.
+	PayerChecks []pardakht.PayerCheck
 }
 
 // New returns the terminal of the IRANKISH_ variables.
@@ -53,7 +56,7 @@ var codes = map[string]pardakht.Code{
 	"17":  pardakht.Canceled,
 	"25":  pardakht.PaymentNotFound,
 	"30":  pardakht.InvalidRequest,
-	"31":  pardakht.NotPaid,
+	"31":  pardakht.PayerMismatch,
 	"34":  pardakht.NotPaid,
 	"40":  pardakht.Unsupported,
 	"51":  pardakht.NotPaid,
@@ -103,13 +106,14 @@ var codes = map[string]pardakht.Code{
 
 // Info returns the name.
 func (g *Gateway) Info() pardakht.Info {
-	return pardakht.Info{Name: cmp.Or(g.Name, "irankish"), Title: "ایران‌کیش", Kind: pardakht.Bank}
+	return pardakht.Info{Name: cmp.Or(g.Name, "irankish"), Title: "ایران‌کیش", Kind: pardakht.Bank, PayerChecks: g.PayerChecks}
 }
 
 // Configure reads the settings.
 func (g *Gateway) Configure(env *config.Env) error {
 	return pardakht.ReadSettings(env, g.Info().Name).
 		Require(map[string]*string{"TERMINAL_ID": &g.TerminalID, "ACCEPTOR_ID": &g.AcceptorID, "PASSWORD": &g.Password, "PUBLIC_KEY": &g.PublicKey}).
+		PayerChecks(&g.PayerChecks, pardakht.PayerNationalCode).
 		Err()
 }
 
@@ -131,6 +135,9 @@ func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Pay
 		"paymentId":        nil,
 	}
 	maps.Copy(request, order.Extra)
+	if len(g.Info().Enforces(order.Payer)) > 0 {
+		request["additionalParameters"] = []map[string]string{{"key": "nationalId", "value": order.Payer.NationalCode}}
+	}
 	res, err := pardakht.Send(ctx, pardakht.Request{URL: host + "/api/v3/tokenization/make", JSON: map[string]any{"authenticationEnvelope": envelope, "request": request}})
 	if err != nil {
 		return pardakht.Payment{}, err
@@ -150,9 +157,13 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 		if callback.Get("token") != payment.Token {
 			return payment, pardakht.Fail(pardakht.CallbackMismatch, "", "the callback has another token")
 		}
-		if code := callback.Get("responseCode"); code == "17" {
+		switch code := callback.Get("responseCode"); code {
+		case "00":
+		case "17":
 			return payment, pardakht.Fail(pardakht.Canceled, code, "")
-		} else if code != "00" {
+		case "31":
+			return payment, pardakht.Fail(pardakht.PayerMismatch, code, "")
+		default:
 			return payment, pardakht.Fail(pardakht.NotPaid, code, "")
 		}
 		receipt := callback.Get("retrievalReferenceNumber")

@@ -61,6 +61,14 @@
         {"url": "https://api.novinopay.com/payment/ipg/v2/verification", "lost": true}
       ],
       "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "start for the owner of one card", "operation": "start",
+      "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"name": "سارا", "mobile": "09121234567"}, "payer": {"cards": ["6037991234561234"]}},
+      "http": [
+        {"url": "https://api.novinopay.com/payment/ipg/v2/request", "sent": {"card_pan": "6037991234561234"}, "answer": {"status": "100", "message": "ok", "data": {"wage": 0, "authority": "aut-1", "trans_id": 55, "payment_url": "https://ipg.novinopay.com/pay/aut-1"}, "errors": []}}
+      ],
+      "expect": {"token": "aut-1", "payer": {"enforced": ["card"], "cards": {"3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F": "603799******1234"}}}
     }
   ]
 }

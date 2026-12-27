@@ -57,7 +57,7 @@ var codes = map[string]pardakht.Code{
 
 // Info returns the name and limits.
 func (g *Gateway) Info() pardakht.Info {
-	return pardakht.Info{Name: cmp.Or(g.Name, "zibal"), Title: "زیبال", Kind: pardakht.Facilitator, Min: pardakht.Rial(1_000), Max: pardakht.Rial(4_000_000_000)}
+	return pardakht.Info{Name: cmp.Or(g.Name, "zibal"), Title: "زیبال", Kind: pardakht.Facilitator, Min: pardakht.Rial(1_000), Max: pardakht.Rial(4_000_000_000), PayerChecks: []pardakht.PayerCheck{pardakht.PayerNationalCode, pardakht.PayerMobile, pardakht.PayerCards}}
 }
 
 // Configure reads the settings.
@@ -75,10 +75,19 @@ func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Pay
 	if order.Description != "" {
 		body["description"] = order.Description
 	}
-	if order.Customer.Mobile != "" {
-		body["mobile"] = order.Customer.Mobile
+	if order.Mobile() != "" {
+		body["mobile"] = order.Mobile()
 	}
 	maps.Copy(body, order.Extra)
+	if order.Payer.NationalCode != "" {
+		body["nationalCode"] = order.Payer.NationalCode
+	}
+	if order.Payer.Mobile != "" {
+		body["mobile"], body["checkMobileWithCard"] = order.Payer.Mobile, true
+	}
+	if len(order.Payer.Cards) > 0 {
+		body["allowedCards"] = order.Payer.Cards
+	}
 	res, err := g.send(ctx, "request", body)
 	if err != nil {
 		return pardakht.Payment{}, err

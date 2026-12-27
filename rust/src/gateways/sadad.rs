@@ -74,7 +74,7 @@ impl Gateway for Sadad {
             "ReturnUrl": order.callback_url,
             "AdditionalData": order.description,
         });
-        let body = fields(body, &[("UserId", &order.customer.mobile)], &order.extra);
+        let body = fields(body, &[("UserId", order.mobile())], &order.extra);
         let signed = format!("{};{id};{}", self.terminal_id, order.amount.rials());
         let res = self
             .send(client, "/api/v0/Request/PaymentRequest", body, &signed)

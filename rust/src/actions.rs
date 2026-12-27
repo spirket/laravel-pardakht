@@ -12,13 +12,8 @@ use crate::{Callback, Delivery, Order, Payment, Refund, Result, Status};
 /// Returns why the last gateway didn't start the payment.
 pub async fn start(order: Order) -> Result<Payment> {
     let pardakht = Pardakht::resolve().await?;
-    let first = if order.gateway.is_empty() {
-        &pardakht.default
-    } else {
-        &order.gateway
-    };
     let mut names = order.fallback.iter();
-    let mut name = first;
+    let mut name = &order.gateway;
     loop {
         let payment = Payment {
             id: order.id.clone(),

@@ -7,7 +7,7 @@ use serde_json::Value;
 
 /// The parts of field names whose values never go to a log.
 static SECRET: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)token|pass|secret|authorization|(?:^|_)api$|api_?key|(?:merchant|terminal)$|(?:merchant|terminal|acceptor)_?(?:id|code|number|user)|login_?account|^tid$|^pin$|^auth$|^wid$|^account$|^sign$|ticket|address|postal|national|mail|mobile|phone|cell|identity|image|fida|signature|ancestor_?name|company_?(?:id|title)|family_?id|identification|unique_?code|register_?num|fax|(?:^|full_?|payer_?|first_?|last_?|father_?|holder_?)name$|owner$|iban|sheba|birth|street|avenue|parish|house_?no|(?:account|deposit)_?number|pan$|card_?(?:no|num(?:ber)?)?$")
+    Regex::new(r"(?i)token|pass|secret|authorization|(?:^|_)api$|api_?key|(?:merchant|terminal)$|(?:merchant|terminal|acceptor)_?(?:id|code|number|user)|login_?account|^tid$|^pin$|^auth$|^wid$|^account$|^sign$|ticket|address|postal|national|mail|mobile|phone|cell|identity|image|fida|signature|ancestor_?name|company_?(?:id|title)|family_?id|identification|unique_?code|register_?num|fax|(?:^|full_?|payer_?|first_?|last_?|father_?|holder_?)name$|owner$|iban|sheba|birth|street|avenue|parish|house_?no|(?:account|deposit)_?number|pan$|card_?(?:no|num(?:ber)?|hash)?$|^cid$|^value$")
         .expect("the pattern should be valid")
 });
 
@@ -95,4 +95,22 @@ pub fn url(address: &str) -> String {
         text(base),
         form(fields.iter().map(|(name, value)| (&**name, &**value)))
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    #[test]
+    fn who_pays_is_masked() {
+        let sent = json!({
+            "allowedCards": ["6037991234561234"], "card_hash": "3BF0", "cid": "3BF0", "nationalCode": "0012345679",
+            "more": [{ "key": "nationalId", "value": "0012345679" }],
+        });
+        let masked = json!({
+            "allowedCards": ["603799******1234"], "card_hash": "***", "cid": "***", "nationalCode": "***",
+            "more": [{ "key": "nationalId", "value": "***" }],
+        });
+        assert_eq!(super::json(sent), masked);
+    }
 }

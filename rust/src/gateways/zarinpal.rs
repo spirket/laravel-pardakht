@@ -5,7 +5,8 @@ use serde_json::{Map, Value, json};
 use super::{fields, or, same};
 use crate::provider::{setting, variable};
 use crate::{
-    Body, Callback, Client, Code, Error, Gateway, Info, Kind, Money, Order, Payment, Refund, Request, Result, Status,
+    Body, Callback, Client, Code, Error, Gateway, Info, Kind, Money, Order, PayerCheck, Payment, Refund, Request,
+    Result, Status,
 };
 
 /// [Zarinpal](https://www.zarinpal.com/docs/paymentGateway/).
@@ -52,6 +53,8 @@ impl Gateway for Zarinpal {
     fn info(&self) -> Info {
         Info {
             max: Some(Money::toman(100_000_000)),
+            payer_checks: vec![PayerCheck::Card],
+            hashes_cards: true,
             ..Info::new(&self.name, "zarinpal", "زرین‌پال", Kind::Facilitator)
         }
     }
@@ -81,7 +84,7 @@ impl Gateway for Zarinpal {
         };
         let metadata = fields(
             json!({ "order_id": order.id }),
-            &[("mobile", &customer.mobile), ("email", &customer.email)],
+            &[("mobile", order.mobile()), ("email", &customer.email)],
             &Map::new(),
         );
         let body = json!({
@@ -91,7 +94,13 @@ impl Gateway for Zarinpal {
             "callback_url": order.callback_url,
             "metadata": metadata,
         });
-        let data = self.send(client, "request", fields(body, &[], &order.extra)).await?;
+        let mut body = fields(body, &[], &order.extra);
+        if let Some(card) = order.payer.card() {
+            let mut metadata = body["metadata"].as_object().cloned().unwrap_or_default();
+            metadata.insert("card_pan".to_owned(), json!(card));
+            body["metadata"] = metadata.into();
+        }
+        let data = self.send(client, "request", body).await?;
         payment.token = data.text(["authority"]);
         payment.redirect_url = self.url(&format!("StartPay/{}", payment.token));
 
@@ -119,6 +128,7 @@ impl Gateway for Zarinpal {
         payment.status = Status::Paid;
         payment.tracking_code = data.text(["ref_id"]);
         payment.card = data.text(["card_pan"]);
+        payment.card_hash = data.text(["card_hash"]);
         payment.already_verified = data.text(["code"]) == "101";
 
         Ok(())

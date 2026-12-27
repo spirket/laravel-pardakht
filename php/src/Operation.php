@@ -28,6 +28,15 @@ enum Operation: string
     case PayoutStatus = 'payout_status';
     case CancelPayout = 'cancel_payout';
 
+    /** Whether it is of a payment or a payout that started, so an account that is turned off still does it. */
+    public function continues(): bool
+    {
+        return in_array($this, [
+            self::Verify, self::Settle, self::Reverse, self::Refund, self::Deliver, self::Update, self::Status,
+            self::RefundStatus, self::PayoutStatus, self::CancelPayout,
+        ], true);
+    }
+
     /** Whether the operation changes something at the gateway. */
     public function changes(): bool
     {

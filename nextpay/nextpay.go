@@ -89,7 +89,7 @@ func (g *Gateway) Info() pardakht.Info {
 		kind = pardakht.Services
 	}
 
-	return pardakht.Info{Name: cmp.Or(g.Name, "nextpay"), Title: "نکست‌پی", Kind: kind}
+	return pardakht.Info{Name: cmp.Or(g.Name, "nextpay"), Title: "نکست‌پی", Kind: kind, PayerChecks: []pardakht.PayerCheck{pardakht.PayerCard}}
 }
 
 // Configure reads the settings.
@@ -108,12 +108,15 @@ func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Pay
 		"amount":         strconv.FormatInt(order.Amount.Rial(), 10),
 		"currency":       "IRR",
 		"callback_uri":   order.CallbackURL,
-		"customer_phone": order.Customer.Mobile,
+		"customer_phone": order.Mobile(),
 		"payer_name":     order.Customer.Name,
 		"payer_desc":     order.Description,
 	}
 	for name, value := range order.Extra {
 		form[name] = fmt.Sprint(value)
+	}
+	if card := order.Payer.Card(); card != "" {
+		form["allowed_card"] = card
 	}
 	res, err := g.send(ctx, "token", "-1", form)
 	if err != nil {

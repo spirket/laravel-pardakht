@@ -5,9 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"go.laravel.com/db"
 	"go.laravel.com/model"
-	"go.laravel.com/schema"
 )
 
 type storedPayment struct {
@@ -43,36 +41,6 @@ type StoredEvent struct {
 // TableName returns the table of the events.
 func (StoredEvent) TableName() string { return "pardakht_events" }
 
-var migrations = []db.Migration{{Name: "2026_12_26_000000_create_pardakht_tables", Run: func(ctx context.Context) error {
-	if err := schema.Create(ctx, "pardakht_payments", func(table *schema.Blueprint) {
-		table.ID()
-		table.String("payment_id").Unique()
-		table.String("gateway")
-		table.String("status").Index()
-		table.BigInteger("amount")
-		table.Text("data")
-		table.Timestamps()
-	}); err != nil {
-		return err
-	}
-
-	return schema.Create(ctx, "pardakht_events", func(table *schema.Blueprint) {
-		table.ID()
-		table.String("payment_id").Index()
-		table.String("gateway")
-		table.String("operation")
-		table.String("status")
-		table.String("refund_id")
-		table.BigInteger("amount")
-		table.String("error_code")
-		table.String("bank_code")
-		table.Text("bank_message")
-		table.String("tracking_code")
-		table.BigInteger("duration_ms")
-		table.Timestamp("created_at")
-	})
-}}}
-
 func store(ctx context.Context, e Event) error {
 	if e.Refund == nil { // a refund doesn't change its payment
 		data, err := json.Marshal(e.Payment)
@@ -100,7 +68,7 @@ func store(ctx context.Context, e Event) error {
 }
 
 // Find returns a payment from the package's own table, which PARDAKHT_STORE
-// turns on. A payment that isn't there is a [db.NotFoundError].
+// turns on. A payment that isn't there is a [go.laravel.com/db.NotFoundError].
 func Find(ctx context.Context, id string) (Payment, error) {
 	stored, err := model.Query[storedPayment]().Where("payment_id", "=", id).First(ctx)
 	if err != nil {

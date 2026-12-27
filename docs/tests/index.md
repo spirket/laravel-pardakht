@@ -2,7 +2,7 @@
 
 The fake gateway pays without a bank, and fails with a code when you ask it to.
 
-The `fake` gateway pays without a bank. The customer comes straight back, and the payment is paid. It refuses to work in production.
+The `fake` gateway pays without a bank. The customer comes straight back, and the payment is paid, by the order's payer when it has one. It refuses to work in production.
 
 | | |
 | --- | --- |

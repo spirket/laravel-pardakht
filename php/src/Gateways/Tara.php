@@ -23,6 +23,8 @@ final class Tara extends Driver
 {
     public const REQUIRED = ['username', 'password'];
 
+    public const DEFAULTS = ['service_id' => '101', 'url' => 'https://pay.tara360.ir'];
+
     public function info(): Info
     {
         return new Info($this->name, 'تارا', Kind::PayLater);
@@ -41,7 +43,7 @@ final class Tara extends Driver
         $body = $order->extra + [
             'ip' => 'UNKNOWN',
             'amount' => $order->amount->rials,
-            'mobile' => $order->customer->mobile,
+            'mobile' => $order->mobile(),
             'orderId' => $order->id,
             'callBackUrl' => $order->callbackUrl,
             'vat' => $order->tax->rials,

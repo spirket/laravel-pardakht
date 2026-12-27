@@ -2,7 +2,11 @@
 
 namespace Negahi\Pardakht\Facades;
 
+use Closure;
+use Illuminate\Container\Container;
 use Illuminate\Support\Facades\Facade;
+use Negahi\Pardakht\GatewayAccount;
+use Negahi\Pardakht\PardakhtServiceProvider;
 
 /**
  * @method static \Negahi\Pardakht\Payment start(\Negahi\Pardakht\Order $order)
@@ -36,6 +40,25 @@ use Illuminate\Support\Facades\Facade;
  */
 final class Pardakht extends Facade
 {
+    /**
+     * Takes the accounts from the application, for example from a table that its
+     * admins edit, and not from the config. It is called once in each operation, and
+     * its answer is never kept, so a change works at once in Octane and in queue
+     * workers too. When it returns nothing, the config's gateways are used.
+     *
+     * Call it in the boot method of a service provider. Null removes it.
+     *
+     * @param  (Closure(): (iterable<GatewayAccount>|null))|null  $resolver
+     */
+    public static function gatewaysUsing(?Closure $resolver): void
+    {
+        $app = Container::getInstance();
+        $app->forgetInstance(PardakhtServiceProvider::RESOLVER);
+        if ($resolver !== null) {
+            $app->instance(PardakhtServiceProvider::RESOLVER, $resolver);
+        }
+    }
+
     protected static function getFacadeAccessor(): string
     {
         return \Negahi\Pardakht\Pardakht::class;

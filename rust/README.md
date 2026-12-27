@@ -52,8 +52,27 @@ println!("{}", payment.tracking_code);
 # }
 ```
 
+An order takes a `payer`, with a national code, a mobile number, and the cards that may pay. `Info::enforces` tells what a gateway makes sure of, and after `verify` the payment's `payer_matched` tells whether they are who paid.
+
+The accounts can come from your own database, with a priority and a limit for each. The function is called in each operation, so a change works at once:
+
+```rust
+use laravel_pardakht::{GatewayAccount, PardakhtServiceProvider};
+
+let provider = PardakhtServiceProvider::new().gateways_using(async || {
+    // Read them from your own table here.
+    Ok(vec![GatewayAccount {
+        name: "zarinpal-main".into(),
+        driver: "zarinpal".into(),
+        settings: [("merchant_id".into(), "...".into())].into(),
+        active: true,
+        ..Default::default()
+    }])
+});
+```
+
 Vandar, Jibit, and NextPay also have inquiries, such as `account_of`, `match_person`, and `company_of`. They and Aqaye Pardakht have payouts to an IBAN with `send_payout`.
 
-The feature `store` keeps payments and their events in two tables.
+The feature `store` keeps payments and their events in two tables. The command `pardakht:publish migrations` copies their migration into the application, and the package never makes them by itself.
 
-The [guide](https://github.com/spirket/laravel-pardakht#readme) has the gateways, refunds, errors, lost answers, logs, and settings, for Laravel Go and Laravel for PHP too. The tests run on answers written from the documentation of 20 gateways and from other packages' code for the 12 others, and no real merchant account was used, so try your gateway with a small payment first.
+The [guide](https://github.com/spirket/laravel-pardakht#readme) has the gateways, refunds, errors, lost answers, logs, and settings, for Laravel Go and Laravel for PHP too. Start each new gateway with a small payment.

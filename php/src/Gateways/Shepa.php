@@ -36,7 +36,7 @@ final class Shepa extends Driver implements Refunds
             'api' => $this->setting('api_key'),
             'amount' => (string) $order->amount->rials,
             'callback' => $order->callbackUrl,
-            'mobile' => $order->customer->mobile,
+            'mobile' => $order->mobile(),
             'email' => $order->customer->email,
             'description' => $order->description,
         ]));

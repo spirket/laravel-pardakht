@@ -32,6 +32,8 @@ final class SnappPay extends Driver implements ChecksEligibility, ChecksStatus, 
 {
     public const REQUIRED = ['client_id', 'client_secret', 'username', 'password'];
 
+    public const DEFAULTS = ['url' => 'https://api.snapppay.ir'];
+
     public function info(): Info
     {
         return new Info($this->name, 'اسنپ‌پی', Kind::PayLater);
@@ -48,7 +50,7 @@ final class SnappPay extends Driver implements ChecksEligibility, ChecksStatus, 
     public function start(Order $order, Payment $payment): void
     {
         $res = $this->send('POST', 'payment/v1/token', $order->extra + self::cart($order) + [
-            'mobile' => (string) preg_replace('/^0/', '+98', $order->customer->mobile),
+            'mobile' => (string) preg_replace('/^0/', '+98', $order->mobile()),
             'returnURL' => $order->callbackUrl,
             'transactionId' => $order->id,
         ]);

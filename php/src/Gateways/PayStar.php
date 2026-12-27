@@ -58,7 +58,7 @@ final class PayStar extends Driver implements ChecksStatus
             'callback' => $order->callbackUrl,
             'callback_method' => 1, // GET
             'sign' => $this->sign($order->amount->rials, $order->id, $order->callbackUrl),
-        ] + self::filled(['name' => $customer->name, 'phone' => $customer->mobile, 'mail' => $customer->email, 'description' => $order->description]));
+        ] + self::filled(['name' => $customer->name, 'phone' => $order->mobile(), 'mail' => $customer->email, 'description' => $order->description]));
         $payment->token = $data->text('ref_num');
         $payment->redirectUrl = 'https://core.paystar.ir/api/pardakht/payment?token='.urlencode($data->text('token'));
     }

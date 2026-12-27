@@ -12,18 +12,25 @@ use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\ServiceProvider;
 use Negahi\Pardakht\Account;
 use Negahi\Pardakht\AccountState;
 use Negahi\Pardakht\Client;
 use Negahi\Pardakht\Code;
 use Negahi\Pardakht\Customer;
 use Negahi\Pardakht\Facades\Pardakht;
+use Negahi\Pardakht\GatewayAccount;
 use Negahi\Pardakht\Gateways;
 use Negahi\Pardakht\Kind;
+use Negahi\Pardakht\Mask;
 use Negahi\Pardakht\Money;
 use Negahi\Pardakht\Operation;
 use Negahi\Pardakht\OperationFinished;
 use Negahi\Pardakht\Order;
+use Negahi\Pardakht\PardakhtServiceProvider;
+use Negahi\Pardakht\Payer;
+use Negahi\Pardakht\PayerCheck;
+use Negahi\Pardakht\PayerMatch;
 use Negahi\Pardakht\Payment;
 use Negahi\Pardakht\PaymentException;
 use Negahi\Pardakht\Status;
@@ -138,7 +145,7 @@ final class PardakhtTest extends TestCase
             '*/eligible*' => Http::response(['successful' => true, 'response' => ['eligible' => true, 'title_message' => '۴ قسط']]),
         ]);
         $both = Pardakht::available(Money::toman(250_000));
-        $this->assertSame(['name', 'title', 'kind', 'min', 'max', 'toman', 'note'], array_keys($both[0]->toArray()));
+        $this->assertSame(['name', 'title', 'kind', 'min', 'max', 'toman', 'note', 'payer_checks', 'hashes_cards'], array_keys($both[0]->toArray()));
         $this->assertSame(['zarinpal', 'torobpay'], array_column($both, 'name'));
         $this->assertSame([Kind::PayLater, '۴ قسط'], [$both[1]->kind, $both[1]->note?->title]);
         $this->assertSame(['zarinpal'], array_column(Pardakht::available(Money::toman(5_000)), 'name'));
@@ -303,7 +310,126 @@ final class PardakhtTest extends TestCase
     public function test_an_order_of_no_active_gateway(): void
     {
         $error = self::fails(fn () => Pardakht::start(self::order('zibal')));
-        $this->assertSame([Code::Unsupported, 'no gateway has this name'], [$error->reason, $error->bankMessage]);
+        $this->assertSame([Code::Unsupported, 'no active gateway has this name'], [$error->reason, $error->bankMessage]);
+    }
+
+    public function test_accounts_come_from_the_application_in_each_operation(): void
+    {
+        $calls = 0;
+        $accounts = [
+            new GatewayAccount('zibal-1', 'zibal', ['merchant' => 'z1'], priority: 3),
+            new GatewayAccount('zarinpal-2', 'zarinpal', ['merchant_id' => 'second'], priority: 2),
+            new GatewayAccount('zarinpal-1', 'zarinpal', ['merchant_id' => 'small'], priority: 1, limit: Money::toman(100_000)),
+            new GatewayAccount('off', 'nextpay', ['api_key' => 'k'], active: false),
+            new GatewayAccount('broken', 'jibit', ['api_key' => 'only this']),
+        ];
+        Pardakht::gatewaysUsing(function () use (&$accounts, &$calls): array {
+            $calls++;
+
+            return $accounts;
+        });
+        Http::fake(['*' => Http::response(['data' => ['code' => 100, 'authority' => 'A1', 'ref_id' => 7], 'trackId' => 1, 'result' => 100])]);
+
+        $this->assertSame(['zarinpal-1', 'zarinpal-2', 'zibal-1'], array_column(Pardakht::gateways(), 'name'));
+        $this->assertSame(1_000_000, Pardakht::gateways()[0]->max?->rials);
+        // One for each gateway: the first that takes the amount.
+        $this->assertSame(['zarinpal-2', 'zibal-1'], array_column(Pardakht::available(Money::toman(250_000)), 'name'));
+        $this->assertSame(['zarinpal-1', 'zibal-1'], array_column(Pardakht::available(Money::toman(5_000)), 'name'));
+
+        $calls = 0;
+        $payment = Pardakht::start(self::order(fallback: ['zibal']));
+        $this->assertSame(['zarinpal-2', 1], [$payment->gateway, $calls]);
+        $this->assertSame('zibal-1', Pardakht::start(self::order('zibal'))->gateway);
+        $this->assertSame(Code::AmountOutOfRange, self::fails(fn () => Pardakht::start(self::order('zarinpal-1')))->reason);
+        foreach (['off', 'nextpay', 'broken', 'mellat'] as $name) {
+            $this->assertSame(Code::Unsupported, self::fails(fn () => Pardakht::start(self::order($name)))->reason);
+        }
+
+        // An admin turns the account off, which works at once and keeps its payments.
+        $accounts = [new GatewayAccount('zarinpal-2', 'zarinpal', ['merchant_id' => 'changed'], active: false)];
+        $this->assertSame([], Pardakht::gateways());
+        $this->assertSame('no gateway is active', self::fails(fn () => Pardakht::start(self::order()))->bankMessage);
+        $this->assertTrue(Pardakht::verify($payment, self::PAID)->paid());
+        $this->assertSame('changed', self::fields(Http::recorded()->last()[0])['merchant_id']);
+        // And a payment from before the accounts still has the config.
+        $this->assertTrue(Pardakht::verify(new Payment('9', 'zarinpal', Money::rial(1000), token: 'A1'), self::PAID)->paid());
+        $this->assertSame('first', self::fields(Http::recorded()->last()[0])['merchant_id']);
+
+        // No accounts, and no resolver, are the config.
+        $accounts = [];
+        $this->assertSame(['zarinpal'], array_column(Pardakht::gateways(), 'name'));
+        Pardakht::gatewaysUsing(null);
+        $this->assertSame(['zarinpal'], array_column(Pardakht::gateways(), 'name'));
+    }
+
+    public function test_every_gateway_of_the_config_is_a_driver_that_accounts_can_name(): void
+    {
+        $config = (require dirname(__DIR__).'/config/pardakht.php')['gateways'];
+        $this->assertSame(array_column($config, 'driver'), array_values(Gateways::DRIVERS));
+        $this->assertSame(array_keys($config), array_keys(Gateways::DRIVERS));
+        foreach ($config as $name => $entry) {
+            foreach ($entry['driver']::DEFAULTS as $setting => $value) {
+                $this->assertSame($entry[$setting], $value, "$name $setting");
+            }
+        }
+    }
+
+    public function test_accounts_that_can_not_be_read(): void
+    {
+        Pardakht::gatewaysUsing(fn () => throw new RuntimeException('the database is down'));
+        $error = self::fails(fn () => Pardakht::start(self::order()));
+        $this->assertSame([Code::UnknownError, Status::Failed, 'the database is down'], [$error->reason, $error->status, $error->getPrevious()?->getMessage()]);
+        $this->assertSame(Status::Unknown, self::fails(fn () => Pardakht::verify(self::started(), self::PAID))->status);
+        Http::assertNothingSent();
+    }
+
+    public function test_the_payer_that_a_gateway_enforces(): void
+    {
+        $this->gateway('fake', 'fake', enabled: '1');
+        $payer = new Payer('0012345679', cards: ['6037-9912-3456-1234', '5022291111115995']);
+        [$zarinpal, $fake] = Pardakht::gateways();
+        $this->assertSame([], $zarinpal->enforces($payer));
+        $this->assertSame([PayerCheck::Card], $zarinpal->enforces(new Payer(cards: ['6037991234561234'])));
+        $this->assertSame([PayerCheck::NationalCode, PayerCheck::Cards], $fake->enforces($payer));
+
+        $payment = Pardakht::start(new Order('1', Money::toman(250_000), 'https://shop.test/callback', gateway: 'fake', payer: $payer));
+        $kept = (string) json_encode($payment);
+        $this->assertStringNotContainsString('0012345679', $kept);
+        $this->assertStringNotContainsString('6037991234561234', $kept);
+        $this->assertSame(PayerMatch::Yes, Pardakht::verify($payment, null)->payerMatched);
+        $this->assertNull(Pardakht::verify(self::started('fake'), null)->payerMatched);
+    }
+
+    public function test_payer_checks_that_the_gateway_does_not_have(): void
+    {
+        $this->gateway('jibit', 'jibit', api_key: 'k', secret_key: 's', payer_checks: 'national_code,mobile');
+        $this->expectExceptionMessage('payer_checks of the gateway [jibit] can only have national_code,cards');
+        Pardakht::gateways();
+    }
+
+    public function test_nothing_is_loaded_and_everything_can_be_published(): void
+    {
+        config()->set('pardakht.store', true);
+        (new PardakhtServiceProvider($this->app))->boot();
+        $paths = $this->app->make('migrator')->paths();
+        $this->assertNotContains(realpath(dirname(__DIR__).'/database/migrations'), array_map('realpath', $paths));
+        $this->assertSame(['pardakht-config', 'pardakht-migrations'], array_values(array_filter(ServiceProvider::publishableGroups(), static fn (string $tag): bool => str_starts_with($tag, 'pardakht'))));
+
+        $published = $this->app->databasePath('migrations/2026_12_26_000000_create_pardakht_tables.php');
+        try {
+            $this->artisan('vendor:publish', ['--tag' => 'pardakht-migrations'])->assertSuccessful();
+            $this->assertFileExists($published);
+        } finally {
+            @unlink($published);
+        }
+    }
+
+    public function test_what_tells_who_pays_is_masked(): void
+    {
+        $this->assertSame(
+            ['nationalCode' => '***', 'allowedCards' => ['603799******1234'], 'card_hash' => '***', 'cid' => '***', 'more' => [['key' => 'nationalId', 'value' => '***']]],
+            Mask::fields(['nationalCode' => '0012345679', 'allowedCards' => ['6037991234561234'], 'card_hash' => '3BF0', 'cid' => '3BF0', 'more' => [['key' => 'nationalId', 'value' => '0012345679']]]),
+        );
     }
 
     public function test_requests_are_sent_once(): void

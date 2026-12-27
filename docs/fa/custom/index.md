@@ -136,7 +136,9 @@ final class MyBank extends Driver
 
 در Go و Rust آن را به فهرست اضافه کنید. در PHP یک ورودی به `gateways` در `config/pardakht.php` اضافه کنید که `driver` آن همین کلاس باشد. درگاه وقتی فعال است که تنظیمات `REQUIRED` مقدار داشته باشند.
 
+برای [حساب‌های دیتابیس](../several/#accounts)، در Go آن را به map تابع `drivers.All()` اضافه کنید، و در Rust با `.driver("mybank", |name| MyBank { name, ..Default::default() })` که `info` هم باید همان اسم را برگرداند. در PHP، `driver` حساب همان کلاس است.
+
 ## امکانات بیشتر
 
-برای برگشت پول، لغو، وضعیت، استعلام و واریز، در Go و PHP یک interface جدا هست و در Rust یک متد روی همان trait. اگر بانک فرم `POST` بخواهد، `redirect_fields` را پر کنید تا `redirect` صفحه‌اش را بسازد.
+برای برگشت پول، لغو، وضعیت، استعلام و واریز، در Go و PHP یک interface جدا هست و در Rust یک متد روی همان trait. اگر بانک فرم `POST` بخواهد، `redirect_fields` را پر کنید تا `redirect` صفحه‌اش را بسازد. درگاهی که [پرداخت‌کننده](../payer/index.md) را بررسی می‌کند آن را در `payer_checks` از `info` می‌گوید.
 

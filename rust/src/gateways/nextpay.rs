@@ -6,7 +6,7 @@ use super::{fields, form, or, same};
 use crate::provider::settings;
 use crate::{
     Account, Address, Body, Callback, Client, Code, Error, Gateway, Identity, Info, Kind, Matching, Money, Order,
-    Payment, Payout, Person, Request, Response, Result, Status,
+    PayerCheck, Payment, Payout, Person, Request, Response, Result, Status,
 };
 
 /// [NextPay](https://nextpay.org/nx/docs), with its [payouts](https://nextpay.org/nx/docs-withdraw)
@@ -57,7 +57,10 @@ impl Gateway for NextPay {
             Kind::Facilitator
         };
 
-        Info::new(&self.name, "nextpay", "نکست‌پی", kind)
+        Info {
+            payer_checks: vec![PayerCheck::Card],
+            ..Info::new(&self.name, "nextpay", "نکست‌پی", kind)
+        }
     }
 
     fn configure(&mut self, env: &Env) -> std::result::Result<(), String> {
@@ -83,13 +86,15 @@ impl Gateway for NextPay {
             "callback_uri": order.callback_url,
         });
         let optional = [
-            ("customer_phone", &*order.customer.mobile),
+            ("customer_phone", order.mobile()),
             ("payer_name", &order.customer.name),
             ("payer_desc", &order.description),
         ];
-        let res = self
-            .send(client, "token", "-1", fields(body, &optional, &order.extra))
-            .await?;
+        let mut body = fields(body, &optional, &order.extra);
+        if let Some(card) = order.payer.card() {
+            body["allowed_card"] = json!(card);
+        }
+        let res = self.send(client, "token", "-1", body).await?;
         payment.token = res.text(["trans_id"]);
         payment.redirect_url = format!("https://nextpay.org/nx/gateway/payment/{}", payment.token);
 

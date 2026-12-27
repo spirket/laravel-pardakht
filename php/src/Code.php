@@ -26,6 +26,8 @@ enum Code: string
     // The customer and the payment.
     case Canceled = 'canceled';
     case NotPaid = 'not_paid';
+    /** The card is not of the order's payer, and the money stays with the customer. */
+    case PayerMismatch = 'payer_mismatch';
     case CustomerNotEligible = 'customer_not_eligible';
     case PaymentNotFound = 'payment_not_found';
     /** The callback is of another payment. */

@@ -213,6 +213,38 @@
       ],
       "refund": {"id": "9001", "amount": 2500000, "reason": "پس دادن کالا", "status": "unknown"},
       "expect": {"status": "refunded"}
+    },
+    {
+      "name": "start for a payer", "operation": "start",
+      "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"name": "سارا", "mobile": "09121234567"}, "payer": {"national_code": "0012345679", "mobile": "09129876543", "cards": ["6037991234561234", "5022291111115995"]}},
+      "http": [
+        {"url": "https://gateway.zibal.ir/v1/request", "sent": {"nationalCode": "0012345679", "allowedCards": ["6037991234561234", "5022291111115995"], "checkMobileWithCard": true, "mobile": "09129876543"}, "answer": {"trackId": 15966442233311, "result": 100, "message": "success"}}
+      ],
+      "expect": {"token": "15966442233311", "payer": {"enforced": ["national_code", "mobile", "cards"], "cards": {"3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F": "603799******1234", "48EEF7641C3F48B44C1F2E83DB8B77930DD71621F15DFB2023D23D3BFA2B6977": "502229******5995"}}}
+    },
+    {
+      "name": "verify a payment of the national code that Zibal enforced", "operation": "verify",
+      "payment": {"payer": {"enforced": ["national_code"]}},
+      "http": [
+        {"url": "https://gateway.zibal.ir/v1/verify", "answer": {"message": "success", "result": 100, "status": 1, "amount": 2500000, "refNumber": 776655, "cardNumber": "62198610****3218", "orderId": "1001"}}
+      ],
+      "expect": {"status": "paid", "payer_matched": "yes"}
+    },
+    {
+      "name": "verify a payment from a card that looks allowed", "operation": "verify",
+      "payment": {"payer": {"cards": {"304A67FDAFF33068EB5922912E21DD4DD5532C0DB3E22308310A6B9517A8A9F8": "621986******3218"}}},
+      "http": [
+        {"url": "https://gateway.zibal.ir/v1/verify", "answer": {"message": "success", "result": 100, "status": 1, "amount": 2500000, "refNumber": 776655, "cardNumber": "62198610****3218", "orderId": "1001"}}
+      ],
+      "expect": {"status": "paid", "payer_matched": "unknown"}
+    },
+    {
+      "name": "verify a payment from another card", "operation": "verify",
+      "payment": {"payer": {"enforced": ["cards"], "cards": {"3BF0EF05D67F6BCDC1E15185E58BD67B0E54FDB7DBEF03062EF0E9FCC01CE91F": "603799******1234"}}},
+      "http": [
+        {"url": "https://gateway.zibal.ir/v1/verify", "answer": {"message": "success", "result": 100, "status": 1, "amount": 2500000, "refNumber": 776655, "cardNumber": "62198610****3218", "orderId": "1001"}}
+      ],
+      "expect": {"status": "paid", "payer_matched": "no"}
     }
   ]
 }

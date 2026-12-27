@@ -38,7 +38,7 @@ impl Gateway for Shepa {
         let customer = &order.customer;
         let body = json!({ "api": self.api_key, "amount": order.amount, "callback": order.callback_url });
         let optional = [
-            ("mobile", &*customer.mobile),
+            ("mobile", order.mobile()),
             ("email", &*customer.email),
             ("description", &*order.description),
         ];

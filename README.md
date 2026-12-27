@@ -3,20 +3,21 @@
 Payments through 24 gateways, such as Mellat, Saman, Sadad, Parsian, Pasargad, Zarinpal, Zibal, Jibit, and Vandar, and buy now, pay later with 8 services, such as SnappPay, Digipay, TorobPay, Azki Vam, and Tara, for [Laravel Go](https://github.com/laravel/go-framework), [Laravel Rust](https://github.com/laravel/rust-framework), and [Laravel for PHP](https://github.com/laravel/framework), versions 10 to 13. [راهنمای فارسی](README.fa.md)
 
 - **One output.** Every gateway takes the same order and returns the same payment.
-- **One set of errors.** About 650 codes of the gateways become 32 codes and 9 statuses. Zibal's `115` and PayPing's `166` are both `invalid_ip`, and you still get the bank's own code and message.
-- **Several gateways at once**, and several accounts of one gateway, each under its own name.
+- **One set of errors.** About 650 codes of the gateways become 33 codes and 9 statuses. Zibal's `115` and PayPing's `166` are both `invalid_ip`, and you still get the bank's own code and message.
+- **Several gateways at once**, and several accounts of one gateway, from `.env` or from your own database, with a priority and a limit for each.
+- **Who paid.** Give the order a payer, and verify tells whether the money came from their card, at the gateways that can prove it.
 - **Safe with money.** A second callback, two callbacks at once, a callback of another payment, a wrong amount, and a lost answer all have their own rules and tests.
 - **Rials and tomans can't be mixed up**, because an amount is always `rial(...)` or `toman(...)`.
 - **Full logs** of every request, without keys, tokens, or whole card numbers.
 - **Inquiries and payouts** through Vandar, Jibit, and NextPay, and payouts through Aqaye Pardakht: whose card or IBAN it is, whether a mobile number belongs to a national code, who signs for a company, and money to an IBAN.
-- **No table needed.** Keep the payment with your order, or turn on the package's two tables.
+- **Your database is yours.** The package loads no migration, route, or view. Keep the payment with your order, or publish the package's two tables.
 - **The same behavior in all three languages**, tested on the same requests and answers.
 
-The tests run on answers written from the documentation of 20 gateways, and from other packages' code for [the 12 others](#where-each-gateway-comes-from). No real merchant account was used, so [try your gateway](#before-you-go-live) with a small payment before you go live.
+The list of [where each gateway comes from](#where-each-gateway-comes-from) tells which ones follow their own documentation. Start each new gateway with a small payment [before you go live](#before-you-go-live).
 
 ## Contents
 
-[Install](#install) · [Take a payment](#take-a-payment) · [Gateways](#gateways) · [Several gateways at once](#several-gateways-at-once) · [Checkout page](#checkout-page) · [Buy now, pay later](#buy-now-pay-later) · [Refunds and other actions](#refunds-and-other-actions) · [Inquiries](#inquiries) · [Payouts](#payouts) · [Statuses](#statuses) · [Errors](#errors) · [Lost answers](#lost-answers) · [Logs](#logs) · [Events](#events) · [Stored payments](#stored-payments) · [Development and tests](#development-and-tests) · [Your own gateway](#your-own-gateway) · [Settings](#settings) · [Before you go live](#before-you-go-live)
+[Install](#install) · [Take a payment](#take-a-payment) · [Gateways](#gateways) · [Several gateways at once](#several-gateways-at-once) · [Checkout page](#checkout-page) · [Who must pay](#who-must-pay) · [Buy now, pay later](#buy-now-pay-later) · [Refunds and other actions](#refunds-and-other-actions) · [Inquiries](#inquiries) · [Payouts](#payouts) · [Statuses](#statuses) · [Errors](#errors) · [Lost answers](#lost-answers) · [Logs](#logs) · [Events](#events) · [Stored payments](#stored-payments) · [Development and tests](#development-and-tests) · [Your own gateway](#your-own-gateway) · [Settings](#settings) · [Before you go live](#before-you-go-live)
 
 ## Install
 
@@ -257,6 +258,54 @@ Route::match(['get', 'post'], '/payments/{order}/callback', [PaymentController::
 $middleware->validateCsrfTokens(except: ['payments/*/callback']);
 ```
 
+### Send the customer from an SPA
+
+`redirect_url` and `redirect_fields` are a part of the stable API, and all that a browser needs. `Redirect`, `redirect`, and `Pardakht::redirect()` are only a help for pages that the server makes. For Vue, React, or a mobile application, answer the start with these two:
+
+```go
+return web.JSON(map[string]any{
+	"redirect_url":    payment.RedirectURL,
+	"redirect_fields": payment.RedirectFields,
+})
+```
+
+```rust
+Ok(Json(json!({
+    "redirect_url": payment.redirect_url,
+    "redirect_fields": payment.redirect_fields,
+})))
+```
+
+```php
+return response()->json([
+    'redirect_url' => $payment->redirectUrl,
+    'redirect_fields' => $payment->redirectFields,
+]);
+```
+
+With fields, the browser must post them as a form. Without them, it only opens the address:
+
+```js
+function goToGateway({ redirect_url, redirect_fields }) {
+  const fields = Object.entries(redirect_fields ?? {});
+  if (!fields.length) {
+    location.assign(redirect_url);
+    return;
+  }
+  const form = Object.assign(document.createElement("form"), { method: "POST", action: redirect_url });
+  for (const [name, value] of fields) {
+    form.append(Object.assign(document.createElement("input"), { type: "hidden", name, value }));
+  }
+  document.body.append(form);
+  form.submit();
+}
+```
+
+- Send the form from the page itself, never with `fetch`, because the customer has to go there.
+- Every value in `redirect_fields` is a text, and the names must stay as they are.
+- Send only these two to the browser, and not the whole payment.
+- The callback is still a route of your server. After verify, send the customer from there to a page of the SPA.
+
 ### Four things to remember
 
 - **Don't ask for a login on the callback.** Browsers don't send the session's cookie with a `POST` from another site.
@@ -274,6 +323,9 @@ $middleware->validateCsrfTokens(except: ['payments/*/callback']);
 | `tracking_code` | The number to show to the customer |
 | `reference` | The bank's own number, where the gateway tells it |
 | `card` | The card, with its middle digits hidden |
+| `card_hash` | The SHA-256 of the card's number, where the gateway tells it |
+| `payer_matched` | `yes`, `no`, or `unknown`, for an order with a [payer](#who-must-pay) |
+| `payer` | What verify compares the payer with |
 | `already_verified` | An earlier call verified it |
 | `redirect_url`, `redirect_fields` | Where the customer pays |
 | `meta` | What the gateway needs later |
@@ -380,12 +432,12 @@ A call that has no ✓ here fails with `unsupported`, and nothing is sent.
 Some of them have conditions:
 
 - **Pasargad** takes a payment back only until verify, which confirms it at once. After that it has a refund, which needs the customer's whole card number, and no payment has that.
-- **Mellat** refunds only a payment that you settled, from the credit that your shop has there; without enough of it, the error is `insufficient_balance`. It may be off for your terminal, so ask Behpardakht for it. A payment can have several refunds, up to its amount. The id of a refund must not be the id of an order too. Mellat finds a refund only by the number of its answer: when that answer was lost the refund stays `unknown`, and a person must look in Mellat's panel before anyone sends it again. `RefundStatus` follows an older guide of the bank, from 2010. We haven't tried refunds with a real account, so try a small one first.
+- **Mellat** refunds only a payment that you settled, from the credit that your shop has there; without enough of it, the error is `insufficient_balance`. It may be off for your terminal, so ask Behpardakht for it. A payment can have several refunds, up to its amount. The id of a refund must not be the id of an order too. Mellat finds a refund only by the number of its answer: when that answer was lost the refund stays `unknown`, and a person must look in Mellat's panel before anyone sends it again. `RefundStatus` follows an older guide of the bank, from 2010.
 - **Sadad and Parsian** have a refund, as a separate service with its own account. For Sadad, the two open packages that call it use different addresses and signatures, and for Parsian there is only one package. We don't guess with money, so these wait for their documentation.
 - **IranKish** also finds a payment whose customer never came back. When its status is `pending`, the customer paid and you didn't verify: call verify with the payment that the status returned, without a callback. A payment that nobody paid is an error, such as `in_progress`.
 - **IranKish and Sepehr** reverse only for a terminal that may do it. Ask your bank for it. IranKish does it until 23:45 of the same day.
 - **AsanPardakht** reverses until you settle, and settles by itself 3 hours after the payment.
-- **Zarinpal** needs `ZARINPAL_ACCESS_TOKEN` and `ZARINPAL_TERMINAL_ID` for a refund, and its sandbox has none. We wrote this from Zarinpal's own SDKs, because its documentation has no page about refunds now, and we haven't tried it with a real account. Try a small one first. It can't tell later where a refund is, so `RefundStatus` fails with `unsupported`. If a refund is `unknown`, look in Zarinpal's panel before you send it again.
+- **Zarinpal** needs `ZARINPAL_ACCESS_TOKEN` and `ZARINPAL_TERMINAL_ID` for a refund, and its sandbox has none. It follows Zarinpal's own SDKs, because its documentation has no page about refunds now. It can't tell later where a refund is, so `RefundStatus` fails with `unsupported`. If a refund is `unknown`, look in Zarinpal's panel before you send it again.
 - **Zibal** refunds from your company's bank account that is connected to it, and needs `ZIBAL_ACCESS_TOKEN` and `ZIBAL_ACCOUNT_ID`. A whole payment goes back at once when its bank still can.
 - **Shepa** refunds from the balance of its refund service, which you ask it to turn on. It can't tell later where a refund is, so `RefundStatus` fails with `unsupported`.
 - **IranDargah** has a refund, but its documentation gives only the address and not the fields.
@@ -447,6 +499,9 @@ PASARGAD_TERMINAL_NUMBER=
 
 # Optional: another address
 # PASARGAD_URL=https://pep.shaparak.ir/dorsa1
+
+# For the payer, only after the gateway turned it on for you
+# PASARGAD_PAYER_CHECKS=national_code,mobile
 ```
 
 **`irankish`**
@@ -456,6 +511,9 @@ IRANKISH_TERMINAL_ID=
 IRANKISH_ACCEPTOR_ID=
 IRANKISH_PASSWORD=
 IRANKISH_PUBLIC_KEY="-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----"
+
+# For the payer, only after the gateway turned it on for you
+# IRANKISH_PAYER_CHECKS=national_code
 ```
 
 **`asanpardakht`**
@@ -475,7 +533,7 @@ SEPEHR_TERMINAL_ID=
 Saman needs three things to know:
 
 - Give Saman the IP of your server, or no payment starts.
-- The customer goes there with a form that the browser posts, so use the package's redirect. The payment page opens only when the browser tells which site it came from, so don't send `Referrer-Policy: no-referrer`.
+- The customer goes there with a form that the browser posts, so use the package's redirect, or [send the form yourself](#send-the-customer-from-an-spa). The payment page opens only when the browser tells which site it came from, so don't send `Referrer-Policy: no-referrer`.
 - Saman knows a payment by the receipt in the callback. When the customer never comes back there is no receipt, so verify fails with `in_progress`, and Saman gives the money back after 30 minutes. The package refuses a receipt that came for another payment in the last day. It keeps this in the cache, so use one that all your servers share.
 
 A terminal that has BluPay needs no setting: the payment goes to the address that Saman answers.
@@ -550,6 +608,9 @@ JIBIT_SECRET_KEY=
 # JIBIT_PAYOUT_API_KEY=
 # JIBIT_PAYOUT_SECRET_KEY=
 # JIBIT_PAYOUT_IBAN=
+
+# For the payer, only after the gateway turned it on for you
+# JIBIT_PAYER_CHECKS=national_code,cards
 ```
 
 **`vandar`**
@@ -782,7 +843,7 @@ What each of them wants to know about the order is in [Buy now, pay later](#buy-
 | Its own documentation | Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, PayStar, Shepa, ParsPal, IranDargah, Sepordeh, Pasargad, IranKish, AsanPardakht, Digipay, TorobPay, and Mellat |
 | The code of other open packages that work with it | Parsian, Sadad, Sepehr, BitPay, Payfa, SnappPay, Azki Vam, Tara, Bajet, Vibe, and Etebarino |
 
-Mellat follows the guide of Behpardakht itself, version 1.29 from 2023, which another open project keeps. The status of a payment at IranKish follows three open packages, which agree. We found no full documentation of the second group: most of them give it only to their merchants. Test these more carefully: a detail may have changed, or a code may be missing and come as `unknown_error`. If you have the documentation or find a difference, please [open an issue](https://github.com/spirket/laravel-pardakht/issues).
+Mellat follows the guide of Behpardakht itself, version 1.29 from 2023, which another open project keeps. The status of a payment at IranKish follows three open packages, which agree. We found no full documentation of the second group: most of them give it only to their merchants. A code that they don't have comes as `unknown_error`. If you have the documentation or find a difference, please [open an issue](https://github.com/spirket/laravel-pardakht/issues).
 
 IDPay and Pay.ir are left out, because the other packages removed them.
 
@@ -813,7 +874,7 @@ PardakhtServiceProvider::new()
 ],
 ```
 
-An order without a gateway goes to `PARDAKHT_GATEWAY`, or to the first one in the list. With `fallback`, the next gateway is tried when a payment can't start:
+An order without a gateway goes to `PARDAKHT_GATEWAY`, or to the first one in the list that takes the amount. With `fallback`, the next gateway is tried when a payment can't start:
 
 ```go
 pardakht.Order{
@@ -842,6 +903,75 @@ new PaymentOrder(
 
 Fallback is only for the start, when no money has moved. The payment's `gateway` tells which one took it, and a payment that has started never moves to another.
 
+### Accounts from your own database
+
+Give the package a function that returns your accounts, and an admin can change them without a new `.env` and without a restart:
+
+```go
+pardakht.New().GatewaysUsing(drivers.All(), func(ctx context.Context) ([]pardakht.GatewayAccount, error) {
+	rows, err := model.Query[models.GatewayRow]().Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	accounts := make([]pardakht.GatewayAccount, len(rows))
+	for i, row := range rows {
+		accounts[i] = pardakht.GatewayAccount{
+			Name:     row.Name,       // "zarinpal-main"
+			Driver:   row.Driver,     // "zarinpal"
+			Settings: row.Settings.V, // {"merchant_id": "..."}
+			Active:   row.Active,
+			Priority: row.Priority,             // the lowest number goes first
+			Limit:    pardakht.Rial(row.Limit), // of one payment; zero is no limit
+		}
+	}
+
+	return accounts, nil
+})
+```
+
+```rust
+PardakhtServiceProvider::new().gateways_using(async || {
+    let rows = GatewayRow::query().get().await?;
+
+    Ok(rows
+        .into_iter()
+        .map(|row| GatewayAccount {
+            name: row.name,           // "zarinpal-main"
+            driver: row.driver,       // "zarinpal"
+            settings: row.settings.0, // {"merchant_id": "..."}
+            active: row.active,
+            priority: row.priority,             // the lowest number goes first
+            limit: row.limit.map(Money::rial), // of one payment
+        })
+        .collect())
+})
+```
+
+```php
+// app/Providers/AppServiceProvider.php
+public function boot(): void
+{
+    Pardakht::gatewaysUsing(fn () => GatewayRow::all()->map(fn (GatewayRow $row) => new GatewayAccount(
+        name: $row->name,         // "zarinpal-main"
+        driver: $row->driver,     // "zarinpal"
+        settings: $row->settings, // ['merchant_id' => '...']
+        active: $row->active,
+        priority: $row->priority, // the lowest number goes first
+        limit: $row->limit === null ? null : Money::rial($row->limit), // of one payment
+    )));
+}
+```
+
+The function is called once in each operation, and its answer is never kept. A change works at once, also under Octane and in queue workers. In Go, `drivers.All()` comes from `github.com/spirket/laravel-pardakht/drivers` and has all gateways.
+
+- **`settings`** has the names of the gateway's variables without the first part, in small letters: `merchant_id` for `ZARINPAL_MERCHANT_ID`. In PHP they are the names in `config/pardakht.php`. A setting that is missing never comes from `.env`. These are secrets, so encrypt the column.
+- **The order picks** an account by its `name`. With the name of a driver, such as `zarinpal`, or without a gateway, it goes to the first active account by `priority` that takes the amount. `PARDAKHT_GATEWAY` has no part in it.
+- **`limit`** is the most that one payment may have. A larger one goes to the next account.
+- **An account that is not `active`** takes no new payment, but its old ones can still be verified and refunded. So turn an account off and never delete it, and never give its name to another one.
+- **An account with a wrong setting** is left out, with an error in the log, and the others work on.
+- **Without any account,** the gateways of `.env` or of your code are used. Payments that started with them can be verified later too.
+- When the function fails, nothing is sent. A start fails, and a verify is `unknown`, so your job tries it again.
+
 ## Checkout page
 
 `Available` returns the gateways that take an amount, for the customer to choose from. It leaves out those with other limits, asks TorobPay and SnappPay whether they take the amount, and doesn't wait more than 5 seconds for an answer:
@@ -866,7 +996,140 @@ foreach (Pardakht::available(Money::toman(250_000)) as $gateway) {
 }
 ```
 
-`Gateways`, `gateways`, and `Pardakht::gateways()` return all of them without asking anyone.
+`Gateways`, `gateways`, and `Pardakht::gateways()` return all of them without asking anyone. Of several [accounts](#accounts-from-your-own-database) at one gateway, `Available` returns only the first that takes the amount.
+
+## Who must pay
+
+A wallet, an exchange, or a lender must know that the money came from the customer's own account. Give the order a `payer`, and fill in what you know of them: the national code, the mobile number, or the cards that may pay:
+
+```go
+payment, err := pardakht.Start(ctx, pardakht.Order{
+	// ...
+	Payer: pardakht.Payer{
+		NationalCode: "0012345679",
+		Mobile:       "09121234567",
+		Cards:        []string{"6037991234561234"},
+	},
+})
+```
+
+```rust
+let payment = start(laravel_pardakht::Order {
+    // ...
+    payer: Payer {
+        national_code: "0012345679".into(),
+        mobile: "09121234567".into(),
+        cards: vec!["6037991234561234".into()],
+    },
+    ..Default::default()
+})
+.await?;
+```
+
+```php
+$payment = Pardakht::start(new PaymentOrder(
+    // ...
+    payer: new Payer(
+        nationalCode: '0012345679',
+        mobile: '09121234567',
+        cards: ['6037991234561234'],
+    ),
+));
+```
+
+Each gateway gets this in its own fields. The buyer's `customer` is something else: gateways only fill their page with it.
+
+### What each gateway enforces
+
+| Gateway | National code | Mobile | Cards | Card's hash |
+| --- | --- | --- | --- | --- |
+| `zibal` | ✓ | ✓ | ✓ Any number | — |
+| `vandar` | ✓ With mobile | — | ✓ Up to 10 | ✓ |
+| `jibit` | With a setting | — | With a setting | Only a yes |
+| `pasargad` | With a setting | With a setting | ✓ Only one | ✓ |
+| `irankish` | With a setting | — | — | — |
+| `zarinpal` | — | — | ✓ Only one | ✓ |
+| `nextpay` | — | — | ✓ Only one | — |
+| `aqayepardakht` | — | — | ✓ Only one | — |
+| `novinopay` | — | — | ✓ Only one | — |
+| `payping` | — | — | — | Only a yes |
+| `saman` | — | — | — | Only a yes |
+
+The gateways that aren't here have none of this. A gateway that takes only one card isn't told when you allow more, and then verify compares the card itself.
+
+**The card's hash** is the SHA-256 of its number, with which verify compares the allowed cards. **Only a yes** means that an allowed card is certain when the hash is the same, but another hash proves nothing, because the gateway doesn't explain how it makes it.
+
+**With mobile** means that Vandar checks the national code only when the mobile number is there too.
+
+**With a setting** means that the gateway checks it only after it turned that on for your account. Ask for it first, and then write it in `JIBIT_PAYER_CHECKS`, `PASARGAD_PAYER_CHECKS`, or `IRANKISH_PAYER_CHECKS`, such as `national_code,cards`. Without the setting, the package doesn't say that the gateway enforces it.
+
+Ask before you show the gateways, and leave out those that can't make sure of your payer:
+
+```go
+for _, gateway := range pardakht.Available(ctx, amount) {
+	if len(gateway.Enforces(payer)) > 0 {
+		// It makes sure of these parts of the payer.
+	}
+}
+```
+
+```rust
+for gateway in available(amount).await? {
+    if !gateway.enforces(&payer).is_empty() {
+        // It makes sure of these parts of the payer.
+    }
+}
+```
+
+```php
+foreach (Pardakht::available($amount) as $gateway) {
+    if ($gateway->enforces($payer) !== []) {
+        // It makes sure of these parts of the payer.
+    }
+}
+```
+
+### What verify tells
+
+```go
+payment, err := pardakht.Verify(ctx, payment, pardakht.Callback(r))
+switch payment.PayerMatched {
+case pardakht.PayerYes: // the payer is who paid
+case pardakht.PayerNo: // another card paid: give the money back
+case pardakht.PayerUnknown: // nobody can tell
+}
+```
+
+```rust
+let payment = verify(&payment, Callback::from(&request)).await?;
+match payment.payer_matched {
+    Some(PayerMatch::Yes) => {}     // the payer is who paid
+    Some(PayerMatch::No) => {}      // another card paid: give the money back
+    Some(PayerMatch::Unknown) => {} // nobody can tell
+    None => {}                      // the order had no payer
+}
+```
+
+```php
+$payment = Pardakht::verify($payment, $request);
+match ($payment->payerMatched) {
+    PayerMatch::Yes => null,     // the payer is who paid
+    PayerMatch::No => null,      // another card paid: give the money back
+    PayerMatch::Unknown => null, // nobody can tell
+    null => null,                // the order had no payer
+};
+```
+
+| `payer_matched` | |
+| --- | --- |
+| `yes` | The gateway made sure of the payer, or the hash of the card is one of the allowed ones |
+| `no` | Another card paid |
+| `unknown` | The gateway enforces nothing of it, and the hidden card doesn't speak against it |
+
+- **A payment with `no` is still paid.** The money is with you. Don't deliver, and give it back with `reverse` or `refund`.
+- **`yes` is about what is in `payer.enforced`.** With `card` or `cards` there, only the card was compared, and not the national code.
+- A gateway that finds another person's card before it takes the money fails with `payer_mismatch`, and the payment is `failed`.
+- The payment never keeps the national code or a whole card. It has the SHA-256 of the allowed cards with their first and last digits, and from these two someone can find the number. So keep the payment's column private, and never send the whole payment to a browser.
 
 ## Buy now, pay later
 
@@ -1125,9 +1388,7 @@ Dates are in the Iranian calendar. Spaces, dashes, and slashes in cards, IBANs, 
 | Who signs for a company, and its board | Yes, without their national codes | Yes, with two more fees | No |
 | A company and a mobile number or an IBAN | No | Yes | No |
 
-The photos, foreigners, companies, and signers follow the documentation of Vandar and Jibit, and we haven't tried them with a real account.
-
-NextPay documents the whole answer only for who has a national code. The fields of the card and of Shahkar come from another open package, so try these two first. NextPay has an inquiry for an IBAN too, but we don't know the fields of its answer.
+NextPay documents the whole answer only for who has a national code. The fields of the card and of Shahkar come from another open package. NextPay has an inquiry for an IBAN too, but we don't know the fields of its answer.
 
 A pair that the company doesn't have fails with `unsupported`. Names match from a similarity of 80 percent, and `similarity` has the number, so you can decide for yourself.
 
@@ -1303,7 +1564,7 @@ try {
 | --- | --- |
 | `invalid_ip`, `invalid_merchant`, `invalid_merchant_or_ip`, `invalid_credentials`, `merchant_inactive`, `not_allowed`, `invalid_callback_url` | **Your account or settings.** Someone has to fix them |
 | `invalid_request`, `amount_out_of_range`, `duplicate_order`, `too_many_requests`, `unsupported` | **The request.** Nothing was charged |
-| `canceled`, `not_paid`, `customer_not_eligible` | **The customer** didn't pay, or the credit service refused them |
+| `canceled`, `not_paid`, `payer_mismatch`, `customer_not_eligible` | **The customer** didn't pay, paid with a card that isn't the [payer's](#who-must-pay), or the credit service refused them |
 | `payment_not_found`, `callback_mismatch`, `amount_mismatch`, `verify_expired`, `invalid_state`, `in_progress` | **The payment** can't do this, or can't do it now. After `verify_expired` the money goes back to the customer |
 | `refund_not_allowed`, `refund_expired`, `refund_exceeds_payment`, `refund_not_found`, `refund_failed` | **The refund** |
 | `not_found`, `insufficient_balance` | **An inquiry or a payout.** The company has nothing under this number, or your account there doesn't have the money |
@@ -1389,7 +1650,17 @@ A listener that fails is in the log and doesn't fail the payment.
 
 ## Stored payments
 
-With `PARDAKHT_STORE=true` the package keeps each payment in `pardakht_payments`, and each operation with its bank code in `pardakht_events`. Run the migrations after you turn it on. In Rust, add the feature: `cargo add laravel-pardakht --features store`.
+With `PARDAKHT_STORE=true` the package keeps each payment in `pardakht_payments`, and each operation with its bank code in `pardakht_events`. In Rust, add the feature: `cargo add laravel-pardakht --features store`.
+
+The package never makes a table by itself. Copy its migration into your application, where you can change it, and run `migrate`:
+
+| | |
+| --- | --- |
+| **Go** | `laravel pardakht:publish migrations` |
+| **Rust** | `laravel pardakht:publish migrations` |
+| **PHP** | `php artisan vendor:publish --tag=pardakht-migrations` |
+
+In Go, add the line that the command prints to `All` in `database/migrations/migrations.go`. In Rust, build the application again. A file that is already there stays as it is.
 
 ```go
 payment, err := pardakht.Find(ctx, id)
@@ -1410,7 +1681,7 @@ It is for support and reports, and it isn't required. The events tell what happe
 
 ## Development and tests
 
-The `fake` gateway pays without a bank. The customer comes straight back, and the payment is paid. It refuses to work in production.
+The `fake` gateway pays without a bank. The customer comes straight back, and the payment is paid, by the order's payer when it has one. It refuses to work in production.
 
 | | |
 | --- | --- |
@@ -1562,23 +1833,25 @@ final class MyBank extends Driver
 
 Add it to the list in Go and Rust. In PHP, add an entry to `gateways` in `config/pardakht.php` with its class as `driver`. The gateway is active when the settings in `REQUIRED` have values.
 
+For [accounts from your database](#accounts-from-your-own-database), add it to the map of `drivers.All()` in Go, and with `.driver("mybank", |name| MyBank { name, ..Default::default() })` in Rust, where `info` must return that name. In PHP, the account's `driver` is the class.
+
 ### Give it more
 
-For a refund, reverse, status, inquiry, or payout, Go and PHP have an interface for each, and Rust has a method on the same trait. A bank that needs a posted form fills `redirect_fields`, and `redirect` makes the page.
+For a refund, reverse, status, inquiry, or payout, Go and PHP have an interface for each, and Rust has a method on the same trait. A bank that needs a posted form fills `redirect_fields`, and `redirect` makes the page. A gateway that checks the [payer](#who-must-pay) tells it in the `payer_checks` of its `info`.
 
 ## Settings
 
 | Variable | Unless set | |
 | --- | --- | --- |
-| `PARDAKHT_GATEWAY` | The first one that takes payments | The gateway of an order that names none |
+| `PARDAKHT_GATEWAY` | The first one that takes the amount | The gateway of an order that names none |
 | `PARDAKHT_TIMEOUT` | `30` | The seconds that one request may take |
 | `PARDAKHT_LOG_BODIES` | `false` | Adds what is sent and received to the log |
-| `PARDAKHT_STORE` | `false` | Keeps payments and events in two tables |
+| `PARDAKHT_STORE` | `false` | Keeps payments and events in [two tables](#stored-payments) |
 | `PARDAKHT_FAKE` | `false` | PHP: turns on the `fake` gateway |
 | `PARDAKHT_LOG_CHANNEL` | Laravel's | PHP: the log channel |
 | `PARDAKHT_CACHE_STORE` | Laravel's | PHP: the cache store |
 
-In PHP, get the config file with `php artisan vendor:publish --tag=pardakht-config`.
+In PHP, get the config file with `php artisan vendor:publish --tag=pardakht-config`. The gateways of [your own database](#accounts-from-your-own-database) come before those of the settings.
 
 ## Before you go live
 

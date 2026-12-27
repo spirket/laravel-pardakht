@@ -61,7 +61,7 @@ final class ParsPal extends Driver implements ChecksStatus
             'return_url' => $order->callbackUrl,
             'order_id' => $order->id,
             'description' => $order->description,
-            'payer' => ['name' => $order->customer->name, 'mobile' => $order->customer->mobile, 'email' => $order->customer->email],
+            'payer' => ['name' => $order->customer->name, 'mobile' => $order->mobile(), 'email' => $order->customer->email],
         ]);
         if ($res->text('status') !== 'ACCEPTED') {
             throw self::failed($res);

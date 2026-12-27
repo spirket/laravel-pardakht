@@ -60,7 +60,7 @@ impl Gateway for PayPing {
 
     async fn start(&self, client: &Client, order: &Order, payment: &mut Payment) -> Result<()> {
         let customer = &order.customer;
-        let identity = or(customer.mobile.clone(), || customer.email.clone());
+        let identity = or(order.mobile().to_owned(), || customer.email.clone());
         let body = json!({
             "amount": order.amount.tomans(),
             "returnUrl": order.callback_url,
@@ -71,7 +71,11 @@ impl Gateway for PayPing {
             ("payerName", &customer.name),
             ("description", &order.description),
         ];
-        let res = self.send(client, "pay", fields(body, &optional, &order.extra)).await?;
+        let mut body = fields(body, &optional, &order.extra);
+        if !order.payer.national_code.is_empty() {
+            body["nationalCode"] = json!(order.payer.national_code);
+        }
+        let res = self.send(client, "pay", body).await?;
         if !res.ok() {
             return Err(failure(&res));
         }
@@ -119,6 +123,7 @@ impl Gateway for PayPing {
         payment.status = Status::Paid;
         payment.tracking_code = payment.meta("payment_ref_id").to_owned();
         payment.card = or(res.text(["cardNumber"]), || payment.card.clone());
+        payment.card_hash = res.text(["cardHashPan"]);
 
         Ok(())
     }

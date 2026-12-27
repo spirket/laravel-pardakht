@@ -113,7 +113,7 @@ impl Gateway for TorobPay {
         let customer = &order.customer;
         let mut body = cart(order);
         for (name, value) in [
-            ("mobile", &customer.mobile),
+            ("mobile", order.mobile()),
             ("returnURL", &order.callback_url),
             ("transactionId", &order.id),
             ("address", &customer.address),
@@ -121,7 +121,7 @@ impl Gateway for TorobPay {
             ("customer_full_name", &customer.name),
             ("city", &customer.city),
             ("province", &customer.province),
-            ("registration_phone_number", &customer.mobile),
+            ("registration_phone_number", order.mobile()),
         ] {
             body[name] = json!(value);
         }

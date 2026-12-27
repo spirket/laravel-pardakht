@@ -197,6 +197,58 @@ $middleware->validateCsrfTokens(except: ['payments/*/callback']);
 ```
 
 
+## فرستادن مشتری از SPA
+
+`redirect_url` و `redirect_fields` بخشی از API پایدار پکیج‌اند و مرورگر به چیز دیگری نیاز ندارد. `Redirect`، `redirect` و `Pardakht::redirect()` فقط کمکی برای صفحه‌هایی هستند که سرور می‌سازد. برای Vue، React یا اپلیکیشن موبایل، در پاسخ شروع پرداخت همین دو را بفرستید:
+
+
+```go
+return web.JSON(map[string]any{
+	"redirect_url":    payment.RedirectURL,
+	"redirect_fields": payment.RedirectFields,
+})
+```
+
+```rust
+Ok(Json(json!({
+    "redirect_url": payment.redirect_url,
+    "redirect_fields": payment.redirect_fields,
+})))
+```
+
+```php
+return response()->json([
+    'redirect_url' => $payment->redirectUrl,
+    'redirect_fields' => $payment->redirectFields,
+]);
+```
+
+
+اگر فیلدی باشد، مرورگر باید آن‌ها را با یک فرم POST کند. اگر نباشد، فقط آدرس را باز می‌کند:
+
+
+```js
+function goToGateway({ redirect_url, redirect_fields }) {
+  const fields = Object.entries(redirect_fields ?? {});
+  if (!fields.length) {
+    location.assign(redirect_url);
+    return;
+  }
+  const form = Object.assign(document.createElement("form"), { method: "POST", action: redirect_url });
+  for (const [name, value] of fields) {
+    form.append(Object.assign(document.createElement("input"), { type: "hidden", name, value }));
+  }
+  document.body.append(form);
+  form.submit();
+}
+```
+
+
+- فرم را از خود صفحه بفرستید، نه با `fetch`، چون مشتری باید به آنجا برود.
+- همه‌ی مقدارهای `redirect_fields` متن هستند و اسم‌ها نباید عوض شوند.
+- فقط همین دو را به مرورگر بفرستید، نه کل پرداخت را.
+- callback همچنان یک آدرس از سرور شماست. بعد از تأیید، مشتری را از آنجا به یک صفحه‌ی SPA بفرستید.
+
 ## چهار نکته‌ی مهم
 
 - **روی callback لاگین نخواهید.** مرورگر با `POST` از یک سایت دیگر، کوکی session را نمی‌فرستد.
@@ -214,6 +266,9 @@ $middleware->validateCsrfTokens(except: ['payments/*/callback']);
 | `tracking_code` | کد پیگیری که به مشتری نشان می‌دهید |
 | `reference` | شماره‌ی خود بانک، اگر درگاه آن را بگوید |
 | `card` | شماره‌ی کارت، با رقم‌های وسطِ پنهان |
+| `card_hash` | هش SHA-256 شماره‌ی کارت، اگر درگاه آن را بگوید |
+| `payer_matched` | `yes`، `no` یا `unknown`، برای سفارشی که [پرداخت‌کننده](../payer/index.md) دارد |
+| `payer` | چیزی که تأیید، پرداخت‌کننده را با آن مقایسه می‌کند |
 | `already_verified` | قبلاً یک بار تأیید شده است |
 | `redirect_url`، `redirect_fields` | جایی که مشتری پرداخت می‌کند |
 | `meta` | چیزهایی که درگاه بعداً لازم دارد |

@@ -67,7 +67,7 @@ func (g *Gateway) url(path string) string {
 func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Payment, error) {
 	body := map[string]any{"amount": order.Amount, "callbackUrl": order.CallbackURL, "callbackMethod": "get", "invoiceNumber": order.ID}
 	customer := order.Customer
-	for name, value := range map[string]string{"payerName": customer.Name, "payerMobile": customer.Mobile, "payerEmail": customer.Email, "description": order.Description} {
+	for name, value := range map[string]string{"payerName": customer.Name, "payerMobile": order.Mobile(), "payerEmail": customer.Email, "description": order.Description} {
 		if value != "" {
 			body[name] = value
 		}

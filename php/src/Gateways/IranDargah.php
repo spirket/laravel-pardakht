@@ -76,7 +76,7 @@ final class IranDargah extends Driver implements ChecksStatus
             'order_id' => $order->id,
             'callback_url' => $order->callbackUrl,
             'action' => 'GET', // how the customer comes back
-        ] + self::filled(['mobile' => $order->customer->mobile, 'description' => $order->description]), ['Idempotency-Key' => bin2hex(random_bytes(16))]);
+        ] + self::filled(['mobile' => $order->mobile(), 'description' => $order->description]), ['Idempotency-Key' => bin2hex(random_bytes(16))]);
         $payment->token = $res->text('data', 'transaction', 'authority');
         $payment->redirectUrl = $res->text('data', 'transaction', 'gateway_url');
     }

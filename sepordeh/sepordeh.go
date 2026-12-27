@@ -61,7 +61,7 @@ func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Pay
 		"amount":      strconv.FormatInt(order.Amount.Toman(), 10),
 		"callback":    order.CallbackURL,
 		"orderId":     order.ID,
-		"phone":       order.Customer.Mobile,
+		"phone":       order.Mobile(),
 		"description": order.Description,
 	}, order.Extra))
 	if err != nil {

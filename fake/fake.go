@@ -1,5 +1,5 @@
 // Package fake is a gateway without a bank, for development and tests. The
-// customer comes straight back, and the payment is paid.
+// customer comes straight back, and the payment is paid by the order's payer.
 package fake
 
 import (
@@ -26,7 +26,7 @@ func New() *Gateway { return &Gateway{} }
 
 // Info returns the name.
 func (g *Gateway) Info() pardakht.Info {
-	return pardakht.Info{Name: cmp.Or(g.Name, "fake"), Title: "درگاه آزمایشی", Kind: pardakht.Facilitator}
+	return pardakht.Info{Name: cmp.Or(g.Name, "fake"), Title: "درگاه آزمایشی", Kind: pardakht.Facilitator, PayerChecks: []pardakht.PayerCheck{pardakht.PayerNationalCode, pardakht.PayerMobile, pardakht.PayerCards}}
 }
 
 // Configure refuses production, where anyone could pay with it.

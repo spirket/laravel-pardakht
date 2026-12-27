@@ -1,6 +1,6 @@
 # Errors of a payment
 
-About 650 codes of the gateways become 32, with the bank's own code and message beside them.
+About 650 codes of the gateways become 33, with the bank's own code and message beside them.
 
 Every action fails in one way:
 
@@ -38,7 +38,7 @@ try {
 | --- | --- |
 | `invalid_ip`, `invalid_merchant`, `invalid_merchant_or_ip`, `invalid_credentials`, `merchant_inactive`, `not_allowed`, `invalid_callback_url` | **Your account or settings.** Someone has to fix them |
 | `invalid_request`, `amount_out_of_range`, `duplicate_order`, `too_many_requests`, `unsupported` | **The request.** Nothing was charged |
-| `canceled`, `not_paid`, `customer_not_eligible` | **The customer** didn't pay, or the credit service refused them |
+| `canceled`, `not_paid`, `payer_mismatch`, `customer_not_eligible` | **The customer** didn't pay, paid with a card that isn't the [payer's](../payer/index.md), or the credit service refused them |
 | `payment_not_found`, `callback_mismatch`, `amount_mismatch`, `verify_expired`, `invalid_state`, `in_progress` | **The payment** can't do this, or can't do it now. After `verify_expired` the money goes back to the customer |
 | `refund_not_allowed`, `refund_expired`, `refund_exceeds_payment`, `refund_not_found`, `refund_failed` | **The refund** |
 | `not_found`, `insufficient_balance` | **An inquiry or a payout.** The company has nothing under this number, or your account there doesn't have the money |

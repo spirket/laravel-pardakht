@@ -84,7 +84,7 @@ impl Gateway for Azki {
             "redirect_uri": order.callback_url,
             "fallback_uri": order.callback_url,
             "provider_id": order.id,
-            "mobile_number": order.customer.mobile,
+            "mobile_number": order.mobile(),
             "merchant_id": self.merchant_id,
             "description": order.description,
             "items": items,
