@@ -656,7 +656,7 @@ function homePage(id, pages) {
       <h2>${text.with.title}</h2>
       <p class="lead">${text.with.lead} <a href="gateways/">${text.with.more}${icons.forward}</a></p>
       <ul>
-        ${providers.map(([name, en, fa]) => `<li><img src="images/providers/${name}.webp" width="44" height="44" alt="" loading="lazy"><span><strong>${id === "fa" ? fa : en}</strong><code dir="ltr">${name}</code>${credit.includes(name) ? `<em>${text.with.credit}</em>` : ""}</span></li>`).join("\n        ")}
+        ${providers.map(([name, en, fa]) => `<li><img src="${id === "fa" ? "../" : ""}images/providers/${name}.webp" width="44" height="44" alt="" loading="lazy"><span><strong>${id === "fa" ? fa : en}</strong><code dir="ltr">${name}</code>${credit.includes(name) ? `<em>${text.with.credit}</em>` : ""}</span></li>`).join("\n        ")}
       </ul>
       <p class="honest">${text.with.note}</p>
     </section>
