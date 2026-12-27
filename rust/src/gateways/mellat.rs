@@ -135,6 +135,23 @@ impl Gateway for Mellat {
 
         Ok(())
     }
+
+    /// Mellat finds the payment by the receipt, which only the callback has.
+    async fn status(&self, client: &Client, payment: &mut Payment) -> Result<()> {
+        if payment.reference.is_empty() {
+            return Err(Error::new(Code::InProgress, "", "only the callback has the receipt"));
+        }
+        let bank_code = self.sale(client, "bpInquiryRequest", payment).await?;
+        check(&bank_code, &["43", "44", "45", "46", "48"])?;
+        payment.status = match bank_code.as_str() {
+            "44" => Status::Pending, // not verified
+            "45" => Status::Paid,
+            "48" => Status::Reversed,
+            _ => Status::Verified, // and not settled
+        };
+
+        Ok(())
+    }
 }
 
 /// `done` has the codes of what an earlier call did.

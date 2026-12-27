@@ -19,6 +19,10 @@ enum Operation: string
     case Match = 'match';
     case Identity = 'identity';
     case Address = 'address';
+    case Photos = 'photos';
+    case Foreigner = 'foreigner';
+    case Company = 'company';
+    case Signers = 'signers';
     case Balance = 'balance';
     case Payout = 'payout';
     case PayoutStatus = 'payout_status';
@@ -28,7 +32,8 @@ enum Operation: string
     public function changes(): bool
     {
         return ! in_array($this, [
-            self::Status, self::RefundStatus, self::Eligible, self::Account, self::Match, self::Identity, self::Address, self::Balance, self::PayoutStatus,
+            self::Status, self::RefundStatus, self::Eligible, self::Account, self::Match, self::Identity, self::Address,
+            self::Photos, self::Foreigner, self::Company, self::Signers, self::Balance, self::PayoutStatus,
         ], true);
     }
 }

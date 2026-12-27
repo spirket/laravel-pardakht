@@ -104,10 +104,14 @@ final class GatewaysTest extends TestCase
                 'balance' => new Collection(['balance' => Pardakht::balanceOf($gateway)->rials]),
                 'account' => Pardakht::accountOf($gateway, $ask['card_or_iban']),
                 'match' => Pardakht::match($gateway, new Person(
-                    $ask['national_code'] ?? '', $ask['mobile'] ?? '', $ask['card'] ?? '', $ask['iban'] ?? '', $ask['birth_date'] ?? '', $ask['first_name'] ?? '', $ask['last_name'] ?? '',
+                    $ask['national_code'] ?? '', $ask['mobile'] ?? '', $ask['card'] ?? '', $ask['iban'] ?? '', $ask['birth_date'] ?? '', $ask['first_name'] ?? '', $ask['last_name'] ?? '', $ask['company_id'] ?? '',
                 )),
                 'identity' => Pardakht::identityOf($gateway, $ask['national_code'], $ask['birth_date']),
                 'address' => Pardakht::addressOf($gateway, $ask['postal_code']),
+                'photos' => Pardakht::photosOf($gateway, $ask['national_code'], $ask['birth_date']),
+                'foreigner' => Pardakht::foreignerOf($gateway, $ask['fida']),
+                'company' => Pardakht::companyOf($gateway, $ask['national_id']),
+                'signers' => Pardakht::signersOf($gateway, $ask['national_id']),
             };
         } catch (PaymentException $e) {
             [$error, $result] = [$e, $e->refund ?? $e->payment ?? $e->payout];

@@ -8,7 +8,7 @@ use laravel::http::client;
 use laravel_pardakht::gateways::{AqayePardakht, Digipay, Jibit, NextPay};
 use laravel_pardakht::{
     Callback, Customer, Money, Order, PardakhtServiceProvider, Payment, account_of, address_of, balance_of,
-    identity_of, start, verify,
+    foreigner_of, identity_of, signers_of, start, verify,
 };
 use serde_json::json;
 
@@ -159,6 +159,18 @@ fn inquiries() {
 .with("*/get_balance", json!({ "code": 200, "withdrawableBalanceIRR": 50 }))
 .with("*/sabtahval", json!({ "code": 200, "data": { "match": true, "national_id": "0011111111", "jalali_birth": "13700131", "first_name": "الناز" } }))
                 .with(
+                    "*/services/foreigners/*",
+                    json!({ "fida": "0111111111", "foreignerIdentityInfo": {
+                        "firstName": "سیدحمزه", "lastName": "وحدت", "ancestorName": "جان علی",
+                    } }),
+                )
+                .with(
+                    "*/services/identity/legal*",
+                    json!({ "nationalCode": "10101234567", "legalIdentityInfo": {
+                        "name": "الکترونیک شمال", "signatureInfo": "دو نفر", "members": [{ "lastName": "میرسپاسی" }],
+                    } }),
+                )
+                .with(
                     "*/services/identity*",
                     json!({ "nationalCode": "0011111111", "birthDate": "13700131", "identityInfo": owner }),
                 )
@@ -172,6 +184,8 @@ fn inquiries() {
             account_of("jibit", "IR040620000000203505282003").await.unwrap();
             identity_of("jibit", "0011111111", "13700131").await.unwrap();
             address_of("jibit", "1894156963").await.unwrap();
+            foreigner_of("jibit", "0111111111").await.unwrap();
+            signers_of("jibit", "10101234567").await.unwrap();
 identity_of("nextpay", "0011111111", "13700131").await.unwrap();
 balance_of("nextpay").await.unwrap();
 balance_of("aqayepardakht").await.unwrap();
@@ -193,6 +207,14 @@ balance_of("aqayepardakht").await.unwrap();
         "0620000000203505282003",
         "0203505282003",
         "0011111111",
+        "سیدحمزه",
+        "وحدت",
+        "جان علی",
+        "0111111111",
+        "10101234567",
+        "میرسپاسی",
+        "الکترونیک",
+        "دو نفر",
         "13700131",
         "1894156963",
         "الناز",

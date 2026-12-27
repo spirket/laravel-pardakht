@@ -4,6 +4,7 @@ namespace Negahi\Pardakht\Gateways;
 
 use Negahi\Pardakht\Callback;
 use Negahi\Pardakht\Code;
+use Negahi\Pardakht\Contracts\ChecksStatus;
 use Negahi\Pardakht\Contracts\Reverses;
 use Negahi\Pardakht\Contracts\Settles;
 use Negahi\Pardakht\Info;
@@ -19,7 +20,7 @@ use Negahi\Pardakht\Status;
  *
  * This follows the packages that work with it.
  */
-final class Mellat extends Driver implements Reverses, Settles
+final class Mellat extends Driver implements ChecksStatus, Reverses, Settles
 {
     public const REQUIRED = ['terminal_id', 'username', 'password'];
 
@@ -116,6 +117,22 @@ final class Mellat extends Driver implements Reverses, Settles
     {
         self::check($this->sale('bpReversalRequest', $payment), '48');
         $payment->status = Status::Reversed;
+    }
+
+    /** Mellat finds the payment by the receipt, which only the callback has. */
+    public function status(Payment $payment): void
+    {
+        if ($payment->reference === '') {
+            throw new PaymentException(Code::InProgress, '', 'only the callback has the receipt');
+        }
+        $code = $this->sale('bpInquiryRequest', $payment);
+        self::check($code, '43', '44', '45', '46', '48');
+        $payment->status = match ($code) {
+            '44' => Status::Pending, // not verified
+            '45' => Status::Paid,
+            '48' => Status::Reversed,
+            default => Status::Verified, // and not settled
+        };
     }
 
     /** @param  string  $done  the codes of what an earlier call did */

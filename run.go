@@ -33,6 +33,10 @@ const (
 	OpMatch        Operation = "match"
 	OpIdentity     Operation = "identity"
 	OpAddress      Operation = "address"
+	OpPhotos       Operation = "photos"
+	OpForeigner    Operation = "foreigner"
+	OpCompany      Operation = "company"
+	OpSigners      Operation = "signers"
 	OpBalance      Operation = "balance"
 	OpPayout       Operation = "payout"
 	OpPayoutStatus Operation = "payout_status"
@@ -42,7 +46,8 @@ const (
 // changes reports whether the operation changes something at the gateway.
 func (o Operation) changes() bool {
 	return !slices.Contains([]Operation{
-		OpStatus, OpRefundStatus, OpEligible, OpAccount, OpMatch, OpIdentity, OpAddress, OpBalance, OpPayoutStatus,
+		OpStatus, OpRefundStatus, OpEligible, OpAccount, OpMatch, OpIdentity, OpAddress,
+		OpPhotos, OpForeigner, OpCompany, OpSigners, OpBalance, OpPayoutStatus,
 	}, o)
 }
 

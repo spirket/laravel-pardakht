@@ -35,8 +35,9 @@ pub use queries::{available, gateways, refund_status, status};
 pub use redirect::redirect;
 pub use run::{Operation, OperationFinished};
 pub use services::{
-    Account, AccountState, Address, Identity, Matching, Payout, PayoutFinished, Person, account_of, address_of,
-    balance_of, cancel_payout, identity_of, match_person, payout_status, send_payout,
+    Account, AccountState, Address, Company, Foreigner, Identity, Matching, Member, Payout, PayoutFinished, Person,
+    Photos, Signers, account_of, address_of, balance_of, cancel_payout, company_of, foreigner_of, identity_of,
+    match_person, payout_status, photos_of, send_payout, signers_of,
 };
 pub use soap::Soap;
 #[cfg(feature = "store")]

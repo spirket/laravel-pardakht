@@ -61,6 +61,8 @@ final class ServicesTest extends TestCase
         Http::fake([
             '*/tokens/generate' => Http::response(['accessToken' => 'T0KEN-VALUE']),
             '*/services/postal*' => Http::response(['code' => '1894156963', 'addressInfo' => ['postalCode' => '1894156963', 'address' => 'خیابان زنهاری', 'street' => 'زنهاری']]),
+            '*/services/foreigners/*' => Http::response(['fida' => '0111111111', 'foreignerIdentityInfo' => ['firstName' => 'سیدحمزه', 'lastName' => 'وحدت', 'ancestorName' => 'جان علی']]),
+            '*/services/identity/legal*' => Http::response(['nationalCode' => '10101234567', 'legalIdentityInfo' => ['name' => 'الکترونیک شمال', 'signatureInfo' => 'دو نفر', 'members' => [['lastName' => 'میرسپاسی']]]]),
             '*/services/identity*' => Http::response(['nationalCode' => '0011111111', 'birthDate' => '13700131', 'identityInfo' => ['firstName' => 'الناز', 'lastName' => 'نوروزی', 'fatherName' => 'رضا']]),
             '*/getmoney' => Http::response(['status' => 'success', 'money' => 5]),
             '*/get_balance' => Http::response(['code' => 200, 'withdrawableBalanceIRR' => 50]),
@@ -72,11 +74,13 @@ final class ServicesTest extends TestCase
         Pardakht::accountOf('jibit', self::IBAN);
         Pardakht::identityOf('jibit', '0011111111', '13700131');
         Pardakht::addressOf('jibit', '1894156963');
+        Pardakht::foreignerOf('jibit', '0111111111');
+        Pardakht::signersOf('jibit', '10101234567');
         Pardakht::identityOf('nextpay', '0011111111', '13700131');
         Pardakht::balanceOf('nextpay');
         Pardakht::balanceOf('aqayepardakht');
 
-        foreach (['k3y', 's3cret', 'w1d', 'auth-secret', '1nquiry', 'acc0unt', 'c0de', 'T0KEN-VALUE', '6362141142165890', '0620000000203505282003', '0203505282003', '0011111111', '13700131', '1894156963', 'الناز', 'نوروزی', 'رضا', 'زنهاری'] as $secret) {
+        foreach (['k3y', 's3cret', 'w1d', 'auth-secret', '1nquiry', 'acc0unt', 'c0de', 'T0KEN-VALUE', '6362141142165890', '0620000000203505282003', '0203505282003', '0011111111', '13700131', '1894156963', 'الناز', 'نوروزی', 'رضا', 'زنهاری', 'سیدحمزه', 'وحدت', 'جان علی', '0111111111', '10101234567', 'میرسپاسی', 'الکترونیک', 'دو نفر'] as $secret) {
             $this->assertStringNotContainsString($secret, $logs);
         }
         $this->assertStringContainsString('636214******5890', $logs);

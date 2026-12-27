@@ -6,7 +6,9 @@ use Negahi\Pardakht\Callback;
 use Negahi\Pardakht\Code;
 use Negahi\Pardakht\Contracts\CancelsPayouts;
 use Negahi\Pardakht\Contracts\ChecksStatus;
+use Negahi\Pardakht\Contracts\HasPhotos;
 use Negahi\Pardakht\Contracts\Inquires;
+use Negahi\Pardakht\Contracts\InquiresRegistry;
 use Negahi\Pardakht\Contracts\PaysOut;
 use Negahi\Pardakht\Contracts\Refunds;
 use Negahi\Pardakht\Info;
@@ -23,7 +25,7 @@ use Negahi\Pardakht\Status;
  *
  * @see https://docs.vandar.io
  */
-final class Vandar extends Driver implements CancelsPayouts, ChecksStatus, Inquires, PaysOut, Refunds
+final class Vandar extends Driver implements CancelsPayouts, ChecksStatus, HasPhotos, Inquires, InquiresRegistry, PaysOut, Refunds
 {
     use VandarServices;
 

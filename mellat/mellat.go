@@ -179,6 +179,32 @@ func (g *Gateway) Reverse(ctx context.Context, payment pardakht.Payment) (pardak
 	return payment, nil
 }
 
+// PaymentStatus asks where a payment stands. Mellat finds it by the receipt, which only
+// the callback has.
+func (g *Gateway) PaymentStatus(ctx context.Context, payment pardakht.Payment) (pardakht.Payment, error) {
+	if payment.Reference == "" {
+		return payment, pardakht.Fail(pardakht.InProgress, "", "only the callback has the receipt")
+	}
+	code, err := g.sale(ctx, "bpInquiryRequest", payment)
+	if err != nil {
+		return payment, err
+	}
+	switch code {
+	case "0", "43", "46": // verified, and not settled
+		payment.Status = pardakht.StatusVerified
+	case "44": // not verified
+		payment.Status = pardakht.StatusPending
+	case "45":
+		payment.Status = pardakht.StatusPaid
+	case "48":
+		payment.Status = pardakht.StatusReversed
+	default:
+		return payment, fail(code)
+	}
+
+	return payment, nil
+}
+
 func (g *Gateway) sale(ctx context.Context, method string, payment pardakht.Payment) (string, error) {
 	code, _, err := g.call(ctx, method, payment.ID, [2]string{"saleOrderId", pardakht.Number(payment.ID)}, [2]string{"saleReferenceId", payment.Reference})
 

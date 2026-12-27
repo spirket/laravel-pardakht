@@ -5,8 +5,8 @@ use laravel::config::Env;
 use serde::Serialize;
 
 use crate::{
-    Account, Address, Callback, Client, Code, Error, Identity, Matching, Money, Order, Payment, Payout, Person, Refund,
-    Result,
+    Account, Address, Callback, Client, Code, Company, Error, Foreigner, Identity, Matching, Money, Order, Payment,
+    Payout, Person, Photos, Refund, Result, Signers,
 };
 
 /// A bank or service that takes payments. Only `info`, `start`, and `verify` are required; what a
@@ -90,6 +90,26 @@ pub trait Gateway: Send + Sync + 'static {
 
     /// Finds the address of a postal code.
     async fn address_of(&self, client: &Client, postal_code: &str) -> Result<Address> {
+        unsupported()
+    }
+
+    /// Finds the photos of who has a national code. The birth date has only digits.
+    async fn photos_of(&self, client: &Client, national_code: &str, birth_date: &str) -> Result<Photos> {
+        unsupported()
+    }
+
+    /// Finds who has a FIDA code.
+    async fn foreigner_of(&self, client: &Client, fida: &str) -> Result<Foreigner> {
+        unsupported()
+    }
+
+    /// Finds the company of a national ID.
+    async fn company_of(&self, client: &Client, national_id: &str) -> Result<Company> {
+        unsupported()
+    }
+
+    /// Finds who signs for a company, and its board.
+    async fn signers_of(&self, client: &Client, national_id: &str) -> Result<Signers> {
         unsupported()
     }
 

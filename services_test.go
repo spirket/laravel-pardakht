@@ -73,6 +73,8 @@ func TestLogsDoNotTellWhoAPersonIs(t *testing.T) {
 	httpclienttest.New(client).
 		Respond("*/tokens/generate", httpclienttest.JSON(map[string]any{"accessToken": "T0KEN-VALUE"})).
 		Respond("*/services/postal*", httpclienttest.JSON(map[string]any{"code": "1894156963", "addressInfo": map[string]any{"postalCode": "1894156963", "address": "خیابان زنهاری", "street": "زنهاری"}})).
+		Respond("*/services/foreigners/*", httpclienttest.JSON(map[string]any{"fida": "0111111111", "foreignerIdentityInfo": map[string]any{"firstName": "سیدحمزه", "lastName": "وحدت", "ancestorName": "جان علی"}})).
+		Respond("*/services/identity/legal*", httpclienttest.JSON(map[string]any{"nationalCode": "10101234567", "legalIdentityInfo": map[string]any{"name": "الکترونیک شمال", "signatureInfo": "دو نفر", "members": []any{map[string]any{"lastName": "میرسپاسی"}}}})).
 		Respond("*/services/identity*", httpclienttest.JSON(map[string]any{"nationalCode": "0011111111", "birthDate": "13700131", "identityInfo": map[string]any{"firstName": "الناز", "lastName": "نوروزی", "fatherName": "رضا"}})).
 		Respond("*/getmoney", httpclienttest.JSON(map[string]any{"status": "success", "money": 5})).
 		Respond("*/get_balance", httpclienttest.JSON(map[string]any{"code": 200, "withdrawableBalanceIRR": 50})).
@@ -89,6 +91,8 @@ func TestLogsDoNotTellWhoAPersonIs(t *testing.T) {
 		func() error { _, err := pardakht.AccountOf(ctx, "jibit", "IR040620000000203505282003"); return err },
 		func() error { _, err := pardakht.IdentityOf(ctx, "jibit", "0011111111", "13700131"); return err },
 		func() error { _, err := pardakht.AddressOf(ctx, "jibit", "1894156963"); return err },
+		func() error { _, err := pardakht.ForeignerOf(ctx, "jibit", "0111111111"); return err },
+		func() error { _, err := pardakht.SignersOf(ctx, "jibit", "10101234567"); return err },
 		func() error { _, err := pardakht.IdentityOf(ctx, "nextpay", "0011111111", "13700131"); return err },
 		func() error { _, err := pardakht.BalanceOf(ctx, "nextpay"); return err },
 		func() error { _, err := pardakht.BalanceOf(ctx, "aqayepardakht"); return err },
@@ -98,7 +102,8 @@ func TestLogsDoNotTellWhoAPersonIs(t *testing.T) {
 		}
 	}
 	text := logs.String()
-	for _, secret := range []string{"k3y", "s3cret", "w1d", "auth-secret", "1nquiry", "acc0unt", "c0de", "T0KEN-VALUE", "6362141142165890", "0620000000203505282003", "0203505282003", "0011111111", "13700131", "1894156963", "الناز", "نوروزی", "رضا", "زنهاری"} {
+	for _, secret := range []string{"k3y", "s3cret", "w1d", "auth-secret", "1nquiry", "acc0unt", "c0de", "T0KEN-VALUE", "6362141142165890", "0620000000203505282003", "0203505282003", "0011111111", "13700131", "1894156963", "الناز", "نوروزی", "رضا", "زنهاری",
+		"سیدحمزه", "وحدت", "جان علی", "0111111111", "10101234567", "میرسپاسی", "الکترونیک", "دو نفر"} {
 		if strings.Contains(text, secret) {
 			t.Errorf("the log has %s:\n%s", secret, text)
 		}

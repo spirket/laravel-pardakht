@@ -23,6 +23,16 @@ type (
 		IdentityOf(ctx context.Context, nationalCode, birthDate string) (Identity, error)
 		AddressOf(ctx context.Context, postalCode string) (Address, error)
 	}
+	// Registrar is a gateway with [ForeignerOf], [CompanyOf], and [SignersOf].
+	Registrar interface {
+		ForeignerOf(ctx context.Context, fida string) (Foreigner, error)
+		CompanyOf(ctx context.Context, nationalID string) (Company, error)
+		SignersOf(ctx context.Context, nationalID string) (Signers, error)
+	}
+	// Photographer is a gateway with [PhotosOf].
+	Photographer interface {
+		PhotosOf(ctx context.Context, nationalCode, birthDate string) (Photos, error)
+	}
 	// Payer is a gateway with [SendPayout], [PayoutStatus], and [BalanceOf].
 	Payer interface {
 		SendPayout(ctx context.Context, payout Payout) (Payout, error)
@@ -59,11 +69,13 @@ const (
 )
 
 var (
-	ibanForm = regexp.MustCompile(`^IR\d{24}$`)
-	cardForm = regexp.MustCompile(`^\d{16}$`)
-	tenForm  = regexp.MustCompile(`^\d{10}$`)
-	dateForm = regexp.MustCompile(`^1[34]\d{6}$`)
-	spaces   = strings.NewReplacer(" ", "", "-", "", "/", "")
+	ibanForm    = regexp.MustCompile(`^IR\d{24}$`)
+	cardForm    = regexp.MustCompile(`^\d{16}$`)
+	tenForm     = regexp.MustCompile(`^\d{10}$`)
+	dateForm    = regexp.MustCompile(`^1[34]\d{6}$`)
+	fidaForm    = regexp.MustCompile(`^\d{6,16}$`)
+	companyForm = regexp.MustCompile(`^\d{11}$`)
+	spaces      = strings.NewReplacer(" ", "", "-", "", "/", "")
 )
 
 // AccountOf finds the account of a card or an IBAN, and whose it is. The
@@ -90,6 +102,7 @@ type Person struct {
 	BirthDate    string // in the Iranian calendar: 1370-01-31
 	FirstName    string
 	LastName     string
+	CompanyID    string // the national ID of a company, which has 11 digits
 }
 
 // Given returns the names of the fields that are set, in the order of the
@@ -99,6 +112,7 @@ func (p Person) Given() string {
 	for _, field := range [][2]string{
 		{"national_code", p.NationalCode}, {"mobile", p.Mobile}, {"card", p.Card}, {"iban", p.IBAN},
 		{"birth_date", p.BirthDate}, {"first_name", p.FirstName}, {"last_name", p.LastName},
+		{"company_id", p.CompanyID},
 	} {
 		if field[1] != "" {
 			given = append(given, field[0])
@@ -120,14 +134,15 @@ type Matching struct {
 const SimilarEnough = 80
 
 // Match asks whether what person has belongs to one person: a national code
-// and the owner of a mobile number, a card, or an IBAN, or a name. A gateway
-// has only some of these pairs, and the others are [Unsupported].
+// and the owner of a mobile number, a card, or an IBAN, or a name. A company
+// has a national ID in the place of the code. A gateway has only some of these pairs, and the others are [Unsupported].
 func Match(ctx context.Context, gateway string, person Person) (Matching, error) {
 	person.Card, person.IBAN, person.BirthDate = spaces.Replace(person.Card), strings.ToUpper(spaces.Replace(person.IBAN)), spaces.Replace(person.BirthDate)
 	valid := (person.NationalCode == "" || tenForm.MatchString(person.NationalCode)) &&
 		(person.Card == "" || cardForm.MatchString(person.Card)) &&
 		(person.IBAN == "" || ibanForm.MatchString(person.IBAN)) &&
-		(person.BirthDate == "" || dateForm.MatchString(person.BirthDate))
+		(person.BirthDate == "" || dateForm.MatchString(person.BirthDate)) &&
+		(person.CompanyID == "" || companyForm.MatchString(person.CompanyID))
 
 	return inquire(ctx, OpMatch, gateway, valid, func(ctx context.Context, gateway Inquirer) (Matching, error) {
 		return gateway.Match(ctx, person)
@@ -150,6 +165,85 @@ func IdentityOf(ctx context.Context, gateway, nationalCode, birthDate string) (I
 
 	return inquire(ctx, OpIdentity, gateway, tenForm.MatchString(nationalCode) && dateForm.MatchString(birthDate), func(ctx context.Context, gateway Inquirer) (Identity, error) {
 		return gateway.IdentityOf(ctx, nationalCode, birthDate)
+	})
+}
+
+// Photos are the photos of a person as data URLs, such as
+// "data:image/jpeg;base64,...". One that the registry doesn't have is empty.
+type Photos struct {
+	Card        string `json:"card"`        // of the national card
+	Certificate string `json:"certificate"` // of the birth certificate
+}
+
+// PhotosOf finds the photos of who has a national code and a birth date. It is
+// [NotFound] when the registry has none.
+func PhotosOf(ctx context.Context, gateway, nationalCode, birthDate string) (Photos, error) {
+	birthDate = spaces.Replace(birthDate)
+
+	return inquire(ctx, OpPhotos, gateway, tenForm.MatchString(nationalCode) && dateForm.MatchString(birthDate), func(ctx context.Context, gateway Photographer) (Photos, error) {
+		return gateway.PhotosOf(ctx, nationalCode, birthDate)
+	})
+}
+
+// Foreigner is who has a FIDA code, the number of foreigners in Iran.
+type Foreigner struct {
+	FirstName   string `json:"first_name"`
+	LastName    string `json:"last_name"`
+	FatherName  string `json:"father_name"`
+	BirthDate   string `json:"birth_date"` // as the gateway writes it
+	Gender      string `json:"gender"`     // male, female, or empty
+	Nationality string `json:"nationality"`
+	Province    string `json:"province"`
+}
+
+// ForeignerOf finds who has a FIDA code.
+func ForeignerOf(ctx context.Context, gateway, fida string) (Foreigner, error) {
+	fida = spaces.Replace(fida)
+
+	return inquire(ctx, OpForeigner, gateway, fidaForm.MatchString(fida), func(ctx context.Context, gateway Registrar) (Foreigner, error) {
+		return gateway.ForeignerOf(ctx, fida)
+	})
+}
+
+// Company is what the companies' registry has under a national ID.
+type Company struct {
+	NationalID     string `json:"national_id"`
+	Name           string `json:"name"`
+	Type           string `json:"type"`
+	RegisterNumber string `json:"register_number"`
+	RegisterDate   string `json:"register_date"` // as the gateway writes it
+	PostalCode     string `json:"postal_code"`
+	Address        string `json:"address"`
+}
+
+// CompanyOf finds the company of a national ID, which has 11 digits.
+func CompanyOf(ctx context.Context, gateway, nationalID string) (Company, error) {
+	return inquire(ctx, OpCompany, gateway, companyForm.MatchString(nationalID), func(ctx context.Context, gateway Registrar) (Company, error) {
+		return gateway.CompanyOf(ctx, nationalID)
+	})
+}
+
+// Signers tells whose signatures bind a company.
+type Signers struct {
+	// Rule is the text of the registry, such as "two of the board's members".
+	Rule    string   `json:"rule"`
+	Members []Member `json:"members"`
+}
+
+// Member is one of a company's board. The dates are as the gateway writes them.
+type Member struct {
+	Name         string `json:"name"`
+	NationalCode string `json:"national_code"` // empty when the gateway doesn't tell it
+	Position     string `json:"position"`
+	StartDate    string `json:"start_date"`
+	EndDate      string `json:"end_date"`
+}
+
+// SignersOf finds who signs for a company, and its board. A member's time can be
+// over, so look at EndDate.
+func SignersOf(ctx context.Context, gateway, nationalID string) (Signers, error) {
+	return inquire(ctx, OpSigners, gateway, companyForm.MatchString(nationalID), func(ctx context.Context, gateway Registrar) (Signers, error) {
+		return gateway.SignersOf(ctx, nationalID)
 	})
 }
 

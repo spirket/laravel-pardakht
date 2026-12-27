@@ -273,6 +273,72 @@ func (g *Gateway) AddressOf(ctx context.Context, postalCode string) (pardakht.Ad
 	}, err
 }
 
+// PhotosOf finds the photos of a person.
+func (g *Gateway) PhotosOf(ctx context.Context, nationalCode, birthDate string) (pardakht.Photos, error) {
+	data, err := g.inquire(ctx, "nid-image", map[string]any{"national_code": nationalCode, "birth_date": birthDate})
+	if err != nil {
+		return pardakht.Photos{}, err
+	}
+	var photos pardakht.Photos
+	for _, image := range data.List("images") {
+		switch image.Text("type") {
+		case "Card":
+			photos.Card = image.Text("image")
+		case "Cert":
+			photos.Certificate = image.Text("image")
+		}
+	}
+	if photos == (pardakht.Photos{}) {
+		return photos, pardakht.Fail(pardakht.NotFound, "image_not_found", "")
+	}
+
+	return photos, nil
+}
+
+// ForeignerOf finds who has a FIDA code.
+func (g *Gateway) ForeignerOf(ctx context.Context, fida string) (pardakht.Foreigner, error) {
+	data, err := g.inquire(ctx, "fida", map[string]any{"fida_code": fida})
+
+	return pardakht.Foreigner{
+		FirstName: data.Text("first_name"), LastName: data.Text("last_name"), FatherName: data.Text("father_name"),
+		BirthDate: day(data.Text("birth_date")), Gender: strings.ToLower(data.Text("gender")),
+		Nationality: data.Text("nationality_name"), Province: data.Text("province_name"),
+	}, err
+}
+
+// CompanyOf finds a company.
+func (g *Gateway) CompanyOf(ctx context.Context, nationalID string) (pardakht.Company, error) {
+	data, err := g.inquire(ctx, "company-information", map[string]any{"company_national_id": nationalID})
+
+	return pardakht.Company{
+		NationalID: data.Text("national_id"), Name: data.Text("name"), Type: data.Text("company_type"),
+		RegisterNumber: data.Text("register_number"), RegisterDate: data.Text("register_date"),
+		PostalCode: data.Text("post_code"), Address: data.Text("address"),
+	}, err
+}
+
+// SignersOf finds who signs for a company. Vandar doesn't tell their national
+// codes.
+func (g *Gateway) SignersOf(ctx context.Context, nationalID string) (pardakht.Signers, error) {
+	data, err := g.inquire(ctx, "company-signature", map[string]any{"company_national_id": nationalID})
+	signers := pardakht.Signers{Rule: data.Text("obligatory_signature_holders")}
+	for _, member := range data.List("board_members") {
+		signers.Members = append(signers.Members, pardakht.Member{
+			Name: member.Text("name"), Position: member.Text("position_name"),
+			StartDate: day(member.Text("start_date")), EndDate: day(member.Text("end_date")),
+		})
+	}
+
+	return signers, err
+}
+
+// day returns the date of a time such as 2001-01-06T00:00:00.
+func day(at string) string {
+	date, _, _ := strings.Cut(at, "T")
+
+	return date
+}
+
 // inquire returns the data of an inquiry. Vandar answers 400 when it finds
 // nothing.
 func (g *Gateway) inquire(ctx context.Context, service string, body map[string]any) (pardakht.Body, error) {

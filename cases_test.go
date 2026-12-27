@@ -272,12 +272,20 @@ func (s suite) run(t *testing.T, i int) {
 	case "match":
 		result, err = pardakht.Match(ctx, s.Gateway, pardakht.Person{
 			NationalCode: c.Ask["national_code"], Mobile: c.Ask["mobile"], Card: c.Ask["card"], IBAN: c.Ask["iban"],
-			BirthDate: c.Ask["birth_date"], FirstName: c.Ask["first_name"], LastName: c.Ask["last_name"],
+			BirthDate: c.Ask["birth_date"], FirstName: c.Ask["first_name"], LastName: c.Ask["last_name"], CompanyID: c.Ask["company_id"],
 		})
 	case "identity":
 		result, err = pardakht.IdentityOf(ctx, s.Gateway, c.Ask["national_code"], c.Ask["birth_date"])
 	case "address":
 		result, err = pardakht.AddressOf(ctx, s.Gateway, c.Ask["postal_code"])
+	case "photos":
+		result, err = pardakht.PhotosOf(ctx, s.Gateway, c.Ask["national_code"], c.Ask["birth_date"])
+	case "foreigner":
+		result, err = pardakht.ForeignerOf(ctx, s.Gateway, c.Ask["fida"])
+	case "company":
+		result, err = pardakht.CompanyOf(ctx, s.Gateway, c.Ask["national_id"])
+	case "signers":
+		result, err = pardakht.SignersOf(ctx, s.Gateway, c.Ask["national_id"])
 	default:
 		t.Fatal("no operation", c.Operation)
 	}

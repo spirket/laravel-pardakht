@@ -8,6 +8,7 @@ final class Person
     /**
      * @param  string  $mobile  09123456789
      * @param  string  $birthDate  in the Iranian calendar: 1370-01-31
+     * @param  string  $companyId  the national ID of a company, which has 11 digits
      */
     public function __construct(
         public readonly string $nationalCode = '',
@@ -17,6 +18,7 @@ final class Person
         public readonly string $birthDate = '',
         public readonly string $firstName = '',
         public readonly string $lastName = '',
+        public readonly string $companyId = '',
     ) {}
 
     /**

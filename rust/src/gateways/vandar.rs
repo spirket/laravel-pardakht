@@ -8,8 +8,9 @@ use super::{encode, fields, joined, number, or, owner, same, together};
 use crate::client::{keep, newest};
 use crate::provider::settings;
 use crate::{
-    Access, Account, AccountState, Address, Body, Callback, Client, Code, Error, Gateway, Identity, Info, Kind,
-    Matching, Money, Order, Payment, Payout, Person, Refund, Request, Response, Result, Status,
+    Access, Account, AccountState, Address, Body, Callback, Client, Code, Company, Error, Foreigner, Gateway, Identity,
+    Info, Kind, Matching, Member, Money, Order, Payment, Payout, Person, Photos, Refund, Request, Response, Result,
+    Signers, Status,
 };
 
 /// [Vandar](https://docs.vandar.io). Payments need `api_key`, and refunds, payouts, and inquiries
@@ -348,6 +349,75 @@ impl Gateway for Vandar {
                 .join("، "),
         })
     }
+
+    async fn photos_of(&self, client: &Client, national_code: &str, birth_date: &str) -> Result<Photos> {
+        let body = json!({ "national_code": national_code, "birth_date": birth_date });
+        let mut photos = Photos::default();
+        for image in self.inquire(client, "nid-image", body).await?.list(["images"]) {
+            match image.text(["type"]).as_str() {
+                "Card" => photos.card = image.text(["image"]),
+                "Cert" => photos.certificate = image.text(["image"]),
+                _ => {}
+            }
+        }
+        if photos == Photos::default() {
+            return Err(Error::new(Code::NotFound, "image_not_found", ""));
+        }
+
+        Ok(photos)
+    }
+
+    async fn foreigner_of(&self, client: &Client, fida: &str) -> Result<Foreigner> {
+        let data = self.inquire(client, "fida", json!({ "fida_code": fida })).await?;
+
+        Ok(Foreigner {
+            first_name: data.text(["first_name"]),
+            last_name: data.text(["last_name"]),
+            father_name: data.text(["father_name"]),
+            birth_date: day(&data, "birth_date"),
+            gender: data.text(["gender"]).to_lowercase(),
+            nationality: data.text(["nationality_name"]),
+            province: data.text(["province_name"]),
+        })
+    }
+
+    async fn company_of(&self, client: &Client, national_id: &str) -> Result<Company> {
+        let body = json!({ "company_national_id": national_id });
+        let data = self.inquire(client, "company-information", body).await?;
+
+        Ok(Company {
+            national_id: data.text(["national_id"]),
+            name: data.text(["name"]),
+            kind: data.text(["company_type"]),
+            register_number: data.text(["register_number"]),
+            register_date: data.text(["register_date"]),
+            postal_code: data.text(["post_code"]),
+            address: data.text(["address"]),
+        })
+    }
+
+    /// Vandar doesn't tell the national codes of the board.
+    async fn signers_of(&self, client: &Client, national_id: &str) -> Result<Signers> {
+        let body = json!({ "company_national_id": national_id });
+        let data = self.inquire(client, "company-signature", body).await?;
+        let member = |member: &Body| Member {
+            name: member.text(["name"]),
+            national_code: String::new(),
+            position: member.text(["position_name"]),
+            start_date: day(member, "start_date"),
+            end_date: day(member, "end_date"),
+        };
+
+        Ok(Signers {
+            rule: data.text(["obligatory_signature_holders"]),
+            members: data.list(["board_members"]).iter().map(member).collect(),
+        })
+    }
+}
+
+/// The date of a time such as 2001-01-06T00:00:00.
+fn day(data: &Body, field: &str) -> String {
+    data.text([field]).split('T').next().unwrap_or_default().to_owned()
 }
 
 fn failure(res: &Response) -> Error {

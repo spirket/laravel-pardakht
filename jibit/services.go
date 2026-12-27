@@ -58,6 +58,8 @@ func inquiryCode(bankCode string) (pardakht.Code, bool) {
 	return "", false
 }
 
+var genders = map[string]string{"MALE": "male", "FEMALE": "female"}
+
 // AccountOf finds an account.
 func (g *Gateway) AccountOf(ctx context.Context, cardOrIBAN string) (pardakht.Account, error) {
 	path := "cards?" + url.Values{"number": {cardOrIBAN}, "iban": {"true"}}.Encode()
@@ -83,11 +85,13 @@ func (g *Gateway) AccountOf(ctx context.Context, cardOrIBAN string) (pardakht.Ac
 }
 
 // Match compares a national code with a mobile number (Shahkar), a card, an
-// IBAN, or a name and birth date, and a card or an IBAN with a name.
+// IBAN, or a name and birth date, a card or an IBAN with a name, and a company
+// with a mobile number or an IBAN.
 func (g *Gateway) Match(ctx context.Context, person pardakht.Person) (pardakht.Matching, error) {
 	query := url.Values{}
 	for name, value := range map[string]string{
 		"nationalCode": person.NationalCode, "mobileNumber": person.Mobile, "cardNumber": person.Card, "iban": person.IBAN, "birthDate": person.BirthDate,
+		"legalNationalCode": person.CompanyID,
 	} {
 		if value != "" {
 			query.Set(name, value)
@@ -103,7 +107,8 @@ func (g *Gateway) Match(ctx context.Context, person pardakht.Person) (pardakht.M
 		return pardakht.Matching{Matched: similarity >= pardakht.SimilarEnough, Similarity: similarity}, err
 	case "card,first_name,last_name", "iban,first_name,last_name":
 		query.Set("name", person.FirstName+" "+person.LastName)
-	case "national_code,mobile", "national_code,card", "national_code,iban", "national_code,card,birth_date", "national_code,iban,birth_date":
+	case "national_code,mobile", "national_code,card", "national_code,iban", "national_code,card,birth_date", "national_code,iban,birth_date",
+		"mobile,company_id", "iban,company_id":
 	default:
 		return pardakht.Matching{}, pardakht.Fail(pardakht.Unsupported, "", "Jibit can't compare "+person.Given())
 	}
@@ -116,10 +121,10 @@ func (g *Gateway) Match(ctx context.Context, person pardakht.Person) (pardakht.M
 func (g *Gateway) IdentityOf(ctx context.Context, nationalCode, birthDate string) (pardakht.Identity, error) {
 	res, err := g.inquire(ctx, "services/identity?"+url.Values{"nationalCode": {nationalCode}, "birthDate": {birthDate}}.Encode())
 	info := res.At("identityInfo")
-	gender := map[string]string{"MALE": "male", "FEMALE": "female"}[info.Text("gender")]
 
 	return pardakht.Identity{
-		FirstName: info.Text("firstName"), LastName: info.Text("lastName"), FatherName: info.Text("fatherName"), Gender: gender, Alive: info.True("alive"),
+		FirstName: info.Text("firstName"), LastName: info.Text("lastName"), FatherName: info.Text("fatherName"),
+		Gender: genders[info.Text("gender")], Alive: info.True("alive"),
 	}, err
 }
 
@@ -129,6 +134,47 @@ func (g *Gateway) AddressOf(ctx context.Context, postalCode string) (pardakht.Ad
 	info := res.At("addressInfo")
 
 	return pardakht.Address{Province: info.Text("province"), City: info.Text("city"), Text: info.Text("address")}, err
+}
+
+// ForeignerOf finds who has a FIDA code.
+func (g *Gateway) ForeignerOf(ctx context.Context, fida string) (pardakht.Foreigner, error) {
+	res, err := g.inquire(ctx, "services/foreigners/identity?fida="+fida)
+	info := res.At("foreignerIdentityInfo")
+
+	return pardakht.Foreigner{
+		FirstName: info.Text("firstName"), LastName: info.Text("lastName"), FatherName: info.Text("fatherName"),
+		BirthDate: info.Text("birthDate"), Gender: genders[info.Text("gender")],
+		Nationality: info.Text("nationality"), Province: info.Text("provinceName"),
+	}, err
+}
+
+// CompanyOf finds a company.
+func (g *Gateway) CompanyOf(ctx context.Context, nationalID string) (pardakht.Company, error) {
+	res, err := g.inquire(ctx, "services/identity/legal?nationalCode="+nationalID)
+	info := res.At("legalIdentityInfo")
+
+	return pardakht.Company{
+		NationalID: info.Text("nationalCode"), Name: info.Text("name"), Type: info.Text("companyTypeDescription"),
+		RegisterNumber: info.Text("registerNumber"), RegisterDate: info.Text("registerDate"),
+		PostalCode: info.Text("postalCode"), Address: info.Text("address"),
+	}, err
+}
+
+// SignersOf finds who signs for a company. Jibit takes a fee for the board and
+// one for the signers.
+func (g *Gateway) SignersOf(ctx context.Context, nationalID string) (pardakht.Signers, error) {
+	res, err := g.inquire(ctx, "services/identity/legal?members=true&nationalCode="+nationalID+"&signHolders=true")
+	info := res.At("legalIdentityInfo")
+	signers := pardakht.Signers{Rule: info.Text("signatureInfo")}
+	for _, member := range info.List("members") {
+		signers.Members = append(signers.Members, pardakht.Member{
+			Name:         cmp.Or(member.Text("name"), strings.TrimSpace(member.Text("firstName")+" "+member.Text("lastName"))),
+			NationalCode: member.Text("nationalCode"), Position: member.Text("position"),
+			StartDate: member.Text("startDate"), EndDate: member.Text("endDate"),
+		})
+	}
+
+	return signers, err
 }
 
 func (g *Gateway) inquire(ctx context.Context, path string) (pardakht.Response, error) {

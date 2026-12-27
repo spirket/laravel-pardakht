@@ -34,6 +34,10 @@ pub enum Operation {
     Match,
     Identity,
     Address,
+    Photos,
+    Foreigner,
+    Company,
+    Signers,
     Balance,
     Payout,
     PayoutStatus,
@@ -58,6 +62,10 @@ impl Operation {
             Self::Match => "match",
             Self::Identity => "identity",
             Self::Address => "address",
+            Self::Photos => "photos",
+            Self::Foreigner => "foreigner",
+            Self::Company => "company",
+            Self::Signers => "signers",
             Self::Balance => "balance",
             Self::Payout => "payout",
             Self::PayoutStatus => "payout_status",
@@ -76,6 +84,10 @@ impl Operation {
                 | Self::Match
                 | Self::Identity
                 | Self::Address
+                | Self::Photos
+                | Self::Foreigner
+                | Self::Company
+                | Self::Signers
                 | Self::Balance
                 | Self::PayoutStatus
         )

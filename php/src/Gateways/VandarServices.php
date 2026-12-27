@@ -7,15 +7,20 @@ use Negahi\Pardakht\AccountState;
 use Negahi\Pardakht\Address;
 use Negahi\Pardakht\Body;
 use Negahi\Pardakht\Code;
+use Negahi\Pardakht\Company;
+use Negahi\Pardakht\Foreigner;
 use Negahi\Pardakht\Identity;
 use Negahi\Pardakht\Matching;
+use Negahi\Pardakht\Member;
 use Negahi\Pardakht\Money;
 use Negahi\Pardakht\Payment;
 use Negahi\Pardakht\PaymentException;
 use Negahi\Pardakht\Payout;
 use Negahi\Pardakht\Person;
+use Negahi\Pardakht\Photos;
 use Negahi\Pardakht\Refund;
 use Negahi\Pardakht\Response;
+use Negahi\Pardakht\Signers;
 use Negahi\Pardakht\Status;
 
 /**
@@ -190,6 +195,69 @@ trait VandarServices
         }
 
         return new Address($data->text('state'), $data->text('location') ?: $data->text('town_ship'), implode('، ', $text));
+    }
+
+    public function photosOf(string $nationalCode, string $birthDate): Photos
+    {
+        $photos = [];
+        foreach ($this->inquire('nid-image', ['national_code' => $nationalCode, 'birth_date' => $birthDate])->list('images') as $image) {
+            $photos[$image->text('type')] = $image->text('image');
+        }
+        if (implode('', $photos) === '') {
+            throw new PaymentException(Code::NotFound, 'image_not_found');
+        }
+
+        return new Photos($photos['Card'] ?? '', $photos['Cert'] ?? '');
+    }
+
+    public function foreignerOf(string $fida): Foreigner
+    {
+        $data = $this->inquire('fida', ['fida_code' => $fida]);
+
+        return new Foreigner(
+            $data->text('first_name'),
+            $data->text('last_name'),
+            $data->text('father_name'),
+            self::day($data->text('birth_date')),
+            strtolower($data->text('gender')),
+            $data->text('nationality_name'),
+            $data->text('province_name'),
+        );
+    }
+
+    public function companyOf(string $nationalId): Company
+    {
+        $data = $this->inquire('company-information', ['company_national_id' => $nationalId]);
+
+        return new Company(
+            $data->text('national_id'),
+            $data->text('name'),
+            $data->text('company_type'),
+            $data->text('register_number'),
+            $data->text('register_date'),
+            $data->text('post_code'),
+            $data->text('address'),
+        );
+    }
+
+    /** Vandar doesn't tell the national codes of the board. */
+    public function signersOf(string $nationalId): Signers
+    {
+        $data = $this->inquire('company-signature', ['company_national_id' => $nationalId]);
+
+        return new Signers($data->text('obligatory_signature_holders'), array_map(static fn (Body $member): Member => new Member(
+            $member->text('name'),
+            '',
+            $member->text('position_name'),
+            self::day($member->text('start_date')),
+            self::day($member->text('end_date')),
+        ), $data->list('board_members')));
+    }
+
+    /** The date of a time such as 2001-01-06T00:00:00. */
+    private static function day(string $at): string
+    {
+        return explode('T', $at)[0];
     }
 
     /**

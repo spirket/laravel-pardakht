@@ -7,6 +7,7 @@ use Negahi\Pardakht\Callback;
 use Negahi\Pardakht\Code;
 use Negahi\Pardakht\Contracts\ChecksStatus;
 use Negahi\Pardakht\Contracts\Inquires;
+use Negahi\Pardakht\Contracts\InquiresRegistry;
 use Negahi\Pardakht\Contracts\PaysOut;
 use Negahi\Pardakht\Contracts\Refunds;
 use Negahi\Pardakht\Contracts\Reverses;
@@ -25,7 +26,7 @@ use Negahi\Pardakht\Status;
  *
  * @see https://napi.jibit.ir/ppg/v3/static/docs
  */
-final class Jibit extends Driver implements ChecksStatus, Inquires, PaysOut, Refunds, Reverses
+final class Jibit extends Driver implements ChecksStatus, Inquires, InquiresRegistry, PaysOut, Refunds, Reverses
 {
     use JibitServices;
 

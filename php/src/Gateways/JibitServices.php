@@ -7,13 +7,17 @@ use Negahi\Pardakht\AccountState;
 use Negahi\Pardakht\Address;
 use Negahi\Pardakht\Body;
 use Negahi\Pardakht\Code;
+use Negahi\Pardakht\Company;
+use Negahi\Pardakht\Foreigner;
 use Negahi\Pardakht\Identity;
 use Negahi\Pardakht\Matching;
+use Negahi\Pardakht\Member;
 use Negahi\Pardakht\Money;
 use Negahi\Pardakht\PaymentException;
 use Negahi\Pardakht\Payout;
 use Negahi\Pardakht\Person;
 use Negahi\Pardakht\Response;
+use Negahi\Pardakht\Signers;
 use Negahi\Pardakht\Status;
 
 /**
@@ -57,10 +61,10 @@ trait JibitServices
         );
     }
 
-    /** A national code with a mobile number (Shahkar), a card, an IBAN, or a name and birth date, and a card or an IBAN with a name. */
+    /** A national code with a mobile number (Shahkar), a card, an IBAN, or a name and birth date, a card or an IBAN with a name, and a company with a mobile number or an IBAN. */
     public function match(Person $person): Matching
     {
-        $query = self::filled(['birthDate' => $person->birthDate, 'cardNumber' => $person->card, 'iban' => $person->iban, 'mobileNumber' => $person->mobile]);
+        $query = self::filled(['birthDate' => $person->birthDate, 'cardNumber' => $person->card, 'iban' => $person->iban, 'legalNationalCode' => $person->companyId, 'mobileNumber' => $person->mobile]);
         $national = self::filled(['nationalCode' => $person->nationalCode]);
         switch ($person->given()) {
             case 'nationalCode,birthDate,firstName,lastName':
@@ -76,6 +80,8 @@ trait JibitServices
             case 'nationalCode,iban':
             case 'nationalCode,card,birthDate':
             case 'nationalCode,iban,birthDate':
+            case 'mobile,companyId':
+            case 'iban,companyId':
                 break;
             default:
                 throw new PaymentException(Code::Unsupported, '', "Jibit can't compare ".$person->given());
@@ -87,9 +93,8 @@ trait JibitServices
     public function identityOf(string $nationalCode, string $birthDate): Identity
     {
         $info = $this->inquire('services/identity', ['birthDate' => $birthDate, 'nationalCode' => $nationalCode])->at('identityInfo');
-        $gender = ['MALE' => 'male', 'FEMALE' => 'female'][$info->text('gender')] ?? '';
 
-        return new Identity($info->text('firstName'), $info->text('lastName'), $info->text('fatherName'), $gender, $info->true('alive'));
+        return new Identity($info->text('firstName'), $info->text('lastName'), $info->text('fatherName'), self::gender($info), $info->true('alive'));
     }
 
     public function addressOf(string $postalCode): Address
@@ -97,6 +102,55 @@ trait JibitServices
         $info = $this->inquire('services/postal', ['code' => $postalCode])->at('addressInfo');
 
         return new Address($info->text('province'), $info->text('city'), $info->text('address'));
+    }
+
+    public function foreignerOf(string $fida): Foreigner
+    {
+        $info = $this->inquire('services/foreigners/identity', ['fida' => $fida])->at('foreignerIdentityInfo');
+
+        return new Foreigner(
+            $info->text('firstName'),
+            $info->text('lastName'),
+            $info->text('fatherName'),
+            $info->text('birthDate'),
+            self::gender($info),
+            $info->text('nationality'),
+            $info->text('provinceName'),
+        );
+    }
+
+    public function companyOf(string $nationalId): Company
+    {
+        $info = $this->inquire('services/identity/legal', ['nationalCode' => $nationalId])->at('legalIdentityInfo');
+
+        return new Company(
+            $info->text('nationalCode'),
+            $info->text('name'),
+            $info->text('companyTypeDescription'),
+            $info->text('registerNumber'),
+            $info->text('registerDate'),
+            $info->text('postalCode'),
+            $info->text('address'),
+        );
+    }
+
+    /** Jibit takes a fee for the board and one for the signers. */
+    public function signersOf(string $nationalId): Signers
+    {
+        $info = $this->inquire('services/identity/legal', ['members' => 'true', 'nationalCode' => $nationalId, 'signHolders' => 'true'])->at('legalIdentityInfo');
+
+        return new Signers($info->text('signatureInfo'), array_map(static fn (Body $member): Member => new Member(
+            $member->text('name') ?: trim($member->text('firstName').' '.$member->text('lastName')),
+            $member->text('nationalCode'),
+            $member->text('position'),
+            $member->text('startDate'),
+            $member->text('endDate'),
+        ), $info->list('members')));
+    }
+
+    private static function gender(Body $info): string
+    {
+        return ['MALE' => 'male', 'FEMALE' => 'female'][$info->text('gender')] ?? '';
     }
 
     /** @param  array<string, string>  $query */

@@ -13,8 +13,9 @@ use laravel_pardakht::gateways::{
 };
 use laravel_pardakht::{
     Callback, Customer, Delivery, Item, ItemKind, Money, Order, PardakhtServiceProvider, Payment, Payout, Person,
-    Refund, Result, account_of, address_of, balance_of, cancel_payout, deliver, identity_of, match_person,
-    payout_status, refund, refund_status, reverse, send_payout, settle, start, status, update, verify,
+    Refund, Result, account_of, address_of, balance_of, cancel_payout, company_of, deliver, foreigner_of, identity_of,
+    match_person, payout_status, photos_of, refund, refund_status, reverse, send_payout, settle, signers_of, start,
+    status, update, verify,
 };
 use serde_json::{Value, json};
 
@@ -224,11 +225,16 @@ async fn act(case: &Value, suite: &Value, payment: &Payment, callback: Option<Ca
                 birth_date: ask("birth_date"),
                 first_name: ask("first_name"),
                 last_name: ask("last_name"),
+                company_id: ask("company_id"),
             };
             json!(match_person(gateway, person).await?)
         }
         "identity" => json!(identity_of(gateway, &ask("national_code"), &ask("birth_date")).await?),
         "address" => json!(address_of(gateway, &ask("postal_code")).await?),
+        "photos" => json!(photos_of(gateway, &ask("national_code"), &ask("birth_date")).await?),
+        "foreigner" => json!(foreigner_of(gateway, &ask("fida")).await?),
+        "company" => json!(company_of(gateway, &ask("national_id")).await?),
+        "signers" => json!(signers_of(gateway, &ask("national_id")).await?),
         "balance" => json!({ "balance": balance_of(gateway).await? }),
         "payout" => json!(send_payout(payout).await?),
         "payout_status" => json!(payout_status(&payout).await?),

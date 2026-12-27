@@ -13,7 +13,9 @@ use Negahi\Pardakht\Contracts\ChecksEligibility;
 use Negahi\Pardakht\Contracts\ChecksStatus;
 use Negahi\Pardakht\Contracts\Delivers;
 use Negahi\Pardakht\Contracts\Gateway;
+use Negahi\Pardakht\Contracts\HasPhotos;
 use Negahi\Pardakht\Contracts\Inquires;
+use Negahi\Pardakht\Contracts\InquiresRegistry;
 use Negahi\Pardakht\Contracts\PaysOut;
 use Negahi\Pardakht\Contracts\Refunds;
 use Negahi\Pardakht\Contracts\Reverses;
@@ -324,18 +326,20 @@ final class Pardakht
 
     /**
      * Asks whether what a person has belongs to one person: a national code and
-     * the owner of a mobile number, a card, or an IBAN, or a name. A gateway has
-     * only some of these pairs, and the others are Code::Unsupported.
+     * the owner of a mobile number, a card, or an IBAN, or a name. A company has a
+     * national ID in the place of the code. A gateway has only some of these
+     * pairs, and the others are Code::Unsupported.
      *
      * @throws PaymentException
      */
     public function match(string $gateway, Person $person): Matching
     {
-        $person = new Person($person->nationalCode, $person->mobile, self::compact($person->card), self::compact($person->iban), self::compact($person->birthDate), $person->firstName, $person->lastName);
+        $person = new Person($person->nationalCode, $person->mobile, self::compact($person->card), self::compact($person->iban), self::compact($person->birthDate), $person->firstName, $person->lastName, $person->companyId);
         $valid = preg_match('/^(\d{10})?$/D', $person->nationalCode) === 1
             && preg_match('/^(\d{16})?$/D', $person->card) === 1
             && preg_match('/^(IR\d{24})?$/D', $person->iban) === 1
-            && preg_match('/^(1[34]\d{6})?$/D', $person->birthDate) === 1;
+            && preg_match('/^(1[34]\d{6})?$/D', $person->birthDate) === 1
+            && preg_match('/^(\d{11})?$/D', $person->companyId) === 1;
 
         return $this->runner->inquire(Operation::Match, Inquires::class, $gateway, $valid, static fn (Inquires $gateway): Matching => $gateway->match($person));
     }
@@ -364,6 +368,53 @@ final class Pardakht
         $postalCode = self::compact($postalCode);
 
         return $this->runner->inquire(Operation::Address, Inquires::class, $gateway, preg_match('/^\d{10}$/D', $postalCode) === 1, static fn (Inquires $gateway): Address => $gateway->addressOf($postalCode));
+    }
+
+    /**
+     * Finds the photos of who has a national code and a birth date. It is
+     * Code::NotFound when the registry has none.
+     *
+     * @throws PaymentException
+     */
+    public function photosOf(string $gateway, string $nationalCode, string $birthDate): Photos
+    {
+        $birthDate = self::compact($birthDate);
+        $valid = preg_match('/^\d{10}$/D', $nationalCode) === 1 && preg_match('/^1[34]\d{6}$/D', $birthDate) === 1;
+
+        return $this->runner->inquire(Operation::Photos, HasPhotos::class, $gateway, $valid, static fn (HasPhotos $gateway): Photos => $gateway->photosOf($nationalCode, $birthDate));
+    }
+
+    /**
+     * Finds who has a FIDA code, the number of foreigners in Iran.
+     *
+     * @throws PaymentException
+     */
+    public function foreignerOf(string $gateway, string $fida): Foreigner
+    {
+        $fida = self::compact($fida);
+
+        return $this->runner->inquire(Operation::Foreigner, InquiresRegistry::class, $gateway, preg_match('/^\d{6,16}$/D', $fida) === 1, static fn (InquiresRegistry $gateway): Foreigner => $gateway->foreignerOf($fida));
+    }
+
+    /**
+     * Finds the company of a national ID, which has 11 digits.
+     *
+     * @throws PaymentException
+     */
+    public function companyOf(string $gateway, string $nationalId): Company
+    {
+        return $this->runner->inquire(Operation::Company, InquiresRegistry::class, $gateway, preg_match('/^\d{11}$/D', $nationalId) === 1, static fn (InquiresRegistry $gateway): Company => $gateway->companyOf($nationalId));
+    }
+
+    /**
+     * Finds who signs for a company, and its board. A member's time can be over,
+     * so look at $endDate.
+     *
+     * @throws PaymentException
+     */
+    public function signersOf(string $gateway, string $nationalId): Signers
+    {
+        return $this->runner->inquire(Operation::Signers, InquiresRegistry::class, $gateway, preg_match('/^\d{11}$/D', $nationalId) === 1, static fn (InquiresRegistry $gateway): Signers => $gateway->signersOf($nationalId));
     }
 
     /**

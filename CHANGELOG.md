@@ -3,8 +3,10 @@
 ## 0.6.0
 
 - **Zarinpal:** refund of all or a part of a payment, in all three languages, with `ZARINPAL_ACCESS_TOKEN` and `ZARINPAL_TERMINAL_ID`. It follows Zarinpal's own SDKs, and we haven't tried it with a real account.
+- **Inquiries of Vandar and Jibit:** who has a FIDA code (foreigners), the company of a national ID, and who signs for a company. Vandar also has the photos of the national card and the birth certificate, and Jibit also compares a company with a mobile number or an IBAN.
+- **Mellat:** the status of a payment, from a guide of the bank itself.
 
-A PHP application that published `config/pardakht.php` adds the new settings there too.
+The log hides what these inquiries ask and answer. A PHP application that published `config/pardakht.php` adds the new settings there too.
 
 ## 0.5.0
 

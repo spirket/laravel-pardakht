@@ -64,7 +64,7 @@
       <p class="lead">بپرسید یک کارت، شبا یا کد ملی مال کیست، و دو تا از آن‌ها مال یک نفر هستند یا نه.</p>
       <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#setup">روشن کردن</a></li><li><a href="#ask">پرسیدن</a></li><li><a href="#services">هر کدام چه دارد</a></li><li><a href="#nothing">وقتی چیزی پیدا نشود</a></li></ul></details>
       <div class="text">
-<p>وندار، جیبیت و نکست‌پی می‌گویند یک کارت یا شبا مال کیست، و چیزی که یک نفر به شما داده مال خودش است یا نه. همه برای هر استعلام کارمزد می‌گیرند، پس جواب را نگه دارید.</p>
+<p>وندار، جیبیت و نکست‌پی می‌گویند یک کارت یا شبا مال کیست، و چیزی که یک نفر به شما داده مال خودش است یا نه. وندار و جیبیت اتباع خارجی و شرکت‌ها را هم می‌شناسند. همه برای هر استعلام کارمزد می‌گیرند، پس جواب را نگه دارید.</p>
 <h2 id="setup"><a href="#setup">روشن کردن</a></h2>
 <figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr"><span class="hljs-attr">VANDAR_BUSINESS</span>=your-business-name
 <span class="hljs-attr">VANDAR_REFRESH_TOKEN</span>=...
@@ -86,22 +86,56 @@
 <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;{}&quot;</span>, <span class="hljs-title function_ invoke__">match_person</span>(<span class="hljs-string">&quot;vandar&quot;</span>, person).<span class="hljs-keyword">await</span>?.matched);
 
 <span class="hljs-keyword">let</span> <span class="hljs-variable">identity</span> = <span class="hljs-title function_ invoke__">identity_of</span>(<span class="hljs-string">&quot;vandar&quot;</span>, <span class="hljs-string">&quot;0012345678&quot;</span>, <span class="hljs-string">&quot;1370-01-31&quot;</span>).<span class="hljs-keyword">await</span>?;
-<span class="hljs-keyword">let</span> <span class="hljs-variable">address</span> = <span class="hljs-title function_ invoke__">address_of</span>(<span class="hljs-string">&quot;jibit&quot;</span>, <span class="hljs-string">&quot;1234567890&quot;</span>).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr">account, err := pardakht.AccountOf(ctx, <span class="hljs-string">&quot;jibit&quot;</span>, <span class="hljs-string">&quot;6037991234567890&quot;</span>) <span class="hljs-comment">// a card or an IBAN</span>
+<span class="hljs-keyword">let</span> <span class="hljs-variable">address</span> = <span class="hljs-title function_ invoke__">address_of</span>(<span class="hljs-string">&quot;jibit&quot;</span>, <span class="hljs-string">&quot;1234567890&quot;</span>).<span class="hljs-keyword">await</span>?;
+<span class="hljs-keyword">let</span> <span class="hljs-variable">photos</span> = <span class="hljs-title function_ invoke__">photos_of</span>(<span class="hljs-string">&quot;vandar&quot;</span>, <span class="hljs-string">&quot;0012345678&quot;</span>, <span class="hljs-string">&quot;1370-01-31&quot;</span>).<span class="hljs-keyword">await</span>?;
+<span class="hljs-keyword">let</span> <span class="hljs-variable">foreigner</span> = <span class="hljs-title function_ invoke__">foreigner_of</span>(<span class="hljs-string">&quot;vandar&quot;</span>, <span class="hljs-string">&quot;0111111111&quot;</span>).<span class="hljs-keyword">await</span>?; <span class="hljs-comment">// the FIDA code</span>
+
+<span class="hljs-keyword">let</span> <span class="hljs-variable">company</span> = <span class="hljs-title function_ invoke__">company_of</span>(<span class="hljs-string">&quot;jibit&quot;</span>, <span class="hljs-string">&quot;10101234567&quot;</span>).<span class="hljs-keyword">await</span>?; <span class="hljs-comment">// the national ID, with 11 digits</span>
+<span class="hljs-keyword">let</span> <span class="hljs-variable">signers</span> = <span class="hljs-title function_ invoke__">signers_of</span>(<span class="hljs-string">&quot;jibit&quot;</span>, <span class="hljs-string">&quot;10101234567&quot;</span>).<span class="hljs-keyword">await</span>?;
+<span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;{} {} {:?}&quot;</span>, company.name, signers.rule, signers.members);
+
+<span class="hljs-keyword">let</span> <span class="hljs-variable">person</span> = Person {
+    company_id: <span class="hljs-string">&quot;10101234567&quot;</span>.<span class="hljs-title function_ invoke__">into</span>(),
+    iban: <span class="hljs-string">&quot;IR040620000000203505282003&quot;</span>.<span class="hljs-title function_ invoke__">into</span>(),
+    ..<span class="hljs-built_in">Default</span>::<span class="hljs-title function_ invoke__">default</span>()
+};
+<span class="hljs-keyword">let</span> <span class="hljs-variable">matching</span> = <span class="hljs-title function_ invoke__">match_person</span>(<span class="hljs-string">&quot;jibit&quot;</span>, person).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr">account, err := pardakht.AccountOf(ctx, <span class="hljs-string">&quot;jibit&quot;</span>, <span class="hljs-string">&quot;6037991234567890&quot;</span>) <span class="hljs-comment">// a card or an IBAN</span>
 fmt.Println(account.IBAN, account.BankCode, account.Owners)
 
 matching, err := pardakht.Match(ctx, <span class="hljs-string">&quot;vandar&quot;</span>, pardakht.Person{NationalCode: <span class="hljs-string">&quot;0012345678&quot;</span>, Mobile: <span class="hljs-string">&quot;09121234567&quot;</span>})
 fmt.Println(matching.Matched)
 
 identity, err := pardakht.IdentityOf(ctx, <span class="hljs-string">&quot;vandar&quot;</span>, <span class="hljs-string">&quot;0012345678&quot;</span>, <span class="hljs-string">&quot;1370-01-31&quot;</span>)
-address, err := pardakht.AddressOf(ctx, <span class="hljs-string">&quot;jibit&quot;</span>, <span class="hljs-string">&quot;1234567890&quot;</span>)</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-variable">$account</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">accountOf</span>(<span class="hljs-string">&#x27;jibit&#x27;</span>, <span class="hljs-string">&#x27;6037991234567890&#x27;</span>); <span class="hljs-comment">// a card or an IBAN</span>
+address, err := pardakht.AddressOf(ctx, <span class="hljs-string">&quot;jibit&quot;</span>, <span class="hljs-string">&quot;1234567890&quot;</span>)
+photos, err := pardakht.PhotosOf(ctx, <span class="hljs-string">&quot;vandar&quot;</span>, <span class="hljs-string">&quot;0012345678&quot;</span>, <span class="hljs-string">&quot;1370-01-31&quot;</span>)
+foreigner, err := pardakht.ForeignerOf(ctx, <span class="hljs-string">&quot;vandar&quot;</span>, <span class="hljs-string">&quot;0111111111&quot;</span>) <span class="hljs-comment">// the FIDA code</span>
+
+company, err := pardakht.CompanyOf(ctx, <span class="hljs-string">&quot;jibit&quot;</span>, <span class="hljs-string">&quot;10101234567&quot;</span>) <span class="hljs-comment">// the national ID, with 11 digits</span>
+signers, err := pardakht.SignersOf(ctx, <span class="hljs-string">&quot;jibit&quot;</span>, <span class="hljs-string">&quot;10101234567&quot;</span>)
+fmt.Println(company.Name, signers.Rule, signers.Members)
+
+matching, err = pardakht.Match(ctx, <span class="hljs-string">&quot;jibit&quot;</span>, pardakht.Person{CompanyID: <span class="hljs-string">&quot;10101234567&quot;</span>, IBAN: <span class="hljs-string">&quot;IR040620000000203505282003&quot;</span>})</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-variable">$account</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">accountOf</span>(<span class="hljs-string">&#x27;jibit&#x27;</span>, <span class="hljs-string">&#x27;6037991234567890&#x27;</span>); <span class="hljs-comment">// a card or an IBAN</span>
 <span class="hljs-keyword">echo</span> <span class="hljs-variable">$account</span>-&gt;iban, <span class="hljs-variable">$account</span>-&gt;bankCode, <span class="hljs-title function_ invoke__">implode</span>(<span class="hljs-string">&#x27;, &#x27;</span>, <span class="hljs-variable">$account</span>-&gt;owners);
 
 <span class="hljs-variable">$matching</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-keyword">match</span>(<span class="hljs-string">&#x27;vandar&#x27;</span>, <span class="hljs-keyword">new</span> <span class="hljs-title class_">Person</span>(nationalCode: <span class="hljs-string">&#x27;0012345678&#x27;</span>, mobile: <span class="hljs-string">&#x27;09121234567&#x27;</span>));
 <span class="hljs-keyword">echo</span> <span class="hljs-variable">$matching</span>-&gt;matched ? <span class="hljs-string">&#x27;yes&#x27;</span> : <span class="hljs-string">&#x27;no&#x27;</span>;
 
 <span class="hljs-variable">$identity</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">identityOf</span>(<span class="hljs-string">&#x27;vandar&#x27;</span>, <span class="hljs-string">&#x27;0012345678&#x27;</span>, <span class="hljs-string">&#x27;1370-01-31&#x27;</span>);
-<span class="hljs-variable">$address</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">addressOf</span>(<span class="hljs-string">&#x27;jibit&#x27;</span>, <span class="hljs-string">&#x27;1234567890&#x27;</span>);</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<span class="hljs-variable">$address</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">addressOf</span>(<span class="hljs-string">&#x27;jibit&#x27;</span>, <span class="hljs-string">&#x27;1234567890&#x27;</span>);
+<span class="hljs-variable">$photos</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">photosOf</span>(<span class="hljs-string">&#x27;vandar&#x27;</span>, <span class="hljs-string">&#x27;0012345678&#x27;</span>, <span class="hljs-string">&#x27;1370-01-31&#x27;</span>);
+<span class="hljs-variable">$foreigner</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">foreignerOf</span>(<span class="hljs-string">&#x27;vandar&#x27;</span>, <span class="hljs-string">&#x27;0111111111&#x27;</span>); <span class="hljs-comment">// the FIDA code</span>
+
+<span class="hljs-variable">$company</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">companyOf</span>(<span class="hljs-string">&#x27;jibit&#x27;</span>, <span class="hljs-string">&#x27;10101234567&#x27;</span>); <span class="hljs-comment">// the national ID, with 11 digits</span>
+<span class="hljs-variable">$signers</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">signersOf</span>(<span class="hljs-string">&#x27;jibit&#x27;</span>, <span class="hljs-string">&#x27;10101234567&#x27;</span>);
+<span class="hljs-keyword">echo</span> <span class="hljs-variable">$company</span>-&gt;name, <span class="hljs-variable">$signers</span>-&gt;rule, <span class="hljs-variable">$signers</span>-&gt;members[<span class="hljs-number">0</span>]-&gt;name;
+
+<span class="hljs-variable">$matching</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-keyword">match</span>(<span class="hljs-string">&#x27;jibit&#x27;</span>, <span class="hljs-keyword">new</span> <span class="hljs-title class_">Person</span>(companyId: <span class="hljs-string">&#x27;10101234567&#x27;</span>, iban: <span class="hljs-string">&#x27;IR040620000000203505282003&#x27;</span>));</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>تاریخ‌ها شمسی‌اند. فاصله، خط تیره و اسلش در کارت، شبا و تاریخ اشکالی ندارد.</p>
+<ul>
+<li><strong>عکس‌ها</strong> به شکل data URL می‌آیند و <code dir="ltr">&lt;img&gt;</code> همان را نشان می‌دهد. عکسی که ثبت احوال ندارد خالی است، و اگر هیچ عکسی نباشد خطا <code dir="ltr">not_found</code> است.</li>
+<li><strong>صاحبان امضا</strong> متن ثبتی را دارد که می‌گوید امضای چه کسانی شرکت را متعهد می‌کند، و اعضای هیئت مدیره را. دوره‌ی یک عضو ممکن است تمام شده باشد، پس تاریخ پایان را نگاه کنید.</li>
+<li>تاریخ‌های پاسخ اتباع و شرکت‌ها همان‌طور است که شرکت می‌نویسد. تاریخ‌های وندار برای اتباع و هیئت مدیره میلادی است.</li>
+</ul>
 <h2 id="services"><a href="#services">هر کدام چه دارد</a></h2>
 <div class="table names" tabindex="0"><table>
 <thead>
@@ -182,8 +216,44 @@ address, err := pardakht.AddressOf(ctx, <span class="hljs-string">&quot;jibit&qu
 <td data-label="جیبیت">دارد</td>
 <td data-label="نکست‌پی">ندارد</td>
 </tr>
+<tr><td data-label="
+
+">عکس کارت ملی و شناسنامه</td>
+<td data-label="وندار">دارد</td>
+<td data-label="جیبیت">ندارد</td>
+<td data-label="نکست‌پی">ندارد</td>
+</tr>
+<tr><td data-label="
+
+">مشخصات صاحب کد فیدا (اتباع خارجی)</td>
+<td data-label="وندار">دارد</td>
+<td data-label="جیبیت">دارد</td>
+<td data-label="نکست‌پی">ندارد</td>
+</tr>
+<tr><td data-label="
+
+">مشخصات شرکت از روی شناسه ملی</td>
+<td data-label="وندار">دارد</td>
+<td data-label="جیبیت">دارد</td>
+<td data-label="نکست‌پی">ندارد</td>
+</tr>
+<tr><td data-label="
+
+">صاحبان امضا و هیئت مدیره‌ی شرکت</td>
+<td data-label="وندار">دارد، بدون کد ملی اعضا</td>
+<td data-label="جیبیت">دارد، با دو کارمزد بیشتر</td>
+<td data-label="نکست‌پی">ندارد</td>
+</tr>
+<tr><td data-label="
+
+">شرکت و موبایل یا شبا</td>
+<td data-label="وندار">ندارد</td>
+<td data-label="جیبیت">دارد</td>
+<td data-label="نکست‌پی">ندارد</td>
+</tr>
 </tbody></table></div>
-<p>نکست‌پی پاسخ کامل را فقط برای مشخصات صاحب کد ملی مستند کرده است. فیلدهای پاسخ کارت و شاهکار را از یک پکیج متن‌باز دیگر گرفته‌ایم، پس اول این دو را امتحان کنید. استعلام شبا هم دارد، ولی فیلدهای پاسخش را نمی‌دانیم.</p>
+<p>عکس، اتباع، شرکت و صاحبان امضا از روی مستندات وندار و جیبیت نوشته شده‌اند و با حساب واقعی امتحانشان نکرده‌ایم.</p>
+<p>نکست‌پی پاسخ کامل را فقط برای مشخصات صاحب کد ملی مستند کرده است. فیلدهای پاسخ کارت و شاهکار را از یک پکیج متن‌باز دیگر گرفته‌ایم، پس اول این دو را امتحان کنید. نکست‌پی استعلام شبا هم دارد، ولی فیلدهای پاسخش را نمی‌دانیم.</p>
 <p>ترکیبی که شرکت ندارد خطای <code dir="ltr">unsupported</code> می‌دهد. اسم‌ها از ۸۰ درصد شباهت به بالا یکی حساب می‌شوند، و <code dir="ltr">similarity</code> خود عدد را دارد تا خودتان هم بتوانید تصمیم بگیرید.</p>
 <h2 id="nothing"><a href="#nothing">وقتی چیزی پیدا نشود</a></h2>
 <p>شماره‌ای که شرکت آن را نمی‌شناسد خطای <code dir="ltr">not_found</code> می‌دهد. دو چیزی که مال یک نفر نیستند خطا نیستند: <code dir="ltr">matched</code> برابر false است. اگر حساب شما نزد شرکت پول کافی نداشته باشد خطا <code dir="ltr">insufficient_balance</code> است. خطای استعلام وضعیت ندارد، چون پرداختی در کار نیست.</p>

@@ -56,6 +56,8 @@ pub struct Person {
     pub first_name: String,
     /// The last name.
     pub last_name: String,
+    /// The national ID of a company, which has 11 digits.
+    pub company_id: String,
 }
 
 impl Person {
@@ -70,6 +72,7 @@ impl Person {
             ("birth_date", &self.birth_date),
             ("first_name", &self.first_name),
             ("last_name", &self.last_name),
+            ("company_id", &self.company_id),
         ];
         let given: Vec<_> = fields
             .iter()
@@ -118,6 +121,79 @@ pub struct Identity {
     pub gender: String,
     /// Whether the registry says that the person lives.
     pub alive: bool,
+}
+
+/// The photos of a person as data URLs, such as `data:image/jpeg;base64,...`. One that the registry
+/// doesn't have is empty.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct Photos {
+    /// Of the national card.
+    pub card: String,
+    /// Of the birth certificate.
+    pub certificate: String,
+}
+
+/// Who has a FIDA code, the number of foreigners in Iran.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct Foreigner {
+    /// The first name.
+    pub first_name: String,
+    /// The last name.
+    pub last_name: String,
+    /// The father's name.
+    pub father_name: String,
+    /// The birth date, as the gateway writes it.
+    pub birth_date: String,
+    /// `male`, `female`, or empty.
+    pub gender: String,
+    /// The nationality.
+    pub nationality: String,
+    /// The province.
+    pub province: String,
+}
+
+/// What the companies' registry has under a national ID.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct Company {
+    /// The national ID.
+    pub national_id: String,
+    /// The name.
+    pub name: String,
+    /// The type.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// The number in the registry.
+    pub register_number: String,
+    /// When it was registered, as the gateway writes it.
+    pub register_date: String,
+    /// The postal code.
+    pub postal_code: String,
+    /// The address.
+    pub address: String,
+}
+
+/// Whose signatures bind a company.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct Signers {
+    /// The text of the registry, such as "two of the board's members".
+    pub rule: String,
+    /// The board.
+    pub members: Vec<Member>,
+}
+
+/// One of a company's board. The dates are as the gateway writes them.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct Member {
+    /// The name.
+    pub name: String,
+    /// The national code, or empty when the gateway doesn't tell it.
+    pub national_code: String,
+    /// What they do.
+    pub position: String,
+    /// Since when.
+    pub start_date: String,
+    /// Until when, which can be over.
+    pub end_date: String,
 }
 
 /// Where a postal code is.
@@ -185,6 +261,8 @@ fn pattern(pattern: &str) -> Regex {
 static IBAN: LazyLock<Regex> = LazyLock::new(|| pattern("^IR[0-9]{24}$"));
 static CARD: LazyLock<Regex> = LazyLock::new(|| pattern("^[0-9]{16}$"));
 static TEN: LazyLock<Regex> = LazyLock::new(|| pattern("^[0-9]{10}$"));
+static FIDA: LazyLock<Regex> = LazyLock::new(|| pattern("^[0-9]{6,16}$"));
+static COMPANY: LazyLock<Regex> = LazyLock::new(|| pattern("^[0-9]{11}$"));
 static DATE: LazyLock<Regex> = LazyLock::new(|| pattern("^1[34][0-9]{6}$"));
 
 /// A card, an IBAN, or a date without what people write between the digits.
@@ -214,8 +292,8 @@ pub async fn account_of(gateway: &str, card_or_iban: &str) -> Result<Account> {
 }
 
 /// Asks whether what a person has belongs to one person: a national code and the owner of a mobile
-/// number, a card, or an IBAN, or a name. A gateway has only some of these pairs, and the others
-/// are [`Code::Unsupported`].
+/// number, a card, or an IBAN, or a name. A company has a national ID in the place of the code. A
+/// gateway has only some of these pairs, and the others are [`Code::Unsupported`].
 ///
 /// # Errors
 ///
@@ -233,7 +311,8 @@ pub async fn match_person(gateway: &str, mut person: Person) -> Result<Matching>
             right(&person.national_code, &TEN)
                 && right(&person.card, &CARD)
                 && right(&person.iban, &IBAN)
-                && right(&person.birth_date, &DATE),
+                && right(&person.birth_date, &DATE)
+                && right(&person.company_id, &COMPANY),
         )?;
 
         service.match_person(&pardakht.client, &person).await
@@ -273,6 +352,78 @@ pub async fn address_of(gateway: &str, postal_code: &str) -> Result<Address> {
         valid(TEN.is_match(&postal_code))?;
 
         service.address_of(&pardakht.client, &postal_code).await
+    })
+    .await
+}
+
+/// Finds the photos of who has a national code and a birth date. It is [`Code::NotFound`] when the
+/// registry has none.
+///
+/// # Errors
+///
+/// Returns why the gateway didn't tell.
+pub async fn photos_of(gateway: &str, national_code: &str, birth_date: &str) -> Result<Photos> {
+    let pardakht = Pardakht::resolve().await?;
+    let birth_date = compact(birth_date);
+
+    inquire(Operation::Photos, gateway, async {
+        let service = pardakht.gateway(gateway)?;
+        valid(TEN.is_match(national_code) && DATE.is_match(&birth_date))?;
+
+        service.photos_of(&pardakht.client, national_code, &birth_date).await
+    })
+    .await
+}
+
+/// Finds who has a FIDA code, the number of foreigners in Iran.
+///
+/// # Errors
+///
+/// Returns why the gateway didn't tell.
+pub async fn foreigner_of(gateway: &str, fida: &str) -> Result<Foreigner> {
+    let pardakht = Pardakht::resolve().await?;
+    let fida = compact(fida);
+
+    inquire(Operation::Foreigner, gateway, async {
+        let service = pardakht.gateway(gateway)?;
+        valid(FIDA.is_match(&fida))?;
+
+        service.foreigner_of(&pardakht.client, &fida).await
+    })
+    .await
+}
+
+/// Finds the company of a national ID, which has 11 digits.
+///
+/// # Errors
+///
+/// Returns why the gateway didn't tell.
+pub async fn company_of(gateway: &str, national_id: &str) -> Result<Company> {
+    let pardakht = Pardakht::resolve().await?;
+
+    inquire(Operation::Company, gateway, async {
+        let service = pardakht.gateway(gateway)?;
+        valid(COMPANY.is_match(national_id))?;
+
+        service.company_of(&pardakht.client, national_id).await
+    })
+    .await
+}
+
+/// Finds who signs for a company, and its board. A member's time can be over, so look at
+/// [`Member::end_date`].
+///
+/// # Errors
+///
+/// Returns why the gateway didn't tell.
+pub async fn signers_of(gateway: &str, national_id: &str) -> Result<Signers> {
+    let pardakht = Pardakht::resolve().await?;
+
+    inquire(Operation::Signers, gateway, async {
+        let service = pardakht.gateway(gateway)?;
+        valid(COMPANY.is_match(national_id))?;
+
+        service.signers_of(&pardakht.client, national_id).await
     })
     .await
 }

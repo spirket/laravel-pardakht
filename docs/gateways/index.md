@@ -11,7 +11,7 @@ Every gateway has start and verify. The rest depends on the service. This is wha
 | | Reverse | Refund | Status | Other |
 | --- | --- | --- | --- | --- |
 | `saman` | ✓ 50 minutes | — | — | — |
-| `mellat` | ✓ Before settle | — | Only at the gateway | ✓ Settle |
+| `mellat` | ✓ Before settle | — | ✓ | ✓ Settle |
 | `parsian` | ✓ | — | — | — |
 | `sadad` | — | Only at the gateway | Only at the gateway | — |
 | `pasargad` | ✓ Before verify | Only at the gateway | ✓ | — |
@@ -139,7 +139,7 @@ What each of them wants to know about the order is in [Buy now, pay later](../bn
 | Its own documentation | Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, PayStar, Shepa, ParsPal, IranDargah, Sepordeh, Pasargad, IranKish, AsanPardakht, Digipay, and TorobPay |
 | The code of other open packages that work with it | Mellat, Parsian, Sadad, Sepehr, BitPay, Payfa, SnappPay, Azki Vam, Tara, Bajet, Vibe, and Etebarino |
 
-We found no full documentation of the second group: most of them give it only to their merchants. Test these more carefully: a detail may have changed, or a code may be missing and come as `unknown_error`. If you have the documentation or find a difference, please [open an issue](https://github.com/spirket/laravel-pardakht/issues).
+Mellat's status follows a guide of the bank itself, from 2010. We found no full documentation of the second group: most of them give it only to their merchants. Test these more carefully: a detail may have changed, or a code may be missing and come as `unknown_error`. If you have the documentation or find a difference, please [open an issue](https://github.com/spirket/laravel-pardakht/issues).
 
 **Not here yet:** Lendo and Digify, because we couldn't find enough about their services. IDPay and Pay.ir are left out, because the other packages removed them.
 

@@ -7,8 +7,9 @@ use super::{encode, fields, joined, or, owner, same, same_amount, together};
 use crate::client::hex;
 use crate::provider::{settings, variable};
 use crate::{
-    Access, Account, AccountState, Address, Body, Callback, Client, Code, Error, Gateway, Identity, Info, Kind,
-    Matching, Money, Order, Payment, Payout, Person, Refund, Request, Response, Result, Status,
+    Access, Account, AccountState, Address, Body, Callback, Client, Code, Company, Error, Foreigner, Gateway, Identity,
+    Info, Kind, Matching, Member, Money, Order, Payment, Payout, Person, Refund, Request, Response, Result, Signers,
+    Status,
 };
 
 /// [Jibit's payment gateway](https://napi.jibit.ir/ppg/v3/static/docs) (PPG), and
@@ -285,7 +286,7 @@ impl Gateway for Jibit {
     }
 
     /// A national code with a mobile number (Shahkar), a card, an IBAN, or a name and birth date,
-    /// and a card or an IBAN with a name.
+    /// a card or an IBAN with a name, and a company with a mobile number or an IBAN.
     async fn match_person(&self, client: &Client, person: &Person) -> Result<Matching> {
         let given = person.given();
         let names = given == "national_code,birth_date,first_name,last_name";
@@ -298,7 +299,9 @@ impl Gateway for Jibit {
             | "national_code,card"
             | "national_code,iban"
             | "national_code,card,birth_date"
-            | "national_code,iban,birth_date" => {}
+            | "national_code,iban,birth_date"
+            | "mobile,company_id"
+            | "iban,company_id" => {}
             _ if names => {}
             _ => {
                 let message = format!("Jibit can't compare {given}");
@@ -311,6 +314,7 @@ impl Gateway for Jibit {
             ("firstName", if names { &person.first_name } else { "" }),
             ("iban", &person.iban),
             ("lastName", if names { &person.last_name } else { "" }),
+            ("legalNationalCode", &person.company_id),
             ("mobileNumber", &person.mobile),
             ("name", &full_name),
             ("nationalCode", &person.national_code),
@@ -331,17 +335,12 @@ impl Gateway for Jibit {
             .inquire(client, "services/identity", &query)
             .await?
             .at(["identityInfo"]);
-        let gender = match info.text(["gender"]).as_str() {
-            "MALE" => "male",
-            "FEMALE" => "female",
-            _ => "",
-        };
 
         Ok(Identity {
             first_name: info.text(["firstName"]),
             last_name: info.text(["lastName"]),
             father_name: info.text(["fatherName"]),
-            gender: gender.to_owned(),
+            gender: gender(&info),
             alive: info.is_true(["alive"]),
         })
     }
@@ -356,6 +355,63 @@ impl Gateway for Jibit {
             province: info.text(["province"]),
             city: info.text(["city"]),
             text: info.text(["address"]),
+        })
+    }
+
+    async fn foreigner_of(&self, client: &Client, fida: &str) -> Result<Foreigner> {
+        let res = self
+            .inquire(client, "services/foreigners/identity", &[("fida", fida)])
+            .await?;
+        let info = res.at(["foreignerIdentityInfo"]);
+
+        Ok(Foreigner {
+            first_name: info.text(["firstName"]),
+            last_name: info.text(["lastName"]),
+            father_name: info.text(["fatherName"]),
+            birth_date: info.text(["birthDate"]),
+            gender: gender(&info),
+            nationality: info.text(["nationality"]),
+            province: info.text(["provinceName"]),
+        })
+    }
+
+    async fn company_of(&self, client: &Client, national_id: &str) -> Result<Company> {
+        let res = self
+            .inquire(client, "services/identity/legal", &[("nationalCode", national_id)])
+            .await?;
+        let info = res.at(["legalIdentityInfo"]);
+
+        Ok(Company {
+            national_id: info.text(["nationalCode"]),
+            name: info.text(["name"]),
+            kind: info.text(["companyTypeDescription"]),
+            register_number: info.text(["registerNumber"]),
+            register_date: info.text(["registerDate"]),
+            postal_code: info.text(["postalCode"]),
+            address: info.text(["address"]),
+        })
+    }
+
+    /// Jibit takes a fee for the board and one for the signers.
+    async fn signers_of(&self, client: &Client, national_id: &str) -> Result<Signers> {
+        let query = [
+            ("members", "true"),
+            ("nationalCode", national_id),
+            ("signHolders", "true"),
+        ];
+        let res = self.inquire(client, "services/identity/legal", &query).await?;
+        let info = res.at(["legalIdentityInfo"]);
+        let member = |member: &Body| Member {
+            name: or(member.text(["name"]), || owner(member)),
+            national_code: member.text(["nationalCode"]),
+            position: member.text(["position"]),
+            start_date: member.text(["startDate"]),
+            end_date: member.text(["endDate"]),
+        };
+
+        Ok(Signers {
+            rule: info.text(["signatureInfo"]),
+            members: info.list(["members"]).iter().map(member).collect(),
         })
     }
 
@@ -394,6 +450,15 @@ impl Gateway for Jibit {
 
         Ok(Money::rial(res.int(["realBalance", "remainingBalance"])))
     }
+}
+
+fn gender(info: &Body) -> String {
+    match info.text(["gender"]).as_str() {
+        "MALE" => "male",
+        "FEMALE" => "female",
+        _ => "",
+    }
+    .to_owned()
 }
 
 const BASE: &str = "https://napi.jibit.ir/ppg/v3/";
