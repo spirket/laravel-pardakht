@@ -157,6 +157,48 @@
         {"url": "https://napi.jibit.ir/ppg/v3/purchases/3301/verify", "answer": {"status": "SUCCESSFUL"}}
       ],
       "expect": {"status": "paid", "card_hash": "2D711642B726B04401627CA9FBAC32F5C8530FB1903CC4DB02258717921A4881", "payer_matched": "unknown"}
+    },
+    {
+      "name": "start with a page that is not Jibit's answer", "operation": "start",
+      "http": [
+        {"url": "https://napi.jibit.ir/ppg/v3/purchases", "answer": "<html><body>در حال به‌روزرسانی</body></html>"}
+      ],
+      "error": {"code": "unknown_error", "status": "failed"}
+    },
+    {
+      "name": "refund with a page that is not Jibit's answer", "operation": "refund", "payment": {"status": "paid"}, "refund": {"id": "r1", "amount": 1000000},
+      "http": [
+        {"url": "https://napi.jibit.ir/ppg/v3/purchases/refund", "answer": "<html><body>در حال به‌روزرسانی</body></html>"}
+      ],
+      "error": {"code": "unknown_error", "status": "unknown"}
+    },
+    {
+      "name": "refund whose answer has no transfer", "operation": "refund", "payment": {"status": "paid"}, "refund": {"id": "r1", "amount": 1000000},
+      "http": [
+        {"url": "https://napi.jibit.ir/ppg/v3/purchases/refund", "answer": {}}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "the status of a refund with a page that is not Jibit's answer", "operation": "refund_status", "payment": {"status": "paid"}, "refund": {"id": "r1", "amount": 1000000, "status": "unknown"},
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ppg/v3/purchases/refunds/3301", "answer": "<html><body>در حال به‌روزرسانی</body></html>"}
+      ],
+      "error": {"code": "unknown_error", "status": "unknown"}
+    },
+    {
+      "name": "the status of a refund whose answer has no list", "operation": "refund_status", "payment": {"status": "paid"}, "refund": {"id": "r1", "amount": 1000000, "status": "unknown"},
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ppg/v3/purchases/refunds/3301", "answer": {}}
+      ],
+      "error": {"code": "unknown_error", "status": "unknown"}
+    },
+    {
+      "name": "the payment has no refund", "operation": "refund_status", "payment": {"status": "paid"}, "refund": {"id": "r1", "amount": 1000000, "status": "unknown"},
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ppg/v3/purchases/refunds/3301", "answer": {"transfers": []}}
+      ],
+      "error": {"code": "refund_not_found", "status": "failed"}
     }
   ]
 }

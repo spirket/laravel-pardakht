@@ -412,6 +412,13 @@
       "name": "a company and its IBAN are not at Vandar", "operation": "match",
       "ask": {"company_id": "10101234567", "iban": "IR040620000000203505282003"},
       "error": {"code": "unsupported"}
+    },
+    {
+      "name": "refund whose answer has no refund", "operation": "refund", "refund": {"id": "9001", "amount": 200000},
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/transaction/166958852971/refund", "answer": {}}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
     }
   ]
 }

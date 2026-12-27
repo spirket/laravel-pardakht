@@ -16,6 +16,9 @@ use Throwable;
  */
 final class Runner
 {
+    /** How many seconds a refund or a payout is remembered: 30 days. */
+    private const REMEMBERED_FOR = 2_592_000;
+
     public function __construct(
         private readonly Gateways $gateways,
         private readonly Client $client,
@@ -37,7 +40,9 @@ final class Runner
     {
         $this->reach($operation, $contract, $payment->gateway, ['payment_id' => $payment->id], function (object $gateway, Info $info) use ($operation, $payment, $work): void {
             $payment->gateway = $info->name;
-            $operation->changes() ? $this->locked($payment, static fn (): mixed => $work($gateway, $info)) : $work($gateway, $info);
+            $operation->changes() && $payment->token !== '' // without a token, it has not started
+                ? $this->locked(Client::key('lock', $payment->gateway, $payment->token), static fn (): mixed => $work($gateway, $info))
+                : $work($gateway, $info);
         }, function (?PaymentException $error, int $ms) use ($operation, $payment, $refund): void {
             if ($error !== null) {
                 if ($refund !== null) {
@@ -186,28 +191,23 @@ final class Runner
     {
         return match (true) {
             $code->uncertain() && $operation !== Operation::PayoutStatus, $operation === Operation::Payout && $code === Code::DuplicateOrder => Status::Unknown,
-            $operation === Operation::Payout, $operation === Operation::PayoutStatus && $code === Code::NotFound => Status::Failed,
+            $operation === Operation::Payout && $code !== Code::InProgress, $operation === Operation::PayoutStatus && $code === Code::NotFound => Status::Failed,
             default => $now,
         };
     }
 
     /**
-     * Runs work while no other request changes the payment.
+     * Runs work while no other request changes the payment or the payout.
      *
      * @param  Closure(): mixed  $work
      */
-    private function locked(Payment $payment, Closure $work): void
+    public function locked(string $key, Closure $work): void
     {
-        if ($payment->token === '') { // it has not started
-            $work();
-
-            return;
-        }
         $timeout = $this->client->timeout;
         $lock = null;
         try {
             // A cache store without locks throws here.
-            $lock = $this->cache->lock(Client::key('lock', $payment->gateway, $payment->token), 6 * $timeout); // @phpstan-ignore method.notFound
+            $lock = $this->cache->lock($key, 6 * $timeout); // @phpstan-ignore method.notFound
             $lock->block($timeout);
         } catch (LockTimeoutException $e) {
             throw new PaymentException(Code::InProgress, previous: $e);
@@ -222,6 +222,65 @@ final class Runner
         } finally {
             $this->client->quietly('not unlocked', static fn (): mixed => $lock?->release());
         }
+    }
+
+    /**
+     * Sends money out, and never the same money twice: most gateways don't get the
+     * application's id of a refund, so they can't know a repeat. A repeat gets the
+     * answer of the first, or Code::UnknownResult when that was lost. It runs
+     * inside locked().
+     *
+     * @param  Closure(Refund|Payout): bool  $same  whether a repeat is one
+     * @param  Closure(): mixed  $send  changes the refund or the payout
+     */
+    public function once(string $key, ?Payment $payment, Refund|Payout $what, Closure $same, Closure $send): void
+    {
+        $before = $this->client->quietly('no cache', fn (): mixed => $this->cache->get($key));
+        if (! is_array($before) && $payment !== null && $what instanceof Refund) {
+            $before = $this->client->quietly('no events', fn (): ?array => $this->store?->refund($payment, $what));
+        }
+        if (is_array($before)) {
+            $sent = $what::fromArray($before['sent']);
+            if (! $same($sent)) {
+                throw new PaymentException(Code::DuplicateOrder, '', 'the id was used before with another amount or receiver');
+            }
+            [$what->status, $what->trackingCode] = [$sent->status, $sent->trackingCode];
+            if ($what instanceof Payout) {
+                $what->reference = $sent->reference;
+            }
+            if (! $before['answered']) {
+                throw new PaymentException(Code::UnknownResult, '', 'it was sent before, and the answer was lost');
+            }
+
+            return;
+        }
+
+        $this->remember($key, $what, false);
+        try {
+            $send();
+        } catch (Throwable $e) {
+            self::certain($e) ? $this->unremember($key) : $this->remember($key, $what, false);
+
+            throw $e;
+        }
+        $this->remember($key, $what, true);
+    }
+
+    /** Whether the gateway surely did nothing. */
+    private static function certain(Throwable $e): bool
+    {
+        return $e instanceof PaymentException && $e->status !== Status::Unknown && ! $e->reason->uncertain()
+            && ! in_array($e->reason, [Code::GatewayUnreachable, Code::DuplicateOrder, Code::InProgress], true);
+    }
+
+    public function remember(string $key, Refund|Payout $what, bool $answered): void
+    {
+        $this->client->quietly('not remembered', fn (): bool => $this->cache->put($key, ['sent' => $what->toArray(), 'answered' => $answered], self::REMEMBERED_FOR));
+    }
+
+    public function unremember(string $key): void
+    {
+        $this->client->quietly('not forgotten', fn (): bool => $this->cache->forget($key));
     }
 
     /** Logs, stores, and announces an operation. None of them can make a payment fail that went well. */

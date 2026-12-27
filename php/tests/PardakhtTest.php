@@ -415,12 +415,12 @@ final class PardakhtTest extends TestCase
         $this->assertNotContains(realpath(dirname(__DIR__).'/database/migrations'), array_map('realpath', $paths));
         $this->assertSame(['pardakht-config', 'pardakht-migrations'], array_values(array_filter(ServiceProvider::publishableGroups(), static fn (string $tag): bool => str_starts_with($tag, 'pardakht'))));
 
-        $published = $this->app->databasePath('migrations/2026_12_26_000000_create_pardakht_tables.php');
+        $published = array_map(fn (string $path): string => $this->app->databasePath('migrations/'.basename($path)), glob(dirname(__DIR__).'/database/migrations/*.php') ?: []);
         try {
             $this->artisan('vendor:publish', ['--tag' => 'pardakht-migrations'])->assertSuccessful();
-            $this->assertFileExists($published);
+            $this->assertCount(2, array_filter($published, 'file_exists'));
         } finally {
-            @unlink($published);
+            array_map('unlink', array_filter($published, 'file_exists'));
         }
     }
 
@@ -430,6 +430,11 @@ final class PardakhtTest extends TestCase
             ['nationalCode' => '***', 'allowedCards' => ['603799******1234'], 'card_hash' => '***', 'cid' => '***', 'more' => [['key' => 'nationalId', 'value' => '***']]],
             Mask::fields(['nationalCode' => '0012345679', 'allowedCards' => ['6037991234561234'], 'card_hash' => '3BF0', 'cid' => '3BF0', 'more' => [['key' => 'nationalId', 'value' => '0012345679']]]),
         );
+    }
+
+    public function test_a_list_of_secrets_is_masked(): void
+    {
+        $this->assertSame(['tokens' => ['***', ['***']], 'ids' => ['a']], Mask::fields(['tokens' => ['secret-abc', ['secret-def']], 'ids' => ['a']]));
     }
 
     public function test_requests_are_sent_once(): void

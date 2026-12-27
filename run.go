@@ -89,7 +89,11 @@ func runAmong[C any](ctx context.Context, a among, op Operation, payment *Paymen
 	ctx = log.With(ctx, "payment_id", payment.ID, "gateway", payment.Gateway, "operation", string(op))
 	e := reach(ctx, op, payment.Gateway, found, err, func(ctx context.Context, gateway C) error {
 		if op.changes() {
-			return locked(ctx, p, payment, func() error { return work(ctx, gateway, found.info) })
+			if payment.Token == "" { // it has not started
+				return work(ctx, gateway, found.info)
+			}
+
+			return locked(ctx, p, cacheKey("lock", payment.Gateway, payment.Token), func() error { return work(ctx, gateway, found.info) })
 		}
 
 		return work(ctx, gateway, found.info)
@@ -158,12 +162,9 @@ func standard(err error, op Operation, gateway string) *Error {
 	return e
 }
 
-// locked runs work while no other request changes the payment.
-func locked(ctx context.Context, p *Pardakht, payment *Payment, work func() error) error {
-	if payment.Token == "" { // it has not started
-		return work()
-	}
-	lock := cache.Lock(cacheKey("lock", payment.Gateway, payment.Token), 6*p.config.Timeout)
+// locked runs work while no other request changes the payment or the payout.
+func locked(ctx context.Context, p *Pardakht, key string, work func() error) error {
+	lock := cache.Lock(key, 6*p.config.Timeout)
 	if err := lock.Block(ctx, p.config.Timeout); err != nil {
 		if _, busy := errors.AsType[*cache.LockTimeoutError](err); busy {
 			return &Error{Code: InProgress, Err: err}

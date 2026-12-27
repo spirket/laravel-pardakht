@@ -65,7 +65,7 @@
       <details class="jump"><summary>On this page</summary><ul><li><a href="#refund">Refunding a payment</a></li><li><a href="#other">Other actions</a></li></ul></details>
       <div class="text">
 <h2 id="refund"><a href="#refund">Refunding a payment</a></h2>
-<p>Give each refund an ID of your own, and save it as you save a payment:</p>
+<p>Give each refund an ID of your own, and save it before you send it, as you save a payment:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">refund</span> = laravel_pardakht::<span class="hljs-title function_ invoke__">refund</span>(
     &amp;payment,
     Refund { id: <span class="hljs-string">&quot;r-1001&quot;</span>.<span class="hljs-title function_ invoke__">into</span>(), amount: Money::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">50_000</span>), ..<span class="hljs-built_in">Default</span>::<span class="hljs-title function_ invoke__">default</span>() },
@@ -82,8 +82,14 @@ refund, err = pardakht.RefundStatus(ctx, payment, refund)</code></pre><pre class
 <span class="hljs-comment">// Save $refund-&gt;toArray(). Later, for one that is RefundPending or Unknown:</span>
 <span class="hljs-variable">$refund</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">refundStatus</span>(<span class="hljs-variable">$payment</span>, <span class="hljs-variable">$refund</span>);</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>A refund usually stays <code dir="ltr">refund_pending</code> for some time.</p>
-<div class="callout warning" role="note"><strong>Warning</strong><p>If the answer of a refund is lost, ask for its status before you send it again. Only <code dir="ltr">refund_not_found</code> means that the gateway never received it and that you can safely repeat it.</p>
+<div class="callout warning" role="note"><strong>Warning</strong><p>If the answer of a refund is lost, its status is <code dir="ltr">unknown</code>. Don&#39;t make a new refund with another ID for it, because the money may go back twice. Ask for the status of the first one.</p>
 </div>
+<ul>
+<li><strong>The same ID:</strong> a refund is sent only once. If two requests send the same ID, or a job runs again, the second one gets the answer of the first. If that answer was lost, it gets <code dir="ltr">unknown_result</code>, and nothing is sent.</li>
+<li><strong>Sending again:</strong> the same ID may go again after the gateway surely refused it, or after its status is <code dir="ltr">failed</code> or <code dir="ltr">refund_not_found</code>. The same ID with another amount is <code dir="ltr">duplicate_order</code>.</li>
+<li><strong>Several refunds of one payment:</strong> the package compares each refund with the amount of the payment, but not the sum of them. Keep the sum yourself, and add up the refunds in a transaction that locks the order.</li>
+</ul>
+<p>The package remembers a refund for 30 days in the cache, and also in the <a href="../stored/">stored events</a>, if you turn them on.</p>
 <h2 id="other"><a href="#other">Other actions</a></h2>
 <p>The <a href="../gateways/#features">gateways that support them</a> also have these actions:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">payment</span> = <span class="hljs-title function_ invoke__">reverse</span>(&amp;payment).<span class="hljs-keyword">await</span>?;

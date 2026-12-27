@@ -227,8 +227,11 @@ impl Gateway for Jibit {
         let res = self
             .send(client, Request::post(format!("{BASE}purchases/refund")).json(body))
             .await?;
-        refund.status = Status::RefundPending;
         refund.tracking_code = res.text(["transferId"]);
+        if refund.tracking_code.is_empty() {
+            return Err(Error::new(Code::UnknownResult, "", "the answer has no transferId"));
+        }
+        refund.status = Status::RefundPending;
 
         Ok(())
     }
@@ -238,6 +241,9 @@ impl Gateway for Jibit {
     async fn refund_status(&self, client: &Client, payment: &Payment, refund: &mut Refund) -> Result<()> {
         let url = format!("{BASE}purchases/refunds/{}", encode(&payment.token));
         let res = self.send(client, Request::get(url)).await?;
+        if !res.has(["transfers"]) {
+            return Err(Error::new(Code::UnknownError, "", "the answer has no transfers"));
+        }
         let found = res.list(["transfers"]).into_iter().find_map(|transfer| {
             let id = or(transfer.text(["transferID"]), || transfer.text(["transferId"]));
             let same = if refund.tracking_code.is_empty() {

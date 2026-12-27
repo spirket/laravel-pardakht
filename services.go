@@ -330,7 +330,8 @@ type PayoutEvent struct {
 //
 // A payout is sent only once. When its answer was lost it is [StatusUnknown]:
 // ask PayoutStatus, and send a payout with a new ID only after that one says
-// [StatusFailed] or [StatusCanceled].
+// [StatusFailed] or [StatusCanceled]. A repeat with the same ID gets the answer of
+// the first.
 func SendPayout(ctx context.Context, payout Payout) (Payout, error) {
 	payout.Status = cmp.Or(payout.Status, StatusPending)
 	payout.IBAN = strings.ToUpper(spaces.Replace(payout.IBAN))
@@ -342,8 +343,17 @@ func SendPayout(ctx context.Context, payout Payout) (Payout, error) {
 		case payout.ID == "" || payout.Amount.rials <= 0 || !ibanForm.MatchString(payout.IBAN):
 			return payout, Fail(InvalidRequest, "", "the payout needs an ID, an amount, and an IBAN")
 		}
+		err := locked(ctx, from(ctx), cacheKey("lock payout", payout.Gateway, payout.ID), func() error {
+			return once(ctx, cacheKey("payout", payout.Gateway, payout.ID), &payout, nil,
+				func(sent Payout) bool { return sent.Amount == payout.Amount && sent.IBAN == payout.IBAN },
+				func() (err error) {
+					payout, err = gateway.SendPayout(ctx, payout)
 
-		return gateway.SendPayout(ctx, payout)
+					return err
+				})
+		})
+
+		return payout, err
 	})
 }
 

@@ -136,9 +136,16 @@ impl Response {
             .unwrap_or_default()
     }
 
-    /// Whether the HTTP status is a 2xx.
-    pub const fn ok(&self) -> bool {
-        self.status >= 200 && self.status < 300
+    /// Whether the HTTP status is a 2xx, and the answer is not a web page: a gateway that is closed
+    /// for repairs can send one with the status 200.
+    pub fn ok(&self) -> bool {
+        let page = |start: &str| {
+            let raw = self.raw.trim_start().as_bytes();
+            raw.get(..start.len())
+                .is_some_and(|raw| raw.eq_ignore_ascii_case(start.as_bytes()))
+        };
+
+        self.status >= 200 && self.status < 300 && !page("<!doctype html") && !page("<html")
     }
 
     /// The error for an answer that has a code of the gateway, or none that `known` has.

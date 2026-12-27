@@ -14,15 +14,16 @@ The packages have a light CQRS. An action changes something at a gateway, a quer
 | `queries.go`, `rust/src/queries.rs`, the second half of `php/src/Pardakht.php` | The gateways, what is available, and the status of payments and refunds |
 | `services.go`, `rust/src/services.rs`, the end of the queries in `php/src/Pardakht.php` | Inquiries and payouts, which have no payment. `vandar`, `jibit`, and `nextpay` have them, and `aqayepardakht` has payouts |
 | `run.go`, `rust/src/run.rs`, `php/src/Runner.php` | What is the same for every operation: the lock, the status after an error, logs, the store, and the event |
+| `once.go`, `rust/src/once.rs`, `Runner::once()` | What was sent of the refunds and the payouts, so that the same ID never goes twice |
 | `accounts.go`, `rust/src/accounts.rs`, `php/src/{Gateways,GatewayAccount}.php` | Which gateway an operation gets: the accounts of the application, asked once in each operation and never kept, or the ones of the settings |
 | `payer.go`, `rust/src/payer.rs`, `php/src/Payer*.php` | Who must pay, what a gateway enforces of it, and whether they are who paid |
 | `drivers/`, `rust/src/gateways/mod.rs`, `Gateways::DRIVERS` | The names that an account's driver can have |
-| `publish.go`, `rust/src/publish.rs`, `php/src/PardakhtServiceProvider.php` | Copying the migration into the application |
+| `publish.go`, `rust/src/publish.rs`, `php/src/PardakhtServiceProvider.php` | Copying the migrations into the application |
 | `http.go`, `rust/src/{client,body}.rs`, `php/src/{Client,Body,Response}.php` | Requests, answers, and access tokens |
 | `gateway.go`, `rust/src/gateway.rs`, `php/src/{Contracts,Gateways/Driver.php}` | What a gateway is |
 | `zarinpal/` and the like, `rust/src/gateways/`, `php/src/Gateways/` | One gateway each |
 | `mask.*`, `php/src/Mask.php` | What never goes to a log |
-| `store.*`, `php/src/Store.php` | The two tables, which only the application's own migration makes. The migration is in `database/migrations/`, `rust/database/migrations/`, and `php/database/migrations/` |
+| `store.*`, `php/src/Store.php` | The two tables, which only the application's own migrations make. A payment there never goes back to an earlier status. A new change of the tables is a new migration, and the package must work without it. The migrations are in `database/migrations/`, `rust/database/migrations/`, and `php/database/migrations/` |
 | `testdata/*.json` | The requests, answers, and results of each gateway, which all three packages test. `rust/testdata/` has a copy |
 | `tools/docs/` | `build.js`, which makes the site from `README.md` and `README.fa.md`: each `##` heading is a page |
 | `docs/` | The site on GitHub Pages. Only `style.css`, `site.js`, `fonts/`, and `images/` are written by hand |

@@ -4,7 +4,7 @@ Return money, reverse a payment, settle it, and tell a credit service about a de
 
 ## Refunding a payment
 
-Give each refund an ID of your own, and save it as you save a payment:
+Give each refund an ID of your own, and save it before you send it, as you save a payment:
 
 ```go
 refund, err := pardakht.RefundPayment(ctx, payment, pardakht.Refund{ID: "r-1001", Amount: pardakht.Toman(50_000)})
@@ -35,7 +35,13 @@ $refund = Pardakht::refundStatus($payment, $refund);
 A refund usually stays `refund_pending` for some time.
 
 > [!WARNING]
-> If the answer of a refund is lost, ask for its status before you send it again. Only `refund_not_found` means that the gateway never received it and that you can safely repeat it.
+> If the answer of a refund is lost, its status is `unknown`. Don't make a new refund with another ID for it, because the money may go back twice. Ask for the status of the first one.
+
+- **The same ID:** a refund is sent only once. If two requests send the same ID, or a job runs again, the second one gets the answer of the first. If that answer was lost, it gets `unknown_result`, and nothing is sent.
+- **Sending again:** the same ID may go again after the gateway surely refused it, or after its status is `failed` or `refund_not_found`. The same ID with another amount is `duplicate_order`.
+- **Several refunds of one payment:** the package compares each refund with the amount of the payment, but not the sum of them. Keep the sum yourself, and add up the refunds in a transaction that locks the order.
+
+The package remembers a refund for 30 days in the cache, and also in the [stored events](../stored/index.md), if you turn them on.
 
 ## Other actions
 

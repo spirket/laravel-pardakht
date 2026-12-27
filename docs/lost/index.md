@@ -19,7 +19,7 @@ let result = verify(&payment, None).await;
 $payment = Pardakht::verify($order->payment, null);
 ```
 
-You may repeat this safely. Where a second verify is an error at the gateway, the package asks for the status first. Stop after about an hour, and let a person check the payments that are still `unknown`. A payment whose customer never came back gives `in_progress` until its time ends.
+You may repeat this safely. Where a second verify is an error at the gateway, the package asks for the status first. Stop after about an hour, and let a person check the payments that are still `unknown`. If the package stores the payments, [its table can find them](../stored/#open). A payment whose customer never came back gives `in_progress` until its time ends.
 
 Some gateways can't verify a payment without the callback, because only the callback has the number that they need: Saman, Mellat, IranKish, Sepehr, PayPing, PayStar, BitPay, ParsPal, Sepordeh, Digipay, and Etebarino. For these gateways, save the payment that a failed verify returns, as in [Verifying the payment](../pay/#callback). The job can then finish it. At IranKish, the status also returns this number.
 

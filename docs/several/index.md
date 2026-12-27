@@ -127,3 +127,5 @@ The package calls this function once in each operation and never keeps the resul
 > [!WARNING]
 > Encrypt the `settings` column, because it has your keys. To stop using an account, make it inactive. Don't delete it or give its name to another account, because its old payments need it.
 
+If your application has several tenants and their accounts have the same names, give each tenant its own cache prefix. The package keeps locks, access tokens, and verified payments in the cache by the name of the account.
+

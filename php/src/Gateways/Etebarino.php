@@ -38,7 +38,7 @@ final class Etebarino extends Driver
         ]);
         // The answer is the token itself, with or without quotes.
         $payment->token = $res->text() ?: $res->text('token');
-        if ($payment->token === '' && ! str_starts_with($res->raw, '{')) {
+        if ($payment->token === '' && ! in_array($res->raw[0] ?? '', ['{', '['], true)) {
             $payment->token = trim($res->raw);
         }
         if ($payment->token === '') {

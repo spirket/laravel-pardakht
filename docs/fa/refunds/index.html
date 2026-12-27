@@ -65,7 +65,7 @@
       <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#refund">استرداد یک پرداخت</a></li><li><a href="#other">عملیات دیگر</a></li></ul></details>
       <div class="text">
 <h2 id="refund"><a href="#refund">استرداد یک پرداخت</a></h2>
-<p>به هر استرداد یک شناسه از خودتان بدهید و آن را مانند پرداخت ذخیره کنید:</p>
+<p>به هر استرداد یک شناسه از خودتان بدهید و پیش از ارسال، آن را مانند پرداخت ذخیره کنید:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">refund</span> = laravel_pardakht::<span class="hljs-title function_ invoke__">refund</span>(
     &amp;payment,
     Refund { id: <span class="hljs-string">&quot;r-1001&quot;</span>.<span class="hljs-title function_ invoke__">into</span>(), amount: Money::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">50_000</span>), ..<span class="hljs-built_in">Default</span>::<span class="hljs-title function_ invoke__">default</span>() },
@@ -82,8 +82,14 @@ refund, err = pardakht.RefundStatus(ctx, payment, refund)</code></pre><pre class
 <span class="hljs-comment">// <bdi dir="rtl">مقدار $refund-&gt;toArray() را ذخیره کنید. بعداً، اگر RefundPending یا Unknown بود:</bdi></span>
 <span class="hljs-variable">$refund</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">refundStatus</span>(<span class="hljs-variable">$payment</span>, <span class="hljs-variable">$refund</span>);</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>استرداد معمولاً مدتی <code dir="ltr">refund_pending</code> می‌ماند.</p>
-<div class="callout warning" role="note"><strong>هشدار</strong><p>اگر پاسخ استرداد نرسید، پیش از ارسال دوباره وضعیت آن را بگیرید. فقط <code dir="ltr">refund_not_found</code> یعنی درگاه درخواست را دریافت نکرده است و می‌توانید آن را بدون خطر تکرار کنید.</p>
+<div class="callout warning" role="note"><strong>هشدار</strong><p>اگر پاسخ استرداد نرسد، وضعیت آن <code dir="ltr">unknown</code> است. برای آن استرداد تازه‌ای با شناسه‌ی دیگر نسازید، چون ممکن است پول دو بار برگردد. وضعیت همان استرداد اول را بگیرید.</p>
 </div>
+<ul>
+<li><strong>شناسه‌ی تکراری:</strong> هر استرداد فقط یک بار ارسال می‌شود. اگر دو درخواست یک شناسه را بفرستند یا یک job دوباره اجرا شود، درخواست دوم همان پاسخ اول را می‌گیرد. اگر پاسخ اول نرسیده باشد، خطای <code dir="ltr">unknown_result</code> می‌گیرد و چیزی ارسال نمی‌شود.</li>
+<li><strong>ارسال دوباره:</strong> همان شناسه را وقتی می‌توانید دوباره بفرستید که درگاه آن را حتماً رد کرده باشد، یا وضعیت آن <code dir="ltr">failed</code> یا <code dir="ltr">refund_not_found</code> باشد. همان شناسه با مبلغ دیگر خطای <code dir="ltr">duplicate_order</code> می‌دهد.</li>
+<li><strong>چند استرداد برای یک پرداخت:</strong> پکیج مبلغ هر استرداد را با مبلغ پرداخت مقایسه می‌کند، نه جمع آن‌ها را. جمع را خودتان نگه دارید و آن را در یک تراکنش حساب کنید که سفارش را قفل کرده است.</li>
+</ul>
+<p>پکیج هر استرداد را ۳۰ روز در کش به یاد دارد. اگر <a href="../stored/">ذخیره‌ی پرداخت‌ها</a> فعال باشد، ایونت‌های ذخیره‌شده را هم نگاه می‌کند.</p>
 <h2 id="other"><a href="#other">عملیات دیگر</a></h2>
 <p><a href="../gateways/">درگاه‌هایی که پشتیبانی می‌کنند</a> این عملیات را هم دارند:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">payment</span> = <span class="hljs-title function_ invoke__">reverse</span>(&amp;payment).<span class="hljs-keyword">await</span>?;

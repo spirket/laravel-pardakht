@@ -32,7 +32,7 @@ const parts = {
   inquiries: ["setup", "ask", "services", "nothing"],
   payouts: ["setup", "send", "status", "lost"],
   errors: ["codes"],
-  stored: ["publish", "history"],
+  stored: ["publish", "history", "open", "prune"],
   tests: ["use", "failures"],
   custom: ["write", "setup", "more"],
   upgrade: ["to-nine", "to-four"],

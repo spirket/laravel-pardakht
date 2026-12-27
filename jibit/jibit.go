@@ -207,8 +207,11 @@ func (g *Gateway) Refund(ctx context.Context, payment pardakht.Payment, refund p
 	if err != nil {
 		return refund, err
 	}
-	refund.Status = pardakht.StatusRefundPending
 	refund.TrackingCode = res.Text("transferId")
+	if refund.TrackingCode == "" {
+		return refund, pardakht.Fail(pardakht.UnknownResult, "", "the answer has no transferId")
+	}
+	refund.Status = pardakht.StatusRefundPending
 
 	return refund, nil
 }
@@ -220,6 +223,9 @@ func (g *Gateway) RefundStatus(ctx context.Context, payment pardakht.Payment, re
 	res, err := g.send(ctx, http.MethodGet, "purchases/refunds/"+url.PathEscape(payment.Token), nil)
 	if err != nil {
 		return refund, err
+	}
+	if !res.Has("transfers") {
+		return refund, pardakht.Fail(pardakht.UnknownError, "", "the answer has no transfers")
 	}
 	for _, transfer := range res.List("transfers") {
 		id := cmp.Or(transfer.Text("transferID"), transfer.Text("transferId"))

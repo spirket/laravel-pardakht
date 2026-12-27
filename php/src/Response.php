@@ -22,10 +22,13 @@ final class Response extends Body
         return array_change_key_case($this->headers)[strtolower($name)][0] ?? '';
     }
 
-    /** Whether the HTTP status is a 2xx. */
+    /**
+     * Whether the HTTP status is a 2xx, and the answer is not a web page: a gateway
+     * that is closed for repairs can send one with the status 200.
+     */
     public function ok(): bool
     {
-        return $this->status >= 200 && $this->status < 300;
+        return $this->status >= 200 && $this->status < 300 && preg_match('/^\s*<(!doctype )?html/i', $this->raw) === 0;
     }
 
     /**

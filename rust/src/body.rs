@@ -37,6 +37,11 @@ impl Body {
         self.value(&keys) == Some(&Value::Bool(true))
     }
 
+    /// Whether there is a value under these keys, also an empty list.
+    pub fn has<const N: usize>(&self, keys: [&str; N]) -> bool {
+        self.value(&keys).is_some_and(|value| !value.is_null())
+    }
+
     /// The values of the list under these keys.
     pub fn list<const N: usize>(&self, keys: [&str; N]) -> Vec<Self> {
         match self.value(&keys) {

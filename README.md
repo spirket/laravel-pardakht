@@ -996,6 +996,8 @@ The package calls this function once in each operation and never keeps the resul
 > [!WARNING]
 > Encrypt the `settings` column, because it has your keys. To stop using an account, make it inactive. Don't delete it or give its name to another account, because its old payments need it.
 
+If your application has several tenants and their accounts have the same names, give each tenant its own cache prefix. The package keeps locks, access tokens, and verified payments in the cache by the name of the account.
+
 ## Checkout page
 
 To let the customer choose a gateway, call `Available` with the amount. It returns the gateways that can take this amount:
@@ -1257,7 +1259,7 @@ new PaymentOrder(
 
 ### Refunding a payment
 
-Give each refund an ID of your own, and save it as you save a payment:
+Give each refund an ID of your own, and save it before you send it, as you save a payment:
 
 ```go
 refund, err := pardakht.RefundPayment(ctx, payment, pardakht.Refund{ID: "r-1001", Amount: pardakht.Toman(50_000)})
@@ -1288,7 +1290,13 @@ $refund = Pardakht::refundStatus($payment, $refund);
 A refund usually stays `refund_pending` for some time.
 
 > [!WARNING]
-> If the answer of a refund is lost, ask for its status before you send it again. Only `refund_not_found` means that the gateway never received it and that you can safely repeat it.
+> If the answer of a refund is lost, its status is `unknown`. Don't make a new refund with another ID for it, because the money may go back twice. Ask for the status of the first one.
+
+- **The same ID:** a refund is sent only once. If two requests send the same ID, or a job runs again, the second one gets the answer of the first. If that answer was lost, it gets `unknown_result`, and nothing is sent.
+- **Sending again:** the same ID may go again after the gateway surely refused it, or after its status is `failed` or `refund_not_found`. The same ID with another amount is `duplicate_order`.
+- **Several refunds of one payment:** the package compares each refund with the amount of the payment, but not the sum of them. Keep the sum yourself, and add up the refunds in a transaction that locks the order.
+
+The package remembers a refund for 30 days in the cache, and also in the [stored events](#stored-payments), if you turn them on.
 
 ### Other actions
 
@@ -1565,7 +1573,7 @@ $balance = Pardakht::balanceOf('vandar');
 
 If the status is `failed` or `canceled`, send a payout with a new ID. If it stays `unknown`, or if the provider is Aqaye Pardakht, check the provider's panel.
 
-The package never sends the same payout twice. If a payout has a `tracking_code`, or isn't `pending`, you get `invalid_state`. The package doesn't store payouts in its tables, so save them yourself. Each operation dispatches an event: `PayoutEvent` in Go, and `PayoutFinished` in Rust and PHP.
+The package never sends the same payout twice. If a payout has a `tracking_code`, or isn't `pending`, you get `invalid_state`. If two requests send the same ID, the second one gets the answer of the first, or `unknown_result` if that was lost. This is remembered for 30 days in the cache, so save the payout with its ID before you send it, and use that ID when a job runs again. The package doesn't store payouts in its tables, so save them yourself. Each operation dispatches an event: `PayoutEvent` in Go, and `PayoutFinished` in Rust and PHP.
 
 ## Payment statuses
 
@@ -1655,7 +1663,7 @@ let result = verify(&payment, None).await;
 $payment = Pardakht::verify($order->payment, null);
 ```
 
-You may repeat this safely. Where a second verify is an error at the gateway, the package asks for the status first. Stop after about an hour, and let a person check the payments that are still `unknown`. A payment whose customer never came back gives `in_progress` until its time ends.
+You may repeat this safely. Where a second verify is an error at the gateway, the package asks for the status first. Stop after about an hour, and let a person check the payments that are still `unknown`. If the package stores the payments, [its table can find them](#finding-open-payments). A payment whose customer never came back gives `in_progress` until its time ends.
 
 Some gateways can't verify a payment without the callback, because only the callback has the number that they need: Saman, Mellat, IranKish, Sepehr, PayPing, PayStar, BitPay, ParsPal, Sepordeh, Digipay, and Etebarino. For these gateways, save the payment that a failed verify returns, as in [Verifying the payment](#verifying-the-payment). The job can then finish it. At IranKish, the status also returns this number.
 
@@ -1718,7 +1726,7 @@ The package can keep each payment in the `pardakht_payments` table, and each ope
 
 ### Creating the tables
 
-Copy the migration into your application, where you may change it, and run `migrate`:
+Copy the migrations into your application, where you may change them, and run `migrate`:
 
 ```sh go
 laravel pardakht:publish migrations
@@ -1732,7 +1740,9 @@ laravel pardakht:publish migrations
 php artisan vendor:publish --tag=pardakht-migrations
 ```
 
-In Go, add the line that the command prints to `All` in `database/migrations/migrations.go`. In Rust, build the application again. A file that already exists isn't changed.
+In Go, add the lines that the command prints to `All` in `database/migrations/migrations.go`. In Rust, build the application again. A file that already exists isn't changed, so run the command again after an upgrade to get the new ones.
+
+In Go, the `DATABASE_URL` of a MariaDB server begins with `mariadb://`, and not with `mysql://`.
 
 Then set `PARDAKHT_STORE=true`. In Rust, also turn on the feature:
 
@@ -1758,6 +1768,59 @@ let events = laravel_pardakht::history(&id).await?;
 $payment = Pardakht::find($id);
 $events = Pardakht::history($id);
 ```
+
+### Finding open payments
+
+The [job for lost answers](#lost-answers) can find its payments in the table. The table has an index for this query, so it stays fast with millions of payments:
+
+```go
+hourAgo := time.Now().Add(-time.Hour)
+ids, err := db.Table("pardakht_payments").
+	WhereIn("status", []string{"pending", "unknown"}).
+	WhereGt("updated_at", hourAgo).
+	WhereGt("created_at", hourAgo).
+	Pluck[string](ctx, "payment_id")
+```
+
+```rust
+use laravel::db::{self, col};
+use laravel::time::ToSpan;
+
+let hour_ago = laravel::now() - 1.hour();
+let ids: Vec<String> = db::table("pardakht_payments")
+    .filter(col("status").is_in(["pending", "unknown"]))
+    .filter(col("updated_at").gt(&hour_ago) & col("created_at").gt(&hour_ago))
+    .pluck("payment_id")
+    .await?;
+```
+
+```php
+$ids = DB::table('pardakht_payments')
+    ->whereIn('status', ['pending', 'unknown'])
+    ->where('updated_at', '>', now()->subHour())
+    ->where('created_at', '>', now()->subHour())
+    ->pluck('payment_id');
+```
+
+Then verify each payment, as in [Lost answers](#lost-answers). Use the payment of your order, or the one that `find` returns if the order doesn't have it.
+
+### Deleting old events
+
+The package never deletes a row. If you don't need the old events, delete them once a day:
+
+```go
+_, err := db.Table("pardakht_events").WhereLt("created_at", time.Now().AddDate(-1, 0, 0)).Delete(ctx)
+```
+
+```rust
+db::table("pardakht_events").filter(col("created_at").lt(laravel::now() - 1.year())).delete().await?;
+```
+
+```php
+DB::table('pardakht_events')->where('created_at', '<', now()->subYear())->delete();
+```
+
+Keep the events at least as long as you may refund a payment. If the table is already large, delete one month at a time at first.
 
 ## Testing
 
@@ -1983,7 +2046,7 @@ Do these steps for each new gateway:
 1. Pay a small amount with a real card, and find the payment in the gateway's panel.
 2. Cancel a payment, and open the callback of a paid one twice.
 3. Register your server's IP address and your domain in the gateway's panel.
-4. If you have several servers, use a cache that they share, such as Redis. The package keeps its locks and access tokens there.
+4. If you have several servers, use a cache that they share, such as Redis. The package keeps its locks, access tokens, and sent refunds there, so don't clear it while you have open refunds. Laravel's `database` cache in PHP never deletes an expired row that nothing reads again. With it, delete the rows of `cache` whose `expiration` has passed once a day.
 5. Run the [job](#lost-answers) for `pending` and `unknown` payments.
 
 If a gateway returns something that its documentation doesn't have, please [open an issue](https://github.com/spirket/laravel-pardakht/issues) with the line from the log.

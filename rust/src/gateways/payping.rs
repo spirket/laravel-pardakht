@@ -120,6 +120,11 @@ impl Gateway for PayPing {
         } else if !res.ok() {
             return Err(failure(&res));
         }
+        let told = res.has(["amount"]) || res.has(["paymentRefId"]) || res.has(["cardNumber"]);
+        if !payment.already_verified && !told {
+            let message = "the answer has nothing of the payment";
+            return Err(Error::new(Code::UnknownResult, "", message));
+        }
         payment.status = Status::Paid;
         payment.tracking_code = payment.meta("payment_ref_id").to_owned();
         payment.card = or(res.text(["cardNumber"]), || payment.card.clone());

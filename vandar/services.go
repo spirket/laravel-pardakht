@@ -59,6 +59,9 @@ func (g *Gateway) Refund(ctx context.Context, payment pardakht.Payment, refund p
 			parts = append(parts, part.Text("gateway_transaction_id"))
 		}
 	}
+	if len(parts) == 0 {
+		return refund, pardakht.Fail(pardakht.UnknownResult, "", "the answer has no refund")
+	}
 	refund.Status, refund.TrackingCode = pardakht.StatusRefundPending, strings.Join(parts, ",")
 
 	return refund, nil

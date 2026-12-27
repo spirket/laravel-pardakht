@@ -57,7 +57,7 @@ func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Pay
 	}
 	// The answer is the token itself, with or without quotes.
 	token := cmp.Or(res.Text(), res.Text("token"))
-	if token == "" && !strings.HasPrefix(res.Raw, "{") {
+	if token == "" && !strings.HasPrefix(res.Raw, "{") && !strings.HasPrefix(res.Raw, "[") {
 		token = strings.TrimSpace(res.Raw)
 	}
 	if !res.OK() || token == "" {

@@ -183,6 +183,10 @@ func TestTheMigrationIsOnlyPublished(t *testing.T) {
 		t.Fatalf("published %s, %v", published, err)
 	}
 
+	if _, err := os.Stat(filepath.Join(dir, "database", "migrations", "2026_12_27_000000_add_indexes_to_pardakht_tables.go")); err != nil {
+		t.Error(err)
+	}
+
 	if err := os.WriteFile(path, []byte("mine"), 0o644); err != nil {
 		t.Fatal(err)
 	}

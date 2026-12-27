@@ -47,6 +47,12 @@ class Body
         return $this->at(...$keys)->value === true;
     }
 
+    /** Whether there is a value under these keys, also an empty list. */
+    public function has(string ...$keys): bool
+    {
+        return $this->at(...$keys)->value !== null;
+    }
+
     /** @return list<self> the values of the list under these keys */
     public function list(string ...$keys): array
     {

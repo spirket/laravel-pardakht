@@ -142,6 +142,9 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 
 		return payment, err
 	}
+	if !res.Has("amount") {
+		return payment, pardakht.Fail(pardakht.UnknownError, "", "the answer has no amount")
+	}
 	if res.Int("amount") != payment.Amount.Rial() {
 		return payment, pardakht.Fail(pardakht.AmountMismatch, "", "the payment is of "+res.Text("amount"))
 	}
@@ -217,7 +220,7 @@ func (g *Gateway) send(ctx context.Context, codes map[string]pardakht.Code, meth
 		request.JSON = body
 	}
 	res, err := pardakht.Send(ctx, request)
-	if err == nil && res.Status != http.StatusOK {
+	if err == nil && !res.OK() {
 		err = res.Fail(codes, strconv.Itoa(res.Status), message(res))
 	}
 

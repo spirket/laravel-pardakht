@@ -174,8 +174,11 @@ final class Jibit extends Driver implements ChecksStatus, Inquires, InquiresRegi
     public function refund(Payment $payment, Refund $refund): void
     {
         $res = $this->send('POST', 'purchases/refund', ['purchaseId' => $payment->token, 'clientReferenceNumber' => $payment->id, 'amount' => $refund->amount->rials]);
-        $refund->status = Status::RefundPending;
         $refund->trackingCode = $res->text('transferId');
+        if ($refund->trackingCode === '') {
+            throw new PaymentException(Code::UnknownResult, '', 'the answer has no transferId');
+        }
+        $refund->status = Status::RefundPending;
     }
 
     /**
@@ -185,7 +188,11 @@ final class Jibit extends Driver implements ChecksStatus, Inquires, InquiresRegi
      */
     public function refundStatus(Payment $payment, Refund $refund): void
     {
-        foreach ($this->send('GET', 'purchases/refunds/'.rawurlencode($payment->token))->list('transfers') as $transfer) {
+        $res = $this->send('GET', 'purchases/refunds/'.rawurlencode($payment->token));
+        if (! $res->has('transfers')) {
+            throw new PaymentException(Code::UnknownError, '', 'the answer has no transfers');
+        }
+        foreach ($res->list('transfers') as $transfer) {
             $id = $transfer->text('transferID') ?: $transfer->text('transferId');
             if ($refund->trackingCode === '' ? $transfer->int('amount') !== $refund->amount->rials : $id !== $refund->trackingCode) {
                 continue;
