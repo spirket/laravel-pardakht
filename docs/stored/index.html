@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Keep the payments in the database","description":"The package's two tables, which are off unless you turn them on.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/stored/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Keep the payments in the database","item":"https://spirket.github.io/laravel-pardakht/stored/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=eaddeb47">
+  <link rel="stylesheet" href="../style.css?v=07672492">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=eaddeb47" defer></script>
+  <script src="../site.js?v=07672492" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -65,10 +65,7 @@
       
       <div class="text">
 <p>With <code dir="ltr">PARDAKHT_STORE=true</code> the package keeps each payment in <code dir="ltr">pardakht_payments</code>, and each operation with its bank code in <code dir="ltr">pardakht_events</code>. Run the migrations after you turn it on. In Rust, add the feature: <code dir="ltr">cargo add laravel-pardakht --features store</code>.</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">payment</span> = laravel_pardakht::<span class="hljs-title function_ invoke__">find</span>(&amp;id).<span class="hljs-keyword">await</span>?;
-<span class="hljs-keyword">let</span> <span class="hljs-variable">events</span> = laravel_pardakht::<span class="hljs-title function_ invoke__">history</span>(&amp;id).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr">payment, err := pardakht.Find(ctx, id)
-events, err := pardakht.History(ctx, id)</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-variable">$payment</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">find</span>(<span class="hljs-variable">$id</span>);
-<span class="hljs-variable">$events</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">history</span>(<span class="hljs-variable">$id</span>);</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"l><code dir="ltr">e</code></pre><pre class="go" tabindex="0"p><code dir="ltr">a</code></pre><pre class="php" tabindex="0"$><code dir="ltr">p</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>It is for support and reports, and it isn&#39;t required. The events tell what happened to a payment, in order.</p>
 
       </div>

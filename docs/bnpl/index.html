@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more","description":"A credit service is a gateway that asks for more about the order.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/bnpl/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more","item":"https://spirket.github.io/laravel-pardakht/bnpl/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=eaddeb47">
+  <link rel="stylesheet" href="../style.css?v=07672492">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=eaddeb47" defer></script>
+  <script src="../site.js?v=07672492" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -66,61 +66,7 @@
       <div class="text">
 <p>A credit service is a gateway like the others, and only asks for more about the order. The total of the items, tax, and shipping, less the discount, must be the amount. The package checks it before anything is sent.</p>
 <h2 id="order"><a href="#order">The order</a></h2>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr">laravel_pardakht::Order {
-    id: Uuid::<span class="hljs-title function_ invoke__">now_v7</span>().<span class="hljs-title function_ invoke__">to_string</span>(),
-    amount: Money::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">275_000</span>), <span class="hljs-comment">// 2 × 120,000 + 50,000 shipping - 15,000 discount</span>
-    callback_url: back,
-    gateway: <span class="hljs-string">&quot;torobpay&quot;</span>.<span class="hljs-title function_ invoke__">into</span>(),
-    customer: Customer {
-        name: <span class="hljs-string"><bdi>&quot;سارا احمدی&quot;</bdi></span>.<span class="hljs-title function_ invoke__">into</span>(),
-        mobile: <span class="hljs-string">&quot;09121234567&quot;</span>.<span class="hljs-title function_ invoke__">into</span>(),
-        province: <span class="hljs-string"><bdi>&quot;تهران&quot;</bdi></span>.<span class="hljs-title function_ invoke__">into</span>(),
-        city: <span class="hljs-string"><bdi>&quot;تهران&quot;</bdi></span>.<span class="hljs-title function_ invoke__">into</span>(),
-        address: <span class="hljs-string"><bdi>&quot;خیابان ولیعصر، پلاک ۱&quot;</bdi></span>.<span class="hljs-title function_ invoke__">into</span>(),
-        postal_code: <span class="hljs-string">&quot;1234567890&quot;</span>.<span class="hljs-title function_ invoke__">into</span>(),
-        ..<span class="hljs-built_in">Default</span>::<span class="hljs-title function_ invoke__">default</span>()
-    },
-    items: <span class="hljs-built_in">vec!</span>[Item {
-        id: <span class="hljs-string">&quot;p1&quot;</span>.<span class="hljs-title function_ invoke__">into</span>(),
-        name: <span class="hljs-string"><bdi>&quot;کفش&quot;</bdi></span>.<span class="hljs-title function_ invoke__">into</span>(),
-        category: <span class="hljs-string"><bdi>&quot;پوشاک&quot;</bdi></span>.<span class="hljs-title function_ invoke__">into</span>(),
-        brand: <span class="hljs-string"><bdi>&quot;نایکی&quot;</bdi></span>.<span class="hljs-title function_ invoke__">into</span>(),
-        price: Money::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">120_000</span>),
-        count: <span class="hljs-number">2</span>,
-        ..<span class="hljs-built_in">Default</span>::<span class="hljs-title function_ invoke__">default</span>()
-    }],
-    shipping: Money::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">50_000</span>),
-    discount: Money::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">15_000</span>),
-    ..<span class="hljs-built_in">Default</span>::<span class="hljs-title function_ invoke__">default</span>()
-}</code></pre><pre class="go" tabindex="0"><code dir="ltr">pardakht.Order{
-	ID:          rand.Text(),
-	Amount:      pardakht.Toman(<span class="hljs-number">275_000</span>), <span class="hljs-comment">// 2 × 120,000 + 50,000 shipping - 15,000 discount</span>
-	CallbackURL: back,
-	Gateway:     <span class="hljs-string">&quot;torobpay&quot;</span>,
-	Customer: pardakht.Customer{
-		Name: <span class="hljs-string"><bdi>&quot;سارا احمدی&quot;</bdi></span>, Mobile: <span class="hljs-string">&quot;09121234567&quot;</span>,
-		Province: <span class="hljs-string"><bdi>&quot;تهران&quot;</bdi></span>, City: <span class="hljs-string"><bdi>&quot;تهران&quot;</bdi></span>, Address: <span class="hljs-string"><bdi>&quot;خیابان ولیعصر، پلاک ۱&quot;</bdi></span>, PostalCode: <span class="hljs-string">&quot;1234567890&quot;</span>,
-	},
-	Items: []pardakht.Item{
-		{ID: <span class="hljs-string">&quot;p1&quot;</span>, Name: <span class="hljs-string"><bdi>&quot;کفش&quot;</bdi></span>, Category: <span class="hljs-string"><bdi>&quot;پوشاک&quot;</bdi></span>, Brand: <span class="hljs-string"><bdi>&quot;نایکی&quot;</bdi></span>, Price: pardakht.Toman(<span class="hljs-number">120_000</span>), Count: <span class="hljs-number">2</span>},
-	},
-	Shipping: pardakht.Toman(<span class="hljs-number">50_000</span>),
-	Discount: pardakht.Toman(<span class="hljs-number">15_000</span>),
-}</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">new</span> <span class="hljs-title class_">PaymentOrder</span>(
-    id: (<span class="hljs-keyword">string</span>) <span class="hljs-title class_">Str</span>::<span class="hljs-title function_ invoke__">ulid</span>(),
-    amount: <span class="hljs-title class_">Money</span>::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">275_000</span>), <span class="hljs-comment">// 2 × 120,000 + 50,000 shipping - 15,000 discount</span>
-    callbackUrl: <span class="hljs-variable">$back</span>,
-    gateway: <span class="hljs-string">&#x27;torobpay&#x27;</span>,
-    customer: <span class="hljs-keyword">new</span> <span class="hljs-title class_">Customer</span>(
-        name: <span class="hljs-string"><bdi>&#x27;سارا احمدی&#x27;</bdi></span>, mobile: <span class="hljs-string">&#x27;09121234567&#x27;</span>,
-        province: <span class="hljs-string"><bdi>&#x27;تهران&#x27;</bdi></span>, city: <span class="hljs-string"><bdi>&#x27;تهران&#x27;</bdi></span>, address: <span class="hljs-string"><bdi>&#x27;خیابان ولیعصر، پلاک ۱&#x27;</bdi></span>, postalCode: <span class="hljs-string">&#x27;1234567890&#x27;</span>,
-    ),
-    items: [
-        <span class="hljs-keyword">new</span> <span class="hljs-title class_">Item</span>(<span class="hljs-string">&#x27;p1&#x27;</span>, <span class="hljs-string"><bdi>&#x27;کفش&#x27;</bdi></span>, <span class="hljs-title class_">Money</span>::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">120_000</span>), <span class="hljs-number">2</span>, category: <span class="hljs-string"><bdi>&#x27;پوشاک&#x27;</bdi></span>, brand: <span class="hljs-string"><bdi>&#x27;نایکی&#x27;</bdi></span>),
-    ],
-    shipping: <span class="hljs-title class_">Money</span>::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">50_000</span>),
-    discount: <span class="hljs-title class_">Money</span>::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">15_000</span>),
-);</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"l><code dir="ltr">a</code></pre><pre class="go" tabindex="0"p><code dir="ltr">a</code></pre><pre class="php" tabindex="0"n><code dir="ltr">e</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="needs"><a href="#needs">What each service needs</a></h2>
 <ul>
 <li><strong>TorobPay</strong> needs the items and everything about the customer except the email.</li>

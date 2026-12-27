@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"درگاه‌های پرداخت ایرانی برای لاراول: سامان، زرین‌پال، زیبال و ۲۹ درگاه دیگر","description":"۳۲ درگاه، متغیرهایی که هر کدام لازم دارد، محدودیت‌هایش و کارهایی که بعد از پرداخت می‌تواند بکند.","inLanguage":"fa","url":"https://spirket.github.io/laravel-pardakht/fa/gateways/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/fa/"},{"@type":"ListItem","position":2,"name":"درگاه‌های پرداخت ایرانی برای لاراول: سامان، زرین‌پال، زیبال و ۲۹ درگاه دیگر","item":"https://spirket.github.io/laravel-pardakht/fa/gateways/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=eaddeb47">
+  <link rel="stylesheet" href="../../style.css?v=07672492">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=eaddeb47" defer></script>
+  <script src="../../site.js?v=07672492" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -110,7 +110,7 @@
 </tbody></table></div></div>
 <p>هر کار دیگری خطای <code dir="ltr">unsupported</code> می‌دهد و درخواستی فرستاده نمی‌شود. پی‌پینگ فقط پرداختی را لغو می‌کند که با <code dir="ltr">isReversible</code> در <code dir="ltr">extra</code> سفارش شروع شده باشد. وندار فقط پول پرداخت‌هایی را برمی‌گرداند که از سامان یا به‌پرداخت رد شده‌اند.</p>
 <h2 id="banks"><a href="#banks">بانک‌ها</a></h2>
-<div class="table" tabindex="0"><table>
+<div class="table names" tabindex="0"><table>
 <thead>
 <tr>
 <th>اسم</th>
@@ -120,49 +120,49 @@
 </tr>
 </thead>
 <tbody><tr>
-<td><code dir="ltr">saman</code></td>
+<th scope="row"><span class="who"><img src="../../images/providers/saman.webp" alt="" width="32" height="32" loading="lazy"><span><strong>سامان</strong><code dir="ltr">saman</code></span></span></th>
 <td><code dir="ltr">SAMAN_TERMINAL_ID</code></td>
 <td></td>
 <td>۳۰ دقیقه</td>
 </tr>
 <tr>
-<td><code dir="ltr">mellat</code></td>
+<th scope="row"><span class="who"><span class="letter" aria-hidden="true">ب</span><span><strong>به‌پرداخت ملت</strong><code dir="ltr">mellat</code></span></span></th>
 <td><code dir="ltr">MELLAT_TERMINAL_ID</code>، <code dir="ltr">MELLAT_USERNAME</code>، <code dir="ltr">MELLAT_PASSWORD</code></td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">parsian</code></td>
+<th scope="row"><span class="who"><span class="letter" aria-hidden="true">پ</span><span><strong>پارسیان</strong><code dir="ltr">parsian</code></span></span></th>
 <td><code dir="ltr">PARSIAN_PIN</code></td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">sadad</code></td>
+<th scope="row"><span class="who"><span class="letter" aria-hidden="true">س</span><span><strong>سداد ملی</strong><code dir="ltr">sadad</code></span></span></th>
 <td><code dir="ltr">SADAD_MERCHANT_ID</code>، <code dir="ltr">SADAD_TERMINAL_ID</code>، <code dir="ltr">SADAD_KEY</code></td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">pasargad</code></td>
+<th scope="row"><span class="who"><span class="letter" aria-hidden="true">پ</span><span><strong>پاسارگاد</strong><code dir="ltr">pasargad</code></span></span></th>
 <td><code dir="ltr">PASARGAD_USERNAME</code>، <code dir="ltr">PASARGAD_PASSWORD</code>، <code dir="ltr">PASARGAD_TERMINAL_NUMBER</code>، <code dir="ltr">PASARGAD_URL</code> (اختیاری)</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">irankish</code></td>
+<th scope="row"><span class="who"><span class="letter" aria-hidden="true">ا</span><span><strong>ایران‌کیش</strong><code dir="ltr">irankish</code></span></span></th>
 <td><code dir="ltr">IRANKISH_TERMINAL_ID</code>، <code dir="ltr">IRANKISH_ACCEPTOR_ID</code>، <code dir="ltr">IRANKISH_PASSWORD</code>، <code dir="ltr">IRANKISH_PUBLIC_KEY</code></td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">asanpardakht</code></td>
+<th scope="row"><span class="who"><span class="letter" aria-hidden="true">آ</span><span><strong>آسان‌پرداخت</strong><code dir="ltr">asanpardakht</code></span></span></th>
 <td><code dir="ltr">ASANPARDAKHT_USERNAME</code>، <code dir="ltr">ASANPARDAKHT_PASSWORD</code>، <code dir="ltr">ASANPARDAKHT_MERCHANT_CONFIG_ID</code></td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">sepehr</code></td>
+<th scope="row"><span class="who"><span class="letter" aria-hidden="true">س</span><span><strong>سپهر</strong><code dir="ltr">sepehr</code></span></span></th>
 <td><code dir="ltr">SEPEHR_TERMINAL_ID</code></td>
 <td></td>
 <td></td>
@@ -184,7 +184,7 @@
 <li><strong>سپهر</strong> روی پورت 8081 کار می‌کند، پس فایروال سرورتان باید اجازه‌ی خروج به آن را بدهد.</li>
 </ul>
 <h2 id="facilitators"><a href="#facilitators">پرداخت‌یارها</a></h2>
-<div class="table" tabindex="0"><table>
+<div class="table names" tabindex="0"><table>
 <thead>
 <tr>
 <th>اسم</th>
@@ -194,97 +194,97 @@
 </tr>
 </thead>
 <tbody><tr>
-<td><code dir="ltr">zarinpal</code></td>
+<th scope="row"><span class="who"><img src="../../images/providers/zarinpal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>زرین‌پال</strong><code dir="ltr">zarinpal</code></span></span></th>
 <td><code dir="ltr">ZARINPAL_MERCHANT_ID</code>، <code dir="ltr">ZARINPAL_SANDBOX</code></td>
 <td>تا ۱۰۰٬۰۰۰٬۰۰۰</td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">zibal</code></td>
+<th scope="row"><span class="who"><img src="../../images/providers/zibal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>زیبال</strong><code dir="ltr">zibal</code></span></span></th>
 <td><code dir="ltr">ZIBAL_MERCHANT</code> (برای تست <code dir="ltr">zibal</code>)</td>
 <td>۱۰۰ تا ۴۰۰٬۰۰۰٬۰۰۰</td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">jibit</code></td>
+<th scope="row"><span class="who"><img src="../../images/providers/jibit.webp" alt="" width="32" height="32" loading="lazy"><span><strong>جیبیت</strong><code dir="ltr">jibit</code></span></span></th>
 <td><code dir="ltr">JIBIT_API_KEY</code>، <code dir="ltr">JIBIT_SECRET_KEY</code>، و کلیدهای جدا برای <a href="../inquiries/">استعلام</a> و <a href="../payouts/">واریز</a></td>
 <td>۵۰۰ تا ۲۰۰٬۰۰۰٬۰۰۰</td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">vandar</code></td>
+<th scope="row"><span class="who"><img src="../../images/providers/vandar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>وندار</strong><code dir="ltr">vandar</code></span></span></th>
 <td><code dir="ltr">VANDAR_API_KEY</code>، و برای برگشت پول، <a href="../inquiries/">استعلام</a> و <a href="../payouts/">واریز</a> <code dir="ltr">VANDAR_BUSINESS</code>، <code dir="ltr">VANDAR_REFRESH_TOKEN</code></td>
 <td>از ۱۰۰</td>
 <td>۲۰ دقیقه</td>
 </tr>
 <tr>
-<td><code dir="ltr">payping</code></td>
+<th scope="row"><span class="who"><img src="../../images/providers/payping.webp" alt="" width="32" height="32" loading="lazy"><span><strong>پی‌پینگ</strong><code dir="ltr">payping</code></span></span></th>
 <td><code dir="ltr">PAYPING_TOKEN</code></td>
 <td></td>
 <td>۱۰ دقیقه</td>
 </tr>
 <tr>
-<td><code dir="ltr">nextpay</code></td>
+<th scope="row"><span class="who"><img src="../../images/providers/nextpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>نکست‌پی</strong><code dir="ltr">nextpay</code></span></span></th>
 <td><code dir="ltr">NEXTPAY_API_KEY</code></td>
 <td></td>
 <td>۱۰ دقیقه</td>
 </tr>
 <tr>
-<td><code dir="ltr">aqayepardakht</code></td>
+<th scope="row"><span class="who"><img src="../../images/providers/aqayepardakht.webp" alt="" width="32" height="32" loading="lazy"><span><strong>آقای پرداخت</strong><code dir="ltr">aqayepardakht</code></span></span></th>
 <td><code dir="ltr">AQAYEPARDAKHT_PIN</code> (برای تست <code dir="ltr">sandbox</code>)</td>
 <td>۱٬۰۰۰ تا ۴۰۰٬۰۰۰٬۰۰۰</td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">novinopay</code></td>
+<th scope="row"><span class="who"><img src="../../images/providers/novinopay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>نوینو</strong><code dir="ltr">novinopay</code></span></span></th>
 <td><code dir="ltr">NOVINOPAY_MERCHANT_ID</code> (برای تست <code dir="ltr">test</code>)</td>
 <td>۲٬۰۰۰ تا ۴۰۰٬۰۰۰٬۰۰۰</td>
 <td>۱۰ دقیقه</td>
 </tr>
 <tr>
-<td><code dir="ltr">sepal</code></td>
+<th scope="row"><span class="who"><img src="../../images/providers/sepal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>سپال</strong><code dir="ltr">sepal</code></span></span></th>
 <td><code dir="ltr">SEPAL_API_KEY</code>، <code dir="ltr">SEPAL_SANDBOX</code></td>
 <td>از ۱۰٬۰۰۰</td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">paystar</code></td>
+<th scope="row"><span class="who"><img src="../../images/providers/paystar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>پی‌استار</strong><code dir="ltr">paystar</code></span></span></th>
 <td><code dir="ltr">PAYSTAR_GATEWAY_ID</code>، <code dir="ltr">PAYSTAR_SIGN_KEY</code></td>
 <td>۱۰٬۰۰۰ تا ۵۰٬۰۰۰٬۰۰۰</td>
 <td>۱۰ دقیقه</td>
 </tr>
 <tr>
-<td><code dir="ltr">bitpay</code></td>
+<th scope="row"><span class="who"><span class="letter" aria-hidden="true">ب</span><span><strong>بیت‌پی</strong><code dir="ltr">bitpay</code></span></span></th>
 <td><code dir="ltr">BITPAY_API_KEY</code></td>
 <td>از ۱۰۰</td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">shepa</code></td>
+<th scope="row"><span class="who"><span class="letter" aria-hidden="true">ش</span><span><strong>شپا</strong><code dir="ltr">shepa</code></span></span></th>
 <td><code dir="ltr">SHEPA_API_KEY</code>، <code dir="ltr">SHEPA_SANDBOX</code></td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">parspal</code></td>
+<th scope="row"><span class="who"><span class="letter" aria-hidden="true">پ</span><span><strong>پارس‌پال</strong><code dir="ltr">parspal</code></span></span></th>
 <td><code dir="ltr">PARSPAL_API_KEY</code>، <code dir="ltr">PARSPAL_SANDBOX</code></td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">irandargah</code></td>
+<th scope="row"><span class="who"><span class="letter" aria-hidden="true">ا</span><span><strong>ایران درگاه</strong><code dir="ltr">irandargah</code></span></span></th>
 <td><code dir="ltr">IRANDARGAH_MERCHANT_ID</code>، <code dir="ltr">IRANDARGAH_SANDBOX</code></td>
 <td>از ۱٬۰۰۰</td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">payfa</code></td>
+<th scope="row"><span class="who"><span class="letter" aria-hidden="true">پ</span><span><strong>پی‌فا</strong><code dir="ltr">payfa</code></span></span></th>
 <td><code dir="ltr">PAYFA_API_KEY</code></td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">sepordeh</code></td>
+<th scope="row"><span class="who"><span class="letter" aria-hidden="true">س</span><span><strong>سپرده</strong><code dir="ltr">sepordeh</code></span></span></th>
 <td><code dir="ltr">SEPORDEH_MERCHANT_ID</code></td>
 <td></td>
 <td></td>
@@ -298,7 +298,7 @@
 </ul>
 <p>برگشت پول در وندار از کیف پول شما کم می‌شود، و اگر پاسخش گم شود نمی‌شود دوباره آن را پرسید. در این حالت برگشت <code dir="ltr">unknown</code> است، و قبل از فرستادن دوباره باید یک نفر پنل وندار را ببیند.</p>
 <h2 id="credit"><a href="#credit">سرویس‌های اعتباری</a></h2>
-<div class="table" tabindex="0"><table>
+<div class="table names" tabindex="0"><table>
 <thead>
 <tr>
 <th>اسم</th>
@@ -308,49 +308,49 @@
 </tr>
 </thead>
 <tbody><tr>
-<td><code dir="ltr">digipay</code></td>
+<th scope="row"><span class="who"><img src="../../images/providers/digipay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>دیجی‌پی</strong><code dir="ltr">digipay</code></span></span></th>
 <td><code dir="ltr">DIGIPAY_CLIENT_ID</code>، <code dir="ltr">DIGIPAY_CLIENT_SECRET</code>، <code dir="ltr">DIGIPAY_USERNAME</code>، <code dir="ltr">DIGIPAY_PASSWORD</code>، <code dir="ltr">DIGIPAY_URL</code> (اختیاری)</td>
 <td></td>
 <td>۳ دقیقه</td>
 </tr>
 <tr>
-<td><code dir="ltr">torobpay</code></td>
+<th scope="row"><span class="who"><img src="../../images/providers/torobpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>ترب‌پی</strong><code dir="ltr">torobpay</code></span></span></th>
 <td><code dir="ltr">TOROBPAY_CLIENT_ID</code>، <code dir="ltr">TOROBPAY_CLIENT_SECRET</code>، <code dir="ltr">TOROBPAY_USERNAME</code>، <code dir="ltr">TOROBPAY_PASSWORD</code>، <code dir="ltr">TOROBPAY_URL</code> (اختیاری)</td>
 <td>۲۰٬۰۰۰ تا ۱۰۰٬۰۰۰٬۰۰۰</td>
 <td>۱۰ دقیقه</td>
 </tr>
 <tr>
-<td><code dir="ltr">snapppay</code></td>
+<th scope="row"><span class="who"><span class="letter" aria-hidden="true">ا</span><span><strong>اسنپ‌پی</strong><code dir="ltr">snapppay</code></span></span></th>
 <td><code dir="ltr">SNAPPPAY_CLIENT_ID</code>، <code dir="ltr">SNAPPPAY_CLIENT_SECRET</code>، <code dir="ltr">SNAPPPAY_USERNAME</code>، <code dir="ltr">SNAPPPAY_PASSWORD</code>، <code dir="ltr">SNAPPPAY_URL</code> (اختیاری)</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">azki</code></td>
+<th scope="row"><span class="who"><span class="letter" aria-hidden="true">ا</span><span><strong>ازکی‌وام</strong><code dir="ltr">azki</code></span></span></th>
 <td><code dir="ltr">AZKI_MERCHANT_ID</code>، <code dir="ltr">AZKI_KEY</code>، <code dir="ltr">AZKI_URL</code> (اختیاری)</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">tara</code></td>
+<th scope="row"><span class="who"><span class="letter" aria-hidden="true">ت</span><span><strong>تارا</strong><code dir="ltr">tara</code></span></span></th>
 <td><code dir="ltr">TARA_USERNAME</code>، <code dir="ltr">TARA_PASSWORD</code>، <code dir="ltr">TARA_SERVICE_ID</code> (اختیاری)، <code dir="ltr">TARA_URL</code> (اختیاری)</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">bajet</code></td>
+<th scope="row"><span class="who"><span class="letter" aria-hidden="true">ب</span><span><strong>باجت</strong><code dir="ltr">bajet</code></span></span></th>
 <td><code dir="ltr">BAJET_USERNAME</code>، <code dir="ltr">BAJET_PASSWORD</code>، <code dir="ltr">BAJET_TERMINAL_ID</code>، <code dir="ltr">BAJET_URL</code> (اختیاری)</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">vibe</code></td>
+<th scope="row"><span class="who"><span class="letter" aria-hidden="true">و</span><span><strong>وایب</strong><code dir="ltr">vibe</code></span></span></th>
 <td><code dir="ltr">VIBE_API_KEY</code></td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td><code dir="ltr">etebarino</code></td>
+<th scope="row"><span class="who"><span class="letter" aria-hidden="true">ا</span><span><strong>اعتبارینو</strong><code dir="ltr">etebarino</code></span></span></th>
 <td><code dir="ltr">ETEBARINO_MERCHANT_CODE</code>، <code dir="ltr">ETEBARINO_TERMINAL_CODE</code>، <code dir="ltr">ETEBARINO_USERNAME</code>، <code dir="ltr">ETEBARINO_PASSWORD</code></td>
 <td></td>
 <td></td>
@@ -358,7 +358,7 @@
 </tbody></table></div>
 <p>این که هر کدام چه چیزی از سفارش می‌خواهد در <a href="../bnpl/">خرید اقساطی</a> آمده است.</p>
 <h2 id="sources"><a href="#sources">هر درگاه از روی چه نوشته شده است</a></h2>
-<div class="table" tabindex="0"><table>
+<div class="table names" tabindex="0"><table>
 <thead>
 <tr>
 <th></th>
