@@ -6,7 +6,7 @@
 
 - [نصب Laravel Pardakht در PHP، Go یا Rust](https://spirket.github.io/laravel-pardakht/fa/install/index.md): پکیج را به برنامه‌ای در Laravel Go، Laravel Rust یا Laravel برای PHP اضافه کنید و درگاه‌هایش را فهرست کنید.
 - [گرفتن پرداخت در لاراول با درگاه ایرانی](https://spirket.github.io/laravel-pardakht/fa/pay/index.md): پرداخت را شروع کنید، مشتری را به بانک بفرستید و وقتی برگشت آن را تأیید کنید.
-- [درگاه‌های پرداخت ایرانی برای لاراول: سامان، زرین‌پال، زیبال و ۱۰ درگاه دیگر](https://spirket.github.io/laravel-pardakht/fa/gateways/index.md): ۳۲ درگاه، متغیرهایی که هر کدام لازم دارد، محدودیت‌هایش و کارهایی که بعد از پرداخت می‌تواند بکند.
+- [درگاه‌های پرداخت ایرانی برای لاراول: سامان، زرین‌پال، زیبال و ۲۹ درگاه دیگر](https://spirket.github.io/laravel-pardakht/fa/gateways/index.md): ۳۲ درگاه، متغیرهایی که هر کدام لازم دارد، محدودیت‌هایش و کارهایی که بعد از پرداخت می‌تواند بکند.
 - [چند درگاه پرداخت هم‌زمان](https://spirket.github.io/laravel-pardakht/fa/several/index.md): چند درگاه، یا چند حساب از یک درگاه، هر کدام با اسم خودش.
 - [صفحه‌ی انتخاب درگاه برای مشتری](https://spirket.github.io/laravel-pardakht/fa/checkout/index.md): درگاه‌هایی را که می‌توانند این سفارش را بگیرند به مشتری نشان دهید.
 - [خرید اقساطی با دیجی‌پی، ترب‌پی، اسنپ‌پی و ۵ سرویس دیگر](https://spirket.github.io/laravel-pardakht/fa/bnpl/index.md): سرویس اعتباری هم یک درگاه است که فقط اطلاعات بیشتری از سفارش می‌خواهد.

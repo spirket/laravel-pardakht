@@ -1,4 +1,4 @@
-# Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 10 more
+# Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 29 more
 
 The 32 gateways, the variables that each one needs, its limits, and what it can do after a payment.
 

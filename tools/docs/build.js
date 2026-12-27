@@ -48,7 +48,7 @@ const languages = {
     titles: {
       install: "Install Laravel Pardakht in PHP, Go, or Rust",
       pay: "Take a payment in Laravel through an Iranian gateway",
-      gateways: "Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 10 more",
+      gateways: "Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 29 more",
       several: "Several payment gateways at once",
       checkout: "A checkout page where the customer chooses the gateway",
       bnpl: "Buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more",
@@ -171,7 +171,7 @@ const languages = {
     titles: {
       install: "نصب Laravel Pardakht در PHP، Go یا Rust",
       pay: "گرفتن پرداخت در لاراول با درگاه ایرانی",
-      gateways: "درگاه‌های پرداخت ایرانی برای لاراول: سامان، زرین‌پال، زیبال و ۱۰ درگاه دیگر",
+      gateways: "درگاه‌های پرداخت ایرانی برای لاراول: سامان، زرین‌پال، زیبال و ۲۹ درگاه دیگر",
       several: "چند درگاه پرداخت هم‌زمان",
       checkout: "صفحه‌ی انتخاب درگاه برای مشتری",
       bnpl: "خرید اقساطی با دیجی‌پی، ترب‌پی، اسنپ‌پی و ۵ سرویس دیگر",

@@ -6,7 +6,7 @@ Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 18 more Ira
 
 - [Install Laravel Pardakht in PHP, Go, or Rust](https://spirket.github.io/laravel-pardakht/install/index.md): Add the package to an application in Laravel Go, Laravel Rust, or Laravel for PHP, and list its gateways.
 - [Take a payment in Laravel through an Iranian gateway](https://spirket.github.io/laravel-pardakht/pay/index.md): Start a payment, send the customer to the bank, and verify it when they come back.
-- [Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 10 more](https://spirket.github.io/laravel-pardakht/gateways/index.md): The 32 gateways, the variables that each one needs, its limits, and what it can do after a payment.
+- [Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 29 more](https://spirket.github.io/laravel-pardakht/gateways/index.md): The 32 gateways, the variables that each one needs, its limits, and what it can do after a payment.
 - [Several payment gateways at once](https://spirket.github.io/laravel-pardakht/several/index.md): Use several gateways, or several accounts of one gateway, each under its own name.
 - [A checkout page where the customer chooses the gateway](https://spirket.github.io/laravel-pardakht/checkout/index.md): Show the customer the gateways that can take this order.
 - [Buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more](https://spirket.github.io/laravel-pardakht/bnpl/index.md): A credit service is a gateway that asks for more about the order.
