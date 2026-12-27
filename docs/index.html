@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://spirket.github.io/laravel-pardakht/#site","name":"laravel-pardakht","alternateName":"Laravel Pardakht: Iranian payment gateways and BNPL for PHP, Golang, and Rust","url":"https://spirket.github.io/laravel-pardakht/","inLanguage":"en"},{"@type":"SoftwareSourceCode","@id":"https://spirket.github.io/laravel-pardakht/#package","name":"laravel-pardakht","alternateName":["Laravel Pardakht","Laravel Iranian payment gateway","درگاه پرداخت لاراول"],"description":"Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 18 more Iranian gateways, and buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more services, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.","url":"https://spirket.github.io/laravel-pardakht/","codeRepository":"https://github.com/spirket/laravel-pardakht","programmingLanguage":["Rust","Go","PHP"],"license":"https://opensource.org/license/mit","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"}}]}</script>
   <link rel="icon" href="images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=586eecd1">
+  <link rel="stylesheet" href="style.css?v=121c935a">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="site.js?v=586eecd1" defer></script>
+  <script src="site.js?v=121c935a" defer></script>
 </head>
 <body class="home" data-home="./">
   <a class="skip" href="#content">Skip to content</a>
@@ -39,7 +39,7 @@
         <spirket-packages lang="en" current="laravel-pardakht"><a href="https://spirket.github.io/packages/">Packages</a></spirket-packages>
       </nav>
       <div class="tools">
-        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span></button>
+        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span><kbd aria-hidden="true">/</kbd></button>
         <div class="code-in"><span>Code in</span><div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
         <button type="button" class="theme" aria-label="Switch between light and dark"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
         <a class="other" href="fa/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a>
@@ -80,7 +80,7 @@
         <p>Choose your language. Every example follows it.</p>
         <div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Laravel Rust</button><button type="button" data-code="go">Laravel Go</button><button type="button" data-code="php">Laravel PHP</button></div>
         <div class="command" dir="ltr"><code class="go">go get github.com/spirket/laravel-pardakht</code><code class="rust">cargo add laravel-pardakht</code><code class="php">composer require spirket/laravel-pardakht</code><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></div>
-        <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code><span class="hljs-keyword">pub</span> <span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">pay</span>(<span class="hljs-keyword">mut</span> order: Order) <span class="hljs-punctuation">-&gt;</span> laravel::<span class="hljs-type">Result</span>&lt;Response&gt; {
+        <figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code><span class="hljs-keyword">pub</span> <span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">pay</span>(<span class="hljs-keyword">mut</span> order: Order) <span class="hljs-punctuation">-&gt;</span> laravel::<span class="hljs-type">Result</span>&lt;Response&gt; {
     <span class="hljs-keyword">let</span> <span class="hljs-variable">payment</span> = laravel_pardakht::<span class="hljs-title function_ invoke__">start</span>(laravel_pardakht::Order {
         id: Uuid::<span class="hljs-title function_ invoke__">now_v7</span>().<span class="hljs-title function_ invoke__">to_string</span>(), <span class="hljs-comment">// a new one for each try</span>
         amount: Money::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">250_000</span>),

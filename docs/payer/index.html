@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Make sure who paid: national code, mobile number, and allowed cards","description":"Give the order a payer, see which gateway enforces it, and learn from verify whether they are who paid.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/payer/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Make sure who paid: national code, mobile number, and allowed cards","item":"https://spirket.github.io/laravel-pardakht/payer/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=586eecd1">
+  <link rel="stylesheet" href="../style.css?v=121c935a">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=586eecd1" defer></script>
+  <script src="../site.js?v=121c935a" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -39,7 +39,7 @@
         <spirket-packages lang="en" current="laravel-pardakht"><a href="https://spirket.github.io/packages/">Packages</a></spirket-packages>
       </nav>
       <div class="tools">
-        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span></button>
+        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span><kbd aria-hidden="true">/</kbd></button>
         <div class="code-in"><span>Code in</span><div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
         <button type="button" class="theme" aria-label="Switch between light and dark"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
         <a class="other" href="../fa/payer/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a>
@@ -65,7 +65,7 @@
       <details class="jump"><summary>On this page</summary><ul><li><a href="#enforced">What each gateway enforces</a></li><li><a href="#matched">What verify tells</a></li></ul></details>
       <div class="text">
 <p>A wallet, an exchange, or a lender must know that the money came from the customer&#39;s own account. Give the order a <code dir="ltr">payer</code>, and fill in what you know of them: the national code, the mobile number, or the cards that may pay:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">payment</span> = <span class="hljs-title function_ invoke__">start</span>(laravel_pardakht::Order {
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">payment</span> = <span class="hljs-title function_ invoke__">start</span>(laravel_pardakht::Order {
     <span class="hljs-comment">// ...</span>
     payer: Payer {
         national_code: <span class="hljs-string">&quot;0012345679&quot;</span>.<span class="hljs-title function_ invoke__">into</span>(),
@@ -118,7 +118,7 @@
 <p><strong>With mobile</strong> means that Vandar checks the national code only when the mobile number is there too.</p>
 <p><strong>With a setting</strong> means that the gateway checks it only after it turned that on for your account. Ask for it first, and then write it in <code dir="ltr">JIBIT_PAYER_CHECKS</code>, <code dir="ltr">PASARGAD_PAYER_CHECKS</code>, or <code dir="ltr">IRANKISH_PAYER_CHECKS</code>, such as <code dir="ltr">national_code,cards</code>. Without the setting, the package doesn&#39;t say that the gateway enforces it.</p>
 <p>Ask before you show the gateways, and leave out those that can&#39;t make sure of your payer:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">gateway</span> <span class="hljs-keyword">in</span> <span class="hljs-title function_ invoke__">available</span>(amount).<span class="hljs-keyword">await</span>? {
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">gateway</span> <span class="hljs-keyword">in</span> <span class="hljs-title function_ invoke__">available</span>(amount).<span class="hljs-keyword">await</span>? {
     <span class="hljs-keyword">if</span> !gateway.<span class="hljs-title function_ invoke__">enforces</span>(&amp;payer).<span class="hljs-title function_ invoke__">is_empty</span>() {
         <span class="hljs-comment">// It makes sure of these parts of the payer.</span>
     }
@@ -132,7 +132,7 @@
     }
 }</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="matched"><a href="#matched">What verify tells</a></h2>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">payment</span> = <span class="hljs-title function_ invoke__">verify</span>(&amp;payment, Callback::<span class="hljs-title function_ invoke__">from</span>(&amp;request)).<span class="hljs-keyword">await</span>?;
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">payment</span> = <span class="hljs-title function_ invoke__">verify</span>(&amp;payment, Callback::<span class="hljs-title function_ invoke__">from</span>(&amp;request)).<span class="hljs-keyword">await</span>?;
 <span class="hljs-keyword">match</span> payment.payer_matched {
     <span class="hljs-title function_ invoke__">Some</span>(PayerMatch::Yes) =&gt; {}     <span class="hljs-comment">// the payer is who paid</span>
     <span class="hljs-title function_ invoke__">Some</span>(PayerMatch::No) =&gt; {}      <span class="hljs-comment">// another card paid: give the money back</span>
@@ -181,6 +181,7 @@ payer_matched"><code dir="ltr">unknown</code></td>
 </ul>
 
       </div>
+      <p class="help"><a href="https://github.com/spirket/laravel-pardakht/edit/main/README.md">Edit this page</a><a href="https://github.com/spirket/laravel-pardakht/issues/new?title=Docs%3A%20payer">Report a problem</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/CHANGELOG.md">Changelog</a></p>
       <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../checkout/"><span>Previous</span><strong>Checkout page</strong></a><a class="next" href="../bnpl/"><span>Next</span><strong>Buy now, pay later</strong></a></nav>
       <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-pardakht">GitHub</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/LICENSE">MIT</a></footer>
     </main>
