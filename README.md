@@ -784,7 +784,7 @@ What each of them wants to know about the order is in [Buy now, pay later](#buy-
 
 Mellat follows the guide of Behpardakht itself, version 1.29 from 2023, which another open project keeps. The status of a payment at IranKish follows three open packages, which agree. We found no full documentation of the second group: most of them give it only to their merchants. Test these more carefully: a detail may have changed, or a code may be missing and come as `unknown_error`. If you have the documentation or find a difference, please [open an issue](https://github.com/spirket/laravel-pardakht/issues).
 
-**Not here yet:** Lendo and Digify, because we found no documentation of their services and no open package that works with them. IDPay and Pay.ir are left out, because the other packages removed them.
+IDPay and Pay.ir are left out, because the other packages removed them.
 
 ## Several gateways at once
 
