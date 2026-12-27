@@ -22,7 +22,7 @@ final class Payment implements Arrayable, JsonSerializable
      * @param  array<string, string>  $meta  what the gateway needs in later requests
      * @param  string  $redirectUrl  where the customer pays; with $redirectFields, the browser must post them there
      * @param  array<string, string>  $redirectFields
-     * @param  bool  $alreadyVerified  an earlier call verified the payment, so the order must not be delivered again
+     * @param  bool  $alreadyVerified  an earlier call verified the payment; whether the order was delivered after it is something only the order knows
      */
     public function __construct(
         public string $id,

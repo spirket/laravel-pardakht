@@ -145,8 +145,8 @@ type Payment struct {
 	RedirectURL    string            `json:"redirect_url,omitzero"`
 	RedirectFields map[string]string `json:"redirect_fields,omitzero"`
 
-	// AlreadyVerified tells that an earlier call verified the payment, so the
-	// order must not be delivered again.
+	// AlreadyVerified tells that an earlier call verified the payment. Whether
+	// the order was delivered after it is something only the order knows.
 	AlreadyVerified bool `json:"already_verified,omitzero"`
 }
 

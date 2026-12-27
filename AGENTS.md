@@ -1,0 +1,54 @@
+# laravel-pardakht
+
+Payments through Iranian gateways and buy now, pay later services for Laravel in Go, Rust, and PHP. One repository has three packages with the same features: a Go module at the root, a Rust crate in `rust/`, and a Composer package in `php/`.
+
+To use the package in an application, read `resources/boost/skills/laravel-pardakht/SKILL.md` instead. This file is for changing the package.
+
+## Layout
+
+The packages have a light CQRS. An action changes something at a gateway, a query only reads, and both go through one runner. A gateway only talks to its bank, and the core knows no gateway by name.
+
+| Path | Has |
+| --- | --- |
+| `actions.go`, `rust/src/actions.rs`, the first half of `php/src/Pardakht.php` | Start, verify, settle, reverse, refund, deliver, and update |
+| `queries.go`, `rust/src/queries.rs`, the second half of `php/src/Pardakht.php` | The gateways, what is available, and the status of payments and refunds |
+| `run.go`, `rust/src/run.rs`, `php/src/Runner.php` | What is the same for every operation: the lock, the status after an error, logs, the store, and the event |
+| `http.go`, `rust/src/{client,body}.rs`, `php/src/{Client,Body,Response}.php` | Requests, answers, and access tokens |
+| `gateway.go`, `rust/src/gateway.rs`, `php/src/{Contracts,Gateways/Driver.php}` | What a gateway is |
+| `zarinpal/` and the like, `rust/src/gateways/`, `php/src/Gateways/` | One gateway each |
+| `mask.*`, `php/src/Mask.php` | What never goes to a log |
+| `store.*`, `php/src/Store.php` | The two tables that are off by default |
+| `testdata/*.json` | The requests, answers, and results of each gateway, which all three packages test. `rust/testdata/` has a copy |
+
+## Adding a gateway
+
+1. Read its own documentation. Another package's code is not documentation. If it isn't public, stop.
+2. Write its cases in `testdata/<name>.json`: start, verify, verify again, a customer who canceled, a callback of another payment, another amount, a lost answer, no callback, and each other operation. Copy the file to `rust/testdata/`.
+3. Write the gateway in the three languages. `nextpay` is a short example, `jibit` has access tokens and refunds, and `torobpay` has a credit service.
+4. Add it to `cases_test.go`, `rust/tests/gateways.rs`, `rust/src/gateways/mod.rs`, and `php/config/pardakht.php`.
+5. Add it to the tables in both READMEs and to the lists in `composer.json`, the skill, and `rust/README.md`.
+
+## Checks
+
+```shell
+gofmt -l . && go vet ./... && go test -race ./...
+cd rust && cargo fmt --check && cargo clippy --all-targets --all-features -- -D warnings && cargo test --all-features
+composer install && composer test && composer analyse && composer format -- --test
+```
+
+PostgreSQL and MySQL are tested only when `PARDAKHT_TEST_POSTGRES_URL` and `PARDAKHT_TEST_MYSQL_URL` are set, and `PARDAKHT_TEST_DATABASE_URL` for PHP.
+
+## Rules
+
+- Keep it light: no command bus, no handler classes, and no layer that has only one caller and adds nothing.
+- Change Go, Rust, and PHP together, with a case in `testdata`.
+- The gateway's documentation decides what a code means. A code that isn't there is `unknown_error`, never a guess.
+- When it isn't certain that the money didn't move, the status is `unknown`, never `failed`.
+- When a second verify is an error at the gateway, ask for the status first. The same goes for a verify without a callback, when the gateway says not paid while the customer is still at the bank.
+- Compare the callback's id with the payment's, and the amount wherever the gateway tells it.
+- Amounts are rials everywhere but in the requests of the gateways that count in tomans.
+- Keys, tokens, and whole card numbers never go to a log, an error, or the store.
+- Logs, the store, the cache, and listeners can't fail a payment.
+- Tests never use a real account.
+- Write each change of the guide in `README.md` and `README.fa.md`.
+- Don't publish, tag, or change a version. The maintainer does that.

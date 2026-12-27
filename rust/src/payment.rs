@@ -87,7 +87,8 @@ pub struct Payment {
     /// The fields that the browser must post to `redirect_url`, for the banks that need them.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub redirect_fields: BTreeMap<String, String>,
-    /// An earlier call verified the payment, so the order must not be delivered again.
+    /// An earlier call verified the payment. Whether the order was delivered after it is something
+    /// only the order knows.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub already_verified: bool,
 }

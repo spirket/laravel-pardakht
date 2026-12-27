@@ -254,3 +254,18 @@ fn contains(want: &Value, got: &Value, path: &str) {
         _ => assert_eq!(want, got, "{path}"),
     }
 }
+
+/// The crate has its own copies, because Cargo packs only what is in its folder.
+#[test]
+fn copies_are_the_same() {
+    let read = |path: String| std::fs::read_to_string(path).unwrap();
+    for file in std::fs::read_dir("../testdata").unwrap() {
+        let name = file.unwrap().file_name().into_string().unwrap();
+        assert_eq!(
+            read(format!("testdata/{name}")),
+            read(format!("../testdata/{name}")),
+            "{name}"
+        );
+    }
+    assert_eq!(read("LICENSE".into()), read("../LICENSE".into()));
+}
