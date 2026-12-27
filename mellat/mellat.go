@@ -1,6 +1,6 @@
 // Package mellat takes payments through Behpardakht, the gateway of Bank Mellat.
 //
-// This follows the packages that work with it, which agree on its SOAP service.
+// This follows the guide of Behpardakht itself, version 1.29.
 package mellat
 
 import (
@@ -47,6 +47,7 @@ var codes = map[string]pardakht.Code{
 	"46":  pardakht.InvalidState,
 	"47":  pardakht.PaymentNotFound,
 	"48":  pardakht.NotPaid, // it was reversed
+	"49":  pardakht.RefundNotFound,
 	"51":  pardakht.DuplicateOrder,
 	"54":  pardakht.PaymentNotFound,
 	"55":  pardakht.PaymentNotFound,
@@ -57,6 +58,18 @@ var codes = map[string]pardakht.Code{
 	"417": pardakht.InvalidRequest,
 	"418": pardakht.InvalidMerchant,
 	"421": pardakht.InvalidIP,
+}
+
+// refundCodes are the codes that mean something else for a refund. The other
+// errors of the bank's side stay uncertain, and the refund with them.
+var refundCodes = map[string]pardakht.Code{
+	"12":  pardakht.InsufficientBalance,
+	"19":  pardakht.RefundExceedsPayment,
+	"46":  pardakht.RefundNotAllowed, // it was not settled
+	"47":  pardakht.RefundNotAllowed,
+	"111": pardakht.GatewayError,
+	"112": pardakht.GatewayError,
+	"113": pardakht.GatewayError,
 }
 
 // Info returns the name.
@@ -164,7 +177,8 @@ func (g *Gateway) Settle(ctx context.Context, payment pardakht.Payment) (pardakh
 	return payment, nil
 }
 
-// Reverse gives the whole payment back before it is settled.
+// Reverse gives the whole payment back before it is settled, up to 3 hours after
+// Verify.
 func (g *Gateway) Reverse(ctx context.Context, payment pardakht.Payment) (pardakht.Payment, error) {
 	code, err := g.sale(ctx, "bpReversalRequest", payment)
 	if err != nil {
@@ -203,6 +217,53 @@ func (g *Gateway) PaymentStatus(ctx context.Context, payment pardakht.Payment) (
 	}
 
 	return payment, nil
+}
+
+// Refund gives back all or a part of a settled payment to the customer's card.
+// The refund's id must be another number than the ids of the orders.
+func (g *Gateway) Refund(ctx context.Context, payment pardakht.Payment, refund pardakht.Refund) (pardakht.Refund, error) {
+	if payment.Reference == "" {
+		return refund, pardakht.Fail(pardakht.InvalidState, "", "the payment has no Reference, so it was not verified")
+	}
+	code, receipt, err := g.call(ctx, "bpRefundRequest", refund.ID,
+		[2]string{"saleOrderId", pardakht.Number(payment.ID)},
+		[2]string{"saleReferenceId", payment.Reference},
+		[2]string{"refundAmount", strconv.FormatInt(refund.Amount.Rial(), 10)},
+	)
+	if err != nil {
+		return refund, err
+	}
+	if code != "0" {
+		if reason, ok := refundCodes[code]; ok {
+			return refund, pardakht.Fail(reason, code, "")
+		}
+
+		return refund, fail(code)
+	}
+	refund.Status, refund.TrackingCode = pardakht.StatusRefunded, strings.TrimSpace(receipt)
+
+	return refund, nil
+}
+
+// RefundStatus asks where a refund stands. Mellat finds it by the number that
+// only the answer of Refund has.
+func (g *Gateway) RefundStatus(ctx context.Context, _ pardakht.Payment, refund pardakht.Refund) (pardakht.Refund, error) {
+	if refund.TrackingCode == "" {
+		return refund, pardakht.Fail(pardakht.UnknownResult, "", "the refund has no TrackingCode: look for it in Mellat's panel")
+	}
+	code, _, err := g.call(ctx, "bpRefundInquiryRequest", refund.ID,
+		[2]string{"refundOrderId", pardakht.Number(refund.ID)},
+		[2]string{"refundReferenceId", refund.TrackingCode},
+	)
+	if err != nil {
+		return refund, err
+	}
+	if code != "0" {
+		return refund, fail(code)
+	}
+	refund.Status = pardakht.StatusRefunded
+
+	return refund, nil
 }
 
 func (g *Gateway) sale(ctx context.Context, method string, payment pardakht.Payment) (string, error) {

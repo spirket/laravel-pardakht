@@ -4,11 +4,13 @@ use serde_json::Value;
 
 use super::{number, same, tehran};
 use crate::provider::setting;
-use crate::{Callback, Client, Code, Error, Gateway, Info, Kind, Order, Payment, Request, Result, Soap, Status};
+use crate::{
+    Callback, Client, Code, Error, Gateway, Info, Kind, Order, Payment, Refund, Request, Result, Soap, Status,
+};
 
 /// Behpardakht Mellat.
 ///
-/// This follows the packages that work with it.
+/// This follows the guide of Behpardakht itself, version 1.29.
 #[derive(Clone, Default)]
 pub struct Mellat {
     /// The gateway's name, which its variables start with. Empty is `mellat`.
@@ -36,8 +38,20 @@ fn code(bank_code: &str) -> Option<Code> {
         "42" | "47" | "54" | "55" => Code::PaymentNotFound,
         "44" | "45" | "46" => Code::InvalidState,
         "48" | "415" => Code::NotPaid,
+        "49" => Code::RefundNotFound,
         "62" => Code::InvalidCallbackUrl,
         "421" => Code::InvalidIp,
+        _ => return None,
+    })
+}
+
+/// What means something else for a refund. The other errors of the bank's side stay uncertain.
+fn refund_code(bank_code: &str) -> Option<Code> {
+    Some(match bank_code {
+        "12" => Code::InsufficientBalance,
+        "19" => Code::RefundExceedsPayment,
+        "46" | "47" => Code::RefundNotAllowed, // it was not settled
+        "111" | "112" | "113" => Code::GatewayError,
         _ => return None,
     })
 }
@@ -128,7 +142,7 @@ impl Gateway for Mellat {
         Ok(())
     }
 
-    /// Works before the payment is settled.
+    /// Works before the payment is settled, up to 3 hours after verify.
     async fn reverse(&self, client: &Client, payment: &mut Payment) -> Result<()> {
         check(&self.sale(client, "bpReversalRequest", payment).await?, &["48"])?;
         payment.status = Status::Reversed;
@@ -149,6 +163,47 @@ impl Gateway for Mellat {
             "48" => Status::Reversed,
             _ => Status::Verified, // and not settled
         };
+
+        Ok(())
+    }
+
+    /// Only for a settled payment. The refund's id must be another number than the ids of the orders.
+    async fn refund(&self, client: &Client, payment: &Payment, refund: &mut Refund) -> Result<()> {
+        if payment.reference.is_empty() {
+            let message = "the payment has no reference, so it was not verified";
+            return Err(Error::new(Code::InvalidState, "", message));
+        }
+        let own = [
+            ("saleOrderId", number(&payment.id).to_string()),
+            ("saleReferenceId", payment.reference.clone()),
+            ("refundAmount", refund.amount.rials().to_string()),
+        ];
+        let (bank_code, receipt) = self.call(client, "bpRefundRequest", &refund.id, own).await?;
+        if let Some(code) = refund_code(&bank_code) {
+            return Err(Error::new(code, bank_code, ""));
+        }
+        check(&bank_code, &[])?;
+        refund.status = Status::Refunded;
+        refund.tracking_code = receipt.trim().to_owned();
+
+        Ok(())
+    }
+
+    /// Mellat finds a refund by the number that only the answer of refund has.
+    async fn refund_status(&self, client: &Client, _: &Payment, refund: &mut Refund) -> Result<()> {
+        if refund.tracking_code.is_empty() {
+            let message = "the refund has no tracking_code: look for it in Mellat's panel";
+            return Err(Error::new(Code::UnknownResult, "", message));
+        }
+        let own = [
+            ("refundOrderId", number(&refund.id).to_string()),
+            ("refundReferenceId", refund.tracking_code.clone()),
+        ];
+        check(
+            &self.call(client, "bpRefundInquiryRequest", &refund.id, own).await?.0,
+            &[],
+        )?;
+        refund.status = Status::Refunded;
 
         Ok(())
     }

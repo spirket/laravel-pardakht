@@ -204,6 +204,55 @@ func (g *Gateway) Reverse(ctx context.Context, payment pardakht.Payment) (pardak
 	return payment, fail(res)
 }
 
+// PaymentStatus asks where a payment stands, by its token. It also brings the two
+// numbers of the callback, so Verify works after it for a customer who never came
+// back. A payment that is paid and not verified is pending.
+func (g *Gateway) PaymentStatus(ctx context.Context, payment pardakht.Payment) (pardakht.Payment, error) {
+	res, err := pardakht.Send(ctx, pardakht.Request{URL: host + "/api/v3/inquiry/single", JSON: map[string]any{
+		"passPhrase":    g.Password,
+		"terminalId":    g.TerminalID,
+		"findOption":    2, // by the token
+		"tokenIdentity": payment.Token,
+	}})
+	if err != nil {
+		return payment, err
+	}
+	if res.Text("responseCode") != "00" || !res.True("status") {
+		return payment, fail(res)
+	}
+	found := res.At("result")
+	if list := found.List(); len(list) == 1 {
+		found = list[0]
+	}
+	if code := found.Text("responseCode"); code != "" && code != "00" {
+		return payment, res.Fail(codes, code, found.Text("description"))
+	}
+	receipt := found.Text("retrievalReferenceNumber")
+	if receipt == "" {
+		return payment, pardakht.Fail(pardakht.InProgress, "", "the answer has no retrievalReferenceNumber")
+	}
+	if found.Text("amount") != "" {
+		if err := payment.Took(pardakht.Rial(found.Int("amount"))); err != nil {
+			return payment, err
+		}
+	}
+	if payment.Reference == "" {
+		payment.Reference = receipt
+		payment.Card = found.Text("maskedPan")
+		payment.Meta = map[string]string{"trace": found.Text("systemTraceAuditNumber")}
+	}
+	switch {
+	case found.True("isReversed"):
+		payment.Status = pardakht.StatusReversed
+	case found.True("isVerified"):
+		payment.Status, payment.TrackingCode = pardakht.StatusPaid, payment.Reference
+	default:
+		payment.Status = pardakht.StatusPending
+	}
+
+	return payment, nil
+}
+
 func (g *Gateway) confirm(ctx context.Context, path string, payment pardakht.Payment) (pardakht.Response, error) {
 	return pardakht.Send(ctx, pardakht.Request{URL: host + "/api/v3/confirmation/" + path, JSON: map[string]any{
 		"terminalId":               g.TerminalID,

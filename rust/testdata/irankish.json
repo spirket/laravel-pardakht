@@ -76,6 +76,69 @@
         {"url": "https://ikc.shaparak.ir/api/v3/confirmation/reversePurchase", "answer": {"responseCode": "57", "status": false, "description": "no"}}
       ],
       "error": {"code": "not_allowed", "status": "paid", "bank_code": "57", "bank_message": "no"}
+    },
+    {
+      "name": "status of a verified payment", "operation": "status", "payment": {"status": "unknown", "reference": "7001", "meta": {"trace": "12"}},
+      "http": [
+        {"url": "https://ikc.shaparak.ir/api/v3/inquiry/single", "sent": {"passPhrase": "0A1B2C3D4E5F6071", "terminalId": "08001234", "findOption": 2, "tokenIdentity": "TK1"}, "answer": {"responseCode": "00", "status": true, "result": {"responseCode": "00", "tokenIdentity": "TK1", "retrievalReferenceNumber": "7001", "systemTraceAuditNumber": "12", "amount": 250000, "maskedPan": "627412******1234", "isVerified": true, "isReversed": false}}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "7001"}
+    },
+    {
+      "name": "status of a customer who never came back brings the receipt", "operation": "status",
+      "http": [
+        {"url": "https://ikc.shaparak.ir/api/v3/inquiry/single", "answer": {"responseCode": "00", "status": true, "result": {"responseCode": "00", "tokenIdentity": "TK1", "retrievalReferenceNumber": "7001", "systemTraceAuditNumber": "12", "amount": 250000, "maskedPan": "627412******1234", "isVerified": false, "isReversed": false}}}
+      ],
+      "expect": {"status": "pending", "reference": "7001", "card": "627412******1234"}
+    },
+    {
+      "name": "status in a list", "operation": "status", "payment": {"status": "unknown", "reference": "7001", "meta": {"trace": "12"}},
+      "http": [
+        {"url": "https://ikc.shaparak.ir/api/v3/inquiry/single", "answer": {"responseCode": "00", "status": true, "result": [{"responseCode": "00", "tokenIdentity": "TK1", "retrievalReferenceNumber": "7001", "systemTraceAuditNumber": "12", "amount": 250000, "maskedPan": "627412******1234", "isVerified": true, "isReversed": false}]}}
+      ],
+      "expect": {"status": "paid"}
+    },
+    {
+      "name": "status of a reversed payment", "operation": "status", "payment": {"status": "unknown", "reference": "7001", "meta": {"trace": "12"}},
+      "http": [
+        {"url": "https://ikc.shaparak.ir/api/v3/inquiry/single", "answer": {"responseCode": "00", "status": true, "result": {"responseCode": "00", "tokenIdentity": "TK1", "retrievalReferenceNumber": "7001", "systemTraceAuditNumber": "12", "amount": 250000, "maskedPan": "627412******1234", "isVerified": true, "isReversed": true}}}
+      ],
+      "expect": {"status": "reversed"}
+    },
+    {
+      "name": "status of another amount", "operation": "status", "payment": {"status": "unknown", "reference": "7001", "meta": {"trace": "12"}},
+      "http": [
+        {"url": "https://ikc.shaparak.ir/api/v3/inquiry/single", "answer": {"responseCode": "00", "status": true, "result": {"responseCode": "00", "tokenIdentity": "TK1", "retrievalReferenceNumber": "7001", "systemTraceAuditNumber": "12", "amount": "25000", "maskedPan": "627412******1234", "isVerified": true, "isReversed": false}}}
+      ],
+      "error": {"code": "amount_mismatch"}
+    },
+    {
+      "name": "status of a payment without money", "operation": "status",
+      "http": [
+        {"url": "https://ikc.shaparak.ir/api/v3/inquiry/single", "answer": {"responseCode": "00", "status": true, "result": {"responseCode": "51"}}}
+      ],
+      "error": {"code": "not_paid", "status": "pending", "bank_code": "51"}
+    },
+    {
+      "name": "status before the customer pays", "operation": "status",
+      "http": [
+        {"url": "https://ikc.shaparak.ir/api/v3/inquiry/single", "answer": {"responseCode": "00", "status": true, "result": null}}
+      ],
+      "error": {"code": "in_progress", "status": "pending"}
+    },
+    {
+      "name": "status of a payment that IranKish does not know", "operation": "status",
+      "http": [
+        {"url": "https://ikc.shaparak.ir/api/v3/inquiry/single", "answer": {"responseCode": "25", "status": false, "description": "no"}}
+      ],
+      "error": {"code": "payment_not_found", "status": "pending", "bank_code": "25", "bank_message": "no"}
+    },
+    {
+      "name": "verify after the status, without a callback", "operation": "verify", "callback": null, "payment": {"reference": "7001", "meta": {"trace": "12"}},
+      "http": [
+        {"url": "https://ikc.shaparak.ir/api/v3/confirmation/purchase", "sent": {"terminalId": "08001234", "retrievalReferenceNumber": "7001", "systemTraceAuditNumber": "12", "tokenIdentity": "TK1"}, "answer": {"responseCode": "00", "status": true, "result": {"amount": "250000"}}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "7001"}
     }
   ]
 }

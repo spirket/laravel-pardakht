@@ -152,6 +152,53 @@ impl Gateway for IranKish {
 
         Ok(())
     }
+
+    /// Finds the payment by its token, and brings the two numbers of the callback, so verify works after
+    /// it for a customer who never came back. A payment that is paid and not verified is pending.
+    async fn status(&self, client: &Client, payment: &mut Payment) -> Result<()> {
+        let body = json!({
+            "passPhrase": self.password,
+            "terminalId": self.terminal_id,
+            "findOption": 2, // by the token
+            "tokenIdentity": payment.token,
+        });
+        let url = format!("{HOST}/api/v3/inquiry/single");
+        let res = client.send(Request::post(url).json(body)).await?;
+        if res.text(["responseCode"]) != "00" || !res.is_true(["status"]) {
+            return Err(failed(&res));
+        }
+        let mut found = res.at(["result"]);
+        if let [only] = found.list([]).as_slice() {
+            found = only.clone();
+        }
+        let bank_code = found.text(["responseCode"]);
+        if !bank_code.is_empty() && bank_code != "00" {
+            return Err(res.failure(code(&bank_code), bank_code, found.text(["description"])));
+        }
+        let receipt = found.text(["retrievalReferenceNumber"]);
+        if receipt.is_empty() {
+            let message = "the answer has no retrievalReferenceNumber";
+            return Err(Error::new(Code::InProgress, "", message));
+        }
+        if !found.text(["amount"]).is_empty() {
+            payment.took(Money::rial(found.int(["amount"])))?;
+        }
+        if payment.reference.is_empty() {
+            payment.reference = receipt;
+            payment.card = found.text(["maskedPan"]);
+            payment.meta = [("trace".to_owned(), found.text(["systemTraceAuditNumber"]))].into();
+        }
+        if found.is_true(["isReversed"]) {
+            payment.status = Status::Reversed;
+        } else if found.is_true(["isVerified"]) {
+            payment.status = Status::Paid;
+            payment.tracking_code.clone_from(&payment.reference);
+        } else {
+            payment.status = Status::Pending;
+        }
+
+        Ok(())
+    }
 }
 
 fn failed(res: &Response) -> Error {

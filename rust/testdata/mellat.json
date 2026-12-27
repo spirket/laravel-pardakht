@@ -146,6 +146,88 @@
     {
       "name": "status without the receipt sends nothing", "operation": "status",
       "error": {"code": "in_progress"}
+    },
+    {
+      "name": "refund a part of a settled payment", "operation": "refund", "payment": {"status": "paid", "tracking_code": "5142", "reference": "5142"},
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "sent_text": "<orderId>9001</orderId><saleOrderId>1001</saleOrderId><saleReferenceId>5142</saleReferenceId><refundAmount>200000</refundAmount></m:bpRefundRequest>", "answer": "<?xml version=\"1.0\"?><S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><ns2:bpRefundRequestResponse xmlns:ns2=\"http://interfaces.core.sw.bps.com/\"><return>0, 5143</return></ns2:bpRefundRequestResponse></S:Body></S:Envelope>"}
+      ],
+      "expect": {"status": "refunded", "tracking_code": "5143"}
+    },
+    {
+      "name": "refund without enough credit", "operation": "refund", "payment": {"status": "paid", "tracking_code": "5142", "reference": "5142"},
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "answer": "<?xml version=\"1.0\"?><S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><ns2:bpRefundRequestResponse xmlns:ns2=\"http://interfaces.core.sw.bps.com/\"><return>12</return></ns2:bpRefundRequestResponse></S:Body></S:Envelope>"}
+      ],
+      "error": {"code": "insufficient_balance", "status": "failed", "bank_code": "12"}
+    },
+    {
+      "name": "refund more than the payment", "operation": "refund", "payment": {"status": "paid", "tracking_code": "5142", "reference": "5142"},
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "answer": "<?xml version=\"1.0\"?><S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><ns2:bpRefundRequestResponse xmlns:ns2=\"http://interfaces.core.sw.bps.com/\"><return>19</return></ns2:bpRefundRequestResponse></S:Body></S:Envelope>"}
+      ],
+      "error": {"code": "refund_exceeds_payment", "status": "failed", "bank_code": "19"}
+    },
+    {
+      "name": "refund of a payment that is not settled", "operation": "refund", "payment": {"status": "paid", "tracking_code": "5142", "reference": "5142"},
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "answer": "<?xml version=\"1.0\"?><S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><ns2:bpRefundRequestResponse xmlns:ns2=\"http://interfaces.core.sw.bps.com/\"><return>46</return></ns2:bpRefundRequestResponse></S:Body></S:Envelope>"}
+      ],
+      "error": {"code": "refund_not_allowed", "status": "failed", "bank_code": "46"}
+    },
+    {
+      "name": "refund with an ID that was used is uncertain", "operation": "refund", "payment": {"status": "paid", "tracking_code": "5142", "reference": "5142"},
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "answer": "<?xml version=\"1.0\"?><S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><ns2:bpRefundRequestResponse xmlns:ns2=\"http://interfaces.core.sw.bps.com/\"><return>41</return></ns2:bpRefundRequestResponse></S:Body></S:Envelope>"}
+      ],
+      "error": {"code": "duplicate_order", "status": "unknown", "bank_code": "41"}
+    },
+    {
+      "name": "refund that the bank of the card did not answer is uncertain", "operation": "refund", "payment": {"status": "paid", "tracking_code": "5142", "reference": "5142"},
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "answer": "<?xml version=\"1.0\"?><S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><ns2:bpRefundRequestResponse xmlns:ns2=\"http://interfaces.core.sw.bps.com/\"><return>113</return></ns2:bpRefundRequestResponse></S:Body></S:Envelope>"}
+      ],
+      "error": {"code": "gateway_error", "status": "unknown", "bank_code": "113"}
+    },
+    {
+      "name": "refund whose answer is lost", "operation": "refund", "payment": {"status": "paid", "tracking_code": "5142", "reference": "5142"},
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "refund of an unverified payment sends nothing", "operation": "refund",
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "error": {"code": "invalid_state", "status": "failed"}
+    },
+    {
+      "name": "status of a refund", "operation": "refund_status", "payment": {"status": "paid", "tracking_code": "5142", "reference": "5142"},
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا", "status": "unknown", "tracking_code": "5143"},
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "sent_text": "<orderId>9001</orderId><refundOrderId>9001</refundOrderId><refundReferenceId>5143</refundReferenceId></m:bpRefundInquiryRequest>", "answer": "<?xml version=\"1.0\"?><S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><ns2:bpRefundInquiryRequestResponse xmlns:ns2=\"http://interfaces.core.sw.bps.com/\"><return>0</return></ns2:bpRefundInquiryRequestResponse></S:Body></S:Envelope>"}
+      ],
+      "expect": {"status": "refunded"}
+    },
+    {
+      "name": "status of a refund that Mellat does not know", "operation": "refund_status", "payment": {"status": "paid", "tracking_code": "5142", "reference": "5142"},
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا", "status": "unknown", "tracking_code": "5143"},
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "answer": "<?xml version=\"1.0\"?><S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><ns2:bpRefundInquiryRequestResponse xmlns:ns2=\"http://interfaces.core.sw.bps.com/\"><return>49</return></ns2:bpRefundInquiryRequestResponse></S:Body></S:Envelope>"}
+      ],
+      "error": {"code": "refund_not_found", "status": "failed", "bank_code": "49"}
+    },
+    {
+      "name": "status of a refund whose answer was lost sends nothing", "operation": "refund_status", "payment": {"status": "paid", "tracking_code": "5142", "reference": "5142"},
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا", "status": "unknown"},
+      "error": {"code": "unknown_result", "status": "unknown"}
     }
   ]
 }

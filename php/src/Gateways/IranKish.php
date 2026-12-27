@@ -4,6 +4,7 @@ namespace Negahi\Pardakht\Gateways;
 
 use Negahi\Pardakht\Callback;
 use Negahi\Pardakht\Code;
+use Negahi\Pardakht\Contracts\ChecksStatus;
 use Negahi\Pardakht\Contracts\Reverses;
 use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
@@ -19,7 +20,7 @@ use Negahi\Pardakht\Status;
  *
  * @see https://www.irankish.com/page/download_module
  */
-final class IranKish extends Driver implements Reverses
+final class IranKish extends Driver implements ChecksStatus, Reverses
 {
     public const REQUIRED = ['terminal_id', 'acceptor_id', 'password', 'public_key'];
 
@@ -152,6 +153,53 @@ final class IranKish extends Driver implements Reverses
             throw self::failed($res);
         }
         $payment->status = Status::Reversed;
+    }
+
+    /**
+     * Finds the payment by its token, and brings the two numbers of the callback,
+     * so verify works after it for a customer who never came back. A payment that
+     * is paid and not verified is pending.
+     */
+    public function status(Payment $payment): void
+    {
+        $res = $this->client->send(self::HOST.'/api/v3/inquiry/single', [
+            'passPhrase' => $this->setting('password'),
+            'terminalId' => $this->setting('terminal_id'),
+            'findOption' => 2, // by the token
+            'tokenIdentity' => $payment->token,
+        ]);
+        if ($res->text('responseCode') !== '00' || ! $res->true('status')) {
+            throw self::failed($res);
+        }
+        $found = $res->at('result');
+        $list = $found->list();
+        if (count($list) === 1) {
+            $found = $list[0];
+        }
+        $code = $found->text('responseCode');
+        if ($code !== '' && $code !== '00') {
+            throw $res->failure(self::CODES, $code, $found->text('description'));
+        }
+        $receipt = $found->text('retrievalReferenceNumber');
+        if ($receipt === '') {
+            throw new PaymentException(Code::InProgress, '', 'the answer has no retrievalReferenceNumber');
+        }
+        if ($found->text('amount') !== '') {
+            $payment->took(Money::rial($found->int('amount')));
+        }
+        if ($payment->reference === '') {
+            $payment->reference = $receipt;
+            $payment->card = $found->text('maskedPan');
+            $payment->meta = ['trace' => $found->text('systemTraceAuditNumber')];
+        }
+        $payment->status = match (true) {
+            $found->true('isReversed') => Status::Reversed,
+            $found->true('isVerified') => Status::Paid,
+            default => Status::Pending,
+        };
+        if ($payment->status === Status::Paid) {
+            $payment->trackingCode = $payment->reference;
+        }
     }
 
     private function confirm(string $path, Payment $payment): Response

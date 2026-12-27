@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0
+
+- **Mellat:** refund of all or a part of a settled payment, and the status of a refund, in all three languages. It follows the guides of the bank itself, and we haven't tried it with a real account.
+- **IranKish:** the status of a payment. It also finds a payment whose customer never came back, and brings what verify needs, so a job can verify it without the callback.
+- **Guide:** Mellat reverses up to 3 hours after verify, and what the refunds of Sadad and Parsian wait for.
+
 ## 0.7.0
 
 - **PHP:** a model can cast a JSON column to what the package returns, such as `'payment' => Payment::class`, and gives you the same object back. It works for `Payment`, `Refund`, `Payout`, and the answers of all inquiries, which now have `fromArray()` too. A column that you cast to `array` keeps working, and its data needs no change.

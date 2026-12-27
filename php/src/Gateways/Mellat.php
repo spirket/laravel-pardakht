@@ -5,6 +5,7 @@ namespace Negahi\Pardakht\Gateways;
 use Negahi\Pardakht\Callback;
 use Negahi\Pardakht\Code;
 use Negahi\Pardakht\Contracts\ChecksStatus;
+use Negahi\Pardakht\Contracts\Refunds;
 use Negahi\Pardakht\Contracts\Reverses;
 use Negahi\Pardakht\Contracts\Settles;
 use Negahi\Pardakht\Info;
@@ -12,15 +13,16 @@ use Negahi\Pardakht\Kind;
 use Negahi\Pardakht\Order;
 use Negahi\Pardakht\Payment;
 use Negahi\Pardakht\PaymentException;
+use Negahi\Pardakht\Refund;
 use Negahi\Pardakht\Soap;
 use Negahi\Pardakht\Status;
 
 /**
  * Behpardakht Mellat.
  *
- * This follows the packages that work with it.
+ * This follows the guide of Behpardakht itself, version 1.29.
  */
-final class Mellat extends Driver implements ChecksStatus, Reverses, Settles
+final class Mellat extends Driver implements ChecksStatus, Refunds, Reverses, Settles
 {
     public const REQUIRED = ['terminal_id', 'username', 'password'];
 
@@ -43,6 +45,7 @@ final class Mellat extends Driver implements ChecksStatus, Reverses, Settles
         '46' => Code::InvalidState,
         '47' => Code::PaymentNotFound,
         '48' => Code::NotPaid, // it was reversed
+        '49' => Code::RefundNotFound,
         '51' => Code::DuplicateOrder,
         '54' => Code::PaymentNotFound,
         '55' => Code::PaymentNotFound,
@@ -53,6 +56,17 @@ final class Mellat extends Driver implements ChecksStatus, Reverses, Settles
         '417' => Code::InvalidRequest,
         '418' => Code::InvalidMerchant,
         '421' => Code::InvalidIp,
+    ];
+
+    /** What means something else for a refund. The other errors of the bank's side stay uncertain. */
+    private const REFUND_CODES = [
+        '12' => Code::InsufficientBalance,
+        '19' => Code::RefundExceedsPayment,
+        '46' => Code::RefundNotAllowed, // it was not settled
+        '47' => Code::RefundNotAllowed,
+        '111' => Code::GatewayError,
+        '112' => Code::GatewayError,
+        '113' => Code::GatewayError,
     ];
 
     public function info(): Info
@@ -112,7 +126,7 @@ final class Mellat extends Driver implements ChecksStatus, Reverses, Settles
         $payment->status = Status::Paid;
     }
 
-    /** Works before the payment is settled. */
+    /** Works before the payment is settled, up to 3 hours after verify. */
     public function reverse(Payment $payment): void
     {
         self::check($this->sale('bpReversalRequest', $payment), '48');
@@ -133,6 +147,38 @@ final class Mellat extends Driver implements ChecksStatus, Reverses, Settles
             '48' => Status::Reversed,
             default => Status::Verified, // and not settled
         };
+    }
+
+    /** Only for a settled payment. The refund's id must be another number than the ids of the orders. */
+    public function refund(Payment $payment, Refund $refund): void
+    {
+        if ($payment->reference === '') {
+            throw new PaymentException(Code::InvalidState, '', 'the payment has no reference, so it was not verified');
+        }
+        [$code, $receipt] = $this->call('bpRefundRequest', $refund->id, [
+            'saleOrderId' => (string) self::number($payment->id),
+            'saleReferenceId' => $payment->reference,
+            'refundAmount' => (string) $refund->amount->rials,
+        ]);
+        if (isset(self::REFUND_CODES[$code])) {
+            throw new PaymentException(self::REFUND_CODES[$code], $code);
+        }
+        self::check($code);
+        $refund->status = Status::Refunded;
+        $refund->trackingCode = trim($receipt);
+    }
+
+    /** Mellat finds a refund by the number that only the answer of refund has. */
+    public function refundStatus(Payment $payment, Refund $refund): void
+    {
+        if ($refund->trackingCode === '') {
+            throw new PaymentException(Code::UnknownResult, '', "the refund has no trackingCode: look for it in Mellat's panel");
+        }
+        self::check($this->call('bpRefundInquiryRequest', $refund->id, [
+            'refundOrderId' => (string) self::number($refund->id),
+            'refundReferenceId' => $refund->trackingCode,
+        ])[0]);
+        $refund->status = Status::Refunded;
     }
 
     /** @param  string  $done  the codes of what an earlier call did */
