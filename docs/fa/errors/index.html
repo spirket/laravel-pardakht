@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"خطاهای پرداخت","description":"حدود ۶۵۰ کد درگاه‌ها به ۳۲ کد تبدیل می‌شوند، و کد و پیام خود بانک هم کنارشان هست.","inLanguage":"fa","url":"https://spirket.github.io/laravel-pardakht/fa/errors/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/fa/"},{"@type":"ListItem","position":2,"name":"خطاهای پرداخت","item":"https://spirket.github.io/laravel-pardakht/fa/errors/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=4adde00f">
+  <link rel="stylesheet" href="../../style.css?v=c97d14fc">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=4adde00f" defer></script>
+  <script src="../../site.js?v=c97d14fc" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -91,33 +91,40 @@
 <th></th>
 </tr>
 </thead>
-<tbody><tr>
-<td><code dir="ltr">invalid_ip</code>، <code dir="ltr">invalid_merchant</code>، <code dir="ltr">invalid_merchant_or_ip</code>، <code dir="ltr">invalid_credentials</code>، <code dir="ltr">merchant_inactive</code>، <code dir="ltr">not_allowed</code>، <code dir="ltr">invalid_callback_url</code></td>
-<td><strong>حساب یا تنظیمات شما.</strong> یک نفر باید درستش کند</td>
+<tbody><tr><td data-label="
+
+کد"><code dir="ltr">invalid_ip</code>، <code dir="ltr">invalid_merchant</code>، <code dir="ltr">invalid_merchant_or_ip</code>، <code dir="ltr">invalid_credentials</code>، <code dir="ltr">merchant_inactive</code>، <code dir="ltr">not_allowed</code>، <code dir="ltr">invalid_callback_url</code></td>
+<td data-label=""><strong>حساب یا تنظیمات شما.</strong> یک نفر باید درستش کند</td>
 </tr>
-<tr>
-<td><code dir="ltr">invalid_request</code>، <code dir="ltr">amount_out_of_range</code>، <code dir="ltr">duplicate_order</code>، <code dir="ltr">too_many_requests</code>، <code dir="ltr">unsupported</code></td>
-<td><strong>درخواست.</strong> پولی کم نشده است</td>
+<tr><td data-label="
+
+کد"><code dir="ltr">invalid_request</code>، <code dir="ltr">amount_out_of_range</code>، <code dir="ltr">duplicate_order</code>، <code dir="ltr">too_many_requests</code>، <code dir="ltr">unsupported</code></td>
+<td data-label=""><strong>درخواست.</strong> پولی کم نشده است</td>
 </tr>
-<tr>
-<td><code dir="ltr">canceled</code>، <code dir="ltr">not_paid</code>، <code dir="ltr">customer_not_eligible</code></td>
-<td><strong>مشتری</strong> پرداخت نکرد، یا سرویس اعتباری او را نپذیرفت</td>
+<tr><td data-label="
+
+کد"><code dir="ltr">canceled</code>، <code dir="ltr">not_paid</code>، <code dir="ltr">customer_not_eligible</code></td>
+<td data-label=""><strong>مشتری</strong> پرداخت نکرد، یا سرویس اعتباری او را نپذیرفت</td>
 </tr>
-<tr>
-<td><code dir="ltr">payment_not_found</code>، <code dir="ltr">callback_mismatch</code>، <code dir="ltr">amount_mismatch</code>، <code dir="ltr">verify_expired</code>، <code dir="ltr">invalid_state</code>، <code dir="ltr">in_progress</code></td>
-<td><strong>پرداخت</strong> این کار را نمی‌تواند، یا الان نمی‌تواند. بعد از <code dir="ltr">verify_expired</code> پول به مشتری برمی‌گردد</td>
+<tr><td data-label="
+
+کد"><code dir="ltr">payment_not_found</code>، <code dir="ltr">callback_mismatch</code>، <code dir="ltr">amount_mismatch</code>، <code dir="ltr">verify_expired</code>، <code dir="ltr">invalid_state</code>، <code dir="ltr">in_progress</code></td>
+<td data-label=""><strong>پرداخت</strong> این کار را نمی‌تواند، یا الان نمی‌تواند. بعد از <code dir="ltr">verify_expired</code> پول به مشتری برمی‌گردد</td>
 </tr>
-<tr>
-<td><code dir="ltr">refund_not_allowed</code>، <code dir="ltr">refund_expired</code>، <code dir="ltr">refund_exceeds_payment</code>، <code dir="ltr">refund_not_found</code>، <code dir="ltr">refund_failed</code></td>
-<td><strong>برگشت پول</strong></td>
+<tr><td data-label="
+
+کد"><code dir="ltr">refund_not_allowed</code>، <code dir="ltr">refund_expired</code>، <code dir="ltr">refund_exceeds_payment</code>، <code dir="ltr">refund_not_found</code>، <code dir="ltr">refund_failed</code></td>
+<td data-label=""><strong>برگشت پول</strong></td>
 </tr>
-<tr>
-<td><code dir="ltr">not_found</code>، <code dir="ltr">insufficient_balance</code></td>
-<td><strong>استعلام یا واریز.</strong> شرکت چیزی با این شماره ندارد، یا حساب شما نزد آن پول کافی ندارد</td>
+<tr><td data-label="
+
+کد"><code dir="ltr">not_found</code>، <code dir="ltr">insufficient_balance</code></td>
+<td data-label=""><strong>استعلام یا واریز.</strong> شرکت چیزی با این شماره ندارد، یا حساب شما نزد آن پول کافی ندارد</td>
 </tr>
-<tr>
-<td><code dir="ltr">gateway_error</code>، <code dir="ltr">gateway_unreachable</code>، <code dir="ltr">unknown_result</code>، <code dir="ltr">unknown_error</code></td>
-<td><strong>درگاه.</strong> بعد از <code dir="ltr">gateway_unreachable</code> چیزی عوض نشده است. بعد از بقیه شاید شده باشد</td>
+<tr><td data-label="
+
+کد"><code dir="ltr">gateway_error</code>، <code dir="ltr">gateway_unreachable</code>، <code dir="ltr">unknown_result</code>، <code dir="ltr">unknown_error</code></td>
+<td data-label=""><strong>درگاه.</strong> بعد از <code dir="ltr">gateway_unreachable</code> چیزی عوض نشده است. بعد از بقیه شاید شده باشد</td>
 </tr>
 </tbody></table></div>
 <p>کدی که نمی‌شناسیم <code dir="ltr">unknown_error</code> است، همراه کد و پیام بانک. پکیج هیچ‌وقت حدس نمی‌زند.</p>

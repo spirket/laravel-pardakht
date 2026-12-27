@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Send money to an IBAN with Vandar and Jibit","description":"Send money to an IBAN once, follow it, and know what to do when the answer is lost.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/payouts/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Send money to an IBAN with Vandar and Jibit","item":"https://spirket.github.io/laravel-pardakht/payouts/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=4adde00f">
+  <link rel="stylesheet" href="../style.css?v=c97d14fc">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=4adde00f" defer></script>
+  <script src="../site.js?v=c97d14fc" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -119,25 +119,30 @@ balance, err := pardakht.BalanceOf(ctx, <span class="hljs-string">&quot;vandar&q
 <th></th>
 </tr>
 </thead>
-<tbody><tr>
-<td><code dir="ltr">pending</code></td>
-<td>On its way</td>
+<tbody><tr><td data-label="
+
+"><code dir="ltr">pending</code></td>
+<td data-label="">On its way</td>
 </tr>
-<tr>
-<td><code dir="ltr">paid</code></td>
-<td>It arrived. A bank can still send it back, for example from a closed account, and then it becomes <code dir="ltr">failed</code></td>
+<tr><td data-label="
+
+"><code dir="ltr">paid</code></td>
+<td data-label="">It arrived. A bank can still send it back, for example from a closed account, and then it becomes <code dir="ltr">failed</code></td>
 </tr>
-<tr>
-<td><code dir="ltr">canceled</code></td>
-<td>You took it back</td>
+<tr><td data-label="
+
+"><code dir="ltr">canceled</code></td>
+<td data-label="">You took it back</td>
 </tr>
-<tr>
-<td><code dir="ltr">failed</code></td>
-<td>It didn&#39;t leave, or it came back</td>
+<tr><td data-label="
+
+"><code dir="ltr">failed</code></td>
+<td data-label="">It didn&#39;t leave, or it came back</td>
 </tr>
-<tr>
-<td><code dir="ltr">unknown</code></td>
-<td>The answer was lost, or only a part arrived</td>
+<tr><td data-label="
+
+"><code dir="ltr">unknown</code></td>
+<td data-label="">The answer was lost, or only a part arrived</td>
 </tr>
 </tbody></table></div>
 <h2 id="lost"><a href="#lost">When the answer is lost</a></h2>

@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Take a payment in Laravel through an Iranian gateway","description":"Start a payment, send the customer to the bank, and verify it when they come back.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/pay/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Take a payment in Laravel through an Iranian gateway","item":"https://spirket.github.io/laravel-pardakht/pay/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=4adde00f">
+  <link rel="stylesheet" href="../style.css?v=c97d14fc">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=4adde00f" defer></script>
+  <script src="../site.js?v=c97d14fc" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -211,41 +211,50 @@ route.Post(<span class="hljs-string">&quot;/payments/{order}/callback&quot;</spa
 <th></th>
 </tr>
 </thead>
-<tbody><tr>
-<td><code dir="ltr">id</code>, <code dir="ltr">gateway</code>, <code dir="ltr">amount</code></td>
-<td>Your id, the gateway&#39;s name, and the amount in rials</td>
+<tbody><tr><td data-label="
+
+JSON"><code dir="ltr">id</code>, <code dir="ltr">gateway</code>, <code dir="ltr">amount</code></td>
+<td data-label="">Your id, the gateway&#39;s name, and the amount in rials</td>
 </tr>
-<tr>
-<td><code dir="ltr">status</code></td>
-<td>One of the <a href="../statuses/">statuses</a></td>
+<tr><td data-label="
+
+JSON"><code dir="ltr">status</code></td>
+<td data-label="">One of the <a href="../statuses/">statuses</a></td>
 </tr>
-<tr>
-<td><code dir="ltr">token</code></td>
-<td>The gateway&#39;s name for the payment</td>
+<tr><td data-label="
+
+JSON"><code dir="ltr">token</code></td>
+<td data-label="">The gateway&#39;s name for the payment</td>
 </tr>
-<tr>
-<td><code dir="ltr">tracking_code</code></td>
-<td>The number to show to the customer</td>
+<tr><td data-label="
+
+JSON"><code dir="ltr">tracking_code</code></td>
+<td data-label="">The number to show to the customer</td>
 </tr>
-<tr>
-<td><code dir="ltr">reference</code></td>
-<td>The bank&#39;s own number, where the gateway tells it</td>
+<tr><td data-label="
+
+JSON"><code dir="ltr">reference</code></td>
+<td data-label="">The bank&#39;s own number, where the gateway tells it</td>
 </tr>
-<tr>
-<td><code dir="ltr">card</code></td>
-<td>The card, with its middle digits hidden</td>
+<tr><td data-label="
+
+JSON"><code dir="ltr">card</code></td>
+<td data-label="">The card, with its middle digits hidden</td>
 </tr>
-<tr>
-<td><code dir="ltr">already_verified</code></td>
-<td>An earlier call verified it</td>
+<tr><td data-label="
+
+JSON"><code dir="ltr">already_verified</code></td>
+<td data-label="">An earlier call verified it</td>
 </tr>
-<tr>
-<td><code dir="ltr">redirect_url</code>, <code dir="ltr">redirect_fields</code></td>
-<td>Where the customer pays</td>
+<tr><td data-label="
+
+JSON"><code dir="ltr">redirect_url</code>, <code dir="ltr">redirect_fields</code></td>
+<td data-label="">Where the customer pays</td>
 </tr>
-<tr>
-<td><code dir="ltr">meta</code></td>
-<td>What the gateway needs later</td>
+<tr><td data-label="
+
+JSON"><code dir="ltr">meta</code></td>
+<td data-label="">What the gateway needs later</td>
 </tr>
 </tbody></table></div>
 <p>Go and Rust have the same fields in their own style, and PHP has them as <code dir="ltr">$payment-&gt;trackingCode</code>. Save the whole payment, because later actions need all of it: as it is in Go and Rust, and with <code dir="ltr">toArray()</code> and <code dir="ltr">Payment::fromArray()</code> in PHP.</p>

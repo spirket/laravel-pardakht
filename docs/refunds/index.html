@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Refund, reverse, and settle a payment","description":"Reverse, refund, settle, deliver, and update, where the gateway has them.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/refunds/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Refund, reverse, and settle a payment","item":"https://spirket.github.io/laravel-pardakht/refunds/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=4adde00f">
+  <link rel="stylesheet" href="../style.css?v=c97d14fc">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=4adde00f" defer></script>
+  <script src="../site.js?v=c97d14fc" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -95,21 +95,25 @@ payment, err = pardakht.PaymentStatus(ctx, payment)</code></pre><pre class="php"
 <th></th>
 </tr>
 </thead>
-<tbody><tr>
-<td>Reverse</td>
-<td>Undoes a whole payment before the bank settles it</td>
+<tbody><tr><td data-label="
+
+">Reverse</td>
+<td data-label="">Undoes a whole payment before the bank settles it</td>
 </tr>
-<tr>
-<td>Deliver</td>
-<td>Tells the credit service that the customer has the goods</td>
+<tr><td data-label="
+
+">Deliver</td>
+<td data-label="">Tells the credit service that the customer has the goods</td>
 </tr>
-<tr>
-<td>Update</td>
-<td>Lowers a credit payment to the items that are left after a return</td>
+<tr><td data-label="
+
+">Update</td>
+<td data-label="">Lowers a credit payment to the items that are left after a return</td>
 </tr>
-<tr>
-<td>Status</td>
-<td>Asks where a payment stands and changes nothing. A payment that isn&#39;t verified yet is <code dir="ltr">pending</code> here, even when the customer paid</td>
+<tr><td data-label="
+
+">Status</td>
+<td data-label="">Asks where a payment stands and changes nothing. A payment that isn&#39;t verified yet is <code dir="ltr">pending</code> here, even when the customer paid</td>
 </tr>
 </tbody></table></div>
 

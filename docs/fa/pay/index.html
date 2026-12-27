@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"گرفتن پرداخت در لاراول با درگاه ایرانی","description":"پرداخت را شروع کنید، مشتری را به بانک بفرستید و وقتی برگشت آن را تأیید کنید.","inLanguage":"fa","url":"https://spirket.github.io/laravel-pardakht/fa/pay/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/fa/"},{"@type":"ListItem","position":2,"name":"گرفتن پرداخت در لاراول با درگاه ایرانی","item":"https://spirket.github.io/laravel-pardakht/fa/pay/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=4adde00f">
+  <link rel="stylesheet" href="../../style.css?v=c97d14fc">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=4adde00f" defer></script>
+  <script src="../../site.js?v=c97d14fc" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -211,41 +211,50 @@ route.Post(<span class="hljs-string">&quot;/payments/{order}/callback&quot;</spa
 <th></th>
 </tr>
 </thead>
-<tbody><tr>
-<td><code dir="ltr">id</code>، <code dir="ltr">gateway</code>، <code dir="ltr">amount</code></td>
-<td>شناسه‌ی شما، اسم درگاه و مبلغ به ریال</td>
+<tbody><tr><td data-label="
+
+JSON"><code dir="ltr">id</code>، <code dir="ltr">gateway</code>، <code dir="ltr">amount</code></td>
+<td data-label="">شناسه‌ی شما، اسم درگاه و مبلغ به ریال</td>
 </tr>
-<tr>
-<td><code dir="ltr">status</code></td>
-<td>یکی از <a href="../statuses/">وضعیت‌ها</a></td>
+<tr><td data-label="
+
+JSON"><code dir="ltr">status</code></td>
+<td data-label="">یکی از <a href="../statuses/">وضعیت‌ها</a></td>
 </tr>
-<tr>
-<td><code dir="ltr">token</code></td>
-<td>اسم پرداخت نزد درگاه</td>
+<tr><td data-label="
+
+JSON"><code dir="ltr">token</code></td>
+<td data-label="">اسم پرداخت نزد درگاه</td>
 </tr>
-<tr>
-<td><code dir="ltr">tracking_code</code></td>
-<td>کد پیگیری که به مشتری نشان می‌دهید</td>
+<tr><td data-label="
+
+JSON"><code dir="ltr">tracking_code</code></td>
+<td data-label="">کد پیگیری که به مشتری نشان می‌دهید</td>
 </tr>
-<tr>
-<td><code dir="ltr">reference</code></td>
-<td>شماره‌ی خود بانک، اگر درگاه آن را بگوید</td>
+<tr><td data-label="
+
+JSON"><code dir="ltr">reference</code></td>
+<td data-label="">شماره‌ی خود بانک، اگر درگاه آن را بگوید</td>
 </tr>
-<tr>
-<td><code dir="ltr">card</code></td>
-<td>شماره‌ی کارت، با رقم‌های وسطِ پنهان</td>
+<tr><td data-label="
+
+JSON"><code dir="ltr">card</code></td>
+<td data-label="">شماره‌ی کارت، با رقم‌های وسطِ پنهان</td>
 </tr>
-<tr>
-<td><code dir="ltr">already_verified</code></td>
-<td>قبلاً یک بار تأیید شده است</td>
+<tr><td data-label="
+
+JSON"><code dir="ltr">already_verified</code></td>
+<td data-label="">قبلاً یک بار تأیید شده است</td>
 </tr>
-<tr>
-<td><code dir="ltr">redirect_url</code>، <code dir="ltr">redirect_fields</code></td>
-<td>جایی که مشتری پرداخت می‌کند</td>
+<tr><td data-label="
+
+JSON"><code dir="ltr">redirect_url</code>، <code dir="ltr">redirect_fields</code></td>
+<td data-label="">جایی که مشتری پرداخت می‌کند</td>
 </tr>
-<tr>
-<td><code dir="ltr">meta</code></td>
-<td>چیزهایی که درگاه بعداً لازم دارد</td>
+<tr><td data-label="
+
+JSON"><code dir="ltr">meta</code></td>
+<td data-label="">چیزهایی که درگاه بعداً لازم دارد</td>
 </tr>
 </tbody></table></div>
 <p>Go و Rust همین فیلدها را به سبک خودشان دارند و در PHP به شکل <code dir="ltr">$payment-&gt;trackingCode</code> هستند. کل پرداخت را ذخیره کنید، چون کارهای بعدی به همه‌ی آن نیاز دارند: در Go و Rust همان‌طور که هست، و در PHP با <code dir="ltr">toArray()</code> و <code dir="ltr">Payment::fromArray()</code>.</p>

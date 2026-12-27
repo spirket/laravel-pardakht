@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 29 more","description":"The 32 gateways, the variables that each one needs, its limits, and what it can do after a payment.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/gateways/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 29 more","item":"https://spirket.github.io/laravel-pardakht/gateways/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=4adde00f">
+  <link rel="stylesheet" href="../style.css?v=c97d14fc">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=4adde00f" defer></script>
+  <script src="../site.js?v=c97d14fc" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -134,53 +134,61 @@
 <th>Verify within</th>
 </tr>
 </thead>
-<tbody><tr>
-<th scope="row"><span class="who"><img src="../images/providers/saman.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Saman</strong><code dir="ltr">saman</code></span></span></th>
-<td><code dir="ltr">SAMAN_TERMINAL_ID</code></td>
-<td></td>
-<td>30 minutes</td>
+<tbody><tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/saman.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Saman</strong><code dir="ltr">saman</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">SAMAN_TERMINAL_ID</code></td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within">30 minutes</td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/mellat.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Mellat</strong><code dir="ltr">mellat</code></span></span></th>
-<td><code dir="ltr">MELLAT_TERMINAL_ID</code>, <code dir="ltr">MELLAT_USERNAME</code>, <code dir="ltr">MELLAT_PASSWORD</code></td>
-<td></td>
-<td></td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/mellat.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Mellat</strong><code dir="ltr">mellat</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">MELLAT_TERMINAL_ID</code>, <code dir="ltr">MELLAT_USERNAME</code>, <code dir="ltr">MELLAT_PASSWORD</code></td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within"></td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/parsian.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Parsian</strong><code dir="ltr">parsian</code></span></span></th>
-<td><code dir="ltr">PARSIAN_PIN</code></td>
-<td></td>
-<td></td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/parsian.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Parsian</strong><code dir="ltr">parsian</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">PARSIAN_PIN</code></td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within"></td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/sadad.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sadad</strong><code dir="ltr">sadad</code></span></span></th>
-<td><code dir="ltr">SADAD_MERCHANT_ID</code>, <code dir="ltr">SADAD_TERMINAL_ID</code>, <code dir="ltr">SADAD_KEY</code></td>
-<td></td>
-<td></td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/sadad.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sadad</strong><code dir="ltr">sadad</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">SADAD_MERCHANT_ID</code>, <code dir="ltr">SADAD_TERMINAL_ID</code>, <code dir="ltr">SADAD_KEY</code></td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within"></td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><span class="letter" aria-hidden="true">P</span><span><strong>Pasargad</strong><code dir="ltr">pasargad</code></span></span></th>
-<td><code dir="ltr">PASARGAD_USERNAME</code>, <code dir="ltr">PASARGAD_PASSWORD</code>, <code dir="ltr">PASARGAD_TERMINAL_NUMBER</code>, <code dir="ltr">PASARGAD_URL</code> (optional)</td>
-<td></td>
-<td>10 minutes</td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><span class="letter" aria-hidden="true">P</span><span><strong>Pasargad</strong><code dir="ltr">pasargad</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">PASARGAD_USERNAME</code>, <code dir="ltr">PASARGAD_PASSWORD</code>, <code dir="ltr">PASARGAD_TERMINAL_NUMBER</code>, <code dir="ltr">PASARGAD_URL</code> (optional)</td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within">10 minutes</td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/irankish.webp" alt="" width="32" height="32" loading="lazy"><span><strong>IranKish</strong><code dir="ltr">irankish</code></span></span></th>
-<td><code dir="ltr">IRANKISH_TERMINAL_ID</code>, <code dir="ltr">IRANKISH_ACCEPTOR_ID</code>, <code dir="ltr">IRANKISH_PASSWORD</code>, <code dir="ltr">IRANKISH_PUBLIC_KEY</code></td>
-<td></td>
-<td></td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/irankish.webp" alt="" width="32" height="32" loading="lazy"><span><strong>IranKish</strong><code dir="ltr">irankish</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">IRANKISH_TERMINAL_ID</code>, <code dir="ltr">IRANKISH_ACCEPTOR_ID</code>, <code dir="ltr">IRANKISH_PASSWORD</code>, <code dir="ltr">IRANKISH_PUBLIC_KEY</code></td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within"></td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><span class="letter" aria-hidden="true">A</span><span><strong>AsanPardakht</strong><code dir="ltr">asanpardakht</code></span></span></th>
-<td><code dir="ltr">ASANPARDAKHT_USERNAME</code>, <code dir="ltr">ASANPARDAKHT_PASSWORD</code>, <code dir="ltr">ASANPARDAKHT_MERCHANT_CONFIG_ID</code></td>
-<td></td>
-<td>30 minutes</td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><span class="letter" aria-hidden="true">A</span><span><strong>AsanPardakht</strong><code dir="ltr">asanpardakht</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">ASANPARDAKHT_USERNAME</code>, <code dir="ltr">ASANPARDAKHT_PASSWORD</code>, <code dir="ltr">ASANPARDAKHT_MERCHANT_CONFIG_ID</code></td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within">30 minutes</td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/sepehr.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sepehr</strong><code dir="ltr">sepehr</code></span></span></th>
-<td><code dir="ltr">SEPEHR_TERMINAL_ID</code></td>
-<td></td>
-<td></td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/sepehr.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sepehr</strong><code dir="ltr">sepehr</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">SEPEHR_TERMINAL_ID</code></td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within"></td>
 </tr>
 </tbody></table></div>
 <p>An empty cell means that we know no limit. An amount outside the limits fails with <code dir="ltr">amount_out_of_range</code> before anything is sent.</p>
@@ -208,101 +216,117 @@
 <th>Verify within</th>
 </tr>
 </thead>
-<tbody><tr>
-<th scope="row"><span class="who"><img src="../images/providers/zarinpal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Zarinpal</strong><code dir="ltr">zarinpal</code></span></span></th>
-<td><code dir="ltr">ZARINPAL_MERCHANT_ID</code>, <code dir="ltr">ZARINPAL_SANDBOX</code></td>
-<td>to 100,000,000</td>
-<td></td>
+<tbody><tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/zarinpal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Zarinpal</strong><code dir="ltr">zarinpal</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">ZARINPAL_MERCHANT_ID</code>, <code dir="ltr">ZARINPAL_SANDBOX</code></td>
+<td data-label="Amounts (toman)">to 100,000,000</td>
+<td data-label="Verify within"></td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/zibal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Zibal</strong><code dir="ltr">zibal</code></span></span></th>
-<td><code dir="ltr">ZIBAL_MERCHANT</code> (<code dir="ltr">zibal</code> for tests), and for refunds <code dir="ltr">ZIBAL_ACCESS_TOKEN</code>, <code dir="ltr">ZIBAL_ACCOUNT_ID</code></td>
-<td>100 to 400,000,000</td>
-<td></td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/zibal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Zibal</strong><code dir="ltr">zibal</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">ZIBAL_MERCHANT</code> (<code dir="ltr">zibal</code> for tests), and for refunds <code dir="ltr">ZIBAL_ACCESS_TOKEN</code>, <code dir="ltr">ZIBAL_ACCOUNT_ID</code></td>
+<td data-label="Amounts (toman)">100 to 400,000,000</td>
+<td data-label="Verify within"></td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/jibit.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Jibit</strong><code dir="ltr">jibit</code></span></span></th>
-<td><code dir="ltr">JIBIT_API_KEY</code>, <code dir="ltr">JIBIT_SECRET_KEY</code>, and other keys for <a href="../inquiries/">inquiries</a> and <a href="../payouts/">payouts</a></td>
-<td>500 to 200,000,000</td>
-<td></td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/jibit.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Jibit</strong><code dir="ltr">jibit</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">JIBIT_API_KEY</code>, <code dir="ltr">JIBIT_SECRET_KEY</code>, and other keys for <a href="../inquiries/">inquiries</a> and <a href="../payouts/">payouts</a></td>
+<td data-label="Amounts (toman)">500 to 200,000,000</td>
+<td data-label="Verify within"></td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/vandar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Vandar</strong><code dir="ltr">vandar</code></span></span></th>
-<td><code dir="ltr">VANDAR_API_KEY</code>, and for refunds, <a href="../inquiries/">inquiries</a>, and <a href="../payouts/">payouts</a> <code dir="ltr">VANDAR_BUSINESS</code>, <code dir="ltr">VANDAR_REFRESH_TOKEN</code></td>
-<td>from 100</td>
-<td>20 minutes</td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/vandar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Vandar</strong><code dir="ltr">vandar</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">VANDAR_API_KEY</code>, and for refunds, <a href="../inquiries/">inquiries</a>, and <a href="../payouts/">payouts</a> <code dir="ltr">VANDAR_BUSINESS</code>, <code dir="ltr">VANDAR_REFRESH_TOKEN</code></td>
+<td data-label="Amounts (toman)">from 100</td>
+<td data-label="Verify within">20 minutes</td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/payping.webp" alt="" width="32" height="32" loading="lazy"><span><strong>PayPing</strong><code dir="ltr">payping</code></span></span></th>
-<td><code dir="ltr">PAYPING_TOKEN</code></td>
-<td></td>
-<td>10 minutes</td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/payping.webp" alt="" width="32" height="32" loading="lazy"><span><strong>PayPing</strong><code dir="ltr">payping</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">PAYPING_TOKEN</code></td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within">10 minutes</td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/nextpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>NextPay</strong><code dir="ltr">nextpay</code></span></span></th>
-<td><code dir="ltr">NEXTPAY_API_KEY</code></td>
-<td></td>
-<td>10 minutes</td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/nextpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>NextPay</strong><code dir="ltr">nextpay</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">NEXTPAY_API_KEY</code></td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within">10 minutes</td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/aqayepardakht.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Aqaye Pardakht</strong><code dir="ltr">aqayepardakht</code></span></span></th>
-<td><code dir="ltr">AQAYEPARDAKHT_PIN</code> (<code dir="ltr">sandbox</code> for tests)</td>
-<td>1,000 to 400,000,000</td>
-<td></td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/aqayepardakht.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Aqaye Pardakht</strong><code dir="ltr">aqayepardakht</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">AQAYEPARDAKHT_PIN</code> (<code dir="ltr">sandbox</code> for tests)</td>
+<td data-label="Amounts (toman)">1,000 to 400,000,000</td>
+<td data-label="Verify within"></td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/novinopay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>NovinoPay</strong><code dir="ltr">novinopay</code></span></span></th>
-<td><code dir="ltr">NOVINOPAY_MERCHANT_ID</code> (<code dir="ltr">test</code> for tests)</td>
-<td>2,000 to 400,000,000</td>
-<td>10 minutes</td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/novinopay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>NovinoPay</strong><code dir="ltr">novinopay</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">NOVINOPAY_MERCHANT_ID</code> (<code dir="ltr">test</code> for tests)</td>
+<td data-label="Amounts (toman)">2,000 to 400,000,000</td>
+<td data-label="Verify within">10 minutes</td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/sepal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sepal</strong><code dir="ltr">sepal</code></span></span></th>
-<td><code dir="ltr">SEPAL_API_KEY</code>, <code dir="ltr">SEPAL_SANDBOX</code></td>
-<td>from 10,000</td>
-<td></td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/sepal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sepal</strong><code dir="ltr">sepal</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">SEPAL_API_KEY</code>, <code dir="ltr">SEPAL_SANDBOX</code></td>
+<td data-label="Amounts (toman)">from 10,000</td>
+<td data-label="Verify within"></td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/paystar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>PayStar</strong><code dir="ltr">paystar</code></span></span></th>
-<td><code dir="ltr">PAYSTAR_GATEWAY_ID</code>, <code dir="ltr">PAYSTAR_SIGN_KEY</code></td>
-<td>10,000 to 50,000,000</td>
-<td>10 minutes</td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/paystar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>PayStar</strong><code dir="ltr">paystar</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">PAYSTAR_GATEWAY_ID</code>, <code dir="ltr">PAYSTAR_SIGN_KEY</code></td>
+<td data-label="Amounts (toman)">10,000 to 50,000,000</td>
+<td data-label="Verify within">10 minutes</td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/bitpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>BitPay</strong><code dir="ltr">bitpay</code></span></span></th>
-<td><code dir="ltr">BITPAY_API_KEY</code></td>
-<td>from 100</td>
-<td></td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/bitpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>BitPay</strong><code dir="ltr">bitpay</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">BITPAY_API_KEY</code></td>
+<td data-label="Amounts (toman)">from 100</td>
+<td data-label="Verify within"></td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/shepa.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Shepa</strong><code dir="ltr">shepa</code></span></span></th>
-<td><code dir="ltr">SHEPA_API_KEY</code>, <code dir="ltr">SHEPA_SANDBOX</code></td>
-<td></td>
-<td>15 minutes</td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/shepa.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Shepa</strong><code dir="ltr">shepa</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">SHEPA_API_KEY</code>, <code dir="ltr">SHEPA_SANDBOX</code></td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within">15 minutes</td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/parspal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>ParsPal</strong><code dir="ltr">parspal</code></span></span></th>
-<td><code dir="ltr">PARSPAL_API_KEY</code>, <code dir="ltr">PARSPAL_SANDBOX</code></td>
-<td></td>
-<td></td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/parspal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>ParsPal</strong><code dir="ltr">parspal</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">PARSPAL_API_KEY</code>, <code dir="ltr">PARSPAL_SANDBOX</code></td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within"></td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/irandargah.webp" alt="" width="32" height="32" loading="lazy"><span><strong>IranDargah</strong><code dir="ltr">irandargah</code></span></span></th>
-<td><code dir="ltr">IRANDARGAH_TOKEN</code>, <code dir="ltr">IRANDARGAH_SANDBOX</code></td>
-<td>10,000 to 400,000,000</td>
-<td></td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/irandargah.webp" alt="" width="32" height="32" loading="lazy"><span><strong>IranDargah</strong><code dir="ltr">irandargah</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">IRANDARGAH_TOKEN</code>, <code dir="ltr">IRANDARGAH_SANDBOX</code></td>
+<td data-label="Amounts (toman)">10,000 to 400,000,000</td>
+<td data-label="Verify within"></td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><span class="letter" aria-hidden="true">P</span><span><strong>Payfa</strong><code dir="ltr">payfa</code></span></span></th>
-<td><code dir="ltr">PAYFA_API_KEY</code></td>
-<td></td>
-<td></td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><span class="letter" aria-hidden="true">P</span><span><strong>Payfa</strong><code dir="ltr">payfa</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">PAYFA_API_KEY</code></td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within"></td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/sepordeh.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sepordeh</strong><code dir="ltr">sepordeh</code></span></span></th>
-<td><code dir="ltr">SEPORDEH_MERCHANT_ID</code>, <code dir="ltr">SEPORDEH_SANDBOX</code></td>
-<td></td>
-<td></td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/sepordeh.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sepordeh</strong><code dir="ltr">sepordeh</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">SEPORDEH_MERCHANT_ID</code>, <code dir="ltr">SEPORDEH_SANDBOX</code></td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within"></td>
 </tr>
 </tbody></table></div>
 <p><strong>Vandar&#39;s refresh token</strong> is what refunds, inquiries, and payouts work with, and it needs care:</p>
@@ -322,53 +346,61 @@
 <th>Verify within</th>
 </tr>
 </thead>
-<tbody><tr>
-<th scope="row"><span class="who"><img src="../images/providers/digipay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Digipay</strong><code dir="ltr">digipay</code></span></span></th>
-<td><code dir="ltr">DIGIPAY_CLIENT_ID</code>, <code dir="ltr">DIGIPAY_CLIENT_SECRET</code>, <code dir="ltr">DIGIPAY_USERNAME</code>, <code dir="ltr">DIGIPAY_PASSWORD</code>, <code dir="ltr">DIGIPAY_URL</code> (optional)</td>
-<td></td>
-<td>3 minutes</td>
+<tbody><tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/digipay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Digipay</strong><code dir="ltr">digipay</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">DIGIPAY_CLIENT_ID</code>, <code dir="ltr">DIGIPAY_CLIENT_SECRET</code>, <code dir="ltr">DIGIPAY_USERNAME</code>, <code dir="ltr">DIGIPAY_PASSWORD</code>, <code dir="ltr">DIGIPAY_URL</code> (optional)</td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within">3 minutes</td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/torobpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>TorobPay</strong><code dir="ltr">torobpay</code></span></span></th>
-<td><code dir="ltr">TOROBPAY_CLIENT_ID</code>, <code dir="ltr">TOROBPAY_CLIENT_SECRET</code>, <code dir="ltr">TOROBPAY_USERNAME</code>, <code dir="ltr">TOROBPAY_PASSWORD</code>, <code dir="ltr">TOROBPAY_URL</code> (optional)</td>
-<td>20,000 to 100,000,000</td>
-<td>10 minutes</td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/torobpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>TorobPay</strong><code dir="ltr">torobpay</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">TOROBPAY_CLIENT_ID</code>, <code dir="ltr">TOROBPAY_CLIENT_SECRET</code>, <code dir="ltr">TOROBPAY_USERNAME</code>, <code dir="ltr">TOROBPAY_PASSWORD</code>, <code dir="ltr">TOROBPAY_URL</code> (optional)</td>
+<td data-label="Amounts (toman)">20,000 to 100,000,000</td>
+<td data-label="Verify within">10 minutes</td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/snapppay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>SnappPay</strong><code dir="ltr">snapppay</code></span></span></th>
-<td><code dir="ltr">SNAPPPAY_CLIENT_ID</code>, <code dir="ltr">SNAPPPAY_CLIENT_SECRET</code>, <code dir="ltr">SNAPPPAY_USERNAME</code>, <code dir="ltr">SNAPPPAY_PASSWORD</code>, <code dir="ltr">SNAPPPAY_URL</code> (optional)</td>
-<td></td>
-<td></td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/snapppay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>SnappPay</strong><code dir="ltr">snapppay</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">SNAPPPAY_CLIENT_ID</code>, <code dir="ltr">SNAPPPAY_CLIENT_SECRET</code>, <code dir="ltr">SNAPPPAY_USERNAME</code>, <code dir="ltr">SNAPPPAY_PASSWORD</code>, <code dir="ltr">SNAPPPAY_URL</code> (optional)</td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within"></td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/azki.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Azki Vam</strong><code dir="ltr">azki</code></span></span></th>
-<td><code dir="ltr">AZKI_MERCHANT_ID</code>, <code dir="ltr">AZKI_KEY</code>, <code dir="ltr">AZKI_URL</code> (optional)</td>
-<td></td>
-<td></td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/azki.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Azki Vam</strong><code dir="ltr">azki</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">AZKI_MERCHANT_ID</code>, <code dir="ltr">AZKI_KEY</code>, <code dir="ltr">AZKI_URL</code> (optional)</td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within"></td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/tara.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Tara</strong><code dir="ltr">tara</code></span></span></th>
-<td><code dir="ltr">TARA_USERNAME</code>, <code dir="ltr">TARA_PASSWORD</code>, <code dir="ltr">TARA_SERVICE_ID</code> (optional), <code dir="ltr">TARA_URL</code> (optional)</td>
-<td></td>
-<td></td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/tara.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Tara</strong><code dir="ltr">tara</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">TARA_USERNAME</code>, <code dir="ltr">TARA_PASSWORD</code>, <code dir="ltr">TARA_SERVICE_ID</code> (optional), <code dir="ltr">TARA_URL</code> (optional)</td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within"></td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/bajet.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Bajet</strong><code dir="ltr">bajet</code></span></span></th>
-<td><code dir="ltr">BAJET_USERNAME</code>, <code dir="ltr">BAJET_PASSWORD</code>, <code dir="ltr">BAJET_TERMINAL_ID</code>, <code dir="ltr">BAJET_URL</code> (optional)</td>
-<td></td>
-<td></td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/bajet.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Bajet</strong><code dir="ltr">bajet</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">BAJET_USERNAME</code>, <code dir="ltr">BAJET_PASSWORD</code>, <code dir="ltr">BAJET_TERMINAL_ID</code>, <code dir="ltr">BAJET_URL</code> (optional)</td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within"></td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><img src="../images/providers/vibe.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Vibe</strong><code dir="ltr">vibe</code></span></span></th>
-<td><code dir="ltr">VIBE_API_KEY</code></td>
-<td></td>
-<td></td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><img src="../images/providers/vibe.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Vibe</strong><code dir="ltr">vibe</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">VIBE_API_KEY</code></td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within"></td>
 </tr>
-<tr>
-<th scope="row"><span class="who"><span class="letter" aria-hidden="true">E</span><span><strong>Etebarino</strong><code dir="ltr">etebarino</code></span></span></th>
-<td><code dir="ltr">ETEBARINO_MERCHANT_CODE</code>, <code dir="ltr">ETEBARINO_TERMINAL_CODE</code>, <code dir="ltr">ETEBARINO_USERNAME</code>, <code dir="ltr">ETEBARINO_PASSWORD</code></td>
-<td></td>
-<td></td>
+<tr><th scope="row" data-label="
+
+Name"><span class="who"><span class="letter" aria-hidden="true">E</span><span><strong>Etebarino</strong><code dir="ltr">etebarino</code></span></span></th>
+<td data-label="Variables"><code dir="ltr">ETEBARINO_MERCHANT_CODE</code>, <code dir="ltr">ETEBARINO_TERMINAL_CODE</code>, <code dir="ltr">ETEBARINO_USERNAME</code>, <code dir="ltr">ETEBARINO_PASSWORD</code></td>
+<td data-label="Amounts (toman)"></td>
+<td data-label="Verify within"></td>
 </tr>
 </tbody></table></div>
 <p>What each of them wants to know about the order is in <a href="../bnpl/">Buy now, pay later</a>.</p>
@@ -380,13 +412,15 @@
 <th></th>
 </tr>
 </thead>
-<tbody><tr>
-<td>Its own documentation</td>
-<td>Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, PayStar, Shepa, ParsPal, IranDargah, Sepordeh, Pasargad, IranKish, AsanPardakht, Digipay, and TorobPay</td>
+<tbody><tr><td data-label="
+
+">Its own documentation</td>
+<td data-label="">Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, PayStar, Shepa, ParsPal, IranDargah, Sepordeh, Pasargad, IranKish, AsanPardakht, Digipay, and TorobPay</td>
 </tr>
-<tr>
-<td>The code of other open packages that work with it</td>
-<td>Mellat, Parsian, Sadad, Sepehr, BitPay, Payfa, SnappPay, Azki Vam, Tara, Bajet, Vibe, and Etebarino</td>
+<tr><td data-label="
+
+">The code of other open packages that work with it</td>
+<td data-label="">Mellat, Parsian, Sadad, Sepehr, BitPay, Payfa, SnappPay, Azki Vam, Tara, Bajet, Vibe, and Etebarino</td>
 </tr>
 </tbody></table></div>
 <p>We found no full documentation of the second group: most of them give it only to their merchants. Test these more carefully: a detail may have changed, or a code may be missing and come as <code dir="ltr">unknown_error</code>. If you have the documentation or find a difference, please <a href="https://github.com/spirket/laravel-pardakht/issues">open an issue</a>.</p>

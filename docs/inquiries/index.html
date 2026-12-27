@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Card, IBAN, and Shahkar inquiries in Laravel with Vandar and Jibit","description":"Ask whose a card, an IBAN, or a national code is, and whether two of them belong together.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/inquiries/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Card, IBAN, and Shahkar inquiries in Laravel with Vandar and Jibit","item":"https://spirket.github.io/laravel-pardakht/inquiries/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=4adde00f">
+  <link rel="stylesheet" href="../style.css?v=c97d14fc">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=4adde00f" defer></script>
+  <script src="../site.js?v=c97d14fc" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -109,55 +109,65 @@ address, err := pardakht.AddressOf(ctx, <span class="hljs-string">&quot;jibit&qu
 <th>Jibit</th>
 </tr>
 </thead>
-<tbody><tr>
-<td>The account of a card</td>
-<td>Yes, with two fees</td>
-<td>Yes</td>
+<tbody><tr><td data-label="
+
+">The account of a card</td>
+<td data-label="Vandar">Yes, with two fees</td>
+<td data-label="Jibit">Yes</td>
 </tr>
-<tr>
-<td>The account of an IBAN</td>
-<td>Yes</td>
-<td>Yes</td>
+<tr><td data-label="
+
+">The account of an IBAN</td>
+<td data-label="Vandar">Yes</td>
+<td data-label="Jibit">Yes</td>
 </tr>
-<tr>
-<td>National code and mobile number (Shahkar)</td>
-<td>Yes</td>
-<td>Yes</td>
+<tr><td data-label="
+
+">National code and mobile number (Shahkar)</td>
+<td data-label="Vandar">Yes</td>
+<td data-label="Jibit">Yes</td>
 </tr>
-<tr>
-<td>National code and IBAN</td>
-<td>Yes</td>
-<td>Yes, also with a birth date</td>
+<tr><td data-label="
+
+">National code and IBAN</td>
+<td data-label="Vandar">Yes</td>
+<td data-label="Jibit">Yes, also with a birth date</td>
 </tr>
-<tr>
-<td>National code and card</td>
-<td>No</td>
-<td>Yes, also with a birth date</td>
+<tr><td data-label="
+
+">National code and card</td>
+<td data-label="Vandar">No</td>
+<td data-label="Jibit">Yes, also with a birth date</td>
 </tr>
-<tr>
-<td>Mobile number and card</td>
-<td>Yes</td>
-<td>No</td>
+<tr><td data-label="
+
+">Mobile number and card</td>
+<td data-label="Vandar">Yes</td>
+<td data-label="Jibit">No</td>
 </tr>
-<tr>
-<td>Name and a card or an IBAN</td>
-<td>No</td>
-<td>Yes</td>
+<tr><td data-label="
+
+">Name and a card or an IBAN</td>
+<td data-label="Vandar">No</td>
+<td data-label="Jibit">Yes</td>
 </tr>
-<tr>
-<td>National code, birth date, and name</td>
-<td>Yes</td>
-<td>Yes</td>
+<tr><td data-label="
+
+">National code, birth date, and name</td>
+<td data-label="Vandar">Yes</td>
+<td data-label="Jibit">Yes</td>
 </tr>
-<tr>
-<td>Who has a national code and a birth date</td>
-<td>Yes</td>
-<td>Yes</td>
+<tr><td data-label="
+
+">Who has a national code and a birth date</td>
+<td data-label="Vandar">Yes</td>
+<td data-label="Jibit">Yes</td>
 </tr>
-<tr>
-<td>The address of a postal code</td>
-<td>Yes</td>
-<td>Yes</td>
+<tr><td data-label="
+
+">The address of a postal code</td>
+<td data-label="Vandar">Yes</td>
+<td data-label="Jibit">Yes</td>
 </tr>
 </tbody></table></div>
 <p>A pair that the company doesn&#39;t have fails with <code dir="ltr">unsupported</code>. Names match from a similarity of 80 percent, and <code dir="ltr">similarity</code> has the number, so you can decide for yourself.</p>

@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"استعلام کارت، شبا و شاهکار در لاراول با وندار و جیبیت","description":"بپرسید یک کارت، شبا یا کد ملی مال کیست، و دو تا از آن‌ها مال یک نفر هستند یا نه.","inLanguage":"fa","url":"https://spirket.github.io/laravel-pardakht/fa/inquiries/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/fa/"},{"@type":"ListItem","position":2,"name":"استعلام کارت، شبا و شاهکار در لاراول با وندار و جیبیت","item":"https://spirket.github.io/laravel-pardakht/fa/inquiries/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=4adde00f">
+  <link rel="stylesheet" href="../../style.css?v=c97d14fc">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=4adde00f" defer></script>
+  <script src="../../site.js?v=c97d14fc" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -109,55 +109,65 @@ address, err := pardakht.AddressOf(ctx, <span class="hljs-string">&quot;jibit&qu
 <th>جیبیت</th>
 </tr>
 </thead>
-<tbody><tr>
-<td>حساب یک کارت</td>
-<td>دارد، با دو کارمزد</td>
-<td>دارد</td>
+<tbody><tr><td data-label="
+
+">حساب یک کارت</td>
+<td data-label="وندار">دارد، با دو کارمزد</td>
+<td data-label="جیبیت">دارد</td>
 </tr>
-<tr>
-<td>حساب یک شبا</td>
-<td>دارد</td>
-<td>دارد</td>
+<tr><td data-label="
+
+">حساب یک شبا</td>
+<td data-label="وندار">دارد</td>
+<td data-label="جیبیت">دارد</td>
 </tr>
-<tr>
-<td>کد ملی و موبایل (شاهکار)</td>
-<td>دارد</td>
-<td>دارد</td>
+<tr><td data-label="
+
+">کد ملی و موبایل (شاهکار)</td>
+<td data-label="وندار">دارد</td>
+<td data-label="جیبیت">دارد</td>
 </tr>
-<tr>
-<td>کد ملی و شبا</td>
-<td>دارد</td>
-<td>دارد، با تاریخ تولد هم</td>
+<tr><td data-label="
+
+">کد ملی و شبا</td>
+<td data-label="وندار">دارد</td>
+<td data-label="جیبیت">دارد، با تاریخ تولد هم</td>
 </tr>
-<tr>
-<td>کد ملی و کارت</td>
-<td>ندارد</td>
-<td>دارد، با تاریخ تولد هم</td>
+<tr><td data-label="
+
+">کد ملی و کارت</td>
+<td data-label="وندار">ندارد</td>
+<td data-label="جیبیت">دارد، با تاریخ تولد هم</td>
 </tr>
-<tr>
-<td>موبایل و کارت</td>
-<td>دارد</td>
-<td>ندارد</td>
+<tr><td data-label="
+
+">موبایل و کارت</td>
+<td data-label="وندار">دارد</td>
+<td data-label="جیبیت">ندارد</td>
 </tr>
-<tr>
-<td>اسم و کارت یا شبا</td>
-<td>ندارد</td>
-<td>دارد</td>
+<tr><td data-label="
+
+">اسم و کارت یا شبا</td>
+<td data-label="وندار">ندارد</td>
+<td data-label="جیبیت">دارد</td>
 </tr>
-<tr>
-<td>کد ملی، تاریخ تولد و اسم</td>
-<td>دارد</td>
-<td>دارد</td>
+<tr><td data-label="
+
+">کد ملی، تاریخ تولد و اسم</td>
+<td data-label="وندار">دارد</td>
+<td data-label="جیبیت">دارد</td>
 </tr>
-<tr>
-<td>مشخصات صاحب کد ملی و تاریخ تولد</td>
-<td>دارد</td>
-<td>دارد</td>
+<tr><td data-label="
+
+">مشخصات صاحب کد ملی و تاریخ تولد</td>
+<td data-label="وندار">دارد</td>
+<td data-label="جیبیت">دارد</td>
 </tr>
-<tr>
-<td>آدرس یک کد پستی</td>
-<td>دارد</td>
-<td>دارد</td>
+<tr><td data-label="
+
+">آدرس یک کد پستی</td>
+<td data-label="وندار">دارد</td>
+<td data-label="جیبیت">دارد</td>
 </tr>
 </tbody></table></div>
 <p>ترکیبی که شرکت ندارد خطای <code dir="ltr">unsupported</code> می‌دهد. اسم‌ها از ۸۰ درصد شباهت به بالا یکی حساب می‌شوند، و <code dir="ltr">similarity</code> خود عدد را دارد تا خودتان هم بتوانید تصمیم بگیرید.</p>
