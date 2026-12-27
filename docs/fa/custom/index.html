@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>اضافه کردن درگاه پرداخت دلخواه | Laravel Pardakht</title>
-  <meta name="description" content="درگاه دلخواه شما قفل‌ها، لاگ‌ها، رویدادها و وضعیت‌های پکیج را می‌گیرد.">
+  <title>افزودن درگاه پرداخت دلخواه | Laravel Pardakht</title>
+  <meta name="description" content="درگاهی را که در پکیج نیست اضافه کنید، با همان قفل، لاگ، ایونت و وضعیت‌ها.">
   <meta name="author" content="مرتضی نگهی">
   <link rel="canonical" href="https://spirket.github.io/laravel-pardakht/fa/custom/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/custom/">
@@ -15,18 +15,18 @@
   <meta property="og:site_name" content="laravel-pardakht">
   <meta property="og:locale" content="fa_IR">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="اضافه کردن درگاه پرداخت دلخواه | Laravel Pardakht">
-  <meta property="og:description" content="درگاه دلخواه شما قفل‌ها، لاگ‌ها، رویدادها و وضعیت‌های پکیج را می‌گیرد.">
+  <meta property="og:title" content="افزودن درگاه پرداخت دلخواه | Laravel Pardakht">
+  <meta property="og:description" content="درگاهی را که در پکیج نیست اضافه کنید، با همان قفل، لاگ، ایونت و وضعیت‌ها.">
   <meta property="og:url" content="https://spirket.github.io/laravel-pardakht/fa/custom/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-pardakht/fa/custom/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"اضافه کردن درگاه پرداخت دلخواه","description":"درگاه دلخواه شما قفل‌ها، لاگ‌ها، رویدادها و وضعیت‌های پکیج را می‌گیرد.","inLanguage":"fa","url":"https://spirket.github.io/laravel-pardakht/fa/custom/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/fa/"},{"@type":"ListItem","position":2,"name":"اضافه کردن درگاه پرداخت دلخواه","item":"https://spirket.github.io/laravel-pardakht/fa/custom/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"افزودن درگاه پرداخت دلخواه","description":"درگاهی را که در پکیج نیست اضافه کنید، با همان قفل، لاگ، ایونت و وضعیت‌ها.","inLanguage":"fa","url":"https://spirket.github.io/laravel-pardakht/fa/custom/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/fa/"},{"@type":"ListItem","position":2,"name":"افزودن درگاه پرداخت دلخواه","item":"https://spirket.github.io/laravel-pardakht/fa/custom/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=121c935a">
+  <link rel="stylesheet" href="../../style.css?v=c54562e4">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=121c935a" defer></script>
+  <script src="../../site.js?v=c54562e4" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -49,23 +49,24 @@
   </header>
   <div class="columns">
     <aside id="menu">
-      <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همهٔ پکیج‌ها</a><a class="other" href="../../custom/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
+      <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همه‌ی پکیج‌ها</a><a class="other" href="../../custom/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
       <nav aria-label="راهنما">
-        <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../pay/">گرفتن پرداخت</a></li><li><a href="../gateways/">درگاه‌ها</a></li></ul>
-        <strong>پرداخت‌ها</strong><ul><li><a href="../several/">چند درگاه هم‌زمان</a></li><li><a href="../checkout/">صفحه‌ی انتخاب درگاه</a></li><li><a href="../payer/">چه کسی باید پرداخت کند</a></li><li><a href="../bnpl/">خرید اقساطی</a></li><li><a href="../refunds/">برگشت پول و کارهای دیگر</a></li></ul>
+        <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../pay/">دریافت پرداخت</a></li><li><a href="../gateways/">درگاه‌ها</a></li></ul>
+        <strong>پرداخت‌ها</strong><ul><li><a href="../several/">چند درگاه هم‌زمان</a></li><li><a href="../checkout/">صفحه‌ی انتخاب درگاه</a></li><li><a href="../payer/">بررسی پرداخت‌کننده</a></li><li><a href="../bnpl/">خرید اقساطی</a></li><li><a href="../refunds/">استرداد و عملیات دیگر</a></li></ul>
         <strong>سرویس‌های دیگر</strong><ul><li><a href="../inquiries/">استعلام</a></li><li><a href="../payouts/">واریز به شبا</a></li></ul>
-        <strong>وقتی مشکلی پیش می‌آید</strong><ul><li><a href="../statuses/">وضعیت‌ها</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../lost/">پاسخ گم‌شده</a></li><li><a href="../logs/">لاگ</a></li></ul>
-        <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/">ذخیره‌ی پرداخت‌ها</a></li><li><a href="../tests/">توسعه و تست</a></li><li><a href="../custom/" aria-current="page">درگاه دلخواه</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">قبل از استفاده‌ی واقعی</a></li></ul>
+        <strong>وقتی مشکلی پیش می‌آید</strong><ul><li><a href="../statuses/">وضعیت‌های پرداخت</a></li><li><a href="../errors/">مدیریت خطاها</a></li><li><a href="../lost/">پاسخ نرسیده</a></li><li><a href="../logs/">لاگ</a></li></ul>
+        <strong>مرجع</strong><ul><li><a href="../events/">ایونت‌ها</a></li><li><a href="../stored/">ذخیره‌ی پرداخت‌ها</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/" aria-current="page">درگاه دلخواه</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">آماده‌سازی برای محیط واقعی</a></li><li><a href="../upgrade/">به‌روزرسانی</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-pardakht</a><i aria-hidden="true">/</i><span>مرجع</span></p>
-      <h1>اضافه کردن درگاه پرداخت دلخواه</h1>
-      <p class="lead">درگاه دلخواه شما قفل‌ها، لاگ‌ها، رویدادها و وضعیت‌های پکیج را می‌گیرد.</p>
-      <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#write">نوشتن درگاه</a></li><li><a href="#setup">روشن کردن</a></li><li><a href="#more">امکانات بیشتر</a></li></ul></details>
+      <h1>افزودن درگاه پرداخت دلخواه</h1>
+      <p class="lead">درگاهی را که در پکیج نیست اضافه کنید، با همان قفل، لاگ، ایونت و وضعیت‌ها.</p>
+      <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#write">نوشتن درگاه</a></li><li><a href="#setup">ثبت درگاه</a></li><li><a href="#more">پشتیبانی از عملیات دیگر</a></li></ul></details>
       <div class="text">
-<p>یک درگاه <code dir="ltr">info</code>، <code dir="ltr">start</code> و <code dir="ltr">verify</code> لازم دارد و فقط با بانک خودش حرف می‌زند. قفل، لاگ، رویداد و وضعیت‌ها با پکیج است.</p>
+<p>اگر درگاه شما در پکیج نیست، می‌توانید آن را اضافه کنید. قفل، لاگ، ایونت و وضعیت‌های پکیج برای آن هم کار می‌کنند.</p>
 <h2 id="write"><a href="#write">نوشتن درگاه</a></h2>
+<p>هر درگاه سه متد دارد. <code dir="ltr">info</code> آن را معرفی می‌کند، <code dir="ltr">start</code> پرداخت را شروع می‌کند و <code dir="ltr">verify</code> پرداخت را تایید می‌کند:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-meta">#[derive(Default)]</span>
 <span class="hljs-keyword">pub</span> <span class="hljs-keyword">struct</span> <span class="hljs-title class_">MyBank</span> {
     terminal: <span class="hljs-type">String</span>,
@@ -179,20 +180,25 @@
         <span class="hljs-variable">$payment</span>-&gt;status = <span class="hljs-title class_">Status</span>::<span class="hljs-variable constant_">Paid</span>;
     }
 }</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<h2 id="setup"><a href="#setup">روشن کردن</a></h2>
-<p>در Go و Rust آن را به فهرست اضافه کنید. در PHP یک ورودی به <code dir="ltr">gateways</code> در <code dir="ltr">config/pardakht.php</code> اضافه کنید که <code dir="ltr">driver</code> آن همین کلاس باشد. درگاه وقتی فعال است که تنظیمات <code dir="ltr">REQUIRED</code> مقدار داشته باشند.</p>
-<p>برای <a href="../several/#accounts">حساب‌های دیتابیس</a>، در Go آن را به map تابع <code dir="ltr">drivers.All()</code> اضافه کنید، و در Rust با <code dir="ltr">.driver(&quot;mybank&quot;, |name| MyBank { name, ..Default::default() })</code> که <code dir="ltr">info</code> هم باید همان اسم را برگرداند. در PHP، <code dir="ltr">driver</code> حساب همان کلاس است.</p>
-<h2 id="more"><a href="#more">امکانات بیشتر</a></h2>
-<p>برای برگشت پول، لغو، وضعیت، استعلام و واریز، در Go و PHP یک interface جدا هست و در Rust یک متد روی همان trait. اگر بانک فرم <code dir="ltr">POST</code> بخواهد، <code dir="ltr">redirect_fields</code> را پر کنید تا <code dir="ltr">redirect</code> صفحه‌اش را بسازد. درگاهی که <a href="../payer/">پرداخت‌کننده</a> را بررسی می‌کند آن را در <code dir="ltr">payer_checks</code> از <code dir="ltr">info</code> می‌گوید.</p>
+<h2 id="setup"><a href="#setup">ثبت درگاه</a></h2>
+<p>در Go و Rust، درگاه را به فهرست درگاه‌های برنامه اضافه کنید. در PHP، یک مورد به <code dir="ltr">gateways</code> در <code dir="ltr">config/pardakht.php</code> اضافه کنید و کلاس خود را به عنوان <code dir="ltr">driver</code> آن بنویسید. درگاه زمانی فعال است که تنظیمات <code dir="ltr">REQUIRED</code> مقدار داشته باشند.</p>
+<p>برای <a href="../several/#accounts">حساب‌های دیتابیس</a>:</p>
+<ul>
+<li>در Go، آن را به map خروجی <code dir="ltr">drivers.All()</code> اضافه کنید.</li>
+<li>در Rust، متد <code dir="ltr">.driver(&quot;mybank&quot;, |name| MyBank { name, ..Default::default() })</code> را فراخوانی کنید. <code dir="ltr">info</code> باید همان نام را برگرداند.</li>
+<li>در PHP، کلاس خود را به عنوان <code dir="ltr">driver</code> حساب بنویسید.</li>
+</ul>
+<h2 id="more"><a href="#more">پشتیبانی از عملیات دیگر</a></h2>
+<p>برای استرداد، لغو، وضعیت، استعلام و واریز، interface مربوط را در Go و PHP یا متد مربوط از trait را در Rust پیاده‌سازی کنید. اگر بانک شما به فرم POST نیاز دارد، <code dir="ltr">redirect_fields</code> را پر کنید تا <code dir="ltr">redirect</code> صفحه‌ی آن را بسازد. اگر درگاه شما <a href="../payer/">پرداخت‌کننده</a> را بررسی می‌کند، بررسی‌ها را در <code dir="ltr">payer_checks</code> متد <code dir="ltr">info</code> بنویسید.</p>
 
       </div>
       <p class="help"><a href="https://github.com/spirket/laravel-pardakht/edit/main/README.fa.md">ویرایش این صفحه</a><a href="https://github.com/spirket/laravel-pardakht/issues/new?title=Docs%3A%20custom">گزارش مشکل</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/CHANGELOG.md">تغییرات نسخه‌ها</a></p>
-      <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../tests/"><span>قبلی</span><strong>توسعه و تست</strong></a><a class="next" href="../settings/"><span>بعدی</span><strong>تنظیمات</strong></a></nav>
-      <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساختهٔ <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همهٔ پکیج‌ها</a><a href="https://github.com/spirket/laravel-pardakht">گیت‌هاب</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/LICENSE">MIT</a></footer>
+      <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../tests/"><span>قبلی</span><strong>تست</strong></a><a class="next" href="../settings/"><span>بعدی</span><strong>تنظیمات</strong></a></nav>
+      <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساخته‌ی <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همه‌ی پکیج‌ها</a><a href="https://github.com/spirket/laravel-pardakht">گیت‌هاب</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/LICENSE">MIT</a></footer>
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>کپی به‌صورت Markdown</span></button>
-      <nav class="toc" aria-label="در این صفحه"><strong>در این صفحه</strong><ul><li><a href="#write">نوشتن درگاه</a></li><li><a href="#setup">روشن کردن</a></li><li><a href="#more">امکانات بیشتر</a></li></ul></nav>
+      <nav class="toc" aria-label="در این صفحه"><strong>در این صفحه</strong><ul><li><a href="#write">نوشتن درگاه</a></li><li><a href="#setup">ثبت درگاه</a></li><li><a href="#more">پشتیبانی از عملیات دیگر</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="کپی شد"></p>

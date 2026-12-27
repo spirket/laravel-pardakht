@@ -127,6 +127,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/live/"/>
   </url>
   <url>
+    <loc>https://spirket.github.io/laravel-pardakht/upgrade/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/upgrade/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/upgrade/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/upgrade/"/>
+  </url>
+  <url>
     <loc>https://spirket.github.io/laravel-pardakht/fa/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/"/>
     <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/"/>
@@ -251,5 +257,11 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/live/"/>
     <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/live/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/live/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/upgrade/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/upgrade/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/upgrade/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/upgrade/"/>
   </url>
 </urlset>

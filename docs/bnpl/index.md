@@ -1,10 +1,12 @@
 # Buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more
 
-A credit service is a gateway that asks for more about the order.
+Take payments in installments through a credit service, with the items and the customer of the order.
 
-A credit service is a gateway like the others, and only asks for more about the order. The total of the items, tax, and shipping, less the discount, must be the amount. The package checks it before anything is sent.
+A credit service works like any other gateway, but needs more information about the order.
 
-## The order
+## Creating the order
+
+Give the order its items and the customer. The items, tax, and shipping, less the discount, must add up to the amount. The package checks this before it sends anything:
 
 ```go
 pardakht.Order{
@@ -72,18 +74,19 @@ new PaymentOrder(
 );
 ```
 
-## What each service needs
+## Required fields
 
-- **TorobPay** needs the items and everything about the customer except the email.
-- **SnappPay** needs the items and the mobile number. The order's id must have 5 to 10 digits, or a letter in it.
-- **Azki Vam** and **Tara** need the items and the mobile number. Tara also asks for the customer's IP, which goes in the order's `extra` as `ip`.
-- **Vibe** and **Etebarino** need the items. In Etebarino, an item's `category` is the product group that it gave your shop.
-- **Bajet** can take the customer's `nationalId` and the `basketItems` in `extra`.
-- **Digipay** needs only the mobile number, and the items for buy now, pay later. An item can have a `kind`, which Digipay uses: durable, consumable, service, or semi-durable.
+- **TorobPay** needs the items and every field of the customer except the email.
+- **SnappPay** needs the items and the mobile number. The order ID must have 5 to 10 digits, or contain a letter.
+- **Azki Vam** needs the items and the mobile number.
+- **Tara** needs the items, the mobile number, and the customer's IP address, as `ip` in the order's `extra`.
+- **Vibe** and **Etebarino** need the items. For Etebarino, the `category` of an item is the product group that it gave your shop.
+- **Bajet** accepts the customer's `nationalId` and the `basketItems` in `extra`.
+- **Digipay** needs the mobile number, and also the items for buy now, pay later. An item may have a `kind`: durable, semi-durable, consumable, or service.
 
-## After the payment
+## Finishing the purchase
 
-- **TorobPay and SnappPay** give `verified` after verify, and settle makes it `paid`. TorobPay settles by itself after 10 minutes.
-- **SnappPay** has reverse before settle, and refund after it. To give back a part, send the items that are left with update.
-- **Digipay** needs deliver when the customer gets the goods, for credit purchases. A purchase that isn't verified within 3 minutes goes back to the customer.
+- **TorobPay and SnappPay** return `verified` after verify, and settle makes the payment `paid`. TorobPay settles by itself after 10 minutes.
+- **SnappPay** has reverse before you settle, and refund after it. To return a part of the money, call update with the items that are left.
+- **Digipay** needs a deliver call when the customer gets the goods of a credit purchase. If you don't verify a purchase within 3 minutes, the money goes back to the customer.
 

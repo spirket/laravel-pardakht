@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The statuses of a payment | Laravel Pardakht</title>
-  <meta name="description" content="The nine statuses, and what to do at each one.">
+  <title>Payment statuses | Laravel Pardakht</title>
+  <meta name="description" content="The nine statuses of a payment, and what to do for each one.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-pardakht/statuses/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/statuses/">
@@ -15,18 +15,18 @@
   <meta property="og:site_name" content="laravel-pardakht">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
-  <meta property="og:title" content="The statuses of a payment | Laravel Pardakht">
-  <meta property="og:description" content="The nine statuses, and what to do at each one.">
+  <meta property="og:title" content="Payment statuses | Laravel Pardakht">
+  <meta property="og:description" content="The nine statuses of a payment, and what to do for each one.">
   <meta property="og:url" content="https://spirket.github.io/laravel-pardakht/statuses/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-pardakht/statuses/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"The statuses of a payment","description":"The nine statuses, and what to do at each one.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/statuses/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"The statuses of a payment","item":"https://spirket.github.io/laravel-pardakht/statuses/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Payment statuses","description":"The nine statuses of a payment, and what to do for each one.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/statuses/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Payment statuses","item":"https://spirket.github.io/laravel-pardakht/statuses/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=121c935a">
+  <link rel="stylesheet" href="../style.css?v=c54562e4">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=121c935a" defer></script>
+  <script src="../site.js?v=c54562e4" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -51,87 +51,88 @@
     <aside id="menu">
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/statuses/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
-        <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../pay/">Take a payment</a></li><li><a href="../gateways/">Gateways</a></li></ul>
-        <strong>Payments</strong><ul><li><a href="../several/">Several gateways at once</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../payer/">Who must pay</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
+        <strong>Get started</strong><ul><li><a href="../install/">Installation</a></li><li><a href="../pay/">Taking a payment</a></li><li><a href="../gateways/">Gateways</a></li></ul>
+        <strong>Payments</strong><ul><li><a href="../several/">Multiple gateways</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../payer/">Checking the payer</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
         <strong>Other services</strong><ul><li><a href="../inquiries/">Inquiries</a></li><li><a href="../payouts/">Payouts</a></li></ul>
-        <strong>When it goes wrong</strong><ul><li><a href="../statuses/" aria-current="page">Statuses</a></li><li><a href="../errors/">Errors</a></li><li><a href="../lost/">Lost answers</a></li><li><a href="../logs/">Logs</a></li></ul>
-        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Development and tests</a></li><li><a href="../custom/">Your own gateway</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/">Before you go live</a></li></ul>
+        <strong>When it goes wrong</strong><ul><li><a href="../statuses/" aria-current="page">Payment statuses</a></li><li><a href="../errors/">Error handling</a></li><li><a href="../lost/">Lost answers</a></li><li><a href="../logs/">Logging</a></li></ul>
+        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Testing</a></li><li><a href="../custom/">Custom gateways</a></li><li><a href="../settings/">Configuration</a></li><li><a href="../live/">Going to production</a></li><li><a href="../upgrade/">Upgrading</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-pardakht</a><i aria-hidden="true">/</i><span>When it goes wrong</span></p>
-      <h1>The statuses of a payment</h1>
-      <p class="lead">The nine statuses, and what to do at each one.</p>
+      <h1>Payment statuses</h1>
+      <p class="lead">The nine statuses of a payment, and what to do for each one.</p>
       
       <div class="text">
+<p>A payment has one of these statuses:</p>
 <div class="table names" tabindex="0"><table>
 <thead>
 <tr>
-<th></th>
-<th></th>
+<th>Status</th>
+<th>Meaning</th>
 <th>What to do</th>
 </tr>
 </thead>
 <tbody><tr><td data-label="
 
-"><code dir="ltr">pending</code></td>
-<td data-label="">The customer hasn&#39;t come back</td>
+Status"><code dir="ltr">pending</code></td>
+<td data-label="Meaning">The customer hasn&#39;t come back yet</td>
 <td data-label="What to do">Wait, or verify from a job</td>
 </tr>
 <tr><td data-label="
 
-"><code dir="ltr">verified</code></td>
-<td data-label="">The money is certain, and settle is left</td>
-<td data-label="What to do">Settle</td>
+Status"><code dir="ltr">verified</code></td>
+<td data-label="Meaning">The payment is verified, but not settled</td>
+<td data-label="What to do">Settle it</td>
 </tr>
 <tr><td data-label="
 
-"><code dir="ltr">paid</code></td>
-<td data-label="">Done</td>
+Status"><code dir="ltr">paid</code></td>
+<td data-label="Meaning">The payment is complete</td>
 <td data-label="What to do">Deliver the order</td>
 </tr>
 <tr><td data-label="
 
-"><code dir="ltr">canceled</code></td>
-<td data-label="">The customer left</td>
+Status"><code dir="ltr">canceled</code></td>
+<td data-label="Meaning">The customer canceled</td>
 <td data-label="What to do">Offer another try</td>
 </tr>
 <tr><td data-label="
 
-"><code dir="ltr">failed</code></td>
-<td data-label="">Not paid</td>
+Status"><code dir="ltr">failed</code></td>
+<td data-label="Meaning">The customer didn&#39;t pay</td>
 <td data-label="What to do">Offer another try</td>
 </tr>
 <tr><td data-label="
 
-"><code dir="ltr">unknown</code></td>
-<td data-label="">The answer was lost</td>
-<td data-label="What to do">Say neither yes nor no, and <a href="../lost/">verify again</a></td>
+Status"><code dir="ltr">unknown</code></td>
+<td data-label="Meaning">The gateway&#39;s answer was lost</td>
+<td data-label="What to do">Tell the customer that you are checking, and <a href="../lost/">verify again</a></td>
 </tr>
 <tr><td data-label="
 
-"><code dir="ltr">reversed</code></td>
-<td data-label="">Undone</td>
-<td data-label="What to do"></td>
+Status"><code dir="ltr">reversed</code></td>
+<td data-label="Meaning">The payment was reversed</td>
+<td data-label="What to do">Nothing</td>
 </tr>
 <tr><td data-label="
 
-"><code dir="ltr">refund_pending</code></td>
-<td data-label="">The gateway took the refund</td>
-<td data-label="What to do">Ask for its status later</td>
+Status"><code dir="ltr">refund_pending</code></td>
+<td data-label="Meaning">The gateway accepted the refund</td>
+<td data-label="What to do">Ask for the refund&#39;s status later</td>
 </tr>
 <tr><td data-label="
 
-"><code dir="ltr">refunded</code></td>
-<td data-label="">The money went back</td>
-<td data-label="What to do"></td>
+Status"><code dir="ltr">refunded</code></td>
+<td data-label="Meaning">The money went back to the customer</td>
+<td data-label="What to do">Nothing</td>
 </tr>
 </tbody></table></div>
-<p><code dir="ltr">payment.Paid()</code>, <code dir="ltr">payment.paid()</code>, and <code dir="ltr">$payment-&gt;paid()</code> are true for <code dir="ltr">verified</code> and <code dir="ltr">paid</code>.</p>
+<p>To check whether the money arrived, call <code dir="ltr">payment.Paid()</code>, <code dir="ltr">payment.paid()</code>, or <code dir="ltr">$payment-&gt;paid()</code>. It is true for <code dir="ltr">verified</code> and <code dir="ltr">paid</code>.</p>
 
       </div>
       <p class="help"><a href="https://github.com/spirket/laravel-pardakht/edit/main/README.md">Edit this page</a><a href="https://github.com/spirket/laravel-pardakht/issues/new?title=Docs%3A%20statuses">Report a problem</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/CHANGELOG.md">Changelog</a></p>
-      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../payouts/"><span>Previous</span><strong>Payouts</strong></a><a class="next" href="../errors/"><span>Next</span><strong>Errors</strong></a></nav>
+      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../payouts/"><span>Previous</span><strong>Payouts</strong></a><a class="next" href="../errors/"><span>Next</span><strong>Error handling</strong></a></nav>
       <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-pardakht">GitHub</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/LICENSE">MIT</a></footer>
     </main>
     <div class="side">

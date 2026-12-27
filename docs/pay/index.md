@@ -1,12 +1,12 @@
 # Take a payment in Laravel through an Iranian gateway
 
-Start a payment, send the customer to the bank, and verify it when they come back.
+Start a payment, send the customer to the gateway, and verify the payment when they come back.
 
-A payment has two requests: one starts it and sends the customer to the gateway, and the other verifies it when the customer comes back.
+A payment takes two requests. The first one starts the payment and sends the customer to the gateway. The second one is the callback: the customer comes back, and you verify the payment.
 
-## Keep the payment with the order
+## Preparing the order
 
-Give your orders a JSON column for the payment that can be null, here `payment`:
+Add a nullable JSON column to your orders, and cast it to a payment. In this guide, the column is named `payment`:
 
 ```go
 Payment *db.JSON[pardakht.Payment] `json:"payment"` // in models.Order
@@ -22,9 +22,9 @@ use Negahi\Pardakht\Payment;
 protected $casts = ['payment' => Payment::class]; // in App\Models\Order
 ```
 
-## Start it
+## Starting a payment
 
-Start the payment, save it, and send the customer to the gateway:
+Start the payment, save it with the order, and send the customer to the gateway:
 
 ```go
 func Pay(r *web.Request) *web.Response {
@@ -86,9 +86,12 @@ public function pay(Order $order)
 }
 ```
 
-## Verify it in the callback
+> [!NOTE]
+> Use a new `id` for each try. Most gateways refuse an ID that they have already seen.
 
-When the customer comes back, verify the payment that you saved. The money is yours only after it. Settle finishes the payment at the services that need it, and does nothing at the others, so call it every time:
+## Verifying the payment
+
+When the customer comes back, verify the payment that you saved. The money isn't yours until you verify it. Then settle the payment. Some gateways need this step to finish, and at the others it does nothing, so call it every time:
 
 ```go
 func Callback(r *web.Request) *web.Response {
@@ -143,6 +146,12 @@ pub async fn callback(mut order: Order, request: Request) -> laravel::Result<Str
 ```
 
 ```php
+use Illuminate\Http\Request;
+use Negahi\Pardakht\Code;
+use Negahi\Pardakht\Facades\Pardakht;
+use Negahi\Pardakht\PaymentException;
+use Negahi\Pardakht\Status;
+
 public function callback(Request $request, Order $order)
 {
     abort_if($order->payment === null, 404);
@@ -165,9 +174,14 @@ public function callback(Request $request, Order $order)
 }
 ```
 
-## The routes
+> [!WARNING]
+> Never read an amount or an ID from the callback. The package compares the callback with the payment that you saved, and refuses a callback that belongs to another payment.
 
-Some gateways send the customer back with a `POST` from their own site, so the callback needs both methods and no CSRF check:
+The customer can open the callback twice. The payment then has `already_verified`, but only your application knows whether it delivered the order. To deliver once, mark the order as paid in one query with `where paid_at is null`, and deliver only if that query changed a row.
+
+## Registering the routes
+
+Some gateways send the customer back with a `POST` request from their own site. The callback must accept both `GET` and `POST`, and it must skip the CSRF check:
 
 ```go
 route.Post("/orders/{order}/pay", payments.Pay)
@@ -189,9 +203,12 @@ Route::match(['get', 'post'], '/payments/{order}/callback', [PaymentController::
 $middleware->validateCsrfTokens(except: ['payments/*/callback']);
 ```
 
-## Send the customer from an SPA
+> [!WARNING]
+> Don't put the callback behind a login. Browsers don't send the session cookie with a `POST` request from another site.
 
-`redirect_url` and `redirect_fields` are a part of the stable API, and all that a browser needs. `Redirect`, `redirect`, and `Pardakht::redirect()` are only a help for pages that the server makes. For Vue, React, or a mobile application, answer the start with these two:
+## Redirecting from an SPA
+
+For Vue, React, or a mobile application, return `redirect_url` and `redirect_fields` to the client. Both are part of the stable API:
 
 ```go
 return web.JSON(map[string]any{
@@ -214,7 +231,7 @@ return response()->json([
 ]);
 ```
 
-With fields, the browser must post them as a form. Without them, it only opens the address:
+If the payment has fields, the browser must post them as a form. Otherwise, it opens the address:
 
 ```js
 function goToGateway({ redirect_url, redirect_fields }) {
@@ -232,40 +249,35 @@ function goToGateway({ redirect_url, redirect_fields }) {
 }
 ```
 
-- Send the form from the page itself, never with `fetch`, because the customer has to go there.
-- Every value in `redirect_fields` is a text, and the names must stay as they are.
-- Send only these two to the browser, and not the whole payment.
-- The callback is still a route of your server. After verify, send the customer from there to a page of the SPA.
+- Submit the form from the page itself and not with `fetch`, because the customer must go to the gateway.
+- Every value in `redirect_fields` is a string. Don't change the names.
+- Return only these two values to the browser, and not the whole payment.
+- The callback is still a route on your server. After you verify the payment, redirect the customer to a page of the SPA.
 
-## Four things to remember
+## Payment fields
 
-- **Don't ask for a login on the callback.** Browsers don't send the session's cookie with a `POST` from another site.
-- **Never take an amount or an id from the callback.** The package compares the callback with the payment that you give it, and refuses the callback of another payment.
-- **Deliver the order once.** Change your order from unpaid to paid in one query that has `where paid_at is null`, and deliver only when it changed a row. The customer can open the callback twice. The payment then has `already_verified`, but only your order knows whether you delivered it.
-- **Use a new id for each try.** Most gateways refuse an id twice.
+As JSON, a payment has these fields:
 
-## What a payment has
-
-| JSON | |
+| Field | Description |
 | --- | --- |
-| `id`, `gateway`, `amount` | Your id, the gateway's name, and the amount in rials |
+| `id`, `gateway`, `amount` | Your ID, the gateway's name, and the amount in rials |
 | `status` | One of the [statuses](../statuses/index.md) |
-| `token` | The gateway's name for the payment |
+| `token` | The gateway's ID of the payment |
 | `tracking_code` | The number to show to the customer |
-| `reference` | The bank's own number, where the gateway tells it |
-| `card` | The card, with its middle digits hidden |
-| `card_hash` | The SHA-256 of the card's number, where the gateway tells it |
-| `payer_matched` | `yes`, `no`, or `unknown`, for an order with a [payer](../payer/index.md) |
-| `payer` | What verify compares the payer with |
-| `already_verified` | An earlier call verified it |
+| `reference` | The bank's reference number, if the gateway returns it |
+| `card` | The card number, with its middle digits hidden |
+| `card_hash` | The SHA-256 of the card number, if the gateway returns it |
+| `payer_matched` | `yes`, `no`, or `unknown`, if the order has a [payer](../payer/index.md) |
+| `payer` | The checks of the gateway, and the hashes that verify compares |
+| `already_verified` | True if an earlier call verified the payment |
 | `redirect_url`, `redirect_fields` | Where the customer pays |
-| `meta` | What the gateway needs later |
+| `meta` | Data that the gateway needs later |
 
-Go and Rust have the same fields in their own style, and PHP has them as `$payment->trackingCode`.
+Go and Rust use the same fields in their own naming style. In PHP, they are properties such as `$payment->trackingCode`.
 
-## Save it in the database
+## Saving payments and other results
 
-What the package returns is a typed object, never a loose array, and it is the same for every gateway: a payment, a refund, a payout, and the answer of each inquiry. All of them become JSON for one column, and come back from it as the same object:
+The package returns typed objects: a payment, a refund, a payout, and the answer of each inquiry. You may save each of them in a JSON column and read it back as the same object:
 
 ```go
 Payment *db.JSON[pardakht.Payment] `json:"payment"` // a JSON column that can be null
@@ -294,5 +306,5 @@ $array = $payment->toArray();
 $payment = Payment::fromArray($array);
 ```
 
-Save the whole payment, because later actions need all of it. To search by a part of it, such as the tracking code, keep that part in a column of its own too, or let the package [store the payments](../stored/index.md).
+Save the whole payment, because later actions such as a refund need all of it. To search by one field, such as the tracking code, copy it to its own column, or let the package [store the payments](../stored/index.md).
 

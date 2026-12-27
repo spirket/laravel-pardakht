@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Settings of Laravel Pardakht | Laravel Pardakht</title>
-  <meta name="description" content="Every variable of the package and what it is unless you set it.">
+  <title>Configure Laravel Pardakht | Laravel Pardakht</title>
+  <meta name="description" content="Every environment variable of the package, with its default value.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-pardakht/settings/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/settings/">
@@ -15,18 +15,18 @@
   <meta property="og:site_name" content="laravel-pardakht">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
-  <meta property="og:title" content="Settings of Laravel Pardakht | Laravel Pardakht">
-  <meta property="og:description" content="Every variable of the package and what it is unless you set it.">
+  <meta property="og:title" content="Configure Laravel Pardakht | Laravel Pardakht">
+  <meta property="og:description" content="Every environment variable of the package, with its default value.">
   <meta property="og:url" content="https://spirket.github.io/laravel-pardakht/settings/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-pardakht/settings/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Settings of Laravel Pardakht","description":"Every variable of the package and what it is unless you set it.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/settings/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Settings of Laravel Pardakht","item":"https://spirket.github.io/laravel-pardakht/settings/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Configure Laravel Pardakht","description":"Every environment variable of the package, with its default value.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/settings/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Configure Laravel Pardakht","item":"https://spirket.github.io/laravel-pardakht/settings/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=121c935a">
+  <link rel="stylesheet" href="../style.css?v=c54562e4">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=121c935a" defer></script>
+  <script src="../site.js?v=c54562e4" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -51,75 +51,78 @@
     <aside id="menu">
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/settings/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
-        <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../pay/">Take a payment</a></li><li><a href="../gateways/">Gateways</a></li></ul>
-        <strong>Payments</strong><ul><li><a href="../several/">Several gateways at once</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../payer/">Who must pay</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
+        <strong>Get started</strong><ul><li><a href="../install/">Installation</a></li><li><a href="../pay/">Taking a payment</a></li><li><a href="../gateways/">Gateways</a></li></ul>
+        <strong>Payments</strong><ul><li><a href="../several/">Multiple gateways</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../payer/">Checking the payer</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
         <strong>Other services</strong><ul><li><a href="../inquiries/">Inquiries</a></li><li><a href="../payouts/">Payouts</a></li></ul>
-        <strong>When it goes wrong</strong><ul><li><a href="../statuses/">Statuses</a></li><li><a href="../errors/">Errors</a></li><li><a href="../lost/">Lost answers</a></li><li><a href="../logs/">Logs</a></li></ul>
-        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Development and tests</a></li><li><a href="../custom/">Your own gateway</a></li><li><a href="../settings/" aria-current="page">Settings</a></li><li><a href="../live/">Before you go live</a></li></ul>
+        <strong>When it goes wrong</strong><ul><li><a href="../statuses/">Payment statuses</a></li><li><a href="../errors/">Error handling</a></li><li><a href="../lost/">Lost answers</a></li><li><a href="../logs/">Logging</a></li></ul>
+        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Testing</a></li><li><a href="../custom/">Custom gateways</a></li><li><a href="../settings/" aria-current="page">Configuration</a></li><li><a href="../live/">Going to production</a></li><li><a href="../upgrade/">Upgrading</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-pardakht</a><i aria-hidden="true">/</i><span>Reference</span></p>
-      <h1>Settings of Laravel Pardakht</h1>
-      <p class="lead">Every variable of the package and what it is unless you set it.</p>
+      <h1>Configure Laravel Pardakht</h1>
+      <p class="lead">Every environment variable of the package, with its default value.</p>
       
       <div class="text">
+<p>Set these variables in <code dir="ltr">.env</code>. The variables of each gateway are in <a href="../gateways/">Gateways</a>:</p>
 <div class="table names" tabindex="0"><table>
 <thead>
 <tr>
 <th>Variable</th>
-<th>Unless set</th>
-<th></th>
+<th>Default</th>
+<th>Description</th>
 </tr>
 </thead>
 <tbody><tr><td data-label="
 
 Variable"><code dir="ltr">PARDAKHT_GATEWAY</code></td>
-<td data-label="Unless set">The first one that takes the amount</td>
-<td data-label="">The gateway of an order that names none</td>
+<td data-label="Default">The first gateway that takes the amount</td>
+<td data-label="Description">The gateway for an order that names none</td>
 </tr>
 <tr><td data-label="
 
 Variable"><code dir="ltr">PARDAKHT_TIMEOUT</code></td>
-<td data-label="Unless set"><code dir="ltr">30</code></td>
-<td data-label="">The seconds that one request may take</td>
+<td data-label="Default"><code dir="ltr">30</code></td>
+<td data-label="Description">The most seconds for one request</td>
 </tr>
 <tr><td data-label="
 
 Variable"><code dir="ltr">PARDAKHT_LOG_BODIES</code></td>
-<td data-label="Unless set"><code dir="ltr">false</code></td>
-<td data-label="">Adds what is sent and received to the log</td>
+<td data-label="Default"><code dir="ltr">false</code></td>
+<td data-label="Description">Adds the content of requests and answers to the log</td>
 </tr>
 <tr><td data-label="
 
 Variable"><code dir="ltr">PARDAKHT_STORE</code></td>
-<td data-label="Unless set"><code dir="ltr">false</code></td>
-<td data-label="">Keeps payments and events in <a href="../stored/">two tables</a></td>
+<td data-label="Default"><code dir="ltr">false</code></td>
+<td data-label="Description">Stores payments and events in <a href="../stored/">two tables</a></td>
 </tr>
 <tr><td data-label="
 
 Variable"><code dir="ltr">PARDAKHT_FAKE</code></td>
-<td data-label="Unless set"><code dir="ltr">false</code></td>
-<td data-label="">PHP: turns on the <code dir="ltr">fake</code> gateway</td>
+<td data-label="Default"><code dir="ltr">false</code></td>
+<td data-label="Description">PHP only. Turns on the <code dir="ltr">fake</code> gateway</td>
 </tr>
 <tr><td data-label="
 
 Variable"><code dir="ltr">PARDAKHT_LOG_CHANNEL</code></td>
-<td data-label="Unless set">Laravel&#39;s</td>
-<td data-label="">PHP: the log channel</td>
+<td data-label="Default">Laravel&#39;s</td>
+<td data-label="Description">PHP only. The log channel</td>
 </tr>
 <tr><td data-label="
 
 Variable"><code dir="ltr">PARDAKHT_CACHE_STORE</code></td>
-<td data-label="Unless set">Laravel&#39;s</td>
-<td data-label="">PHP: the cache store</td>
+<td data-label="Default">Laravel&#39;s</td>
+<td data-label="Description">PHP only. The cache store</td>
 </tr>
 </tbody></table></div>
-<p>In PHP, get the config file with <code dir="ltr">php artisan vendor:publish --tag=pardakht-config</code>. The gateways of <a href="../several/#accounts">your own database</a> come before those of the settings.</p>
+<p>In PHP, you may publish the configuration file:</p>
+<figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr">php artisan vendor:publish <span class="hljs-attr">--tag</span>=pardakht-config</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<p><a href="../several/#accounts">Accounts from your database</a> take priority over the gateways in the settings.</p>
 
       </div>
       <p class="help"><a href="https://github.com/spirket/laravel-pardakht/edit/main/README.md">Edit this page</a><a href="https://github.com/spirket/laravel-pardakht/issues/new?title=Docs%3A%20settings">Report a problem</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/CHANGELOG.md">Changelog</a></p>
-      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../custom/"><span>Previous</span><strong>Your own gateway</strong></a><a class="next" href="../live/"><span>Next</span><strong>Before you go live</strong></a></nav>
+      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../custom/"><span>Previous</span><strong>Custom gateways</strong></a><a class="next" href="../live/"><span>Next</span><strong>Going to production</strong></a></nav>
       <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-pardakht">GitHub</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/LICENSE">MIT</a></footer>
     </main>
     <div class="side">

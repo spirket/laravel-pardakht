@@ -1,16 +1,24 @@
-# Settings of Laravel Pardakht
+# Configure Laravel Pardakht
 
-Every variable of the package and what it is unless you set it.
+Every environment variable of the package, with its default value.
 
-| Variable | Unless set | |
+Set these variables in `.env`. The variables of each gateway are in [Gateways](../gateways/index.md):
+
+| Variable | Default | Description |
 | --- | --- | --- |
-| `PARDAKHT_GATEWAY` | The first one that takes the amount | The gateway of an order that names none |
-| `PARDAKHT_TIMEOUT` | `30` | The seconds that one request may take |
-| `PARDAKHT_LOG_BODIES` | `false` | Adds what is sent and received to the log |
-| `PARDAKHT_STORE` | `false` | Keeps payments and events in [two tables](../stored/index.md) |
-| `PARDAKHT_FAKE` | `false` | PHP: turns on the `fake` gateway |
-| `PARDAKHT_LOG_CHANNEL` | Laravel's | PHP: the log channel |
-| `PARDAKHT_CACHE_STORE` | Laravel's | PHP: the cache store |
+| `PARDAKHT_GATEWAY` | The first gateway that takes the amount | The gateway for an order that names none |
+| `PARDAKHT_TIMEOUT` | `30` | The most seconds for one request |
+| `PARDAKHT_LOG_BODIES` | `false` | Adds the content of requests and answers to the log |
+| `PARDAKHT_STORE` | `false` | Stores payments and events in [two tables](../stored/index.md) |
+| `PARDAKHT_FAKE` | `false` | PHP only. Turns on the `fake` gateway |
+| `PARDAKHT_LOG_CHANNEL` | Laravel's | PHP only. The log channel |
+| `PARDAKHT_CACHE_STORE` | Laravel's | PHP only. The cache store |
 
-In PHP, get the config file with `php artisan vendor:publish --tag=pardakht-config`. The gateways of [your own database](../several/#accounts) come before those of the settings.
+In PHP, you may publish the configuration file:
+
+```sh
+php artisan vendor:publish --tag=pardakht-config
+```
+
+[Accounts from your database](../several/#accounts) take priority over the gateways in the settings.
 

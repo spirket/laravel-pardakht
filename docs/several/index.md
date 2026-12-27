@@ -1,8 +1,8 @@
-# Several payment gateways at once, from .env or your database
+# Use multiple payment gateways in Laravel
 
-Use several gateways, or several accounts of one gateway, from the settings or from your own database.
+Use several gateways, or several accounts at one gateway, from .env or from your own database.
 
-All the gateways that you set up are active together, and the order picks one. For a second account of the same gateway, give it another name. Its variables start with that name:
+All the gateways that you configure are active together, and each order may choose one. For a second account at the same gateway, give it a name of its own. Its variables start with that name:
 
 ```go
 pardakht.New(
@@ -27,7 +27,7 @@ PardakhtServiceProvider::new()
 ],
 ```
 
-An order without a gateway goes to `PARDAKHT_GATEWAY`, or to the first one in the list that takes the amount. With `fallback`, the next gateway is tried when a payment can't start:
+An order that names no gateway goes to `PARDAKHT_GATEWAY`, or to the first gateway that takes its amount. To try another gateway when a payment can't start, list it in `fallback`:
 
 ```go
 pardakht.Order{
@@ -54,11 +54,11 @@ new PaymentOrder(
 );
 ```
 
-Fallback is only for the start, when no money has moved. The payment's `gateway` tells which one took it, and a payment that has started never moves to another.
+The package uses `fallback` only for the start, when no money has moved. The `gateway` field of the payment tells which gateway took it. A payment that has started never moves to another gateway.
 
-## Accounts from your own database
+## Accounts from your database
 
-Give the package a function that returns your accounts, and an admin can change them without a new `.env` and without a restart:
+You may keep the accounts in your database, so that an admin can change them without a new release or a restart. Give the package a function that returns them:
 
 ```go
 pardakht.New().GatewaysUsing(drivers.All(), func(ctx context.Context) ([]pardakht.GatewayAccount, error) {
@@ -115,13 +115,15 @@ public function boot(): void
 }
 ```
 
-The function is called once in each operation, and its answer is never kept. A change works at once, also under Octane and in queue workers. In Go, `drivers.All()` comes from `github.com/spirket/laravel-pardakht/drivers` and has all gateways.
+The package calls this function once in each operation and never keeps the result. A change applies at once, even under Octane and in queue workers. In Go, `drivers.All()` comes from `github.com/spirket/laravel-pardakht/drivers` and has every gateway.
 
-- **`settings`** has the names of the gateway's variables without the first part, in small letters: `merchant_id` for `ZARINPAL_MERCHANT_ID`. In PHP they are the names in `config/pardakht.php`. A setting that is missing never comes from `.env`. These are secrets, so encrypt the column.
-- **The order picks** an account by its `name`. With the name of a driver, such as `zarinpal`, or without a gateway, it goes to the first active account by `priority` that takes the amount. `PARDAKHT_GATEWAY` has no part in it.
-- **`limit`** is the most that one payment may have. A larger one goes to the next account.
-- **An account that is not `active`** takes no new payment, but its old ones can still be verified and refunded. So turn an account off and never delete it, and never give its name to another one.
-- **An account with a wrong setting** is left out, with an error in the log, and the others work on.
-- **Without any account,** the gateways of `.env` or of your code are used. Payments that started with them can be verified later too.
-- When the function fails, nothing is sent. A start fails, and a verify is `unknown`, so your job tries it again.
+- **`settings`** has the gateway's variables in lowercase, without the prefix: `merchant_id` for `ZARINPAL_MERCHANT_ID`. In PHP, they are the names in `config/pardakht.php`. A missing setting isn't read from `.env`.
+- **Choosing an account:** an order may name an account. An order that names a driver, such as `zarinpal`, or no gateway goes to the first active account by `priority` that takes the amount. `PARDAKHT_GATEWAY` isn't used.
+- **`limit`** is the largest amount of one payment. A larger payment goes to the next account.
+- **`active`:** an inactive account takes no new payments, but you can still verify and refund its old ones.
+- **Errors:** an account with a wrong setting is skipped, with an error in the log. If the function fails, nothing is sent: a start fails, and a verify is `unknown`, so that your job tries it again.
+- **No accounts:** if the function returns none, the package uses the gateways from `.env` or your code.
+
+> [!WARNING]
+> Encrypt the `settings` column, because it has your keys. To stop using an account, make it inactive. Don't delete it or give its name to another account, because its old payments need it.
 

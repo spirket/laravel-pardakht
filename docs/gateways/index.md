@@ -1,36 +1,27 @@
 # Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 29 more
 
-The 32 gateways, the variables that each one needs, its limits, and what it can do after a payment.
+The 32 supported gateways, what each one can do, its limits, and the variables that it needs.
 
-Every gateway takes a payment (`start`) and confirms it (`verify`). The table shows what else you can do with each one:
+## Supported features
 
-- **Cancel a payment (`reverse`)** gives the customer all of the money back soon after the payment, for example when the goods are gone.
-- **Give money back (`refund`)** works later too, for all or a part of the money, for example when the customer returns something.
-- **Ask about a payment (`status`)** tells whether it was paid, and changes nothing. Use it when an answer got lost.
+Every gateway can start and verify a payment. This table shows what else you can do with each one:
 
-In the table:
-
-- **✓** you can do it with the package. The text beside it is the gateway's limit.
-- **Not in the package** the gateway has it, but you do it in the gateway's panel or with its own API. Its documentation isn't public, it needs what a payment doesn't have, or we haven't added it yet.
-- **—** the gateway's own documentation doesn't have it.
-- **?** we didn't find the gateway's full documentation, so it may have this. Ask the gateway.
-
-| Gateway | Cancel a payment | Give money back | Ask about a payment | More |
+| Gateway | Reverse | Refund | Status | More |
 | --- | --- | --- | --- | --- |
 | **Banks** | | | | |
 | `saman` | ✓ Up to 50 minutes | — | — | — |
-| `mellat` | ✓ Before settle, up to 3 hours | ✓ All or a part, after settle | ✓ | ✓ Settle |
+| `mellat` | ✓ Before settle, up to 3 hours | ✓ Full or partial, after settle | ✓ | ✓ Settle |
 | `parsian` | ✓ | Not in the package | ? | ? |
 | `sadad` | ? | Not in the package | ? | ? |
 | `pasargad` | ✓ Before verify | Not in the package | ✓ | — |
-| `irankish` | ✓ Only the same day | — | ✓ | — |
+| `irankish` | ✓ Same day only | — | ✓ | — |
 | `asanpardakht` | ✓ Before settle | — | — | ✓ Settle |
 | `sepehr` | ✓ | ? | ? | ? |
 | **Facilitators** | | | | |
-| `zarinpal` | ✓ Up to 30 minutes | ✓ All or a part | ✓ | — |
-| `zibal` | — | ✓ All or a part | ✓ | — |
-| `jibit` | ✓ Only for some accounts | ✓ All or a part | ✓ | ✓ Inquiries, payouts |
-| `vandar` | — | ✓ All or a part | ✓ | ✓ Inquiries, payouts |
+| `zarinpal` | ✓ Up to 30 minutes | ✓ Full or partial | ✓ | — |
+| `zibal` | — | ✓ Full or partial | ✓ | — |
+| `jibit` | ✓ Some accounts only | ✓ Full or partial | ✓ | ✓ Inquiries, payouts |
+| `vandar` | — | ✓ Full or partial | ✓ | ✓ Inquiries, payouts |
 | `payping` | ✓ Up to 30 minutes | — | ✓ | — |
 | `nextpay` | ✓ Up to 20 minutes | — | — | ✓ Inquiries, payouts |
 | `aqayepardakht` | — | — | ✓ | ✓ Payouts |
@@ -38,51 +29,61 @@ In the table:
 | `sepal` | — | — | ✓ | — |
 | `paystar` | — | — | ✓ | — |
 | `bitpay` | ? | ? | ? | ? |
-| `shepa` | — | ✓ All or a part | — | — |
+| `shepa` | — | ✓ Full or partial | — | — |
 | `parspal` | — | — | ✓ | — |
 | `irandargah` | — | Not in the package | ✓ | — |
 | `payfa` | ? | ? | ? | ? |
 | `sepordeh` | — | — | ✓ Up to 24 hours | — |
 | **Buy now, pay later (BNPL)** | | | | |
-| `digipay` | — | ✓ All or a part | — | ✓ Deliver |
-| `torobpay` | — | ✓ Only all of it | ✓ | ✓ Settle, update, eligibility |
-| `snapppay` | ✓ Before settle | ✓ Only all of it | ✓ | ✓ Settle, update, eligibility |
+| `digipay` | — | ✓ Full or partial | — | ✓ Deliver |
+| `torobpay` | — | ✓ Full only | ✓ | ✓ Settle, update, eligibility |
+| `snapppay` | ✓ Before settle | ✓ Full only | ✓ | ✓ Settle, update, eligibility |
 | `azki` | ✓ | ? | ✓ | ? |
 | `tara` | ? | ? | ? | ? |
 | `bajet` | ? | ? | ✓ | ? |
 | `vibe` | ? | ? | ? | ? |
 | `etebarino` | ? | ? | ? | ? |
 
-The words under **More** mean:
+- **✓** means that the package supports it. The text beside it is the gateway's limit.
+- **Not in the package** means that the gateway has this feature, but you must use its panel or its own API.
+- **—** means that the gateway's documentation doesn't have this feature.
+- **?** means that the gateway's full documentation isn't public, so ask the gateway.
 
-- **settle** finishes a payment after verify. Without it, the money can go back to the customer.
-- **deliver** tells the service that the customer has the goods.
-- **update** lowers the amount after the purchase, for example when the customer returns one of the items.
-- **eligibility** tells whether the customer can buy this amount in installments.
-- **[inquiries](../inquiries/index.md)** tell whose a card, an IBAN, or a mobile number is.
-- **[payouts](../payouts/index.md)** send money from your account to an IBAN.
+The columns are these actions:
 
-A call that has no ✓ here fails with `unsupported`, and nothing is sent.
+- **Reverse** cancels a whole payment soon after it, for example when the goods are out of stock.
+- **Refund** returns all or a part of the money later, for example when the customer returns an item.
+- **Status** asks whether a payment was paid, and changes nothing.
+- **Settle** finishes a payment after you verify it. Without it, the money can go back to the customer.
+- **Deliver** tells a credit service that the customer has the goods.
+- **Update** lowers the amount of a credit purchase after a return.
+- **Eligibility** asks whether the customer can buy this amount in installments.
+- **[Inquiries](../inquiries/index.md)** check who owns a card, an IBAN, or a mobile number, and **[payouts](../payouts/index.md)** send money to an IBAN.
 
-Some of them have conditions:
+An action without ✓ fails with `unsupported`, and nothing is sent.
 
-- **Pasargad** takes a payment back only until verify, which confirms it at once. After that it has a refund, which needs the customer's whole card number, and no payment has that.
-- **Mellat** refunds only a payment that you settled, from the credit that your shop has there; without enough of it, the error is `insufficient_balance`. It may be off for your terminal, so ask Behpardakht for it. A payment can have several refunds, up to its amount. The id of a refund must not be the id of an order too. Mellat finds a refund only by the number of its answer: when that answer was lost the refund stays `unknown`, and a person must look in Mellat's panel before anyone sends it again. `RefundStatus` follows an older guide of the bank, from 2010.
-- **Sadad and Parsian** have a refund, as a separate service with its own account. For Sadad, the two open packages that call it use different addresses and signatures, and for Parsian there is only one package. We don't guess with money, so these wait for their documentation.
-- **IranKish** also finds a payment whose customer never came back. When its status is `pending`, the customer paid and you didn't verify: call verify with the payment that the status returned, without a callback. A payment that nobody paid is an error, such as `in_progress`.
-- **IranKish and Sepehr** reverse only for a terminal that may do it. Ask your bank for it. IranKish does it until 23:45 of the same day.
-- **AsanPardakht** reverses until you settle, and settles by itself 3 hours after the payment.
-- **Zarinpal** needs `ZARINPAL_ACCESS_TOKEN` and `ZARINPAL_TERMINAL_ID` for a refund, and its sandbox has none. It follows Zarinpal's own SDKs, because its documentation has no page about refunds now. It can't tell later where a refund is, so `RefundStatus` fails with `unsupported`. If a refund is `unknown`, look in Zarinpal's panel before you send it again.
-- **Zibal** refunds from your company's bank account that is connected to it, and needs `ZIBAL_ACCESS_TOKEN` and `ZIBAL_ACCOUNT_ID`. A whole payment goes back at once when its bank still can.
-- **Shepa** refunds from the balance of its refund service, which you ask it to turn on. It can't tell later where a refund is, so `RefundStatus` fails with `unsupported`.
-- **IranDargah** has a refund, but its documentation gives only the address and not the fields.
-- **PayPing** explains only the status of a paid payment, and the others come as `unknown_error` with its number. It reverses only a payment that started with `isReversible` in the order's `extra`.
-- **Vandar** refunds only the payments that went through Saman or Behpardakht.
-- **Aqaye Pardakht** needs `AQAYEPARDAKHT_ACCOUNT` and `AQAYEPARDAKHT_CODE` for the status. It tells only that the customer paid, and not whether you verified, so the payment stays `pending` until you verify it. A payment that isn't paid is the error `in_progress`.
+## Conditions of each gateway
+
+- **Pasargad** can reverse a payment only before you verify it. After that it needs the customer's whole card number for a refund, which no payment has.
+- **Mellat** refunds only a settled payment, from your shop's credit there. Without enough credit, you get `insufficient_balance`. Ask Behpardakht to turn refunds on for your terminal. A payment can have several refunds, up to its amount. The ID of a refund must be different from the ID of every order.
+- **Sadad and Parsian** offer refunds as a separate service whose documentation isn't public, so the package doesn't call it.
+- **IranKish** can find a payment whose customer never came back. If its status is `pending`, the customer paid and you must verify it: call verify with the payment that the status returned, without a callback. A payment that nobody paid gives an error, such as `in_progress`.
+- **IranKish and Sepehr** reverse a payment only if your bank has allowed it for your terminal. IranKish does it until 23:45 of the same day.
+- **AsanPardakht** can reverse a payment until you settle it. It settles by itself 3 hours after the payment.
+- **Zarinpal** needs `ZARINPAL_ACCESS_TOKEN` and `ZARINPAL_TERMINAL_ID` for a refund, and has no refunds in its sandbox. It can't report the status of a refund, so `RefundStatus` fails with `unsupported`.
+- **Zibal** refunds from the company bank account that is connected to it, and needs `ZIBAL_ACCESS_TOKEN` and `ZIBAL_ACCOUNT_ID`. If the bank still allows it, a whole payment is returned at once.
+- **Shepa** refunds from the balance of its refund service, which you must ask it to turn on. It can't report the status of a refund, so `RefundStatus` fails with `unsupported`.
+- **IranDargah** has refunds, but doesn't document the fields of the request.
+- **PayPing** documents only the status of a paid payment. The others give `unknown_error` with its number. It reverses only a payment that you started with `isReversible` in the order's `extra`.
+- **Vandar** refunds from your wallet there, and only the payments that went through Saman or Behpardakht.
+- **Aqaye Pardakht** needs `AQAYEPARDAKHT_ACCOUNT` and `AQAYEPARDAKHT_CODE` for the status. It reports that the customer paid, but not whether you verified the payment, so the payment stays `pending` until you verify it. An unpaid payment gives `in_progress`.
+
+> [!WARNING]
+> Mellat, Zarinpal, and Vandar can't find a refund whose answer was lost, and the refund stays `unknown`. Check the gateway's panel before you send it again, or the customer may get the money twice.
 
 ## Banks
 
-| Name | Amounts (toman) | Verify within |
+| Gateway | Amount (toman) | Verify within |
 | --- | --- | --- |
 | `saman` | | 30 minutes |
 | `mellat` | | |
@@ -93,7 +94,7 @@ Some of them have conditions:
 | `asanpardakht` | | 30 minutes |
 | `sepehr` | | |
 
-An empty cell means that we know no limit. An amount outside the limits fails with `amount_out_of_range` before anything is sent.
+An empty cell means that the gateway documents no limit. An amount outside the limits fails with `amount_out_of_range` before anything is sent.
 
 Copy the lines of your gateway to `.env`:
 
@@ -165,36 +166,36 @@ ASANPARDAKHT_MERCHANT_CONFIG_ID=
 SEPEHR_TERMINAL_ID=
 ```
 
-Saman needs three things to know:
+**Saman** has these requirements:
 
-- Give Saman the IP of your server, or no payment starts.
-- The customer goes there with a form that the browser posts, so use the package's redirect, or [send the form yourself](../pay/#spa). The payment page opens only when the browser tells which site it came from, so don't send `Referrer-Policy: no-referrer`.
-- Saman knows a payment by the receipt in the callback. When the customer never comes back there is no receipt, so verify fails with `in_progress`, and Saman gives the money back after 30 minutes. The package refuses a receipt that came for another payment in the last day. It keeps this in the cache, so use one that all your servers share.
+- Register your server's IP address with Saman. Otherwise, no payment starts.
+- The browser must post a form to Saman, so use the package's redirect or [submit the form yourself](../pay/#spa). Saman checks which site the customer came from, so don't send the `Referrer-Policy: no-referrer` header.
+- Saman identifies a payment by the receipt in the callback. If the customer never comes back, verify fails with `in_progress`, and Saman returns the money after 30 minutes.
+- To refuse a receipt that was used for another payment, the package keeps each receipt in the cache for a day. Use a cache that all your servers share.
+- A terminal with BluPay needs no other setting.
 
-A terminal that has BluPay needs no setting: the payment goes to the address that Saman answers.
+Most of the other banks also need your server's IP address. In addition:
 
-Most of the other banks also need the IP of your server, and these are good to know:
+- **Mellat and AsanPardakht** return `verified` after verify, and return the money to the customer if you don't settle. Call settle every time, as in the example.
+- **Mellat, Parsian, Sadad, Pasargad, IranKish, AsanPardakht, Sepehr, BitPay, and Etebarino** accept only a number as the order ID. If your ID is a number of up to 15 digits, the package sends it as it is. Otherwise, it makes a 15-digit number from your ID, and the result is always the same. In Go, `pardakht.Number(id)` returns this number.
+- **IranKish** gives you a public key. Write the PEM on one line in `.env`, in quotes, with `\n` at the end of each line.
+- **Sepehr** uses port 8081, so your firewall must allow outgoing connections to it.
 
-- **Mellat and AsanPardakht** give `verified` after verify, and give the money back when nobody settles. Call settle every time, as in the example.
-- **Bank order numbers.** Mellat, Parsian, Sadad, Pasargad, IranKish, AsanPardakht, Sepehr, BitPay, and Etebarino take only numbers. The package sends your id when it is a number of up to 15 digits, and otherwise makes 15 digits from it, always the same ones. `pardakht.Number(id)` in Go tells them.
-- **IranKish** gives a public key. Put the PEM on one line in `.env`, in quotes and with `\n` for the ends of its lines.
-- **Sepehr** listens on port 8081, so your server's firewall must let it out.
+## Payment facilitators
 
-## Facilitators
-
-| Name | Amounts (toman) | Verify within |
+| Gateway | Amount (toman) | Verify within |
 | --- | --- | --- |
-| `zarinpal` | to 100,000,000 | |
+| `zarinpal` | Up to 100,000,000 | |
 | `zibal` | 100 to 400,000,000 | |
 | `jibit` | 500 to 200,000,000 | |
-| `vandar` | from 100 | 20 minutes |
+| `vandar` | From 100 | 20 minutes |
 | `payping` | | 10 minutes |
 | `nextpay` | | 10 minutes |
 | `aqayepardakht` | 1,000 to 400,000,000 | |
 | `novinopay` | 2,000 to 400,000,000 | 10 minutes |
-| `sepal` | from 10,000 | |
+| `sepal` | From 10,000 | |
 | `paystar` | 10,000 to 50,000,000 | 10 minutes |
-| `bitpay` | from 100 | |
+| `bitpay` | From 100 | |
 | `shepa` | | 15 minutes |
 | `parspal` | | |
 | `irandargah` | 10,000 to 400,000,000 | |
@@ -363,17 +364,15 @@ SEPORDEH_MERCHANT_ID=
 # SEPORDEH_SANDBOX=true
 ```
 
-**Vandar's refresh token** is what refunds, inquiries, and payouts work with, and it needs care:
+**Vandar's refresh token** is needed for refunds, inquiries, and payouts:
 
-- Take the first one from Vandar's panel. Vandar replaces it at each use, so after the first time the newest one is only in the cache. Use a cache that keeps its data and that all your servers share, such as Redis.
-- It ends after 10 days without a use. Ask for the [balance](../payouts/index.md) once a day from the scheduler, and it never does.
-- If the cache is lost, put a new token from the panel in `.env`.
-
-A refund at Vandar leaves your wallet, and its answer can't be asked again when it is lost. The refund is then `unknown`, and a person must look in Vandar's panel before anyone sends it again.
+- Copy the first token from Vandar's panel to `.env`. Vandar replaces the token each time it is used, and the package keeps the newest one in the cache. Use a persistent cache that all your servers share, such as Redis.
+- The token expires after 10 days without use. To keep it, ask for the [balance](../payouts/#status) once a day from the scheduler.
+- If you lose the cache, copy a new token from the panel to `.env`.
 
 ## Credit services
 
-| Name | Amounts (toman) | Verify within |
+| Service | Amount (toman) | Verify within |
 | --- | --- | --- |
 | `digipay` | | 3 minutes |
 | `torobpay` | 20,000 to 100,000,000 | 10 minutes |
@@ -384,7 +383,7 @@ A refund at Vandar leaves your wallet, and its answer can't be asked again when 
 | `vibe` | | |
 | `etebarino` | | |
 
-Copy the lines of your gateway to `.env`:
+Copy the lines of your service to `.env`:
 
 **`digipay`**
 
@@ -469,16 +468,20 @@ ETEBARINO_USERNAME=
 ETEBARINO_PASSWORD=
 ```
 
-What each of them wants to know about the order is in [Buy now, pay later](../bnpl/index.md).
+These services need more information about the order. See [Buy now, pay later](../bnpl/index.md).
 
-## Where each gateway comes from
+## Sources
 
-| | |
+Each gateway in this package follows one of these sources:
+
+| Source | Gateways |
 | --- | --- |
-| Its own documentation | Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, PayStar, Shepa, ParsPal, IranDargah, Sepordeh, Pasargad, IranKish, AsanPardakht, Digipay, TorobPay, and Mellat |
+| The gateway's own documentation | Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, PayStar, Shepa, ParsPal, IranDargah, Sepordeh, Pasargad, IranKish, AsanPardakht, Digipay, TorobPay, and Mellat |
 | The code of other open packages that work with it | Parsian, Sadad, Sepehr, BitPay, Payfa, SnappPay, Azki Vam, Tara, Bajet, Vibe, and Etebarino |
 
-Mellat follows the guide of Behpardakht itself, version 1.29 from 2023, which another open project keeps. The status of a payment at IranKish follows three open packages, which agree. We found no full documentation of the second group: most of them give it only to their merchants. A code that they don't have comes as `unknown_error`. If you have the documentation or find a difference, please [open an issue](https://github.com/spirket/laravel-pardakht/issues).
+Mellat follows version 1.29 of Behpardakht's own guide, from 2023, and its `RefundStatus` follows an older guide from 2010. The payment status of IranKish and the refund of Zarinpal follow open packages and SDKs, because the public documentation doesn't have them.
 
-IDPay and Pay.ir are left out, because the other packages removed them.
+The gateways in the second row give their full documentation only to merchants. If one of them returns a code that the package doesn't know, you get `unknown_error`. If you have the documentation or find a difference, please [open an issue](https://github.com/spirket/laravel-pardakht/issues).
+
+IDPay and Pay.ir aren't supported.
 

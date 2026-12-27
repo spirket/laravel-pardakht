@@ -1,8 +1,8 @@
 # Events for payments and refunds
 
-Listen for each payment that was started, paid, or refunded, and for each failure.
+Listen for payments that were started, paid, or refunded, and for failures.
 
-Each operation ends with one event, well or not. It has the operation, the payment, the refund, the error, and how long it took:
+Each operation dispatches one event when it finishes, whether it succeeds or fails. The event has the operation, the payment, the refund, the error, and the duration:
 
 ```go
 func RecordPayment(ctx context.Context, e pardakht.Event) error {
@@ -36,5 +36,5 @@ Event::listen(function (OperationFinished $event) {
 });
 ```
 
-A listener that fails is in the log and doesn't fail the payment.
+If a listener fails, its error is in the log, and the payment isn't affected.
 

@@ -1,10 +1,10 @@
-# Card, IBAN, and Shahkar inquiries in Laravel with Vandar, Jibit, and NextPay
+# Card, IBAN, and Shahkar inquiries with Vandar, Jibit, and NextPay
 
-Ask whose a card, an IBAN, or a national code is, and whether two of them belong together.
+Find out who owns a card, an IBAN, or a national code, and whether two of them belong to one person.
 
-Vandar, Jibit, and NextPay can tell whose a card or an IBAN is, and whether what a person gave you belongs to them. Vandar and Jibit also know foreigners and companies. All of them take a fee for each inquiry, so keep the answer.
+Vandar, Jibit, and NextPay can tell you who owns a card or an IBAN, and whether two pieces of information belong to the same person. Vandar and Jibit also cover foreigners and companies. Each inquiry has a fee, so save the answer.
 
-## Turn it on
+## Configuring inquiries
 
 ```ini
 VANDAR_BUSINESS=your-business-name
@@ -16,9 +16,9 @@ JIBIT_INQUIRY_SECRET_KEY=...
 NEXTPAY_INQUIRY_API=...
 ```
 
-These are apart from the payment settings, and you can have only one of them. A company without settings for payments isn't on the checkout page and is never the default gateway. Read about [Vandar's refresh token](../gateways/#facilitators) before you use it.
+These settings are separate from the settings for payments, and you may have only one of the two. A company that you use only for inquiries isn't on the checkout page and is never the default gateway. Before you use Vandar, read about its [refresh token](../gateways/#facilitators).
 
-## Ask
+## Making an inquiry
 
 ```go
 account, err := pardakht.AccountOf(ctx, "jibit", "6037991234567890") // a card or an IBAN
@@ -86,15 +86,15 @@ echo $company->name, $signers->rule, $signers->members[0]->name;
 $matching = Pardakht::match('jibit', new Person(companyId: '10101234567', iban: 'IR040620000000203505282003'));
 ```
 
-Dates are in the Iranian calendar. Spaces, dashes, and slashes in cards, IBANs, and dates are fine.
+Dates are in the Jalali calendar. You may write cards, IBANs, and dates with spaces, dashes, or slashes.
 
-- **Photos** are data URLs, which an `<img>` shows as they are. A photo that the registry doesn't have is empty, and without any the error is `not_found`.
-- **Signers** have the registry's text about whose signatures bind the company, and the board. A member's time can be over, so look at the end date.
-- The dates in the answers about foreigners and companies are as the company writes them. Vandar's dates of a foreigner and of the board are in the Gregorian calendar.
+- **Photos** are data URLs that you can use in an `<img>`. A photo that the registry doesn't have is empty. If there are none, you get `not_found`.
+- **Signers** have the registry's text about whose signatures bind the company, and the members of the board. A membership may have expired, so check its end date.
+- **Dates of foreigners and companies** are in the format of the provider. Vandar's dates of foreigners and board members are Gregorian.
 
-## What each one has
+## Supported inquiries
 
-| | Vandar | Jibit | NextPay |
+| Inquiry | Vandar | Jibit | NextPay |
 | --- | --- | --- | --- |
 | The account of a card | Yes, with two fees | Yes | Yes, the IBAN and the name |
 | The account of an IBAN | Yes | Yes | No |
@@ -104,21 +104,23 @@ Dates are in the Iranian calendar. Spaces, dashes, and slashes in cards, IBANs, 
 | Mobile number and card | Yes | No | No |
 | Name and a card or an IBAN | No | Yes | No |
 | National code, birth date, and name | Yes | Yes | No |
-| Who has a national code and a birth date | Yes | Yes | Yes |
+| The person of a national code and a birth date | Yes | Yes | Yes |
 | The address of a postal code | Yes | Yes | No |
 | The photos of the national card and the birth certificate | Yes | No | No |
-| Who has a FIDA code (foreigners) | Yes | Yes | No |
-| The company of a national ID | Yes | Yes | No |
-| Who signs for a company, and its board | Yes, without their national codes | Yes, with two more fees | No |
+| The person of a FIDA code (foreigners) | Yes | Yes | No |
+| The company of a national ID (11 digits) | Yes | Yes | No |
+| The signers and the board of a company | Yes, without their national codes | Yes, with two more fees | No |
 | A company and a mobile number or an IBAN | No | Yes | No |
 
-NextPay documents the whole answer only for who has a national code. The fields of the card and of Shahkar come from another open package. NextPay has an inquiry for an IBAN too, but we don't know the fields of its answer.
+NextPay fully documents only the answer about the owner of a national code. The fields of its card and Shahkar answers come from an open package. It also has an IBAN inquiry whose answer isn't documented, so the package doesn't support it.
 
-A pair that the company doesn't have fails with `unsupported`. Names match from a similarity of 80 percent, and `similarity` has the number, so you can decide for yourself.
+An inquiry that the provider doesn't have fails with `unsupported`. Names match from a similarity of 80 percent, and you may read the number in `similarity`.
 
-## When it finds nothing
+## Handling the result
 
-A number that the company doesn't know is the error `not_found`. Two things that don't belong together are no error: `matched` is false. An empty account at the company is `insufficient_balance`. The error of an inquiry has no status, because no payment has a part in it.
+- A number that the provider doesn't know gives the error `not_found`.
+- Two values that don't belong together aren't an error: `matched` is false.
+- If your account at the provider is empty, you get `insufficient_balance`.
 
-What you asked and what came back tell who a person is, so neither is ever in the log. There is no event either.
+The error of an inquiry has no payment status. The questions and the answers identify a person, so they are never in the log and dispatch no event.
 

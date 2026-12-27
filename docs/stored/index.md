@@ -1,18 +1,36 @@
-# Keep the payments in the database
+# Store payments in the database
 
-The package's two tables, which exist only when you publish their migration.
+Keep payments and their events in two tables, for support and reports.
 
-With `PARDAKHT_STORE=true` the package keeps each payment in `pardakht_payments`, and each operation with its bank code in `pardakht_events`. In Rust, add the feature: `cargo add laravel-pardakht --features store`.
+The package can keep each payment in the `pardakht_payments` table, and each operation with its bank code in `pardakht_events`. Use them for support and reports. The payment in your order is still the one that your code works with.
 
-The package never makes a table by itself. Copy its migration into your application, where you can change it, and run `migrate`:
+## Creating the tables
 
-| | |
-| --- | --- |
-| **Go** | `laravel pardakht:publish migrations` |
-| **Rust** | `laravel pardakht:publish migrations` |
-| **PHP** | `php artisan vendor:publish --tag=pardakht-migrations` |
+Copy the migration into your application, where you may change it, and run `migrate`:
 
-In Go, add the line that the command prints to `All` in `database/migrations/migrations.go`. In Rust, build the application again. A file that is already there stays as it is.
+```sh
+laravel pardakht:publish migrations
+```
+
+```sh
+laravel pardakht:publish migrations
+```
+
+```sh
+php artisan vendor:publish --tag=pardakht-migrations
+```
+
+In Go, add the line that the command prints to `All` in `database/migrations/migrations.go`. In Rust, build the application again. A file that already exists isn't changed.
+
+Then set `PARDAKHT_STORE=true`. In Rust, also turn on the feature:
+
+```sh
+cargo add laravel-pardakht --features store
+```
+
+## Reading a payment's history
+
+You may read a stored payment, and its events in order:
 
 ```go
 payment, err := pardakht.Find(ctx, id)
@@ -28,6 +46,4 @@ let events = laravel_pardakht::history(&id).await?;
 $payment = Pardakht::find($id);
 $events = Pardakht::history($id);
 ```
-
-It is for support and reports, and it isn't required. The events tell what happened to a payment, in order.
 

@@ -1,8 +1,10 @@
 # Refund, reverse, and settle a payment
 
-Reverse, refund, settle, deliver, and update, where the gateway has them.
+Return money, reverse a payment, settle it, and tell a credit service about a delivery or a return.
 
-Give each refund your own id, and save it like a payment:
+## Refunding a payment
+
+Give each refund an ID of your own, and save it as you save a payment:
 
 ```go
 refund, err := pardakht.RefundPayment(ctx, payment, pardakht.Refund{ID: "r-1001", Amount: pardakht.Toman(50_000)})
@@ -21,14 +23,23 @@ let refund = laravel_pardakht::refund_status(&payment, refund).await?;
 ```
 
 ```php
+use Negahi\Pardakht\Facades\Pardakht;
+use Negahi\Pardakht\Money;
+use Negahi\Pardakht\Refund;
+
 $refund = Pardakht::refund($payment, new Refund('r-1001', Money::toman(50_000)));
 // Save $refund->toArray(). Later, for one that is RefundPending or Unknown:
 $refund = Pardakht::refundStatus($payment, $refund);
 ```
 
-A refund usually stays `refund_pending` for some time. When its answer is lost, ask for its status first. After `refund_not_found` it never arrived, and it is safe to send it again.
+A refund usually stays `refund_pending` for some time.
 
-The other actions, for the [gateways that have them](../gateways/index.md):
+> [!WARNING]
+> If the answer of a refund is lost, ask for its status before you send it again. Only `refund_not_found` means that the gateway never received it and that you can safely repeat it.
+
+## Other actions
+
+The [gateways that support them](../gateways/#features) also have these actions:
 
 ```go
 payment, err := pardakht.Reverse(ctx, payment)
@@ -51,10 +62,10 @@ $payment = Pardakht::update($payment, $smallerOrder);
 $payment = Pardakht::status($payment);
 ```
 
-| | |
+| Action | What it does |
 | --- | --- |
-| Reverse | Undoes a whole payment before the bank settles it |
+| Reverse | Cancels a whole payment before the bank settles it |
 | Deliver | Tells the credit service that the customer has the goods |
 | Update | Lowers a credit payment to the items that are left after a return |
-| Status | Asks where a payment stands and changes nothing. A payment that isn't verified yet is `pending` here, even when the customer paid |
+| Status | Asks about a payment and changes nothing. A payment that you haven't verified is `pending` here, even if the customer paid |
 

@@ -1,15 +1,15 @@
-# چند درگاه پرداخت هم‌زمان، از تنظیمات یا دیتابیس خودتان
+# استفاده از چند درگاه پرداخت در لاراول
 
-چند درگاه، یا چند حساب از یک درگاه، از تنظیمات یا از دیتابیس خودتان.
+چند درگاه یا چند حساب از یک درگاه، از ‎.env‎ یا از دیتابیس خودتان.
 
-همه‌ی درگاه‌هایی که تنظیم کرده‌اید با هم فعال‌اند و سفارش یکی را انتخاب می‌کند. برای حساب دوم از یک درگاه، اسم دیگری به آن بدهید. متغیرهایش با همان اسم شروع می‌شوند:
+همه‌ی درگاه‌هایی که تنظیم کرده‌اید هم‌زمان فعال‌اند و هر سفارش می‌تواند یکی را انتخاب کند. برای حساب دوم در یک درگاه، نامی جداگانه به آن بدهید. متغیرهای آن با همین نام شروع می‌شوند:
 
 
 ```go
 pardakht.New(
 	zarinpal.New(),                   // ZARINPAL_MERCHANT_ID
 	&zarinpal.Gateway{Name: "shop2"}, // SHOP2_MERCHANT_ID
-	torobpay.New(),                   // TOROBPAY_CLIENT_ID and the rest
+	torobpay.New(),                   // متغیر TOROBPAY_CLIENT_ID و بقیه
 )
 ```
 
@@ -17,11 +17,11 @@ pardakht.New(
 PardakhtServiceProvider::new()
     .gateway(Zarinpal::default()) // ZARINPAL_MERCHANT_ID
     .gateway(Zarinpal { name: "shop2".into(), ..Default::default() }) // SHOP2_MERCHANT_ID
-    .gateway(TorobPay::default()) // TOROBPAY_CLIENT_ID and the rest
+    .gateway(TorobPay::default()) // متغیر TOROBPAY_CLIENT_ID و بقیه
 ```
 
 ```php
-// config/pardakht.php, in gateways
+// فایل config/pardakht.php، در gateways
 'shop2' => [
     'driver' => Gateways\Zarinpal::class,
     'merchant_id' => env('SHOP2_MERCHANT_ID'),
@@ -29,7 +29,7 @@ PardakhtServiceProvider::new()
 ```
 
 
-سفارشی که درگاه ندارد به `PARDAKHT_GATEWAY` می‌رود، یا به اولین درگاه فهرست که مبلغ را بپذیرد. با `fallback`، اگر پرداخت شروع نشود درگاه بعدی امتحان می‌شود:
+سفارشی که درگاه آن مشخص نشده است به `PARDAKHT_GATEWAY` می‌رود یا به اولین درگاهی که مبلغ را می‌پذیرد. برای اینکه در صورت شروع نشدن پرداخت، درگاه دیگری امتحان شود، آن را در `fallback` بنویسید:
 
 
 ```go
@@ -58,11 +58,11 @@ new PaymentOrder(
 ```
 
 
-این جایگزینی فقط برای شروع است که هنوز پولی جابه‌جا نشده. فیلد `gateway` پرداخت می‌گوید کدام درگاه آن را گرفت، و پرداختی که شروع شده هیچ‌وقت به درگاه دیگری نمی‌رود.
+پکیج از `fallback` فقط هنگام شروع پرداخت استفاده می‌کند که هنوز پولی جابه‌جا نشده است. فیلد `gateway` در پرداخت مشخص می‌کند کدام درگاه آن را پذیرفته است. پرداختی که شروع شده هیچ‌وقت به درگاه دیگری منتقل نمی‌شود.
 
-## حساب‌ها از دیتابیس خودتان
+## حساب‌ها در دیتابیس
 
-به پکیج یک تابع بدهید که حساب‌هایتان را برگرداند، تا ادمین بتواند بدون تغییر `.env` و بدون restart آن‌ها را عوض کند:
+می‌توانید حساب‌ها را در دیتابیس نگه دارید تا مدیر سایت بدون انتشار نسخه‌ی جدید یا راه‌اندازی دوباره آن‌ها را تغییر دهد. تابعی به پکیج بدهید که حساب‌ها را برگرداند:
 
 
 ```go
@@ -78,8 +78,8 @@ pardakht.New().GatewaysUsing(drivers.All(), func(ctx context.Context) ([]pardakh
 			Driver:   row.Driver,     // "zarinpal"
 			Settings: row.Settings.V, // {"merchant_id": "..."}
 			Active:   row.Active,
-			Priority: row.Priority,             // the lowest number goes first
-			Limit:    pardakht.Rial(row.Limit), // of one payment; zero is no limit
+			Priority: row.Priority,             // کمترین عدد اول است
+			Limit:    pardakht.Rial(row.Limit), // برای هر پرداخت؛ صفر یعنی بدون سقف
 		}
 	}
 
@@ -98,8 +98,8 @@ PardakhtServiceProvider::new().gateways_using(async || {
             driver: row.driver,       // "zarinpal"
             settings: row.settings.0, // {"merchant_id": "..."}
             active: row.active,
-            priority: row.priority,             // the lowest number goes first
-            limit: row.limit.map(Money::rial), // of one payment
+            priority: row.priority,             // کمترین عدد اول است
+            limit: row.limit.map(Money::rial), // برای هر پرداخت
         })
         .collect())
 })
@@ -114,20 +114,22 @@ public function boot(): void
         driver: $row->driver,     // "zarinpal"
         settings: $row->settings, // ['merchant_id' => '...']
         active: $row->active,
-        priority: $row->priority, // the lowest number goes first
-        limit: $row->limit === null ? null : Money::rial($row->limit), // of one payment
+        priority: $row->priority, // کمترین عدد اول است
+        limit: $row->limit === null ? null : Money::rial($row->limit), // برای هر پرداخت
     )));
 }
 ```
 
 
-این تابع در هر عملیات یک بار صدا زده می‌شود و جوابش هیچ‌وقت نگه داشته نمی‌شود. پس هر تغییری همان لحظه اثر می‌کند، زیر Octane و در queue worker هم. در Go تابع `drivers.All()` از `github.com/spirket/laravel-pardakht/drivers` می‌آید و همه‌ی درگاه‌ها را دارد.
+پکیج این تابع را در هر عملیات یک بار فراخوانی می‌کند و نتیجه را نگه نمی‌دارد. هر تغییری بلافاصله اعمال می‌شود، حتی در Octane و queue workerها. در Go، تابع `drivers.All()` از `github.com/spirket/laravel-pardakht/drivers` می‌آید و همه‌ی درگاه‌ها را دارد.
 
-- **`settings`** اسم متغیرهای درگاه را بدون بخش اول و با حروف کوچک دارد: `merchant_id` برای `ZARINPAL_MERCHANT_ID`. در PHP همان اسم‌های `config/pardakht.php` است. تنظیمی که نباشد هیچ‌وقت از `.env` پر نمی‌شود. این‌ها محرمانه‌اند، پس ستونش را رمزنگاری کنید.
-- **سفارش** حساب را با `name` آن انتخاب می‌کند. اگر اسم یک driver مثل `zarinpal` را بدهید، یا درگاهی ندهید، سفارش به اولین حساب فعال به ترتیب `priority` می‌رود که مبلغ را بپذیرد. `PARDAKHT_GATEWAY` در این نقشی ندارد.
+- **`settings`** متغیرهای درگاه را با حروف کوچک و بدون پیشوند دارد: `merchant_id` برای `ZARINPAL_MERCHANT_ID`. در PHP، نام‌ها همان نام‌های `config/pardakht.php` هستند. تنظیمی که نوشته نشده باشد از `.env` خوانده نمی‌شود.
+- **انتخاب حساب:** سفارش می‌تواند نام یک حساب را داشته باشد. سفارشی که نام یک درایور مانند `zarinpal` را دارد یا درگاهی ندارد، به اولین حساب فعال به ترتیب `priority` می‌رود که مبلغ را بپذیرد. از `PARDAKHT_GATEWAY` استفاده نمی‌شود.
 - **`limit`** بیشترین مبلغ یک پرداخت است. پرداخت بزرگ‌تر به حساب بعدی می‌رود.
-- **حسابی که `active` نیست** پرداخت تازه نمی‌گیرد، ولی پرداخت‌های قبلی‌اش همچنان تأیید می‌شوند و پولشان برمی‌گردد. پس حساب را خاموش کنید و هیچ‌وقت پاکش نکنید، و اسمش را به حساب دیگری ندهید.
-- **حسابی که تنظیم اشتباهی دارد** کنار گذاشته می‌شود و خطایش در لاگ می‌آید، و بقیه کار می‌کنند.
-- **اگر هیچ حسابی نباشد،** درگاه‌های `.env` یا کد شما استفاده می‌شوند. پرداختی هم که با آن‌ها شروع شده بعداً تأیید می‌شود.
-- اگر تابع خطا بدهد، چیزی فرستاده نمی‌شود. شروع شکست می‌خورد و تأیید `unknown` می‌شود، تا job شما دوباره امتحانش کند.
+- **`active`:** حساب غیرفعال پرداخت جدید نمی‌گیرد، اما پرداخت‌های قبلی آن را همچنان می‌توانید تایید یا مسترد کنید.
+- **خطاها:** حسابی که تنظیمات اشتباه دارد کنار گذاشته می‌شود و خطای آن در لاگ می‌آید. اگر تابع خطا بدهد، چیزی ارسال نمی‌شود: شروع پرداخت ناموفق است و تایید `unknown` می‌شود تا job شما دوباره آن را امتحان کند.
+- **بدون حساب:** اگر تابع حسابی برنگرداند، پکیج از درگاه‌های `.env` یا کد شما استفاده می‌کند.
+
+> [!WARNING]
+> ستون `settings` را رمزنگاری کنید، چون کلیدهای شما در آن است. برای کنار گذاشتن یک حساب، آن را غیرفعال کنید. حساب را حذف نکنید و نام آن را به حساب دیگری ندهید، چون پرداخت‌های قبلی به آن نیاز دارند.
 

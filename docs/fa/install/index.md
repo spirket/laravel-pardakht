@@ -1,16 +1,24 @@
 # نصب Laravel Pardakht در PHP، Go یا Rust
 
-پکیج را به برنامه‌ای در Laravel Go، Laravel Rust یا Laravel برای PHP اضافه کنید و درگاه‌هایش را فهرست کنید.
+پکیج را به برنامه‌ای در Laravel برای PHP، Laravel Go یا Laravel Rust اضافه کنید و درگاه‌های آن را ثبت کنید.
+
+پکیج را در برنامه‌ی خود نصب کنید:
 
 
-| | |
-| --- | --- |
-| **Go** | `go get github.com/spirket/laravel-pardakht` |
-| **Rust** | `cargo add laravel-pardakht` |
-| **PHP** | `composer require spirket/laravel-pardakht` |
+```sh
+go get github.com/spirket/laravel-pardakht
+```
+
+```sh
+cargo add laravel-pardakht
+```
+
+```sh
+composer require spirket/laravel-pardakht
+```
 
 
-در Go و Rust درگاه‌هایی را که برنامه استفاده می‌کند فهرست کنید:
+در Go و Rust، پکیج را همراه درگاه‌هایی که برنامه‌ی شما استفاده می‌کند ثبت کنید. در PHP، لاراول پکیج را خودش پیدا می‌کند و هر درگاهی که تنظیماتش در `.env` باشد فعال است:
 
 
 ```go
@@ -40,7 +48,7 @@ Application::configure().with_providers(|providers| {
 ```
 
 
-در PHP لازم نیست چیزی فهرست کنید: هر درگاهی که تنظیماتش در `.env` باشد فعال است.
+سپس تنظیمات هر درگاه را به `.env` اضافه کنید. متغیرهای همه‌ی درگاه‌ها در بخش [درگاه‌ها](../gateways/index.md) آمده است:
 
 
 ```ini
@@ -54,5 +62,5 @@ TOROBPAY_PASSWORD=...
 ```
 
 
-در Go و Rust اگر یک درگاه فهرست‌شده تنظیم لازمی را نداشته باشد، برنامه بالا نمی‌آید. در PHP درگاهی که هیچ تنظیمی ندارد خاموش است، و درگاهی که فقط بخشی از تنظیماتش پر شده خطا می‌دهد.
+در Go و Rust، اگر تنظیمات درگاهی که ثبت کرده‌اید کامل نباشد، برنامه اجرا نمی‌شود. در PHP، درگاه بدون تنظیمات خاموش است و درگاهی که فقط بخشی از تنظیماتش نوشته شده باشد خطا می‌دهد.
 

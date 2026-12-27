@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>گرفتن پرداخت در لاراول با درگاه ایرانی | Laravel Pardakht</title>
-  <meta name="description" content="پرداخت را شروع کنید، مشتری را به بانک بفرستید و وقتی برگشت آن را تأیید کنید.">
+  <title>دریافت پرداخت در لاراول با درگاه ایرانی | Laravel Pardakht</title>
+  <meta name="description" content="پرداخت را شروع کنید، مشتری را به درگاه بفرستید و پس از بازگشت او پرداخت را تایید کنید.">
   <meta name="author" content="مرتضی نگهی">
   <link rel="canonical" href="https://spirket.github.io/laravel-pardakht/fa/pay/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/pay/">
@@ -15,18 +15,18 @@
   <meta property="og:site_name" content="laravel-pardakht">
   <meta property="og:locale" content="fa_IR">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="گرفتن پرداخت در لاراول با درگاه ایرانی | Laravel Pardakht">
-  <meta property="og:description" content="پرداخت را شروع کنید، مشتری را به بانک بفرستید و وقتی برگشت آن را تأیید کنید.">
+  <meta property="og:title" content="دریافت پرداخت در لاراول با درگاه ایرانی | Laravel Pardakht">
+  <meta property="og:description" content="پرداخت را شروع کنید، مشتری را به درگاه بفرستید و پس از بازگشت او پرداخت را تایید کنید.">
   <meta property="og:url" content="https://spirket.github.io/laravel-pardakht/fa/pay/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-pardakht/fa/pay/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"گرفتن پرداخت در لاراول با درگاه ایرانی","description":"پرداخت را شروع کنید، مشتری را به بانک بفرستید و وقتی برگشت آن را تأیید کنید.","inLanguage":"fa","url":"https://spirket.github.io/laravel-pardakht/fa/pay/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/fa/"},{"@type":"ListItem","position":2,"name":"گرفتن پرداخت در لاراول با درگاه ایرانی","item":"https://spirket.github.io/laravel-pardakht/fa/pay/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"دریافت پرداخت در لاراول با درگاه ایرانی","description":"پرداخت را شروع کنید، مشتری را به درگاه بفرستید و پس از بازگشت او پرداخت را تایید کنید.","inLanguage":"fa","url":"https://spirket.github.io/laravel-pardakht/fa/pay/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/fa/"},{"@type":"ListItem","position":2,"name":"دریافت پرداخت در لاراول با درگاه ایرانی","item":"https://spirket.github.io/laravel-pardakht/fa/pay/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=121c935a">
+  <link rel="stylesheet" href="../../style.css?v=c54562e4">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=121c935a" defer></script>
+  <script src="../../site.js?v=c54562e4" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -49,32 +49,32 @@
   </header>
   <div class="columns">
     <aside id="menu">
-      <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همهٔ پکیج‌ها</a><a class="other" href="../../pay/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
+      <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همه‌ی پکیج‌ها</a><a class="other" href="../../pay/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
       <nav aria-label="راهنما">
-        <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../pay/" aria-current="page">گرفتن پرداخت</a></li><li><a href="../gateways/">درگاه‌ها</a></li></ul>
-        <strong>پرداخت‌ها</strong><ul><li><a href="../several/">چند درگاه هم‌زمان</a></li><li><a href="../checkout/">صفحه‌ی انتخاب درگاه</a></li><li><a href="../payer/">چه کسی باید پرداخت کند</a></li><li><a href="../bnpl/">خرید اقساطی</a></li><li><a href="../refunds/">برگشت پول و کارهای دیگر</a></li></ul>
+        <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../pay/" aria-current="page">دریافت پرداخت</a></li><li><a href="../gateways/">درگاه‌ها</a></li></ul>
+        <strong>پرداخت‌ها</strong><ul><li><a href="../several/">چند درگاه هم‌زمان</a></li><li><a href="../checkout/">صفحه‌ی انتخاب درگاه</a></li><li><a href="../payer/">بررسی پرداخت‌کننده</a></li><li><a href="../bnpl/">خرید اقساطی</a></li><li><a href="../refunds/">استرداد و عملیات دیگر</a></li></ul>
         <strong>سرویس‌های دیگر</strong><ul><li><a href="../inquiries/">استعلام</a></li><li><a href="../payouts/">واریز به شبا</a></li></ul>
-        <strong>وقتی مشکلی پیش می‌آید</strong><ul><li><a href="../statuses/">وضعیت‌ها</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../lost/">پاسخ گم‌شده</a></li><li><a href="../logs/">لاگ</a></li></ul>
-        <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/">ذخیره‌ی پرداخت‌ها</a></li><li><a href="../tests/">توسعه و تست</a></li><li><a href="../custom/">درگاه دلخواه</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">قبل از استفاده‌ی واقعی</a></li></ul>
+        <strong>وقتی مشکلی پیش می‌آید</strong><ul><li><a href="../statuses/">وضعیت‌های پرداخت</a></li><li><a href="../errors/">مدیریت خطاها</a></li><li><a href="../lost/">پاسخ نرسیده</a></li><li><a href="../logs/">لاگ</a></li></ul>
+        <strong>مرجع</strong><ul><li><a href="../events/">ایونت‌ها</a></li><li><a href="../stored/">ذخیره‌ی پرداخت‌ها</a></li><li><a href="../tests/">تست</a></li><li><a href="../custom/">درگاه دلخواه</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">آماده‌سازی برای محیط واقعی</a></li><li><a href="../upgrade/">به‌روزرسانی</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-pardakht</a><i aria-hidden="true">/</i><span>شروع</span></p>
-      <h1>گرفتن پرداخت در لاراول با درگاه ایرانی</h1>
-      <p class="lead">پرداخت را شروع کنید، مشتری را به بانک بفرستید و وقتی برگشت آن را تأیید کنید.</p>
-      <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#column">نگه داشتن پرداخت کنار سفارش</a></li><li><a href="#start">شروع</a></li><li><a href="#callback">تأیید در callback</a></li><li><a href="#routes">آدرس‌ها</a></li><li><a href="#spa">فرستادن مشتری از SPA</a></li><li><a href="#remember">چهار نکته‌ی مهم</a></li><li><a href="#payment">یک پرداخت چه چیزهایی دارد</a></li><li><a href="#database">ذخیره در دیتابیس</a></li></ul></details>
+      <h1>دریافت پرداخت در لاراول با درگاه ایرانی</h1>
+      <p class="lead">پرداخت را شروع کنید، مشتری را به درگاه بفرستید و پس از بازگشت او پرداخت را تایید کنید.</p>
+      <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#column">آماده کردن سفارش</a></li><li><a href="#start">شروع پرداخت</a></li><li><a href="#callback">تایید پرداخت</a></li><li><a href="#routes">ثبت مسیرها</a></li><li><a href="#spa">انتقال به درگاه از SPA</a></li><li><a href="#payment">فیلدهای پرداخت</a></li><li><a href="#database">ذخیره‌ی پرداخت و نتیجه‌های دیگر</a></li></ul></details>
       <div class="text">
-<p>هر پرداخت دو درخواست دارد: یکی آن را شروع می‌کند و مشتری را به درگاه می‌فرستد، و دیگری وقتی مشتری برگشت آن را تأیید می‌کند.</p>
-<h2 id="column"><a href="#column">نگه داشتن پرداخت کنار سفارش</a></h2>
-<p>برای سفارش‌هایتان یک ستون JSON برای پرداخت بگذارید که بتواند null باشد؛ اینجا اسمش <code dir="ltr">payment</code> است:</p>
-<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">pub</span> payment: <span class="hljs-type">Option</span>&lt;Json&lt;Payment&gt;&gt;, <span class="hljs-comment">// in models::Order; Json is laravel::db::Json</span></code></pre><pre class="go" tabindex="0"><code dir="ltr">Payment *db.JSON[pardakht.Payment] <span class="hljs-string">`json:&quot;payment&quot;`</span> <span class="hljs-comment">// in models.Order</span></code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Payment</span>;
+<p>هر پرداخت از دو درخواست تشکیل می‌شود. درخواست اول پرداخت را شروع می‌کند و مشتری را به درگاه می‌فرستد. درخواست دوم callback است: مشتری از درگاه برمی‌گردد و شما پرداخت را تایید می‌کنید.</p>
+<h2 id="column"><a href="#column">آماده کردن سفارش</a></h2>
+<p>یک ستون JSON که می‌تواند <code dir="ltr">null</code> باشد به جدول سفارش‌ها اضافه کنید و آن را به نوع پرداخت cast کنید. نام این ستون در این راهنما <code dir="ltr">payment</code> است:</p>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">pub</span> payment: <span class="hljs-type">Option</span>&lt;Json&lt;Payment&gt;&gt;, <span class="hljs-comment">// <bdi dir="rtl">در models::Order؛ نوع Json همان laravel::db::Json است</bdi></span></code></pre><pre class="go" tabindex="0"><code dir="ltr">Payment *db.JSON[pardakht.Payment] <span class="hljs-string">`json:&quot;payment&quot;`</span> <span class="hljs-comment">// <bdi dir="rtl">در models.Order</bdi></span></code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Payment</span>;
 
-<span class="hljs-keyword">protected</span> <span class="hljs-variable">$casts</span> = [<span class="hljs-string">&#x27;payment&#x27;</span> =&gt; <span class="hljs-title class_">Payment</span>::<span class="hljs-variable language_">class</span>]; <span class="hljs-comment">// in App\Models\Order</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<h2 id="start"><a href="#start">شروع</a></h2>
-<p>پرداخت را شروع کنید، ذخیره کنید و مشتری را به درگاه بفرستید:</p>
+<span class="hljs-keyword">protected</span> <span class="hljs-variable">$casts</span> = [<span class="hljs-string">&#x27;payment&#x27;</span> =&gt; <span class="hljs-title class_">Payment</span>::<span class="hljs-variable language_">class</span>]; <span class="hljs-comment">// <bdi dir="rtl">در App\Models\Order</bdi></span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<h2 id="start"><a href="#start">شروع پرداخت</a></h2>
+<p>پرداخت را شروع کنید، آن را در سفارش ذخیره کنید و مشتری را به درگاه بفرستید:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">pub</span> <span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">pay</span>(<span class="hljs-keyword">mut</span> order: Order) <span class="hljs-punctuation">-&gt;</span> laravel::<span class="hljs-type">Result</span>&lt;Response&gt; {
     <span class="hljs-keyword">let</span> <span class="hljs-variable">payment</span> = laravel_pardakht::<span class="hljs-title function_ invoke__">start</span>(laravel_pardakht::Order {
-        id: Uuid::<span class="hljs-title function_ invoke__">now_v7</span>().<span class="hljs-title function_ invoke__">to_string</span>(), <span class="hljs-comment">// a new one for each try</span>
+        id: Uuid::<span class="hljs-title function_ invoke__">now_v7</span>().<span class="hljs-title function_ invoke__">to_string</span>(), <span class="hljs-comment">// <bdi dir="rtl">برای هر تلاش یک شناسه‌ی جدید</bdi></span>
         amount: Money::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">250_000</span>),
         callback_url: route!(callback, order.id)?,
         ..<span class="hljs-built_in">Default</span>::<span class="hljs-title function_ invoke__">default</span>()
@@ -94,7 +94,7 @@
 	}
 
 	payment, err := pardakht.Start(r, pardakht.Order{
-		ID:          rand.Text(), <span class="hljs-comment">// a new one for each try</span>
+		ID:          rand.Text(), <span class="hljs-comment">// <bdi dir="rtl">برای هر تلاش یک شناسه‌ی جدید</bdi></span>
 		Amount:      pardakht.Toman(<span class="hljs-number">250_000</span>),
 		CallbackURL: back,
 	})
@@ -113,7 +113,7 @@
 <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">pay</span>(<span class="hljs-params">Order <span class="hljs-variable">$order</span></span>)
 </span>{
     <span class="hljs-variable">$payment</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">start</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">PaymentOrder</span>(
-        <span class="hljs-attr">id</span>: (<span class="hljs-keyword">string</span>) <span class="hljs-title class_">Str</span>::<span class="hljs-title function_ invoke__">ulid</span>(), <span class="hljs-comment">// a new one for each try</span>
+        <span class="hljs-attr">id</span>: (<span class="hljs-keyword">string</span>) <span class="hljs-title class_">Str</span>::<span class="hljs-title function_ invoke__">ulid</span>(), <span class="hljs-comment">// <bdi dir="rtl">برای هر تلاش یک شناسه‌ی جدید</bdi></span>
         amount: <span class="hljs-title class_">Money</span>::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">250_000</span>),
         callbackUrl: <span class="hljs-title function_ invoke__">route</span>(<span class="hljs-string">&#x27;payments.callback&#x27;</span>, <span class="hljs-variable">$order</span>),
     ));
@@ -121,8 +121,10 @@
 
     <span class="hljs-keyword">return</span> <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">redirect</span>(<span class="hljs-variable">$payment</span>);
 }</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<h2 id="callback"><a href="#callback">تأیید در callback</a></h2>
-<p>وقتی مشتری برگشت، پرداختی را که ذخیره کرده بودید تأیید (verify) کنید. پول فقط بعد از تأیید مال شماست. تسویه (settle) پرداخت را در سرویس‌هایی که لازم دارند نهایی می‌کند و در بقیه کاری نمی‌کند، پس همیشه صدایش بزنید:</p>
+<div class="callout note" role="note"><strong>نکته</strong><p>برای هر تلاش یک <code dir="ltr">id</code> جدید بسازید. بیشتر درگاه‌ها شناسه‌ی تکراری را رد می‌کنند.</p>
+</div>
+<h2 id="callback"><a href="#callback">تایید پرداخت</a></h2>
+<p>وقتی مشتری برمی‌گردد، همان پرداختی را که ذخیره کرده‌اید تایید کنید. تا زمانی که پرداخت را تایید نکنید، پول به شما نمی‌رسد. پس از تایید، پرداخت را تسویه کنید. بعضی درگاه‌ها بدون این مرحله پرداخت را تمام نمی‌کنند و در بقیه اثری ندارد، بنابراین همیشه آن را فراخوانی کنید:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">pub</span> <span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">callback</span>(<span class="hljs-keyword">mut</span> order: Order, request: Request) <span class="hljs-punctuation">-&gt;</span> laravel::<span class="hljs-type">Result</span>&lt;<span class="hljs-type">String</span>&gt; {
     <span class="hljs-keyword">let</span> <span class="hljs-variable">started</span> = order.payment.<span class="hljs-title function_ invoke__">as_deref</span>().<span class="hljs-title function_ invoke__">cloned</span>().<span class="hljs-title function_ invoke__">unwrap_or_default</span>();
     <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">result</span> = <span class="hljs-title function_ invoke__">verify</span>(&amp;started, Callback::<span class="hljs-title function_ invoke__">from</span>(&amp;request)).<span class="hljs-keyword">await</span>;
@@ -167,7 +169,13 @@
 	<span class="hljs-keyword">default</span>:
 		<span class="hljs-keyword">return</span> web.Text(<span class="hljs-string"><bdi>&quot;پرداخت انجام نشد.&quot;</bdi></span>)
 	}
-}</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">callback</span>(<span class="hljs-params">Request <span class="hljs-variable">$request</span>, Order <span class="hljs-variable">$order</span></span>)
+}</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Http</span>\<span class="hljs-title">Request</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Code</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Pardakht</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">PaymentException</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Status</span>;
+
+<span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">callback</span>(<span class="hljs-params">Request <span class="hljs-variable">$request</span>, Order <span class="hljs-variable">$order</span></span>)
 </span>{
     <span class="hljs-title function_ invoke__">abort_if</span>(<span class="hljs-variable">$order</span>-&gt;payment === <span class="hljs-literal">null</span>, <span class="hljs-number">404</span>);
     <span class="hljs-variable">$payment</span> = <span class="hljs-variable">$order</span>-&gt;payment;
@@ -187,8 +195,11 @@
         <span class="hljs-keyword">default</span> =&gt; <span class="hljs-string"><bdi>&#x27;پرداخت انجام نشد.&#x27;</bdi></span>,
     };
 }</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<h2 id="routes"><a href="#routes">آدرس‌ها</a></h2>
-<p>بعضی درگاه‌ها مشتری را با <code dir="ltr">POST</code> از سایت خودشان برمی‌گردانند. پس آدرس callback باید هر دو متد را بپذیرد و بررسی CSRF نداشته باشد:</p>
+<div class="callout warning" role="note"><strong>هشدار</strong><p>هیچ‌وقت مبلغ یا شناسه را از callback نخوانید. پکیج callback را با پرداختی که ذخیره کرده‌اید مقایسه می‌کند و callback یک پرداخت دیگر را رد می‌کند.</p>
+</div>
+<p>مشتری می‌تواند callback را دو بار باز کند. در این حالت پرداخت <code dir="ltr">already_verified</code> دارد، اما فقط برنامه‌ی شما می‌داند که سفارش تحویل شده است یا نه. برای اینکه سفارش فقط یک بار تحویل شود، آن را با یک کوئری که شرط <code dir="ltr">where paid_at is null</code> دارد پرداخت‌شده کنید و فقط در صورتی تحویل دهید که این کوئری یک ردیف را تغییر داده باشد.</p>
+<h2 id="routes"><a href="#routes">ثبت مسیرها</a></h2>
+<p>بعضی درگاه‌ها مشتری را با درخواست <code dir="ltr">POST</code> از سایت خودشان برمی‌گردانند. مسیر callback باید هر دو متد <code dir="ltr">GET</code> و <code dir="ltr">POST</code> را بپذیرد و از بررسی CSRF معاف باشد:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr">route.<span class="hljs-title function_ invoke__">post</span>(<span class="hljs-string">&quot;/orders/{order}/pay&quot;</span>, payments::pay);
 route
     .<span class="hljs-title function_ invoke__">on</span>(&amp;[Method::GET, Method::POST], <span class="hljs-string">&quot;/payments/{order}/callback&quot;</span>, payments::callback)
@@ -196,10 +207,12 @@ route
 route.Get(<span class="hljs-string">&quot;/payments/{order}/callback&quot;</span>, payments.Callback).Name(<span class="hljs-string">&quot;payments.callback&quot;</span>)
 route.Post(<span class="hljs-string">&quot;/payments/{order}/callback&quot;</span>, payments.Callback).Without(middleware.ValidateCSRFToken{})</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-title class_">Route</span>::<span class="hljs-keyword">match</span>([<span class="hljs-string">&#x27;get&#x27;</span>, <span class="hljs-string">&#x27;post&#x27;</span>], <span class="hljs-string">&#x27;/payments/{order}/callback&#x27;</span>, [<span class="hljs-title class_">PaymentController</span>::<span class="hljs-variable language_">class</span>, <span class="hljs-string">&#x27;callback&#x27;</span>])-&gt;<span class="hljs-title function_ invoke__">name</span>(<span class="hljs-string">&#x27;payments.callback&#x27;</span>);
 
-<span class="hljs-comment">// bootstrap/app.php. In Laravel 10, it is $except in app/Http/Middleware/VerifyCsrfToken.php.</span>
+<span class="hljs-comment">// <bdi dir="rtl">فایل bootstrap/app.php. در لاراول 10، متغیر $except در app/Http/Middleware/VerifyCsrfToken.php است.</bdi></span>
 <span class="hljs-variable">$middleware</span>-&gt;<span class="hljs-title function_ invoke__">validateCsrfTokens</span>(<span class="hljs-attr">except</span>: [<span class="hljs-string">&#x27;payments/*/callback&#x27;</span>]);</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<h2 id="spa"><a href="#spa">فرستادن مشتری از SPA</a></h2>
-<p><code dir="ltr">redirect_url</code> و <code dir="ltr">redirect_fields</code> بخشی از API پایدار پکیج‌اند و مرورگر به چیز دیگری نیاز ندارد. <code dir="ltr">Redirect</code>، <code dir="ltr">redirect</code> و <code dir="ltr">Pardakht::redirect()</code> فقط کمکی برای صفحه‌هایی هستند که سرور می‌سازد. برای Vue، React یا اپلیکیشن موبایل، در پاسخ شروع پرداخت همین دو را بفرستید:</p>
+<div class="callout warning" role="note"><strong>هشدار</strong><p>مسیر callback را پشت لاگین قرار ندهید. مرورگر در درخواست <code dir="ltr">POST</code> از یک سایت دیگر، کوکی session را ارسال نمی‌کند.</p>
+</div>
+<h2 id="spa"><a href="#spa">انتقال به درگاه از SPA</a></h2>
+<p>در Vue، React یا اپلیکیشن موبایل، <code dir="ltr">redirect_url</code> و <code dir="ltr">redirect_fields</code> را به کلاینت برگردانید. هر دو بخشی از API پایدار پکیج هستند:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-title function_ invoke__">Ok</span>(<span class="hljs-title function_ invoke__">Json</span>(json!({
     <span class="hljs-string">&quot;redirect_url&quot;</span>: payment.redirect_url,
     <span class="hljs-string">&quot;redirect_fields&quot;</span>: payment.redirect_fields,
@@ -210,7 +223,7 @@ route.Post(<span class="hljs-string">&quot;/payments/{order}/callback&quot;</spa
     <span class="hljs-string">&#x27;redirect_url&#x27;</span> =&gt; <span class="hljs-variable">$payment</span>-&gt;redirectUrl,
     <span class="hljs-string">&#x27;redirect_fields&#x27;</span> =&gt; <span class="hljs-variable">$payment</span>-&gt;redirectFields,
 ]);</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>اگر فیلدی باشد، مرورگر باید آن‌ها را با یک فرم POST کند. اگر نباشد، فقط آدرس را باز می‌کند:</p>
+<p>اگر پرداخت فیلد داشته باشد، مرورگر باید آن‌ها را با یک فرم POST کند. در غیر این صورت فقط آدرس را باز می‌کند:</p>
 <figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr"><span class="hljs-keyword">function</span> <span class="hljs-title function_">goToGateway</span>(<span class="hljs-params">{ redirect_url, redirect_fields }</span>) {
   <span class="hljs-keyword">const</span> fields = <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">entries</span>(redirect_fields ?? {});
   <span class="hljs-keyword">if</span> (!fields.<span class="hljs-property">length</span>) {
@@ -225,116 +238,110 @@ route.Post(<span class="hljs-string">&quot;/payments/{order}/callback&quot;</spa
   form.<span class="hljs-title function_">submit</span>();
 }</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <ul>
-<li>فرم را از خود صفحه بفرستید، نه با <code dir="ltr">fetch</code>، چون مشتری باید به آنجا برود.</li>
-<li>همه‌ی مقدارهای <code dir="ltr">redirect_fields</code> متن هستند و اسم‌ها نباید عوض شوند.</li>
-<li>فقط همین دو را به مرورگر بفرستید، نه کل پرداخت را.</li>
-<li>callback همچنان یک آدرس از سرور شماست. بعد از تأیید، مشتری را از آنجا به یک صفحه‌ی SPA بفرستید.</li>
+<li>فرم را از خود صفحه ارسال کنید، نه با <code dir="ltr">fetch</code>، چون مشتری باید به صفحه‌ی درگاه برود.</li>
+<li>همه‌ی مقدارهای <code dir="ltr">redirect_fields</code> رشته هستند. نام آن‌ها را تغییر ندهید.</li>
+<li>فقط همین دو مقدار را به مرورگر برگردانید، نه کل پرداخت را.</li>
+<li>callback همچنان یک مسیر روی سرور شماست. پس از تایید پرداخت، مشتری را از آنجا به یک صفحه‌ی SPA بفرستید.</li>
 </ul>
-<h2 id="remember"><a href="#remember">چهار نکته‌ی مهم</a></h2>
-<ul>
-<li><strong>روی callback لاگین نخواهید.</strong> مرورگر با <code dir="ltr">POST</code> از یک سایت دیگر، کوکی session را نمی‌فرستد.</li>
-<li><strong>مبلغ یا شناسه را هیچ‌وقت از callback نگیرید.</strong> پکیج callback را با پرداختی که به آن می‌دهید مقایسه می‌کند و callback یک پرداخت دیگر را رد می‌کند.</li>
-<li><strong>سفارش را فقط یک بار تحویل دهید.</strong> سفارش را با یک کوئری که شرط <code dir="ltr">where paid_at is null</code> دارد پرداخت‌شده کنید و فقط وقتی تحویل دهید که یک ردیف عوض شده باشد. مشتری می‌تواند callback را دو بار باز کند. در این حالت پرداخت <code dir="ltr">already_verified</code> دارد، ولی فقط سفارش شما می‌داند که تحویل شده است یا نه.</li>
-<li><strong>برای هر تلاش یک شناسه‌ی جدید بسازید.</strong> بیشتر درگاه‌ها شناسه‌ی تکراری را رد می‌کنند.</li>
-</ul>
-<h2 id="payment"><a href="#payment">یک پرداخت چه چیزهایی دارد</a></h2>
+<h2 id="payment"><a href="#payment">فیلدهای پرداخت</a></h2>
+<p>پرداخت به صورت JSON این فیلدها را دارد:</p>
 <div class="table names" tabindex="0"><table>
 <thead>
 <tr>
-<th>JSON</th>
-<th></th>
+<th>فیلد</th>
+<th>توضیح</th>
 </tr>
 </thead>
 <tbody><tr><td data-label="
 
-JSON"><code dir="ltr">id</code>، <code dir="ltr">gateway</code>، <code dir="ltr">amount</code></td>
-<td data-label="">شناسه‌ی شما، اسم درگاه و مبلغ به ریال</td>
+فیلد"><code dir="ltr">id</code>، <code dir="ltr">gateway</code>، <code dir="ltr">amount</code></td>
+<td data-label="توضیح">شناسه‌ی شما، نام درگاه و مبلغ به ریال</td>
 </tr>
 <tr><td data-label="
 
-JSON"><code dir="ltr">status</code></td>
-<td data-label="">یکی از <a href="../statuses/">وضعیت‌ها</a></td>
+فیلد"><code dir="ltr">status</code></td>
+<td data-label="توضیح">یکی از <a href="../statuses/">وضعیت‌ها</a></td>
 </tr>
 <tr><td data-label="
 
-JSON"><code dir="ltr">token</code></td>
-<td data-label="">اسم پرداخت نزد درگاه</td>
+فیلد"><code dir="ltr">token</code></td>
+<td data-label="توضیح">شناسه‌ی پرداخت نزد درگاه</td>
 </tr>
 <tr><td data-label="
 
-JSON"><code dir="ltr">tracking_code</code></td>
-<td data-label="">کد پیگیری که به مشتری نشان می‌دهید</td>
+فیلد"><code dir="ltr">tracking_code</code></td>
+<td data-label="توضیح">کد پیگیری برای نمایش به مشتری</td>
 </tr>
 <tr><td data-label="
 
-JSON"><code dir="ltr">reference</code></td>
-<td data-label="">شماره‌ی خود بانک، اگر درگاه آن را بگوید</td>
+فیلد"><code dir="ltr">reference</code></td>
+<td data-label="توضیح">شماره‌ی مرجع بانک، اگر درگاه آن را برگرداند</td>
 </tr>
 <tr><td data-label="
 
-JSON"><code dir="ltr">card</code></td>
-<td data-label="">شماره‌ی کارت، با رقم‌های وسطِ پنهان</td>
+فیلد"><code dir="ltr">card</code></td>
+<td data-label="توضیح">شماره‌ی کارت، بدون رقم‌های میانی</td>
 </tr>
 <tr><td data-label="
 
-JSON"><code dir="ltr">card_hash</code></td>
-<td data-label="">هش SHA-256 شماره‌ی کارت، اگر درگاه آن را بگوید</td>
+فیلد"><code dir="ltr">card_hash</code></td>
+<td data-label="توضیح">مقدار SHA-256 شماره‌ی کارت، اگر درگاه آن را برگرداند</td>
 </tr>
 <tr><td data-label="
 
-JSON"><code dir="ltr">payer_matched</code></td>
-<td data-label=""><code dir="ltr">yes</code>، <code dir="ltr">no</code> یا <code dir="ltr">unknown</code>، برای سفارشی که <a href="../payer/">پرداخت‌کننده</a> دارد</td>
+فیلد"><code dir="ltr">payer_matched</code></td>
+<td data-label="توضیح"><code dir="ltr">yes</code>، <code dir="ltr">no</code> یا <code dir="ltr">unknown</code>، اگر سفارش <a href="../payer/">پرداخت‌کننده</a> داشته باشد</td>
 </tr>
 <tr><td data-label="
 
-JSON"><code dir="ltr">payer</code></td>
-<td data-label="">چیزی که تأیید، پرداخت‌کننده را با آن مقایسه می‌کند</td>
+فیلد"><code dir="ltr">payer</code></td>
+<td data-label="توضیح">بررسی‌های درگاه و هش‌هایی که هنگام تایید مقایسه می‌شوند</td>
 </tr>
 <tr><td data-label="
 
-JSON"><code dir="ltr">already_verified</code></td>
-<td data-label="">قبلاً یک بار تأیید شده است</td>
+فیلد"><code dir="ltr">already_verified</code></td>
+<td data-label="توضیح">اگر پرداخت قبلاً یک بار تایید شده باشد، true است</td>
 </tr>
 <tr><td data-label="
 
-JSON"><code dir="ltr">redirect_url</code>، <code dir="ltr">redirect_fields</code></td>
-<td data-label="">جایی که مشتری پرداخت می‌کند</td>
+فیلد"><code dir="ltr">redirect_url</code>، <code dir="ltr">redirect_fields</code></td>
+<td data-label="توضیح">جایی که مشتری پرداخت می‌کند</td>
 </tr>
 <tr><td data-label="
 
-JSON"><code dir="ltr">meta</code></td>
-<td data-label="">چیزهایی که درگاه بعداً لازم دارد</td>
+فیلد"><code dir="ltr">meta</code></td>
+<td data-label="توضیح">داده‌هایی که درگاه بعداً لازم دارد</td>
 </tr>
 </tbody></table></div>
-<p>Go و Rust همین فیلدها را به سبک خودشان دارند و در PHP به شکل <code dir="ltr">$payment-&gt;trackingCode</code> هستند.</p>
-<h2 id="database"><a href="#database">ذخیره در دیتابیس</a></h2>
-<p>خروجی پکیج همیشه یک شیء با نوع مشخص است، نه یک آرایه‌ی بی‌نام‌ونشان، و برای همه‌ی درگاه‌ها یکی است: پرداخت، برگشت پول، واریز و جواب هر استعلام. همه‌ی این‌ها در یک ستون JSON ذخیره می‌شوند و به همان شکل برمی‌گردند:</p>
-<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">pub</span> payment: <span class="hljs-type">Option</span>&lt;Json&lt;Payment&gt;&gt;, <span class="hljs-comment">// a JSON column that can be null</span>
+<p>Go و Rust همین فیلدها را با سبک نام‌گذاری خودشان دارند. در PHP این فیلدها property هستند، مانند <code dir="ltr">$payment-&gt;trackingCode</code>.</p>
+<h2 id="database"><a href="#database">ذخیره‌ی پرداخت و نتیجه‌های دیگر</a></h2>
+<p>خروجی پکیج همیشه یک شیء با نوع مشخص است: پرداخت، استرداد، واریز و پاسخ هر استعلام. هر کدام را می‌توانید در یک ستون JSON ذخیره کنید و دوباره به شکل همان شیء بخوانید:</p>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">pub</span> payment: <span class="hljs-type">Option</span>&lt;Json&lt;Payment&gt;&gt;, <span class="hljs-comment">// <bdi dir="rtl">یک ستون JSON که می‌تواند null باشد</bdi></span>
 <span class="hljs-keyword">pub</span> refund: <span class="hljs-type">Option</span>&lt;Json&lt;Refund&gt;&gt;,
-<span class="hljs-keyword">pub</span> account: <span class="hljs-type">Option</span>&lt;Json&lt;Account&gt;&gt;, <span class="hljs-comment">// the answer of an inquiry</span></code></pre><pre class="go" tabindex="0"><code dir="ltr">Payment *db.JSON[pardakht.Payment] <span class="hljs-string">`json:&quot;payment&quot;`</span> <span class="hljs-comment">// a JSON column that can be null</span>
+<span class="hljs-keyword">pub</span> account: <span class="hljs-type">Option</span>&lt;Json&lt;Account&gt;&gt;, <span class="hljs-comment">// <bdi dir="rtl">پاسخ یک استعلام</bdi></span></code></pre><pre class="go" tabindex="0"><code dir="ltr">Payment *db.JSON[pardakht.Payment] <span class="hljs-string">`json:&quot;payment&quot;`</span> <span class="hljs-comment">// <bdi dir="rtl">یک ستون JSON که می‌تواند null باشد</bdi></span>
 Refund  *db.JSON[pardakht.Refund]  <span class="hljs-string">`json:&quot;refund&quot;`</span>
-Account *db.JSON[pardakht.Account] <span class="hljs-string">`json:&quot;account&quot;`</span> <span class="hljs-comment">// the answer of an inquiry</span></code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">protected</span> <span class="hljs-variable">$casts</span> = [
-    <span class="hljs-string">&#x27;payment&#x27;</span> =&gt; <span class="hljs-title class_">Payment</span>::<span class="hljs-variable language_">class</span>, <span class="hljs-comment">// a JSON column that can be null</span>
+Account *db.JSON[pardakht.Account] <span class="hljs-string">`json:&quot;account&quot;`</span> <span class="hljs-comment">// <bdi dir="rtl">پاسخ یک استعلام</bdi></span></code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">protected</span> <span class="hljs-variable">$casts</span> = [
+    <span class="hljs-string">&#x27;payment&#x27;</span> =&gt; <span class="hljs-title class_">Payment</span>::<span class="hljs-variable language_">class</span>, <span class="hljs-comment">// <bdi dir="rtl">یک ستون JSON که می‌تواند null باشد</bdi></span>
     <span class="hljs-string">&#x27;refund&#x27;</span> =&gt; <span class="hljs-title class_">Refund</span>::<span class="hljs-variable language_">class</span>,
-    <span class="hljs-string">&#x27;account&#x27;</span> =&gt; <span class="hljs-title class_">Account</span>::<span class="hljs-variable language_">class</span>, <span class="hljs-comment">// the answer of an inquiry</span>
+    <span class="hljs-string">&#x27;account&#x27;</span> =&gt; <span class="hljs-title class_">Account</span>::<span class="hljs-variable language_">class</span>, <span class="hljs-comment">// <bdi dir="rtl">پاسخ یک استعلام</bdi></span>
 ];
 
 <span class="hljs-variable">$order</span>-&gt;<span class="hljs-title function_ invoke__">update</span>([<span class="hljs-string">&#x27;payment&#x27;</span> =&gt; <span class="hljs-variable">$payment</span>]);
-<span class="hljs-variable">$order</span>-&gt;payment-&gt;trackingCode; <span class="hljs-comment">// it is a Payment again</span>
+<span class="hljs-variable">$order</span>-&gt;payment-&gt;trackingCode; <span class="hljs-comment">// <bdi dir="rtl">دوباره یک Payment است</bdi></span>
 
-<span class="hljs-comment">// Without a model, or for an API:</span>
+<span class="hljs-comment">// <bdi dir="rtl">بدون مدل، یا برای یک API:</bdi></span>
 <span class="hljs-variable">$array</span> = <span class="hljs-variable">$payment</span>-&gt;<span class="hljs-title function_ invoke__">toArray</span>();
 <span class="hljs-variable">$payment</span> = <span class="hljs-title class_">Payment</span>::<span class="hljs-title function_ invoke__">fromArray</span>(<span class="hljs-variable">$array</span>);</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>کل پرداخت را ذخیره کنید، چون کارهای بعدی به همه‌ی آن نیاز دارند. اگر می‌خواهید با بخشی از آن جست‌وجو کنید، مثلاً کد پیگیری، آن را در یک ستون جدا هم نگه دارید، یا بگذارید پکیج <a href="../stored/">پرداخت‌ها را ذخیره کند</a>.</p>
+<p>کل پرداخت را ذخیره کنید، چون عملیات بعدی مانند استرداد به همه‌ی آن نیاز دارند. برای جست‌وجو بر اساس یک فیلد، مانند کد پیگیری، آن را در یک ستون جداگانه هم نگه دارید یا ذخیره‌ی پرداخت‌ها را <a href="../stored/">به خود پکیج بسپارید</a>.</p>
 
       </div>
       <p class="help"><a href="https://github.com/spirket/laravel-pardakht/edit/main/README.fa.md">ویرایش این صفحه</a><a href="https://github.com/spirket/laravel-pardakht/issues/new?title=Docs%3A%20pay">گزارش مشکل</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/CHANGELOG.md">تغییرات نسخه‌ها</a></p>
       <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../install/"><span>قبلی</span><strong>نصب</strong></a><a class="next" href="../gateways/"><span>بعدی</span><strong>درگاه‌ها</strong></a></nav>
-      <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساختهٔ <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همهٔ پکیج‌ها</a><a href="https://github.com/spirket/laravel-pardakht">گیت‌هاب</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/LICENSE">MIT</a></footer>
+      <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساخته‌ی <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همه‌ی پکیج‌ها</a><a href="https://github.com/spirket/laravel-pardakht">گیت‌هاب</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/LICENSE">MIT</a></footer>
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>کپی به‌صورت Markdown</span></button>
-      <nav class="toc" aria-label="در این صفحه"><strong>در این صفحه</strong><ul><li><a href="#column">نگه داشتن پرداخت کنار سفارش</a></li><li><a href="#start">شروع</a></li><li><a href="#callback">تأیید در callback</a></li><li><a href="#routes">آدرس‌ها</a></li><li><a href="#spa">فرستادن مشتری از SPA</a></li><li><a href="#remember">چهار نکته‌ی مهم</a></li><li><a href="#payment">یک پرداخت چه چیزهایی دارد</a></li><li><a href="#database">ذخیره در دیتابیس</a></li></ul></nav>
+      <nav class="toc" aria-label="در این صفحه"><strong>در این صفحه</strong><ul><li><a href="#column">آماده کردن سفارش</a></li><li><a href="#start">شروع پرداخت</a></li><li><a href="#callback">تایید پرداخت</a></li><li><a href="#routes">ثبت مسیرها</a></li><li><a href="#spa">انتقال به درگاه از SPA</a></li><li><a href="#payment">فیلدهای پرداخت</a></li><li><a href="#database">ذخیره‌ی پرداخت و نتیجه‌های دیگر</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="کپی شد"></p>

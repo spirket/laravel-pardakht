@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>A checkout page where the customer chooses the gateway | Laravel Pardakht</title>
-  <meta name="description" content="Show the customer the gateways that can take this order.">
+  <title>Build a checkout page with a choice of gateways | Laravel Pardakht</title>
+  <meta name="description" content="Show the customer the gateways that can take the amount of the order.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-pardakht/checkout/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/checkout/">
@@ -15,18 +15,18 @@
   <meta property="og:site_name" content="laravel-pardakht">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
-  <meta property="og:title" content="A checkout page where the customer chooses the gateway | Laravel Pardakht">
-  <meta property="og:description" content="Show the customer the gateways that can take this order.">
+  <meta property="og:title" content="Build a checkout page with a choice of gateways | Laravel Pardakht">
+  <meta property="og:description" content="Show the customer the gateways that can take the amount of the order.">
   <meta property="og:url" content="https://spirket.github.io/laravel-pardakht/checkout/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-pardakht/checkout/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"A checkout page where the customer chooses the gateway","description":"Show the customer the gateways that can take this order.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/checkout/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"A checkout page where the customer chooses the gateway","item":"https://spirket.github.io/laravel-pardakht/checkout/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Build a checkout page with a choice of gateways","description":"Show the customer the gateways that can take the amount of the order.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/checkout/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Build a checkout page with a choice of gateways","item":"https://spirket.github.io/laravel-pardakht/checkout/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=121c935a">
+  <link rel="stylesheet" href="../style.css?v=c54562e4">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=121c935a" defer></script>
+  <script src="../site.js?v=c54562e4" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -51,20 +51,20 @@
     <aside id="menu">
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/checkout/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
-        <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../pay/">Take a payment</a></li><li><a href="../gateways/">Gateways</a></li></ul>
-        <strong>Payments</strong><ul><li><a href="../several/">Several gateways at once</a></li><li><a href="../checkout/" aria-current="page">Checkout page</a></li><li><a href="../payer/">Who must pay</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
+        <strong>Get started</strong><ul><li><a href="../install/">Installation</a></li><li><a href="../pay/">Taking a payment</a></li><li><a href="../gateways/">Gateways</a></li></ul>
+        <strong>Payments</strong><ul><li><a href="../several/">Multiple gateways</a></li><li><a href="../checkout/" aria-current="page">Checkout page</a></li><li><a href="../payer/">Checking the payer</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
         <strong>Other services</strong><ul><li><a href="../inquiries/">Inquiries</a></li><li><a href="../payouts/">Payouts</a></li></ul>
-        <strong>When it goes wrong</strong><ul><li><a href="../statuses/">Statuses</a></li><li><a href="../errors/">Errors</a></li><li><a href="../lost/">Lost answers</a></li><li><a href="../logs/">Logs</a></li></ul>
-        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Development and tests</a></li><li><a href="../custom/">Your own gateway</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/">Before you go live</a></li></ul>
+        <strong>When it goes wrong</strong><ul><li><a href="../statuses/">Payment statuses</a></li><li><a href="../errors/">Error handling</a></li><li><a href="../lost/">Lost answers</a></li><li><a href="../logs/">Logging</a></li></ul>
+        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Testing</a></li><li><a href="../custom/">Custom gateways</a></li><li><a href="../settings/">Configuration</a></li><li><a href="../live/">Going to production</a></li><li><a href="../upgrade/">Upgrading</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-pardakht</a><i aria-hidden="true">/</i><span>Payments</span></p>
-      <h1>A checkout page where the customer chooses the gateway</h1>
-      <p class="lead">Show the customer the gateways that can take this order.</p>
+      <h1>Build a checkout page with a choice of gateways</h1>
+      <p class="lead">Show the customer the gateways that can take the amount of the order.</p>
       
       <div class="text">
-<p><code dir="ltr">Available</code> returns the gateways that take an amount, for the customer to choose from. It leaves out those with other limits, asks TorobPay and SnappPay whether they take the amount, and doesn&#39;t wait more than 5 seconds for an answer:</p>
+<p>To let the customer choose a gateway, call <code dir="ltr">Available</code> with the amount. It returns the gateways that can take this amount:</p>
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">gateway</span> <span class="hljs-keyword">in</span> laravel_pardakht::<span class="hljs-title function_ invoke__">available</span>(Money::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">250_000</span>)).<span class="hljs-keyword">await</span>? {
     <span class="hljs-keyword">let</span> <span class="hljs-variable">note</span> = gateway.note.<span class="hljs-title function_ invoke__">map</span>(|note| note.title).<span class="hljs-title function_ invoke__">unwrap_or_default</span>();
     <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;{} {} {:?} {note}&quot;</span>, gateway.name, gateway.title, gateway.kind);
@@ -74,11 +74,12 @@
 }</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">foreach</span> (<span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">available</span>(<span class="hljs-title class_">Money</span>::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">250_000</span>)) <span class="hljs-keyword">as</span> <span class="hljs-variable">$gateway</span>) {
     <span class="hljs-keyword">echo</span> <span class="hljs-variable">$gateway</span>-&gt;name, <span class="hljs-variable">$gateway</span>-&gt;title, <span class="hljs-variable">$gateway</span>-&gt;kind-&gt;value, <span class="hljs-variable">$gateway</span>-&gt;note?-&gt;title;
 }</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p><code dir="ltr">Gateways</code>, <code dir="ltr">gateways</code>, and <code dir="ltr">Pardakht::gateways()</code> return all of them without asking anyone. Of several <a href="../several/#accounts">accounts</a> at one gateway, <code dir="ltr">Available</code> returns only the first that takes the amount.</p>
+<p>It leaves out the gateways whose limits don&#39;t fit, and asks TorobPay and SnappPay whether they accept the amount. It waits at most 5 seconds for their answers. If you have several <a href="../several/#accounts">accounts</a> at one gateway, it returns only the first one that takes the amount.</p>
+<p>To list every gateway without a request, use <code dir="ltr">Gateways</code>, <code dir="ltr">gateways</code>, or <code dir="ltr">Pardakht::gateways()</code>.</p>
 
       </div>
       <p class="help"><a href="https://github.com/spirket/laravel-pardakht/edit/main/README.md">Edit this page</a><a href="https://github.com/spirket/laravel-pardakht/issues/new?title=Docs%3A%20checkout">Report a problem</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/CHANGELOG.md">Changelog</a></p>
-      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../several/"><span>Previous</span><strong>Several gateways at once</strong></a><a class="next" href="../payer/"><span>Next</span><strong>Who must pay</strong></a></nav>
+      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../several/"><span>Previous</span><strong>Multiple gateways</strong></a><a class="next" href="../payer/"><span>Next</span><strong>Checking the payer</strong></a></nav>
       <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-pardakht">GitHub</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/LICENSE">MIT</a></footer>
     </main>
     <div class="side">

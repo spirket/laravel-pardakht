@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Before you go live with a gateway | Laravel Pardakht</title>
-  <meta name="description" content="Six things to do with a new gateway, such as a small payment with a real card.">
+  <title>Prepare a gateway for production | Laravel Pardakht</title>
+  <meta name="description" content="What to check before real customers pay through a new gateway.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-pardakht/live/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/live/">
@@ -15,18 +15,18 @@
   <meta property="og:site_name" content="laravel-pardakht">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
-  <meta property="og:title" content="Before you go live with a gateway | Laravel Pardakht">
-  <meta property="og:description" content="Six things to do with a new gateway, such as a small payment with a real card.">
+  <meta property="og:title" content="Prepare a gateway for production | Laravel Pardakht">
+  <meta property="og:description" content="What to check before real customers pay through a new gateway.">
   <meta property="og:url" content="https://spirket.github.io/laravel-pardakht/live/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-pardakht/live/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Before you go live with a gateway","description":"Six things to do with a new gateway, such as a small payment with a real card.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/live/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Before you go live with a gateway","item":"https://spirket.github.io/laravel-pardakht/live/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Prepare a gateway for production","description":"What to check before real customers pay through a new gateway.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/live/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Prepare a gateway for production","item":"https://spirket.github.io/laravel-pardakht/live/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=121c935a">
+  <link rel="stylesheet" href="../style.css?v=c54562e4">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=121c935a" defer></script>
+  <script src="../site.js?v=c54562e4" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -51,31 +51,32 @@
     <aside id="menu">
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/live/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
-        <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../pay/">Take a payment</a></li><li><a href="../gateways/">Gateways</a></li></ul>
-        <strong>Payments</strong><ul><li><a href="../several/">Several gateways at once</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../payer/">Who must pay</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
+        <strong>Get started</strong><ul><li><a href="../install/">Installation</a></li><li><a href="../pay/">Taking a payment</a></li><li><a href="../gateways/">Gateways</a></li></ul>
+        <strong>Payments</strong><ul><li><a href="../several/">Multiple gateways</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../payer/">Checking the payer</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
         <strong>Other services</strong><ul><li><a href="../inquiries/">Inquiries</a></li><li><a href="../payouts/">Payouts</a></li></ul>
-        <strong>When it goes wrong</strong><ul><li><a href="../statuses/">Statuses</a></li><li><a href="../errors/">Errors</a></li><li><a href="../lost/">Lost answers</a></li><li><a href="../logs/">Logs</a></li></ul>
-        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Development and tests</a></li><li><a href="../custom/">Your own gateway</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/" aria-current="page">Before you go live</a></li></ul>
+        <strong>When it goes wrong</strong><ul><li><a href="../statuses/">Payment statuses</a></li><li><a href="../errors/">Error handling</a></li><li><a href="../lost/">Lost answers</a></li><li><a href="../logs/">Logging</a></li></ul>
+        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Testing</a></li><li><a href="../custom/">Custom gateways</a></li><li><a href="../settings/">Configuration</a></li><li><a href="../live/" aria-current="page">Going to production</a></li><li><a href="../upgrade/">Upgrading</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-pardakht</a><i aria-hidden="true">/</i><span>Reference</span></p>
-      <h1>Before you go live with a gateway</h1>
-      <p class="lead">Six things to do with a new gateway, such as a small payment with a real card.</p>
+      <h1>Prepare a gateway for production</h1>
+      <p class="lead">What to check before real customers pay through a new gateway.</p>
       
       <div class="text">
+<p>Do these steps for each new gateway:</p>
 <ol>
-<li>Pay a small amount with a real card, and look at the payment in the gateway&#39;s panel.</li>
+<li>Pay a small amount with a real card, and find the payment in the gateway&#39;s panel.</li>
 <li>Cancel a payment, and open the callback of a paid one twice.</li>
 <li>Register your server&#39;s IP address and your domain in the gateway&#39;s panel.</li>
-<li>When you have several servers, use a cache that they share, such as Redis. The package keeps its locks and access tokens there.</li>
-<li>Run the <a href="../lost/">job</a> for the payments that are <code dir="ltr">pending</code> or <code dir="ltr">unknown</code>.</li>
-<li>If a gateway answers something else than its documentation says, please <a href="https://github.com/spirket/laravel-pardakht/issues">open an issue</a> with the line from the log.</li>
+<li>If you have several servers, use a cache that they share, such as Redis. The package keeps its locks and access tokens there.</li>
+<li>Run the <a href="../lost/">job</a> for <code dir="ltr">pending</code> and <code dir="ltr">unknown</code> payments.</li>
 </ol>
+<p>If a gateway returns something that its documentation doesn&#39;t have, please <a href="https://github.com/spirket/laravel-pardakht/issues">open an issue</a> with the line from the log.</p>
 
       </div>
       <p class="help"><a href="https://github.com/spirket/laravel-pardakht/edit/main/README.md">Edit this page</a><a href="https://github.com/spirket/laravel-pardakht/issues/new?title=Docs%3A%20live">Report a problem</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/CHANGELOG.md">Changelog</a></p>
-      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../settings/"><span>Previous</span><strong>Settings</strong></a><span></span></nav>
+      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../settings/"><span>Previous</span><strong>Configuration</strong></a><a class="next" href="../upgrade/"><span>Next</span><strong>Upgrading</strong></a></nav>
       <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-pardakht">GitHub</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/LICENSE">MIT</a></footer>
     </main>
     <div class="side">
