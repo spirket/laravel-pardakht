@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
 
 - **Who must pay:** an order takes a `payer` with a national code, a mobile number, and the cards that may pay, and each gateway gets them in its own fields. The gateway's info has `payer_checks` and `Enforces`, which tell what it really enforces. After verify, the payment has `card_hash` and `payer_matched`: `yes`, `no`, or `unknown`. A gateway that refuses another person's card fails with the new code `payer_mismatch`.
 - **Accounts from the application:** `GatewaysUsing` in Go, `gateways_using` in Rust, and `Pardakht::gatewaysUsing()` in PHP take a function that returns the accounts, with a driver, settings, whether each is active, a priority, and a limit for one payment. It is called in each operation and nothing of it is kept, so a change works at once. The settings are used when it returns none.
