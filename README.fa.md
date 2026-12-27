@@ -1864,7 +1864,7 @@ payment, err := pardakht.Verify(ctx, payment, callback)
 if failed, ok := errors.AsType[*pardakht.Error](err); ok {
 	failed.Code        // pardakht.InvalidIP
 	failed.Status      // وضعیت فعلی پرداخت؛ payment.Status هم همین است
-	failed.BankCode    // "-62"، کد خود درگاه
+	failed.BankCode    // کد خود درگاه
 	failed.BankMessage // پیام خود درگاه
 }
 ```
@@ -1873,7 +1873,7 @@ if failed, ok := errors.AsType[*pardakht.Error](err); ok {
 if let Err(error) = verify(&payment, callback).await {
     error.code; // Code::InvalidIp
     error.status; // وضعیت فعلی پرداخت؛ کل آن در error.payment است
-    error.bank_code; // "-62"، کد خود درگاه
+    error.bank_code; // کد خود درگاه
     error.bank_message; // پیام خود درگاه
 }
 ```
@@ -1887,7 +1887,7 @@ try {
 } catch (PaymentException $e) {
     $e->reason;      // Code::InvalidIp
     $e->status;      // وضعیت فعلی پرداخت؛ کل آن در $e->payment است
-    $e->bankCode;    // "-62"، کد خود درگاه
+    $e->bankCode;    // کد خود درگاه
     $e->bankMessage; // پیام خود درگاه
 }
 ```

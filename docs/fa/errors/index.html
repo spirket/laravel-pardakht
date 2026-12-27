@@ -68,13 +68,13 @@
 <figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-variable">Err</span>(error) = <span class="hljs-title function_ invoke__">verify</span>(&amp;payment, callback).<span class="hljs-keyword">await</span> {
     error.code; <span class="hljs-comment">// Code::InvalidIp</span>
     error.status; <span class="hljs-comment">// <bdi dir="rtl">وضعیت فعلی پرداخت؛ کل آن در error.payment است</bdi></span>
-    error.bank_code; <span class="hljs-comment">// <bdi dir="rtl">&quot;-62&quot;، کد خود درگاه</bdi></span>
+    error.bank_code; <span class="hljs-comment">// <bdi dir="rtl">کد خود درگاه</bdi></span>
     error.bank_message; <span class="hljs-comment">// <bdi dir="rtl">پیام خود درگاه</bdi></span>
 }</code></pre><pre class="go" tabindex="0"><code dir="ltr">payment, err := pardakht.Verify(ctx, payment, callback)
 <span class="hljs-keyword">if</span> failed, ok := errors.AsType[*pardakht.Error](err); ok {
 	failed.Code        <span class="hljs-comment">// pardakht.InvalidIP</span>
 	failed.Status      <span class="hljs-comment">// <bdi dir="rtl">وضعیت فعلی پرداخت؛ payment.Status هم همین است</bdi></span>
-	failed.BankCode    <span class="hljs-comment">// <bdi dir="rtl">&quot;-62&quot;، کد خود درگاه</bdi></span>
+	failed.BankCode    <span class="hljs-comment">// <bdi dir="rtl">کد خود درگاه</bdi></span>
 	failed.BankMessage <span class="hljs-comment">// <bdi dir="rtl">پیام خود درگاه</bdi></span>
 }</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Pardakht</span>;
 <span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">PaymentException</span>;
@@ -84,7 +84,7 @@
 } <span class="hljs-keyword">catch</span> (PaymentException <span class="hljs-variable">$e</span>) {
     <span class="hljs-variable">$e</span>-&gt;reason;      <span class="hljs-comment">// Code::InvalidIp</span>
     <span class="hljs-variable">$e</span>-&gt;status;      <span class="hljs-comment">// <bdi dir="rtl">وضعیت فعلی پرداخت؛ کل آن در $e-&gt;payment است</bdi></span>
-    <span class="hljs-variable">$e</span>-&gt;bankCode;    <span class="hljs-comment">// <bdi dir="rtl">&quot;-62&quot;، کد خود درگاه</bdi></span>
+    <span class="hljs-variable">$e</span>-&gt;bankCode;    <span class="hljs-comment">// <bdi dir="rtl">کد خود درگاه</bdi></span>
     <span class="hljs-variable">$e</span>-&gt;bankMessage; <span class="hljs-comment">// <bdi dir="rtl">پیام خود درگاه</bdi></span>
 }</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="codes"><a href="#codes">کدهای خطا</a></h2>
