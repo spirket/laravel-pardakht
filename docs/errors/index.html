@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Errors of a payment | Laravel Pardakht</title>
-  <meta name="description" content="About 250 codes of the gateways become 30, with the bank's own code and message beside them.">
+  <meta name="description" content="About 600 codes of the gateways become 32, with the bank's own code and message beside them.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-pardakht/errors/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/errors/">
@@ -16,11 +16,11 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
   <meta property="og:title" content="Errors of a payment | Laravel Pardakht">
-  <meta property="og:description" content="About 250 codes of the gateways become 30, with the bank's own code and message beside them.">
+  <meta property="og:description" content="About 600 codes of the gateways become 32, with the bank's own code and message beside them.">
   <meta property="og:url" content="https://spirket.github.io/laravel-pardakht/errors/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-pardakht/errors/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Errors of a payment","description":"About 250 codes of the gateways become 30, with the bank's own code and message beside them.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/errors/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Errors of a payment","item":"https://spirket.github.io/laravel-pardakht/errors/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Errors of a payment","description":"About 600 codes of the gateways become 32, with the bank's own code and message beside them.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/errors/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Errors of a payment","item":"https://spirket.github.io/laravel-pardakht/errors/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../style.css?v=eaddeb47">
@@ -53,6 +53,7 @@
       <nav aria-label="Guide">
         <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../pay/">Take a payment</a></li><li><a href="../gateways/">Gateways</a></li></ul>
         <strong>Payments</strong><ul><li><a href="../several/">Several gateways at once</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
+        <strong>Other services</strong><ul><li><a href="../inquiries/">Inquiries</a></li><li><a href="../payouts/">Payouts</a></li></ul>
         <strong>When it goes wrong</strong><ul><li><a href="../statuses/">Statuses</a></li><li><a href="../errors/" aria-current="page">Errors</a></li><li><a href="../lost/">Lost answers</a></li><li><a href="../logs/">Logs</a></li></ul>
         <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Development and tests</a></li><li><a href="../custom/">Your own gateway</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/">Before you go live</a></li></ul>
       </nav>
@@ -60,7 +61,7 @@
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-pardakht</a><i aria-hidden="true">/</i><span>When it goes wrong</span></p>
       <h1>Errors of a payment</h1>
-      <p class="lead">About 250 codes of the gateways become 30, with the bank's own code and message beside them.</p>
+      <p class="lead">About 600 codes of the gateways become 32, with the bank's own code and message beside them.</p>
       
       <div class="text">
 <p>Every action fails in one way:</p>
@@ -109,6 +110,10 @@
 <tr>
 <td><code dir="ltr">refund_not_allowed</code>, <code dir="ltr">refund_expired</code>, <code dir="ltr">refund_exceeds_payment</code>, <code dir="ltr">refund_not_found</code>, <code dir="ltr">refund_failed</code></td>
 <td><strong>The refund</strong></td>
+</tr>
+<tr>
+<td><code dir="ltr">not_found</code>, <code dir="ltr">insufficient_balance</code></td>
+<td><strong>An inquiry or a payout.</strong> The company has nothing under this number, or your account there doesn&#39;t have the money</td>
 </tr>
 <tr>
 <td><code dir="ltr">gateway_error</code>, <code dir="ltr">gateway_unreachable</code>, <code dir="ltr">unknown_result</code>, <code dir="ltr">unknown_error</code></td>

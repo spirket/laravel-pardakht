@@ -15,10 +15,20 @@ enum Operation: string
     case Status = 'status';
     case RefundStatus = 'refund_status';
     case Eligible = 'eligible';
+    case Account = 'account';
+    case Match = 'match';
+    case Identity = 'identity';
+    case Address = 'address';
+    case Balance = 'balance';
+    case Payout = 'payout';
+    case PayoutStatus = 'payout_status';
+    case CancelPayout = 'cancel_payout';
 
     /** Whether the operation changes something at the gateway. */
     public function changes(): bool
     {
-        return ! in_array($this, [self::Status, self::RefundStatus, self::Eligible], true);
+        return ! in_array($this, [
+            self::Status, self::RefundStatus, self::Eligible, self::Account, self::Match, self::Identity, self::Address, self::Balance, self::PayoutStatus,
+        ], true);
     }
 }

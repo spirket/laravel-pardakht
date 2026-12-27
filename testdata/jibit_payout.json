@@ -1,0 +1,110 @@
+{
+  "gateway": "jibit",
+  "env": {"JIBIT_PAYOUT_API_KEY": "key", "JIBIT_PAYOUT_SECRET_KEY": "s3cret", "JIBIT_PAYOUT_IBAN": "IR260620000000203443585001"},
+  "login": {"url": "https://napi.jibit.ir/cobank/v1/tokens/generate", "answer": {"accessToken": "T0KEN", "refreshToken": "R", "scopes": ["SETTLEMENT"]}},
+  "order": {"id": "1", "amount": 100000, "callback_url": "https://shop.test/callback"},
+  "payment": {"id": "1", "gateway": "jibit", "amount": 100000},
+  "callback": {},
+  "cases": [
+    {
+      "name": "payout", "operation": "payout",
+      "http": [
+        {"url": "https://napi.jibit.ir/cobank/v1/orders/settlement", "headers": {"Authorization": "Bearer T0KEN"}, "sent": {"recordTrackId": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "sourceIban": "IR260620000000203443585001", "destinationIban": "IR040620000000203505282003", "amount": 500000, "transferReason": "KHARID_KALA", "requestDescription": "کفش"}, "answer": {"referenceNumber": "R1", "trackId": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "type": "SETTLEMENT", "records": [{"referenceNumber": "RR", "trackId": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "recordType": "PRIME", "state": "RECEIVED", "bankReferenceNumber": null}]}}
+      ],
+      "payout": {"id": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "gateway": "jibit", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending", "reason": "KHARID_KALA", "description": "کفش"},
+      "expect": {"status": "pending", "tracking_code": "R1"}
+    },
+    {
+      "name": "payout whose id is not a UUID", "operation": "payout",
+      "http": [
+        {"url": "https://napi.jibit.ir/cobank/v1/orders/settlement", "sent": {"recordTrackId": "1dee6e3e-c67d-8803-bb33-63d93f46f1af"}, "answer": {"referenceNumber": "R1", "trackId": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "type": "SETTLEMENT", "records": [{"referenceNumber": "RR", "trackId": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "recordType": "PRIME", "state": "RECEIVED", "bankReferenceNumber": null}]}}
+      ],
+      "payout": {"id": "p-1", "gateway": "jibit", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending"},
+      "expect": {"status": "pending"}
+    },
+    {
+      "name": "payout whose answer is lost", "operation": "payout",
+      "http": [
+        {"url": "https://napi.jibit.ir/cobank/v1/orders/settlement", "lost": true}
+      ],
+      "payout": {"id": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "gateway": "jibit", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_result"}
+    },
+    {
+      "name": "payout with an answer that nobody documents", "operation": "payout",
+      "http": [
+        {"url": "https://napi.jibit.ir/cobank/v1/orders/settlement", "http_status": 400, "answer": {"errors": [{"code": "something.new", "message": "پیام"}]}}
+      ],
+      "payout": {"id": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "gateway": "jibit", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_error", "bank_code": "something.new", "bank_message": "پیام"}
+    },
+    {
+      "name": "payout is not sent again", "operation": "payout",
+      "payout": {"id": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "gateway": "jibit", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending", "tracking_code": "R1"},
+      "expect": {"status": "pending"},
+      "error": {"code": "invalid_state"}
+    },
+    {
+      "name": "payout arrived", "operation": "payout_status",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/cobank/v1/orders/settlement/75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "answer": {"referenceNumber": "R1", "trackId": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "type": "SETTLEMENT", "records": [{"referenceNumber": "RR", "trackId": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "recordType": "ARCHIVE", "state": "FAILED", "bankReferenceNumber": null}, {"referenceNumber": "RR", "trackId": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "recordType": "PRIME", "state": "TRANSFERRED", "bankReferenceNumber": "140001"}]}}
+      ],
+      "payout": {"id": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "gateway": "jibit", "amount": 500000, "iban": "IR040620000000203505282003", "status": "unknown"},
+      "expect": {"status": "paid", "tracking_code": "R1", "reference": "140001"}
+    },
+    {
+      "name": "payout came back", "operation": "payout_status",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/cobank/v1/orders/settlement/75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "answer": {"referenceNumber": "R1", "trackId": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "type": "SETTLEMENT", "records": [{"referenceNumber": "RR", "trackId": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "recordType": "PRIME", "state": "TRANSFERRED_REVERTED", "bankReferenceNumber": "140001"}]}}
+      ],
+      "payout": {"id": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "gateway": "jibit", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending"},
+      "expect": {"status": "failed"}
+    },
+    {
+      "name": "payout was canceled in the panel", "operation": "payout_status",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/cobank/v1/orders/settlement/75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "answer": {"referenceNumber": "R1", "trackId": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "type": "SETTLEMENT", "records": [{"referenceNumber": "RR", "trackId": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "recordType": "PRIME", "state": "CANCELLED", "bankReferenceNumber": null}]}}
+      ],
+      "payout": {"id": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "gateway": "jibit", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending"},
+      "expect": {"status": "canceled"}
+    },
+    {
+      "name": "payout that a person must look at", "operation": "payout_status",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/cobank/v1/orders/settlement/75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "answer": {"referenceNumber": "R1", "trackId": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "type": "SETTLEMENT", "records": [{"referenceNumber": "RR", "trackId": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "recordType": "PRIME", "state": "FAILED_WRONG", "bankReferenceNumber": null}]}}
+      ],
+      "payout": {"id": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "gateway": "jibit", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_result"}
+    },
+    {
+      "name": "payout never arrived at Jibit", "operation": "payout_status",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/cobank/v1/orders/settlement/75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "http_status": 404, "answer": {"message": ""}}
+      ],
+      "payout": {"id": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "gateway": "jibit", "amount": 500000, "iban": "IR040620000000203505282003", "status": "unknown"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_error", "bank_code": "HTTP 404"}
+    },
+    {
+      "name": "payouts can't be canceled", "operation": "cancel_payout",
+      "payout": {"id": "75ff6c40-9eaf-11f0-a22a-2703c1a6c6f1", "gateway": "jibit", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending"},
+      "expect": {"status": "pending"},
+      "error": {"code": "unsupported"}
+    },
+    {
+      "name": "balance", "operation": "balance",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/cobank/v1/orders/balance/IR260620000000203443585001/aug-balance", "answer": {"iban": "IR260620000000203443585001", "realBalance": {"remainingBalance": 7000000, "totalBalance": 9000000}, "ibanStatus": "ACTIVE"}}
+      ],
+      "expect": {"balance": 7000000}
+    },
+    {
+      "name": "no inquiries without their keys", "operation": "account",
+      "ask": {"card_or_iban": "IR040620000000203505282003"},
+      "error": {"code": "unsupported"}
+    }
+  ]
+}

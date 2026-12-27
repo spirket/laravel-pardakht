@@ -7,13 +7,14 @@ use laravel::foundation::ServiceProvider;
 use laravel::time::ExactDuration;
 
 use crate::run::Pardakht;
-use crate::{Client, Gateway};
+use crate::{Client, Gateway, Kind};
 
 /// The package's settings. To set them in code, change the section in the application's
 /// `with_config`.
 #[derive(Clone, Debug, PartialEq, Section)]
 pub struct PardakhtConfig {
-    /// The gateway of an order that names none. Without it, the first gateway of the provider.
+    /// The gateway of an order that names none. Without it, the first gateway of the provider that takes
+    /// payments.
     #[env("PARDAKHT_GATEWAY")]
     pub default: Option<String>,
     /// How long one request to a gateway may take.
@@ -98,7 +99,11 @@ impl ServiceProvider for PardakhtServiceProvider {
         let Gateways { all, wrong } = &mut *self.lock();
         let default = config
             .default
-            .or_else(|| Some(all.first()?.info().name))
+            .or_else(|| {
+                let mut infos = all.iter().map(|gateway| gateway.info());
+                let first = infos.clone().next()?;
+                Some(infos.find(|info| info.kind != Kind::Services).unwrap_or(first).name)
+            })
             .unwrap_or_default();
         if !all.is_empty() && !all.iter().any(|gateway| gateway.info().name == default) {
             wrong.push(format!("the default gateway `{default}` is not in the provider"));
@@ -139,6 +144,28 @@ impl ServiceProvider for PardakhtServiceProvider {
 pub fn setting(field: &mut String, env: &Env, gateway: &str, name: &str) {
     if field.is_empty() {
         *field = env.require(&variable(gateway, name));
+    }
+}
+
+/// Fills the fields of a gateway with several services: each group must be whole or empty, and one
+/// of them whole.
+pub(crate) fn settings(env: &Env, gateway: &str, groups: &mut [&mut [(&str, &mut String)]]) {
+    let mut any = false;
+    for group in groups.iter_mut() {
+        for (name, field) in group.iter_mut().filter(|(_, field)| field.is_empty()) {
+            **field = env.get(&variable(gateway, name)).unwrap_or_default();
+        }
+        if group.iter().any(|(_, field)| !field.is_empty()) {
+            any = true;
+            for (name, field) in group.iter_mut() {
+                setting(field, env, gateway, name);
+            }
+        }
+    }
+    if let (false, Some(first)) = (any, groups.first_mut()) {
+        for (name, field) in first.iter_mut() {
+            setting(field, env, gateway, name);
+        }
     }
 }
 

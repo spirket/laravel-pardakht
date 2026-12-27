@@ -5,6 +5,7 @@ namespace Negahi\Pardakht\Tests;
 use DateTimeImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Negahi\Pardakht\Customer;
 use Negahi\Pardakht\Delivery;
@@ -15,6 +16,8 @@ use Negahi\Pardakht\Money;
 use Negahi\Pardakht\Order;
 use Negahi\Pardakht\Payment;
 use Negahi\Pardakht\PaymentException;
+use Negahi\Pardakht\Payout;
+use Negahi\Pardakht\Person;
 use Negahi\Pardakht\Refund;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -27,7 +30,7 @@ final class GatewaysTest extends TestCase
         foreach (glob(dirname(__DIR__, 2).'/testdata/*.json') ?: [] as $file) {
             $suite = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
             foreach ($suite['cases'] as $case) {
-                yield $suite['gateway'].': '.$case['name'] => [$suite, $case];
+                yield basename($file, '.json').': '.$case['name'] => [$suite, $case];
             }
         }
     }
@@ -48,6 +51,8 @@ final class GatewaysTest extends TestCase
         $payment = Payment::fromArray(($case['payment'] ?? []) + $suite['payment']);
         $callback = array_key_exists('callback', $case) ? $case['callback'] : $suite['callback'];
         $refund = isset($case['refund']) ? Refund::fromArray($case['refund']) : null;
+        $payout = isset($case['payout']) ? Payout::fromArray($case['payout']) : null;
+        [$gateway, $ask] = [$suite['gateway'], $case['ask'] ?? []];
 
         [$expected, $logins] = [$case['http'] ?? [], 0];
         Http::fake(function (Request $request) use (&$expected, &$logins, $suite, $case) {
@@ -90,9 +95,19 @@ final class GatewaysTest extends TestCase
                 'refund' => Pardakht::refund($payment, $refund),
                 'refund_status' => Pardakht::refundStatus($payment, $refund),
                 'deliver' => self::deliver($payment, $case['delivery']),
+                'payout' => Pardakht::sendPayout($payout),
+                'payout_status' => Pardakht::payoutStatus($payout),
+                'cancel_payout' => Pardakht::cancelPayout($payout),
+                'balance' => new Collection(['balance' => Pardakht::balanceOf($gateway)->rials]),
+                'account' => Pardakht::accountOf($gateway, $ask['card_or_iban']),
+                'match' => Pardakht::match($gateway, new Person(
+                    $ask['national_code'] ?? '', $ask['mobile'] ?? '', $ask['card'] ?? '', $ask['iban'] ?? '', $ask['birth_date'] ?? '', $ask['first_name'] ?? '', $ask['last_name'] ?? '',
+                )),
+                'identity' => Pardakht::identityOf($gateway, $ask['national_code'], $ask['birth_date']),
+                'address' => Pardakht::addressOf($gateway, $ask['postal_code']),
             };
         } catch (PaymentException $e) {
-            [$error, $result] = [$e, $e->refund ?? $e->payment];
+            [$error, $result] = [$e, $e->refund ?? $e->payment ?? $e->payout];
         }
 
         $this->assertSame([], $expected, 'did not send all');
@@ -110,9 +125,9 @@ final class GatewaysTest extends TestCase
                 'bank_message' => $error->bankMessage,
             ], 'error');
             $this->assertSame([$suite['gateway'], $case['operation']], [$error->gateway, $error->operation?->value]);
-            $this->assertSame($error->status, $result->status);
+            $this->assertSame($error->status, $result?->status);
         }
-        $this->assertContainsAll($case['expect'] ?? [], $result->toArray(), 'result');
+        $this->assertContainsAll($case['expect'] ?? [], $result?->toArray(), 'result');
     }
 
     /** @param  array<string, mixed>  $delivery */
@@ -150,6 +165,9 @@ final class GatewaysTest extends TestCase
     /** Checks that got has all of want. */
     private function assertContainsAll(mixed $want, mixed $got, string $path): void
     {
+        if ($want === []) {
+            return;
+        }
         if (! is_array($want)) {
             // A form has every number as text.
             $this->assertSame($want, $got, $path);

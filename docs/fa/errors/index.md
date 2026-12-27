@@ -1,6 +1,6 @@
 # خطاهای پرداخت
 
-حدود ۲۵۰ کد درگاه‌ها به ۳۰ کد تبدیل می‌شوند، و کد و پیام خود بانک هم کنارشان هست.
+حدود ۶۰۰ کد درگاه‌ها به ۳۲ کد تبدیل می‌شوند، و کد و پیام خود بانک هم کنارشان هست.
 
 همه‌ی کارها یک نوع خطا می‌دهند:
 
@@ -43,6 +43,7 @@ try {
 | `canceled`، `not_paid`، `customer_not_eligible` | **مشتری** پرداخت نکرد، یا سرویس اعتباری او را نپذیرفت |
 | `payment_not_found`، `callback_mismatch`، `amount_mismatch`، `verify_expired`، `invalid_state`، `in_progress` | **پرداخت** این کار را نمی‌تواند، یا الان نمی‌تواند. بعد از `verify_expired` پول به مشتری برمی‌گردد |
 | `refund_not_allowed`، `refund_expired`، `refund_exceeds_payment`، `refund_not_found`، `refund_failed` | **برگشت پول** |
+| `not_found`، `insufficient_balance` | **استعلام یا واریز.** شرکت چیزی با این شماره ندارد، یا حساب شما نزد آن پول کافی ندارد |
 | `gateway_error`، `gateway_unreachable`، `unknown_result`، `unknown_error` | **درگاه.** بعد از `gateway_unreachable` چیزی عوض نشده است. بعد از بقیه شاید شده باشد |
 
 کدی که نمی‌شناسیم `unknown_error` است، همراه کد و پیام بانک. پکیج هیچ‌وقت حدس نمی‌زند.

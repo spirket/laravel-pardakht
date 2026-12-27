@@ -2,6 +2,10 @@
 
 Start a payment, send the customer to the bank, and verify it when they come back.
 
+A payment has two requests: one starts it and sends the customer to the gateway, and the other verifies it when the customer comes back.
+
+## Keep the payment with the order
+
 Give your orders a JSON column for the payment that can be null, here `payment`:
 
 ```go
@@ -16,7 +20,9 @@ pub payment: Option<Json<Payment>>, // in models::Order; Json is laravel::db::Js
 protected $casts = ['payment' => 'array']; // in App\Models\Order
 ```
 
-**Start** the payment, save it, and send the customer to the gateway:
+## Start it
+
+Start the payment, save it, and send the customer to the gateway:
 
 ```go
 func Pay(r *web.Request) *web.Response {
@@ -78,7 +84,9 @@ public function pay(Order $order)
 }
 ```
 
-When the customer comes back, **verify** the payment that you saved. The money is yours only after it. **Settle** finishes the payment at the services that need it, and does nothing at the others, so call it every time:
+## Verify it in the callback
+
+When the customer comes back, verify the payment that you saved. The money is yours only after it. Settle finishes the payment at the services that need it, and does nothing at the others, so call it every time:
 
 ```go
 func Callback(r *web.Request) *web.Response {
@@ -155,6 +163,8 @@ public function callback(Request $request, Order $order)
 }
 ```
 
+## The routes
+
 Some gateways send the customer back with a `POST` from their own site, so the callback needs both methods and no CSRF check:
 
 ```go
@@ -177,7 +187,7 @@ Route::match(['get', 'post'], '/payments/{order}/callback', [PaymentController::
 $middleware->validateCsrfTokens(except: ['payments/*/callback']);
 ```
 
-Four things to remember:
+## Four things to remember
 
 - **Don't ask for a login on the callback.** Browsers don't send the session's cookie with a `POST` from another site.
 - **Never take an amount or an id from the callback.** The package compares the callback with the payment that you give it, and refuses the callback of another payment.

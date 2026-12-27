@@ -24,6 +24,18 @@ final class Gateways
         return $this->all()[$name] ?? null;
     }
 
+    /** The name of the first gateway that takes payments. */
+    public function first(): string
+    {
+        foreach ($this->all() as $name => $gateway) {
+            if ($gateway->info()->kind !== Kind::Services) {
+                return $name;
+            }
+        }
+
+        return (string) array_key_first($this->all());
+    }
+
     /** @return array<string, Gateway> in the order of the config */
     public function all(): array
     {
@@ -36,8 +48,16 @@ final class Gateways
             if (! is_string($driver) || ! is_a($driver, Driver::class, true)) {
                 throw new InvalidArgumentException("pardakht: the driver of the gateway [$name] is not a ".Driver::class.'.');
             }
-            $missing = array_filter($driver::REQUIRED, static fn (string $key): bool => in_array($settings[$key] ?? null, [null, '', false], true));
-            if (count($missing) === count($driver::REQUIRED)) {
+            $missing = [];
+            $used = false;
+            foreach ([$driver::REQUIRED, ...$driver::SERVICES] as $group) {
+                $empty = array_filter($group, static fn (string $key): bool => in_array($settings[$key] ?? null, [null, '', false], true));
+                if (count($empty) < count($group)) { // else the application doesn't use it
+                    $used = true;
+                    $missing = [...$missing, ...$empty];
+                }
+            }
+            if (! $used) {
                 continue; // nobody set it up
             }
             if ($missing !== []) {

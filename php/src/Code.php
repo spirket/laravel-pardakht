@@ -42,6 +42,12 @@ enum Code: string
     case RefundNotFound = 'refund_not_found';
     case RefundFailed = 'refund_failed';
 
+    // The company's other services.
+    /** It has nothing under this number. */
+    case NotFound = 'not_found';
+    /** Of the shop's own account there. */
+    case InsufficientBalance = 'insufficient_balance';
+
     // The gateway.
     case GatewayError = 'gateway_error';
     /** Nothing changed there. */

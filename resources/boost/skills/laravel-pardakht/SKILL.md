@@ -1,6 +1,6 @@
 ---
 name: laravel-pardakht
-description: Take payments through Iranian gateways and buy now, pay later services in Laravel Go, Laravel Rust, or Laravel PHP with spirket/laravel-pardakht (Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, PayStar, Mellat, Parsian, Sadad, Pasargad, IranKish, AsanPardakht, Sepehr, BitPay, Shepa, ParsPal, IranDargah, Payfa, Sepordeh, SnappPay, Digipay, TorobPay, Azki Vam, Tara, Bajet, Vibe, Etebarino). Use for starting and verifying payments, callbacks, refunds, installments, and payment errors.
+description: Take payments through Iranian gateways and buy now, pay later services in Laravel Go, Laravel Rust, or Laravel PHP with spirket/laravel-pardakht (Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, PayStar, Mellat, Parsian, Sadad, Pasargad, IranKish, AsanPardakht, Sepehr, BitPay, Shepa, ParsPal, IranDargah, Payfa, Sepordeh, SnappPay, Digipay, TorobPay, Azki Vam, Tara, Bajet, Vibe, Etebarino). Use for starting and verifying payments, callbacks, refunds, installments, payment errors, card, IBAN, and Shahkar inquiries, and payouts to an IBAN.
 ---
 
 # Iranian payments
@@ -17,4 +17,8 @@ description: Take payments through Iranian gateways and buy now, pay later servi
 - TorobPay needs the items, and the customer's name, mobile, province, city, address, and postal code. SnappPay, Azki Vam, and Tara need the items and the mobile. Vibe and Etebarino need the items. Digipay needs the mobile, and items for buy now, pay later. Items, tax, and shipping less the discount must be the amount.
 - Check errors by code, such as `invalid_ip` or `canceled`, and not by the bank's own code.
 - Not every gateway has reverse, refund, and status. The table in the README tells, and the others fail with `unsupported`.
+- Vandar and Jibit also have inquiries and payouts, with settings of their own (`VANDAR_BUSINESS` and `VANDAR_REFRESH_TOKEN`, `JIBIT_INQUIRY_*`, `JIBIT_PAYOUT_*`). Go has `AccountOf`, `Match`, `IdentityOf`, `AddressOf`, `BalanceOf`, `SendPayout`, `PayoutStatus`, and `CancelPayout`. Rust has the same in snake case, with `match_person` for `Match`, and PHP has them on `Pardakht` in camel case.
+- `Match` that finds two different people returns `matched` false, and a number that nobody has is the error `not_found`. Each inquiry costs a fee, so keep the answer.
+- Save a payout, also the one in the error. Never send one again after `unknown`: ask for its status some minutes later, and only after `failed` or `canceled` send one with a new id.
+- Vandar replaces its refresh token at each use and the newest is only in the cache. The cache must be shared and keep its data, and a daily `BalanceOf` keeps the token alive.
 - For development use the `fake` gateway, which refuses to work in production.

@@ -73,7 +73,7 @@ pub use vibe::Vibe;
 pub use zarinpal::Zarinpal;
 pub use zibal::Zibal;
 
-use crate::{Code, Error, Payment, Result};
+use crate::{Body, Code, Error, Payment, Result, Status};
 
 /// The body with the optional fields that are not empty, and then the order's own fields.
 fn fields(mut body: Value, optional: &[(&str, &str)], extra: &Map<String, Value>) -> Value {
@@ -119,6 +119,43 @@ fn number(id: &str) -> i64 {
             100_000_000_000_000 + i64::try_from((start >> 4) % 900_000_000_000_000).unwrap_or_default()
         }
     }
+}
+
+/// Where money stands that the gateway moved in several parts, because banks have a limit for one
+/// transfer. When only some of them arrived, a person must look.
+fn together(parts: &[Status]) -> Result<Status> {
+    let unknown = |message: &str| {
+        let mut error = Error::new(Code::UnknownResult, "", message);
+        error.status = Some(Status::Unknown);
+        Err(error)
+    };
+    let all = |status| parts.iter().all(|part| *part == status);
+
+    if parts.is_empty() || parts.contains(&Status::Unknown) {
+        unknown("the gateway doesn't tell where the money is")
+    } else if parts.contains(&Status::Pending) {
+        Ok(Status::Pending)
+    } else if all(Status::Paid) {
+        Ok(Status::Paid)
+    } else if parts.contains(&Status::Paid) {
+        unknown("only a part of the money arrived")
+    } else if all(Status::Canceled) {
+        Ok(Status::Canceled)
+    } else {
+        Ok(Status::Failed)
+    }
+}
+
+/// The name of an account's owner.
+fn owner(owner: &Body) -> String {
+    let name = format!("{} {}", owner.text(["firstName"]), owner.text(["lastName"]));
+
+    name.trim().to_owned()
+}
+
+/// The texts that are not empty, with commas.
+fn joined(texts: impl Iterator<Item = String>) -> String {
+    texts.filter(|text| !text.is_empty()).collect::<Vec<_>>().join(",")
 }
 
 /// The time that the banks write without a zone. Iran has no summer time.

@@ -20,9 +20,16 @@ const version = require("crypto")
   .slice(0, 8);
 
 // The pages, in the order of the "##" headings of both guides, without "Contents" and "License".
-const order = ["install", "pay", "gateways", "several", "checkout", "bnpl", "refunds", "statuses", "errors", "lost", "logs", "events", "stored", "tests", "custom", "settings", "live"];
+const order = ["install", "pay", "gateways", "several", "checkout", "bnpl", "refunds", "inquiries", "payouts", "statuses", "errors", "lost", "logs", "events", "stored", "tests", "custom", "settings", "live"];
 // The parts of a page that "On this page" lists, in the order of its "###" headings.
-const parts = { pay: ["payment"], gateways: ["sources"] };
+const parts = {
+  pay: ["column", "start", "callback", "routes", "remember", "payment"],
+  gateways: ["banks", "facilitators", "credit", "sources"],
+  bnpl: ["order", "needs", "after"],
+  inquiries: ["setup", "ask", "services", "nothing"],
+  payouts: ["setup", "send", "status", "lost"],
+  custom: ["write", "setup", "more"],
+};
 const guides = { en: "README.md", fa: "README.fa.md" };
 // The gateways of the first page and of the tables: the name in the settings, in English, and in Persian.
 const providers = [["saman", "Saman", "سامان"], ["zarinpal", "Zarinpal", "زرین‌پال"], ["zibal", "Zibal", "زیبال"], ["jibit", "Jibit", "جیبیت"], ["vandar", "Vandar", "وندار"], ["payping", "PayPing", "پی‌پینگ"], ["nextpay", "NextPay", "نکست‌پی"], ["aqayepardakht", "Aqaye Pardakht", "آقای پرداخت"], ["novinopay", "NovinoPay", "نوینو"], ["sepal", "Sepal", "سپال"], ["paystar", "PayStar", "پی‌استار"], ["mellat", "Mellat", "به‌پرداخت ملت"], ["parsian", "Parsian", "پارسیان"], ["sadad", "Sadad", "سداد ملی"], ["pasargad", "Pasargad", "پاسارگاد"], ["irankish", "IranKish", "ایران‌کیش"], ["asanpardakht", "AsanPardakht", "آسان‌پرداخت"], ["sepehr", "Sepehr", "سپهر"], ["bitpay", "BitPay", "بیت‌پی"], ["shepa", "Shepa", "شپا"], ["parspal", "ParsPal", "پارس‌پال"], ["irandargah", "IranDargah", "ایران درگاه"], ["payfa", "Payfa", "پی‌فا"], ["sepordeh", "Sepordeh", "سپرده"], ["digipay", "Digipay", "دیجی‌پی"], ["torobpay", "TorobPay", "ترب‌پی"], ["snapppay", "SnappPay", "اسنپ‌پی"], ["azki", "Azki Vam", "ازکی‌وام"], ["tara", "Tara", "تارا"], ["bajet", "Bajet", "باجت"], ["vibe", "Vibe", "وایب"], ["etebarino", "Etebarino", "اعتبارینو"]];
@@ -53,6 +60,8 @@ const languages = {
       checkout: "A checkout page where the customer chooses the gateway",
       bnpl: "Buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more",
       refunds: "Refund, reverse, and settle a payment",
+      inquiries: "Card, IBAN, and Shahkar inquiries in Laravel with Vandar and Jibit",
+      payouts: "Send money to an IBAN with Vandar and Jibit",
       statuses: "The statuses of a payment",
       errors: "Errors of a payment",
       lost: "When the gateway's answer is lost",
@@ -72,8 +81,10 @@ const languages = {
       checkout: "Show the customer the gateways that can take this order.",
       bnpl: "A credit service is a gateway that asks for more about the order.",
       refunds: "Reverse, refund, settle, deliver, and update, where the gateway has them.",
+      inquiries: "Ask whose a card, an IBAN, or a national code is, and whether two of them belong together.",
+      payouts: "Send money to an IBAN once, follow it, and know what to do when the answer is lost.",
       statuses: "The nine statuses, and what to do at each one.",
-      errors: "About 250 codes of the gateways become 30, with the bank's own code and message beside them.",
+      errors: "About 600 codes of the gateways become 32, with the bank's own code and message beside them.",
       lost: "When a verify has no answer the status is unknown, and a job verifies again.",
       logs: "Every request and answer, without keys, tokens, or whole card numbers.",
       events: "Listen for each payment that was started, paid, or refunded, and for each failure.",
@@ -86,6 +97,7 @@ const languages = {
     groups: {
       "Get started": ["install", "pay", "gateways"],
       Payments: ["several", "checkout", "bnpl", "refunds"],
+      "Other services": ["inquiries", "payouts"],
       "When it goes wrong": ["statuses", "errors", "lost", "logs"],
       Reference: ["events", "stored", "tests", "custom", "settings", "live"],
     },
@@ -127,7 +139,7 @@ const languages = {
     does: "What it does",
     features: [
       ["pay", "One kind of payment", "Every gateway takes the same order and returns the same payment."],
-      ["errors", "One set of errors", "About 250 codes of the gateways become 30 codes and 9 statuses."],
+      ["errors", "One set of errors", "About 600 codes of the gateways become 32 codes and 9 statuses."],
       ["several", "Several gateways at once", "And several accounts of one gateway, each under its own name."],
       ["bnpl", "Buy now, pay later", "The 8 credit services are gateways like the others."],
       ["lost", "Rules for lost answers", "A payment that may have moved money is unknown, never failed."],
@@ -176,6 +188,8 @@ const languages = {
       checkout: "صفحه‌ی انتخاب درگاه برای مشتری",
       bnpl: "خرید اقساطی با دیجی‌پی، ترب‌پی، اسنپ‌پی و ۵ سرویس دیگر",
       refunds: "برگشت پول، لغو و تسویه‌ی پرداخت",
+      inquiries: "استعلام کارت، شبا و شاهکار در لاراول با وندار و جیبیت",
+      payouts: "واریز به شبا با وندار و جیبیت",
       statuses: "وضعیت‌های پرداخت",
       errors: "خطاهای پرداخت",
       lost: "وقتی پاسخ درگاه گم می‌شود",
@@ -195,8 +209,10 @@ const languages = {
       checkout: "درگاه‌هایی را که می‌توانند این سفارش را بگیرند به مشتری نشان دهید.",
       bnpl: "سرویس اعتباری هم یک درگاه است که فقط اطلاعات بیشتری از سفارش می‌خواهد.",
       refunds: "لغو، برگشت پول، تسویه، تحویل و به‌روزرسانی، هر جا که درگاه آن را دارد.",
+      inquiries: "بپرسید یک کارت، شبا یا کد ملی مال کیست، و دو تا از آن‌ها مال یک نفر هستند یا نه.",
+      payouts: "پول را فقط یک بار به یک شبا بفرستید، دنبالش کنید، و بدانید اگر پاسخ گم شد چه کنید.",
       statuses: "نُه وضعیت، و اینکه در هر کدام چه کار کنید.",
-      errors: "حدود ۲۵۰ کد درگاه‌ها به ۳۰ کد تبدیل می‌شوند، و کد و پیام خود بانک هم کنارشان هست.",
+      errors: "حدود ۶۰۰ کد درگاه‌ها به ۳۲ کد تبدیل می‌شوند، و کد و پیام خود بانک هم کنارشان هست.",
       lost: "وقتی تأیید پاسخی ندارد وضعیت unknown است و یک job دوباره تأیید می‌کند.",
       logs: "همه‌ی درخواست‌ها و پاسخ‌ها، بدون کلید، توکن و شماره‌ی کامل کارت.",
       events: "به هر پرداختی که شروع، پرداخت یا برگشت داده شده و به هر خطا گوش کنید.",
@@ -209,6 +225,7 @@ const languages = {
     groups: {
       شروع: ["install", "pay", "gateways"],
       پرداخت‌ها: ["several", "checkout", "bnpl", "refunds"],
+      "سرویس‌های دیگر": ["inquiries", "payouts"],
       "وقتی مشکلی پیش می‌آید": ["statuses", "errors", "lost", "logs"],
       مرجع: ["events", "stored", "tests", "custom", "settings", "live"],
     },
@@ -250,7 +267,7 @@ const languages = {
     does: "چه کار می‌کند",
     features: [
       ["pay", "یک نوع پرداخت", "همه‌ی درگاه‌ها یک نوع سفارش می‌گیرند و یک نوع پرداخت برمی‌گردانند."],
-      ["errors", "یک مجموعه خطا", "حدود ۲۵۰ کد درگاه‌ها به ۳۰ کد و ۹ وضعیت تبدیل می‌شوند."],
+      ["errors", "یک مجموعه خطا", "حدود ۶۰۰ کد درگاه‌ها به ۳۲ کد و ۹ وضعیت تبدیل می‌شوند."],
       ["several", "چند درگاه هم‌زمان", "و چند حساب از یک درگاه، هر کدام با اسم خودش."],
       ["bnpl", "خرید اقساطی", "۸ سرویس اعتباری هم درگاه‌هایی مثل بقیه‌اند."],
       ["lost", "قاعده برای پاسخ گم‌شده", "پرداختی که شاید پولش جابه‌جا شده unknown است، نه failed."],
@@ -461,15 +478,6 @@ function article(page, text) {
     })
     .replace(/<p>\{\{code (\d+)\}\}<\/p>/g, (_, at) => figure(found[at], text))
     .replace(/<table>[^]*?<\/table>/g, (table) => (table.includes("✓") ? ticks(table, text, tables++ > 0) : `<div class="table" tabindex="0">${table}</div>`));
-  // What each gateway can do is what a reader comes for, so its table opens the page,
-  // with the sentence before it and the one after it.
-  if (page.id === "gateways") {
-    const at = body.indexOf('<div class="ticks');
-    const from = body.lastIndexOf("<p>", at);
-    const end = body.indexOf("</p>", body.indexOf("</table></div></div>", at)) + 4;
-    if (at < 0 || from < 0 || end < 4) throw new Error("gateways has no table of marks to move up");
-    body = body.slice(from, end) + "\n" + body.slice(0, from) + body.slice(end);
-  }
   if (/\{\{|\{#/.test(body)) throw new Error(`${page.id} has a mark that wasn't replaced`);
 
   return {

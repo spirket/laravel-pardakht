@@ -30,6 +30,9 @@ func Start(ctx context.Context, order Order) (Payment, error) {
 			if err := order.check(); err != nil {
 				return err
 			}
+			if gateway.Info().Kind == Services {
+				return Fail(Unsupported, "", "the gateway has no settings for payments")
+			}
 			if !gateway.Info().takes(order.Amount) {
 				return Fail(AmountOutOfRange, "", "")
 			}

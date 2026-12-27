@@ -5,11 +5,12 @@
 با این پکیج از [Laravel Go](https://github.com/laravel/go-framework)، [Laravel Rust](https://github.com/laravel/rust-framework) و [Laravel برای PHP](https://github.com/laravel/framework) نسخه‌های ۱۰ تا ۱۳ پرداخت می‌گیرید: از طریق ۲۴ درگاه مثل ملت، سامان، سداد، پارسیان، پاسارگاد، زرین‌پال، زیبال، جیبیت و وندار، و خرید اعتباری و اقساطی (BNPL) با ۸ سرویس مثل اسنپ‌پی، دیجی‌پی، ترب‌پی، ازکی‌وام و تارا. [English](README.md)
 
 - **خروجی یکسان:** همه‌ی درگاه‌ها یک نوع سفارش می‌گیرند و یک نوع پرداخت برمی‌گردانند.
-- **خطای یکسان:** حدود ۵۰۰ کد درگاه‌ها به ۳۰ کد و ۹ وضعیت استاندارد تبدیل می‌شوند. مثلاً `115` زیبال و `166` پی‌پینگ هر دو `invalid_ip` هستند، و کد و پیام خود بانک را هم دارید.
+- **خطای یکسان:** حدود ۶۰۰ کد درگاه‌ها به ۳۲ کد و ۹ وضعیت استاندارد تبدیل می‌شوند. مثلاً `115` زیبال و `166` پی‌پینگ هر دو `invalid_ip` هستند، و کد و پیام خود بانک را هم دارید.
 - **چند درگاه هم‌زمان،** و چند حساب از یک درگاه، هر کدام با اسم خودش.
 - **امن برای پول:** برای callback تکراری، دو callback هم‌زمان، callback یک پرداخت دیگر، مبلغ اشتباه و پاسخی که گم شده، قاعده و تست جدا دارد.
 - **ریال و تومان قاطی نمی‌شوند،** چون مبلغ همیشه با `rial(...)` یا `toman(...)` ساخته می‌شود.
 - **لاگ کامل** از همه‌ی درخواست‌ها، بدون کلید، توکن و شماره‌ی کامل کارت.
+- **استعلام و واریز** با وندار و جیبیت: این که کارت یا شبا مال کیست، موبایل مال صاحب کد ملی هست یا نه، و فرستادن پول به یک شبا.
 - **بدون جدول اجباری:** پرداخت را کنار سفارش خودتان نگه دارید، یا دو جدول پکیج را روشن کنید.
 - **رفتار یکسان در هر سه زبان:** هر سه با درخواست‌ها و پاسخ‌های یکسان تست می‌شوند.
 
@@ -17,7 +18,7 @@
 
 ## فهرست
 
-[نصب](#install-fa) · [گرفتن پرداخت](#pay-fa) · [درگاه‌ها](#gateways-fa) · [چند درگاه هم‌زمان](#several-fa) · [صفحه‌ی انتخاب درگاه](#checkout-fa) · [خرید اقساطی](#bnpl-fa) · [برگشت پول و کارهای دیگر](#refund-fa) · [وضعیت‌ها](#statuses-fa) · [خطاها](#errors-fa) · [پاسخ گم‌شده](#lost-fa) · [لاگ](#logs-fa) · [رویدادها](#events-fa) · [ذخیره‌ی پرداخت‌ها](#store-fa) · [توسعه و تست](#fake-fa) · [درگاه دلخواه](#own-fa) · [تنظیمات](#settings-fa) · [قبل از استفاده‌ی واقعی](#live-fa)
+[نصب](#install-fa) · [گرفتن پرداخت](#pay-fa) · [درگاه‌ها](#gateways-fa) · [چند درگاه هم‌زمان](#several-fa) · [صفحه‌ی انتخاب درگاه](#checkout-fa) · [خرید اقساطی](#bnpl-fa) · [برگشت پول و کارهای دیگر](#refund-fa) · [استعلام](#inquiries-fa) · [واریز به شبا](#payouts-fa) · [وضعیت‌ها](#statuses-fa) · [خطاها](#errors-fa) · [پاسخ گم‌شده](#lost-fa) · [لاگ](#logs-fa) · [رویدادها](#events-fa) · [ذخیره‌ی پرداخت‌ها](#store-fa) · [توسعه و تست](#fake-fa) · [درگاه دلخواه](#own-fa) · [تنظیمات](#settings-fa) · [قبل از استفاده‌ی واقعی](#live-fa)
 
 <a name="install-fa"></a>
 
@@ -87,6 +88,10 @@ TOROBPAY_PASSWORD=...
 
 ## گرفتن پرداخت
 
+هر پرداخت دو درخواست دارد: یکی آن را شروع می‌کند و مشتری را به درگاه می‌فرستد، و دیگری وقتی مشتری برگشت آن را تأیید می‌کند.
+
+### نگه داشتن پرداخت کنار سفارش
+
 برای سفارش‌هایتان یک ستون JSON برای پرداخت بگذارید که بتواند null باشد؛ اینجا اسمش `payment` است:
 
 </div>
@@ -105,7 +110,9 @@ protected $casts = ['payment' => 'array']; // in App\Models\Order
 
 <div dir="rtl">
 
-پرداخت را **شروع** کنید، ذخیره کنید و مشتری را به درگاه بفرستید:
+### شروع
+
+پرداخت را شروع کنید، ذخیره کنید و مشتری را به درگاه بفرستید:
 
 </div>
 
@@ -171,7 +178,9 @@ public function pay(Order $order)
 
 <div dir="rtl">
 
-وقتی مشتری برگشت، پرداختی را که ذخیره کرده بودید **تأیید** (verify) کنید. پول فقط بعد از تأیید مال شماست. **تسویه** (settle) پرداخت را در سرویس‌هایی که لازم دارند نهایی می‌کند و در بقیه کاری نمی‌کند، پس همیشه صدایش بزنید:
+### تأیید در callback
+
+وقتی مشتری برگشت، پرداختی را که ذخیره کرده بودید تأیید (verify) کنید. پول فقط بعد از تأیید مال شماست. تسویه (settle) پرداخت را در سرویس‌هایی که لازم دارند نهایی می‌کند و در بقیه کاری نمی‌کند، پس همیشه صدایش بزنید:
 
 </div>
 
@@ -252,6 +261,8 @@ public function callback(Request $request, Order $order)
 
 <div dir="rtl">
 
+### آدرس‌ها
+
 بعضی درگاه‌ها مشتری را با `POST` از سایت خودشان برمی‌گردانند. پس آدرس callback باید هر دو متد را بپذیرد و بررسی CSRF نداشته باشد:
 
 </div>
@@ -278,7 +289,7 @@ $middleware->validateCsrfTokens(except: ['payments/*/callback']);
 
 <div dir="rtl">
 
-چهار نکته‌ی مهم:
+### چهار نکته‌ی مهم
 
 - **روی callback لاگین نخواهید.** مرورگر با `POST` از یک سایت دیگر، کوکی session را نمی‌فرستد.
 - **مبلغ یا شناسه را هیچ‌وقت از callback نگیرید.** پکیج callback را با پرداختی که به آن می‌دهید مقایسه می‌کند و callback یک پرداخت دیگر را رد می‌کند.
@@ -305,43 +316,6 @@ Go و Rust همین فیلدها را به سبک خودشان دارند و د�
 
 ## درگاه‌ها
 
-| اسم | متغیرها | مبلغ (تومان) | مهلت تأیید |
-| --- | --- | --- | --- |
-| `saman` | `SAMAN_TERMINAL_ID` | | ۳۰ دقیقه |
-| `mellat` | `MELLAT_TERMINAL_ID`، `MELLAT_USERNAME`، `MELLAT_PASSWORD` | | |
-| `parsian` | `PARSIAN_PIN` | | |
-| `sadad` | `SADAD_MERCHANT_ID`، `SADAD_TERMINAL_ID`، `SADAD_KEY` | | |
-| `pasargad` | `PASARGAD_USERNAME`، `PASARGAD_PASSWORD`، `PASARGAD_TERMINAL_NUMBER`، `PASARGAD_URL` (اختیاری) | | |
-| `irankish` | `IRANKISH_TERMINAL_ID`، `IRANKISH_ACCEPTOR_ID`، `IRANKISH_PASSWORD`، `IRANKISH_PUBLIC_KEY` | | |
-| `asanpardakht` | `ASANPARDAKHT_USERNAME`، `ASANPARDAKHT_PASSWORD`، `ASANPARDAKHT_MERCHANT_CONFIG_ID` | | |
-| `sepehr` | `SEPEHR_TERMINAL_ID` | | |
-| `zarinpal` | `ZARINPAL_MERCHANT_ID`، `ZARINPAL_SANDBOX` | تا ۱۰۰٬۰۰۰٬۰۰۰ | |
-| `zibal` | `ZIBAL_MERCHANT` (برای تست `zibal`) | ۱۰۰ تا ۴۰۰٬۰۰۰٬۰۰۰ | |
-| `jibit` | `JIBIT_API_KEY`، `JIBIT_SECRET_KEY` | ۵۰۰ تا ۲۰۰٬۰۰۰٬۰۰۰ | |
-| `vandar` | `VANDAR_API_KEY` | از ۱۰۰ | ۲۰ دقیقه |
-| `payping` | `PAYPING_TOKEN` | | ۱۰ دقیقه |
-| `nextpay` | `NEXTPAY_API_KEY` | | ۱۰ دقیقه |
-| `aqayepardakht` | `AQAYEPARDAKHT_PIN` (برای تست `sandbox`) | ۱٬۰۰۰ تا ۴۰۰٬۰۰۰٬۰۰۰ | |
-| `novinopay` | `NOVINOPAY_MERCHANT_ID` (برای تست `test`) | ۲٬۰۰۰ تا ۴۰۰٬۰۰۰٬۰۰۰ | ۱۰ دقیقه |
-| `sepal` | `SEPAL_API_KEY`، `SEPAL_SANDBOX` | از ۱۰٬۰۰۰ | |
-| `paystar` | `PAYSTAR_GATEWAY_ID`، `PAYSTAR_SIGN_KEY` | ۱۰٬۰۰۰ تا ۵۰٬۰۰۰٬۰۰۰ | ۱۰ دقیقه |
-| `bitpay` | `BITPAY_API_KEY` | از ۱۰۰ | |
-| `shepa` | `SHEPA_API_KEY`، `SHEPA_SANDBOX` | | |
-| `parspal` | `PARSPAL_API_KEY`، `PARSPAL_SANDBOX` | | |
-| `irandargah` | `IRANDARGAH_MERCHANT_ID`، `IRANDARGAH_SANDBOX` | از ۱٬۰۰۰ | |
-| `payfa` | `PAYFA_API_KEY` | | |
-| `sepordeh` | `SEPORDEH_MERCHANT_ID` | | |
-| `digipay` | `DIGIPAY_CLIENT_ID`، `DIGIPAY_CLIENT_SECRET`، `DIGIPAY_USERNAME`، `DIGIPAY_PASSWORD`، `DIGIPAY_URL` (اختیاری) | | ۳ دقیقه |
-| `torobpay` | `TOROBPAY_CLIENT_ID`، `TOROBPAY_CLIENT_SECRET`، `TOROBPAY_USERNAME`، `TOROBPAY_PASSWORD`، `TOROBPAY_URL` (اختیاری) | ۲۰٬۰۰۰ تا ۱۰۰٬۰۰۰٬۰۰۰ | ۱۰ دقیقه |
-| `snapppay` | `SNAPPPAY_CLIENT_ID`، `SNAPPPAY_CLIENT_SECRET`، `SNAPPPAY_USERNAME`، `SNAPPPAY_PASSWORD`، `SNAPPPAY_URL` (اختیاری) | | |
-| `azki` | `AZKI_MERCHANT_ID`، `AZKI_KEY`، `AZKI_URL` (اختیاری) | | |
-| `tara` | `TARA_USERNAME`، `TARA_PASSWORD`، `TARA_SERVICE_ID` (اختیاری)، `TARA_URL` (اختیاری) | | |
-| `bajet` | `BAJET_USERNAME`، `BAJET_PASSWORD`، `BAJET_TERMINAL_ID`، `BAJET_URL` (اختیاری) | | |
-| `vibe` | `VIBE_API_KEY` | | |
-| `etebarino` | `ETEBARINO_MERCHANT_CODE`، `ETEBARINO_TERMINAL_CODE`، `ETEBARINO_USERNAME`، `ETEBARINO_PASSWORD` | | |
-
-خانه‌ی خالی یعنی محدودیتی نمی‌شناسیم. مبلغ خارج از محدوده، قبل از فرستادن هر درخواستی خطای `amount_out_of_range` می‌دهد.
-
 شروع و تأیید در همه‌ی درگاه‌ها هست. بقیه به سرویس بستگی دارد:
 
 | | لغو (reverse) | برگشت پول (refund) | وضعیت (status) | بقیه |
@@ -357,7 +331,7 @@ Go و Rust همین فیلدها را به سبک خودشان دارند و د�
 | `zarinpal` | تا ۳۰ دقیقه | | ✓ | |
 | `zibal` | | | ✓ | |
 | `jibit` | بعضی حساب‌ها | کل یا بخشی | ✓ | |
-| `vandar` | | | ✓ | |
+| `vandar` | | کل یا بخشی | ✓ | |
 | `payping` | تا ۳۰ دقیقه | | | |
 | `nextpay` | تا ۲۰ دقیقه | | | |
 | `aqayepardakht` | | | | |
@@ -379,7 +353,24 @@ Go و Rust همین فیلدها را به سبک خودشان دارند و د�
 | `vibe` | | | | |
 | `etebarino` | | | | |
 
-هر کار دیگری خطای `unsupported` می‌دهد و درخواستی فرستاده نمی‌شود. پی‌پینگ فقط پرداختی را لغو می‌کند که با `isReversible` در `extra` سفارش شروع شده باشد.
+هر کار دیگری خطای `unsupported` می‌دهد و درخواستی فرستاده نمی‌شود. پی‌پینگ فقط پرداختی را لغو می‌کند که با `isReversible` در `extra` سفارش شروع شده باشد. وندار فقط پول پرداخت‌هایی را برمی‌گرداند که از سامان یا به‌پرداخت رد شده‌اند.
+
+<a name="banks-fa"></a>
+
+### بانک‌ها
+
+| اسم | متغیرها | مبلغ (تومان) | مهلت تأیید |
+| --- | --- | --- | --- |
+| `saman` | `SAMAN_TERMINAL_ID` | | ۳۰ دقیقه |
+| `mellat` | `MELLAT_TERMINAL_ID`، `MELLAT_USERNAME`، `MELLAT_PASSWORD` | | |
+| `parsian` | `PARSIAN_PIN` | | |
+| `sadad` | `SADAD_MERCHANT_ID`، `SADAD_TERMINAL_ID`، `SADAD_KEY` | | |
+| `pasargad` | `PASARGAD_USERNAME`، `PASARGAD_PASSWORD`، `PASARGAD_TERMINAL_NUMBER`، `PASARGAD_URL` (اختیاری) | | |
+| `irankish` | `IRANKISH_TERMINAL_ID`، `IRANKISH_ACCEPTOR_ID`، `IRANKISH_PASSWORD`، `IRANKISH_PUBLIC_KEY` | | |
+| `asanpardakht` | `ASANPARDAKHT_USERNAME`، `ASANPARDAKHT_PASSWORD`، `ASANPARDAKHT_MERCHANT_CONFIG_ID` | | |
+| `sepehr` | `SEPEHR_TERMINAL_ID` | | |
+
+خانه‌ی خالی یعنی محدودیتی نمی‌شناسیم. مبلغ خارج از محدوده، قبل از فرستادن هر درخواستی خطای `amount_out_of_range` می‌دهد.
 
 درباره‌ی سامان سه چیز را بدانید:
 
@@ -395,6 +386,54 @@ Go و Rust همین فیلدها را به سبک خودشان دارند و د�
 - **شماره‌ی سفارش در بانک:** ملت، پارسیان، سداد، پاسارگاد، ایران‌کیش، آسان‌پرداخت، سپهر، بیت‌پی و اعتبارینو فقط عدد می‌گیرند. اگر شناسه‌ی شما عددی تا ۱۵ رقم باشد همان فرستاده می‌شود، وگرنه پکیج ۱۵ رقم از روی آن می‌سازد که همیشه یکی است. در Go، `pardakht.Number(id)` آن را نشان می‌دهد.
 - **ایران‌کیش** یک کلید عمومی می‌دهد. متن PEM را در `.env` در یک خط بگذارید، داخل گیومه و با `\n` به جای پایان هر خط.
 - **سپهر** روی پورت 8081 کار می‌کند، پس فایروال سرورتان باید اجازه‌ی خروج به آن را بدهد.
+
+<a name="facilitators-fa"></a>
+
+### پرداخت‌یارها
+
+| اسم | متغیرها | مبلغ (تومان) | مهلت تأیید |
+| --- | --- | --- | --- |
+| `zarinpal` | `ZARINPAL_MERCHANT_ID`، `ZARINPAL_SANDBOX` | تا ۱۰۰٬۰۰۰٬۰۰۰ | |
+| `zibal` | `ZIBAL_MERCHANT` (برای تست `zibal`) | ۱۰۰ تا ۴۰۰٬۰۰۰٬۰۰۰ | |
+| `jibit` | `JIBIT_API_KEY`، `JIBIT_SECRET_KEY`، و کلیدهای جدا برای [استعلام](#inquiries-fa) و [واریز](#payouts-fa) | ۵۰۰ تا ۲۰۰٬۰۰۰٬۰۰۰ | |
+| `vandar` | `VANDAR_API_KEY`، و برای برگشت پول، [استعلام](#inquiries-fa) و [واریز](#payouts-fa) `VANDAR_BUSINESS`، `VANDAR_REFRESH_TOKEN` | از ۱۰۰ | ۲۰ دقیقه |
+| `payping` | `PAYPING_TOKEN` | | ۱۰ دقیقه |
+| `nextpay` | `NEXTPAY_API_KEY` | | ۱۰ دقیقه |
+| `aqayepardakht` | `AQAYEPARDAKHT_PIN` (برای تست `sandbox`) | ۱٬۰۰۰ تا ۴۰۰٬۰۰۰٬۰۰۰ | |
+| `novinopay` | `NOVINOPAY_MERCHANT_ID` (برای تست `test`) | ۲٬۰۰۰ تا ۴۰۰٬۰۰۰٬۰۰۰ | ۱۰ دقیقه |
+| `sepal` | `SEPAL_API_KEY`، `SEPAL_SANDBOX` | از ۱۰٬۰۰۰ | |
+| `paystar` | `PAYSTAR_GATEWAY_ID`، `PAYSTAR_SIGN_KEY` | ۱۰٬۰۰۰ تا ۵۰٬۰۰۰٬۰۰۰ | ۱۰ دقیقه |
+| `bitpay` | `BITPAY_API_KEY` | از ۱۰۰ | |
+| `shepa` | `SHEPA_API_KEY`، `SHEPA_SANDBOX` | | |
+| `parspal` | `PARSPAL_API_KEY`، `PARSPAL_SANDBOX` | | |
+| `irandargah` | `IRANDARGAH_MERCHANT_ID`، `IRANDARGAH_SANDBOX` | از ۱٬۰۰۰ | |
+| `payfa` | `PAYFA_API_KEY` | | |
+| `sepordeh` | `SEPORDEH_MERCHANT_ID` | | |
+
+**refresh token وندار** برای برگشت پول، استعلام و واریز لازم است و مراقبت می‌خواهد:
+
+- اولین توکن را از پنل وندار بگیرید. وندار با هر استفاده آن را عوض می‌کند، پس بعد از بار اول، تازه‌ترین توکن فقط در cache است. از cacheی استفاده کنید که داده‌اش را نگه دارد و بین همه‌ی سرورهایتان مشترک باشد، مثل Redis.
+- اگر ۱۰ روز استفاده نشود تمام می‌شود. روزی یک بار از scheduler [موجودی](#payouts-fa) را بپرسید تا هیچ‌وقت تمام نشود.
+- اگر cache پاک شد، یک توکن تازه از پنل در `.env` بگذارید.
+
+برگشت پول در وندار از کیف پول شما کم می‌شود، و اگر پاسخش گم شود نمی‌شود دوباره آن را پرسید. در این حالت برگشت `unknown` است، و قبل از فرستادن دوباره باید یک نفر پنل وندار را ببیند.
+
+<a name="credit-fa"></a>
+
+### سرویس‌های اعتباری
+
+| اسم | متغیرها | مبلغ (تومان) | مهلت تأیید |
+| --- | --- | --- | --- |
+| `digipay` | `DIGIPAY_CLIENT_ID`، `DIGIPAY_CLIENT_SECRET`، `DIGIPAY_USERNAME`، `DIGIPAY_PASSWORD`، `DIGIPAY_URL` (اختیاری) | | ۳ دقیقه |
+| `torobpay` | `TOROBPAY_CLIENT_ID`، `TOROBPAY_CLIENT_SECRET`، `TOROBPAY_USERNAME`، `TOROBPAY_PASSWORD`، `TOROBPAY_URL` (اختیاری) | ۲۰٬۰۰۰ تا ۱۰۰٬۰۰۰٬۰۰۰ | ۱۰ دقیقه |
+| `snapppay` | `SNAPPPAY_CLIENT_ID`، `SNAPPPAY_CLIENT_SECRET`، `SNAPPPAY_USERNAME`، `SNAPPPAY_PASSWORD`، `SNAPPPAY_URL` (اختیاری) | | |
+| `azki` | `AZKI_MERCHANT_ID`، `AZKI_KEY`، `AZKI_URL` (اختیاری) | | |
+| `tara` | `TARA_USERNAME`، `TARA_PASSWORD`، `TARA_SERVICE_ID` (اختیاری)، `TARA_URL` (اختیاری) | | |
+| `bajet` | `BAJET_USERNAME`، `BAJET_PASSWORD`، `BAJET_TERMINAL_ID`، `BAJET_URL` (اختیاری) | | |
+| `vibe` | `VIBE_API_KEY` | | |
+| `etebarino` | `ETEBARINO_MERCHANT_CODE`، `ETEBARINO_TERMINAL_CODE`، `ETEBARINO_USERNAME`، `ETEBARINO_PASSWORD` | | |
+
+این که هر کدام چه چیزی از سفارش می‌خواهد در [خرید اقساطی](#bnpl-fa) آمده است.
 
 <a name="sources-fa"></a>
 
@@ -513,6 +552,8 @@ foreach (Pardakht::available(Money::toman(250_000)) as $gateway) {
 
 سرویس اعتباری هم درگاهی مثل بقیه است و فقط اطلاعات بیشتری از سفارش می‌خواهد. جمع کالاها، مالیات و ارسال، منهای تخفیف، باید برابر مبلغ باشد. پکیج این را قبل از فرستادن درخواست بررسی می‌کند.
 
+### سفارش
+
 </div>
 
 ```go
@@ -583,13 +624,20 @@ new PaymentOrder(
 
 <div dir="rtl">
 
-- **ترب‌پی** کالاها و همه‌ی مشخصات مشتری به‌جز ایمیل را می‌خواهد. بعد از تأیید، وضعیت `verified` است و تسویه آن را `paid` می‌کند. ترب‌پی بعد از ۱۰ دقیقه خودش تسویه می‌کند.
-- **اسنپ‌پی** کالاها و شماره‌ی موبایل را می‌خواهد. بعد از تأیید وضعیت `verified` است و تسویه آن را `paid` می‌کند. لغو (reverse) قبل از تسویه کار می‌کند و برگشت پول (refund) بعد از آن. برای برگشت بخشی از پول، کالاهای باقی‌مانده را با update بفرستید. شناسه‌ی سفارش باید ۵ تا ۱۰ رقم باشد یا یک حرف داشته باشد.
+### هر سرویس چه می‌خواهد
+
+- **ترب‌پی** کالاها و همه‌ی مشخصات مشتری به‌جز ایمیل را می‌خواهد.
+- **اسنپ‌پی** کالاها و شماره‌ی موبایل را می‌خواهد. شناسه‌ی سفارش باید ۵ تا ۱۰ رقم باشد یا یک حرف داشته باشد.
 - **ازکی‌وام** و **تارا** کالاها و شماره‌ی موبایل را می‌خواهند. تارا آی‌پی مشتری را هم می‌خواهد که در `extra` سفارش با اسم `ip` می‌رود.
 - **وایب** و **اعتبارینو** کالاها را می‌خواهند. در اعتبارینو، `category` هر کالا همان گروه کالایی است که به فروشگاه شما داده است.
 - **باجت** می‌تواند `nationalId` مشتری و `basketItems` را در `extra` بگیرد.
-- **دیجی‌پی** فقط شماره‌ی موبایل را می‌خواهد، و برای خرید اقساطی کالاها را هم. وقتی کالا به مشتری رسید deliver را صدا بزنید، چون خرید اعتباری به آن نیاز دارد. خریدی که تا ۳ دقیقه تأیید نشود به مشتری برمی‌گردد.
-- هر کالا می‌تواند `kind` داشته باشد: بادوام، مصرفی، خدمات یا نیمه‌بادوام. دیجی‌پی از آن استفاده می‌کند.
+- **دیجی‌پی** فقط شماره‌ی موبایل را می‌خواهد، و برای خرید اقساطی کالاها را هم. هر کالا می‌تواند `kind` داشته باشد که دیجی‌پی از آن استفاده می‌کند: بادوام، مصرفی، خدمات یا نیمه‌بادوام.
+
+### بعد از پرداخت
+
+- **ترب‌پی و اسنپ‌پی** بعد از تأیید وضعیت `verified` می‌دهند و تسویه آن را `paid` می‌کند. ترب‌پی بعد از ۱۰ دقیقه خودش تسویه می‌کند.
+- **اسنپ‌پی** لغو (reverse) را قبل از تسویه و برگشت پول (refund) را بعد از آن دارد. برای برگشت بخشی از پول، کالاهای باقی‌مانده را با update بفرستید.
+- **دیجی‌پی** برای خرید اعتباری لازم دارد که وقتی کالا به مشتری رسید deliver را صدا بزنید. خریدی که تا ۳ دقیقه تأیید نشود به مشتری برمی‌گردد.
 
 <a name="refund-fa"></a>
 
@@ -659,6 +707,206 @@ $payment = Pardakht::status($payment);
 | Update | بعد از مرجوعی، پرداخت اعتباری را به کالاهای باقی‌مانده کم می‌کند |
 | Status | وضعیت پرداخت را می‌پرسد و چیزی را عوض نمی‌کند. پرداختی که هنوز تأیید نشده اینجا `pending` است، حتی اگر مشتری پول داده باشد |
 
+<a name="inquiries-fa"></a>
+
+## استعلام
+
+وندار و جیبیت می‌گویند یک کارت یا شبا مال کیست، و چیزی که یک نفر به شما داده مال خودش است یا نه. هر دو برای هر استعلام کارمزد می‌گیرند، پس جواب را نگه دارید.
+
+### روشن کردن
+
+</div>
+
+```ini
+VANDAR_BUSINESS=your-business-name
+VANDAR_REFRESH_TOKEN=...
+
+JIBIT_INQUIRY_API_KEY=...
+JIBIT_INQUIRY_SECRET_KEY=...
+```
+
+<div dir="rtl">
+
+این تنظیمات از تنظیمات پرداخت جدا هستند و می‌توانید فقط یکی را داشته باشید. شرکتی که تنظیمات پرداخت ندارد در صفحه‌ی انتخاب درگاه نمی‌آید و هیچ‌وقت درگاه پیش‌فرض نمی‌شود. قبل از استفاده، بخش [refresh token وندار](#facilitators-fa) را بخوانید.
+
+### پرسیدن
+
+</div>
+
+```go
+account, err := pardakht.AccountOf(ctx, "jibit", "6037991234567890") // a card or an IBAN
+fmt.Println(account.IBAN, account.BankCode, account.Owners)
+
+matching, err := pardakht.Match(ctx, "vandar", pardakht.Person{NationalCode: "0012345678", Mobile: "09121234567"})
+fmt.Println(matching.Matched)
+
+identity, err := pardakht.IdentityOf(ctx, "vandar", "0012345678", "1370-01-31")
+address, err := pardakht.AddressOf(ctx, "jibit", "1234567890")
+```
+
+```rust
+let account = account_of("jibit", "6037991234567890").await?; // a card or an IBAN
+println!("{} {} {:?}", account.iban, account.bank_code, account.owners);
+
+let person = Person {
+    national_code: "0012345678".into(),
+    mobile: "09121234567".into(),
+    ..Default::default()
+};
+println!("{}", match_person("vandar", person).await?.matched);
+
+let identity = identity_of("vandar", "0012345678", "1370-01-31").await?;
+let address = address_of("jibit", "1234567890").await?;
+```
+
+```php
+$account = Pardakht::accountOf('jibit', '6037991234567890'); // a card or an IBAN
+echo $account->iban, $account->bankCode, implode(', ', $account->owners);
+
+$matching = Pardakht::match('vandar', new Person(nationalCode: '0012345678', mobile: '09121234567'));
+echo $matching->matched ? 'yes' : 'no';
+
+$identity = Pardakht::identityOf('vandar', '0012345678', '1370-01-31');
+$address = Pardakht::addressOf('jibit', '1234567890');
+```
+
+<div dir="rtl">
+
+تاریخ‌ها شمسی‌اند. فاصله، خط تیره و اسلش در کارت، شبا و تاریخ اشکالی ندارد.
+
+### هر کدام چه دارد
+
+| | وندار | جیبیت |
+| --- | --- | --- |
+| حساب یک کارت | دارد، با دو کارمزد | دارد |
+| حساب یک شبا | دارد | دارد |
+| کد ملی و موبایل (شاهکار) | دارد | دارد |
+| کد ملی و شبا | دارد | دارد، با تاریخ تولد هم |
+| کد ملی و کارت | ندارد | دارد، با تاریخ تولد هم |
+| موبایل و کارت | دارد | ندارد |
+| اسم و کارت یا شبا | ندارد | دارد |
+| کد ملی، تاریخ تولد و اسم | دارد | دارد |
+| مشخصات صاحب کد ملی و تاریخ تولد | دارد | دارد |
+| آدرس یک کد پستی | دارد | دارد |
+
+ترکیبی که شرکت ندارد خطای `unsupported` می‌دهد. اسم‌ها از ۸۰ درصد شباهت به بالا یکی حساب می‌شوند، و `similarity` خود عدد را دارد تا خودتان هم بتوانید تصمیم بگیرید.
+
+### وقتی چیزی پیدا نشود
+
+شماره‌ای که شرکت آن را نمی‌شناسد خطای `not_found` می‌دهد. دو چیزی که مال یک نفر نیستند خطا نیستند: `matched` برابر false است. اگر حساب شما نزد شرکت پول کافی نداشته باشد خطا `insufficient_balance` است. خطای استعلام وضعیت ندارد، چون پرداختی در کار نیست.
+
+چیزی که می‌پرسید و جوابی که می‌گیرید هویت یک نفر را نشان می‌دهد، پس هیچ‌کدام در لاگ نمی‌آید. رویداد هم ندارد.
+
+<a name="payouts-fa"></a>
+
+## واریز به شبا
+
+واریز پول را از حساب شما نزد وندار یا جیبیت به هر شبایی می‌فرستد، مثلاً به یک فروشنده.
+
+### روشن کردن
+
+</div>
+
+```ini
+VANDAR_BUSINESS=your-business-name
+VANDAR_REFRESH_TOKEN=...
+
+JIBIT_PAYOUT_API_KEY=...
+JIBIT_PAYOUT_SECRET_KEY=...
+JIBIT_PAYOUT_IBAN=IR...
+```
+
+<div dir="rtl">
+
+قبل از استفاده، بخش [refresh token وندار](#facilitators-fa) را بخوانید. جیبیت برای مبلغ‌های بزرگ‌تر ممکن است آی‌پی سرورتان را بخواهد. بدون `JIBIT_PAYOUT_IBAN`، موجودی خطای `unsupported` می‌دهد.
+
+### فرستادن پول
+
+</div>
+
+```go
+payout, err := pardakht.SendPayout(ctx, pardakht.Payout{
+	ID:      rand.Text(), // a new one for each payout, also after one that failed
+	Gateway: "vandar",
+	Amount:  pardakht.Toman(500_000),
+	IBAN:    "IR040620000000203505282003",
+	Reason:  "GDDS",
+})
+// Save the payout, also when there is an error.
+```
+
+```rust
+let result = send_payout(Payout {
+    id: Uuid::now_v7().to_string(), // a new one for each payout, also after one that failed
+    gateway: "vandar".into(),
+    amount: Money::toman(500_000),
+    iban: "IR040620000000203505282003".into(),
+    reason: "GDDS".into(),
+    ..Default::default()
+})
+.await;
+// Save the payout, also when there is an error: it is in error.payout.
+```
+
+```php
+try {
+    $payout = Pardakht::sendPayout(new Payout(
+        id: (string) Str::ulid(), // a new one for each payout, also after one that failed
+        gateway: 'vandar',
+        amount: Money::toman(500_000),
+        iban: 'IR040620000000203505282003',
+        reason: 'GDDS',
+    ));
+} catch (PaymentException $e) {
+    $payout = $e->payout;
+}
+// Save $payout->toArray(). Payout::fromArray() reads it.
+```
+
+<div dir="rtl">
+
+در وندار `reason` اجباری و یکی از کدهای بانک مرکزی است، مثل `GDDS`، و مبلغ باید تومان کامل باشد. در جیبیت یکی از نام‌های خود جیبیت است و می‌تواند خالی باشد.
+
+### پول کجاست
+
+بانک‌ها پول را در چند نوبت در روز جابه‌جا می‌کنند، پس واریز مدتی `pending` می‌ماند. وضعیتش را از یک job بپرسید:
+
+</div>
+
+```go
+payout, err = pardakht.PayoutStatus(ctx, payout)
+payout, err = pardakht.CancelPayout(ctx, payout) // only at Vandar, before the bank starts
+balance, err := pardakht.BalanceOf(ctx, "vandar")
+```
+
+```rust
+let payout = payout_status(&payout).await?;
+let payout = cancel_payout(&payout).await?; // only at Vandar, before the bank starts
+let balance = balance_of("vandar").await?;
+```
+
+```php
+$payout = Pardakht::payoutStatus($payout);
+$payout = Pardakht::cancelPayout($payout); // only at Vandar, before the bank starts
+$balance = Pardakht::balanceOf('vandar');
+```
+
+<div dir="rtl">
+
+| | |
+| --- | --- |
+| `pending` | در راه است |
+| `paid` | رسید. بانک هنوز ممکن است آن را پس بفرستد، مثلاً از یک حساب بسته، و آن‌وقت `failed` می‌شود |
+| `canceled` | خودتان آن را پس گرفتید |
+| `failed` | فرستاده نشد، یا برگشت |
+| `unknown` | پاسخ گم شد، یا فقط بخشی از آن رسید |
+
+### وقتی پاسخ گم شود
+
+بعد از `unknown` هیچ‌وقت اول پول را دوباره نفرستید. چند دقیقه صبر کنید و وضعیت را بپرسید. اگر `failed` یا `canceled` بود، یک واریز با شناسه‌ی جدید بفرستید. اگر `unknown` ماند، یک نفر باید پنل شرکت را ببیند.
+
+واریزی که `tracking_code` دارد یا `pending` نیست هیچ‌وقت دو بار فرستاده نمی‌شود و خطای `invalid_state` می‌دهد. واریزها در جدول‌های پکیج نیستند، پس خودتان ذخیره‌شان کنید. هر عملیات واریز رویداد خودش را دارد: در Go `PayoutEvent`، و در Rust و PHP `PayoutFinished`.
+
 <a name="statuses-fa"></a>
 
 ## وضعیت‌ها
@@ -724,6 +972,7 @@ try {
 | `canceled`، `not_paid`، `customer_not_eligible` | **مشتری** پرداخت نکرد، یا سرویس اعتباری او را نپذیرفت |
 | `payment_not_found`، `callback_mismatch`، `amount_mismatch`، `verify_expired`، `invalid_state`، `in_progress` | **پرداخت** این کار را نمی‌تواند، یا الان نمی‌تواند. بعد از `verify_expired` پول به مشتری برمی‌گردد |
 | `refund_not_allowed`، `refund_expired`، `refund_exceeds_payment`، `refund_not_found`، `refund_failed` | **برگشت پول** |
+| `not_found`، `insufficient_balance` | **استعلام یا واریز.** شرکت چیزی با این شماره ندارد، یا حساب شما نزد آن پول کافی ندارد |
 | `gateway_error`، `gateway_unreachable`، `unknown_result`، `unknown_error` | **درگاه.** بعد از `gateway_unreachable` چیزی عوض نشده است. بعد از بقیه شاید شده باشد |
 
 کدی که نمی‌شناسیم `unknown_error` است، همراه کد و پیام بانک. پکیج هیچ‌وقت حدس نمی‌زند.
@@ -885,6 +1134,8 @@ $events = Pardakht::history($id);
 
 یک درگاه `info`، `start` و `verify` لازم دارد و فقط با بانک خودش حرف می‌زند. قفل، لاگ، رویداد و وضعیت‌ها با پکیج است.
 
+### نوشتن درگاه
+
 </div>
 
 ```go
@@ -1013,7 +1264,13 @@ final class MyBank extends Driver
 
 <div dir="rtl">
 
-در Go و Rust آن را به فهرست اضافه کنید. در PHP یک ورودی به `gateways` در `config/pardakht.php` اضافه کنید که `driver` آن همین کلاس باشد. درگاه وقتی فعال است که تنظیمات `REQUIRED` مقدار داشته باشند. برای برگشت پول، لغو و وضعیت، در Go و PHP یک interface جدا هست و در Rust یک متد روی همان trait. اگر بانک فرم `POST` بخواهد، `redirect_fields` را پر کنید تا `redirect` صفحه‌اش را بسازد.
+### روشن کردن
+
+در Go و Rust آن را به فهرست اضافه کنید. در PHP یک ورودی به `gateways` در `config/pardakht.php` اضافه کنید که `driver` آن همین کلاس باشد. درگاه وقتی فعال است که تنظیمات `REQUIRED` مقدار داشته باشند.
+
+### امکانات بیشتر
+
+برای برگشت پول، لغو، وضعیت، استعلام و واریز، در Go و PHP یک interface جدا هست و در Rust یک متد روی همان trait. اگر بانک فرم `POST` بخواهد، `redirect_fields` را پر کنید تا `redirect` صفحه‌اش را بسازد.
 
 <a name="settings-fa"></a>
 
@@ -1021,7 +1278,7 @@ final class MyBank extends Driver
 
 | متغیر | پیش‌فرض | |
 | --- | --- | --- |
-| `PARDAKHT_GATEWAY` | اولین درگاه | درگاه سفارشی که درگاه ندارد |
+| `PARDAKHT_GATEWAY` | اولین درگاهی که پرداخت می‌گیرد | درگاه سفارشی که درگاه ندارد |
 | `PARDAKHT_TIMEOUT` | `30` | حداکثر ثانیه برای هر درخواست |
 | `PARDAKHT_LOG_BODIES` | `false` | متن درخواست و پاسخ را به لاگ اضافه می‌کند |
 | `PARDAKHT_STORE` | `false` | پرداخت‌ها و رویدادها را در دو جدول نگه می‌دارد |

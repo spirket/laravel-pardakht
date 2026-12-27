@@ -53,6 +53,7 @@
       <nav aria-label="راهنما">
         <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../pay/">گرفتن پرداخت</a></li><li><a href="../gateways/">درگاه‌ها</a></li></ul>
         <strong>پرداخت‌ها</strong><ul><li><a href="../several/">چند درگاه هم‌زمان</a></li><li><a href="../checkout/">صفحه‌ی انتخاب درگاه</a></li><li><a href="../bnpl/" aria-current="page">خرید اقساطی</a></li><li><a href="../refunds/">برگشت پول و کارهای دیگر</a></li></ul>
+        <strong>سرویس‌های دیگر</strong><ul><li><a href="../inquiries/">استعلام</a></li><li><a href="../payouts/">واریز به شبا</a></li></ul>
         <strong>وقتی مشکلی پیش می‌آید</strong><ul><li><a href="../statuses/">وضعیت‌ها</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../lost/">پاسخ گم‌شده</a></li><li><a href="../logs/">لاگ</a></li></ul>
         <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/">ذخیره‌ی پرداخت‌ها</a></li><li><a href="../tests/">توسعه و تست</a></li><li><a href="../custom/">درگاه دلخواه</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">قبل از استفاده‌ی واقعی</a></li></ul>
       </nav>
@@ -61,9 +62,10 @@
       <p class="crumb"><a href="../" dir="ltr">laravel-pardakht</a><i aria-hidden="true">/</i><span>پرداخت‌ها</span></p>
       <h1>خرید اقساطی با دیجی‌پی، ترب‌پی، اسنپ‌پی و ۵ سرویس دیگر</h1>
       <p class="lead">سرویس اعتباری هم یک درگاه است که فقط اطلاعات بیشتری از سفارش می‌خواهد.</p>
-      
+      <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#order">سفارش</a></li><li><a href="#needs">هر سرویس چه می‌خواهد</a></li><li><a href="#after">بعد از پرداخت</a></li></ul></details>
       <div class="text">
 <p>سرویس اعتباری هم درگاهی مثل بقیه است و فقط اطلاعات بیشتری از سفارش می‌خواهد. جمع کالاها، مالیات و ارسال، منهای تخفیف، باید برابر مبلغ باشد. پکیج این را قبل از فرستادن درخواست بررسی می‌کند.</p>
+<h2 id="order"><a href="#order">سفارش</a></h2>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr">laravel_pardakht::Order {
     id: Uuid::<span class="hljs-title function_ invoke__">now_v7</span>().<span class="hljs-title function_ invoke__">to_string</span>(),
     amount: Money::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">275_000</span>), <span class="hljs-comment">// 2 × 120,000 + 50,000 shipping - 15,000 discount</span>
@@ -119,14 +121,20 @@
     shipping: <span class="hljs-title class_">Money</span>::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">50_000</span>),
     discount: <span class="hljs-title class_">Money</span>::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">15_000</span>),
 );</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<h2 id="needs"><a href="#needs">هر سرویس چه می‌خواهد</a></h2>
 <ul>
-<li><strong>ترب‌پی</strong> کالاها و همه‌ی مشخصات مشتری به‌جز ایمیل را می‌خواهد. بعد از تأیید، وضعیت <code dir="ltr">verified</code> است و تسویه آن را <code dir="ltr">paid</code> می‌کند. ترب‌پی بعد از ۱۰ دقیقه خودش تسویه می‌کند.</li>
-<li><strong>اسنپ‌پی</strong> کالاها و شماره‌ی موبایل را می‌خواهد. بعد از تأیید وضعیت <code dir="ltr">verified</code> است و تسویه آن را <code dir="ltr">paid</code> می‌کند. لغو (reverse) قبل از تسویه کار می‌کند و برگشت پول (refund) بعد از آن. برای برگشت بخشی از پول، کالاهای باقی‌مانده را با update بفرستید. شناسه‌ی سفارش باید ۵ تا ۱۰ رقم باشد یا یک حرف داشته باشد.</li>
+<li><strong>ترب‌پی</strong> کالاها و همه‌ی مشخصات مشتری به‌جز ایمیل را می‌خواهد.</li>
+<li><strong>اسنپ‌پی</strong> کالاها و شماره‌ی موبایل را می‌خواهد. شناسه‌ی سفارش باید ۵ تا ۱۰ رقم باشد یا یک حرف داشته باشد.</li>
 <li><strong>ازکی‌وام</strong> و <strong>تارا</strong> کالاها و شماره‌ی موبایل را می‌خواهند. تارا آی‌پی مشتری را هم می‌خواهد که در <code dir="ltr">extra</code> سفارش با اسم <code dir="ltr">ip</code> می‌رود.</li>
 <li><strong>وایب</strong> و <strong>اعتبارینو</strong> کالاها را می‌خواهند. در اعتبارینو، <code dir="ltr">category</code> هر کالا همان گروه کالایی است که به فروشگاه شما داده است.</li>
 <li><strong>باجت</strong> می‌تواند <code dir="ltr">nationalId</code> مشتری و <code dir="ltr">basketItems</code> را در <code dir="ltr">extra</code> بگیرد.</li>
-<li><strong>دیجی‌پی</strong> فقط شماره‌ی موبایل را می‌خواهد، و برای خرید اقساطی کالاها را هم. وقتی کالا به مشتری رسید deliver را صدا بزنید، چون خرید اعتباری به آن نیاز دارد. خریدی که تا ۳ دقیقه تأیید نشود به مشتری برمی‌گردد.</li>
-<li>هر کالا می‌تواند <code dir="ltr">kind</code> داشته باشد: بادوام، مصرفی، خدمات یا نیمه‌بادوام. دیجی‌پی از آن استفاده می‌کند.</li>
+<li><strong>دیجی‌پی</strong> فقط شماره‌ی موبایل را می‌خواهد، و برای خرید اقساطی کالاها را هم. هر کالا می‌تواند <code dir="ltr">kind</code> داشته باشد که دیجی‌پی از آن استفاده می‌کند: بادوام، مصرفی، خدمات یا نیمه‌بادوام.</li>
+</ul>
+<h2 id="after"><a href="#after">بعد از پرداخت</a></h2>
+<ul>
+<li><strong>ترب‌پی و اسنپ‌پی</strong> بعد از تأیید وضعیت <code dir="ltr">verified</code> می‌دهند و تسویه آن را <code dir="ltr">paid</code> می‌کند. ترب‌پی بعد از ۱۰ دقیقه خودش تسویه می‌کند.</li>
+<li><strong>اسنپ‌پی</strong> لغو (reverse) را قبل از تسویه و برگشت پول (refund) را بعد از آن دارد. برای برگشت بخشی از پول، کالاهای باقی‌مانده را با update بفرستید.</li>
+<li><strong>دیجی‌پی</strong> برای خرید اعتباری لازم دارد که وقتی کالا به مشتری رسید deliver را صدا بزنید. خریدی که تا ۳ دقیقه تأیید نشود به مشتری برمی‌گردد.</li>
 </ul>
 
       </div>
@@ -135,7 +143,7 @@
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>کپی به‌صورت Markdown</span></button>
-      
+      <nav class="toc" aria-label="در این صفحه"><strong>در این صفحه</strong><ul><li><a href="#order">سفارش</a></li><li><a href="#needs">هر سرویس چه می‌خواهد</a></li><li><a href="#after">بعد از پرداخت</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="کپی شد"></p>

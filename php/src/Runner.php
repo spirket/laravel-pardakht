@@ -34,44 +34,115 @@ final class Runner
      */
     public function run(Operation $operation, string $contract, Payment $payment, ?Refund $refund, Closure $work): void
     {
+        $this->reach($operation, $contract, $payment->gateway, ['payment_id' => $payment->id], function (object $gateway) use ($operation, $payment, $work): void {
+            $operation->changes() ? $this->locked($payment, static fn (): mixed => $work($gateway)) : $work($gateway);
+        }, function (?PaymentException $error, int $ms) use ($operation, $payment, $refund): void {
+            if ($error !== null) {
+                if ($refund !== null) {
+                    $refund->status = $error->status ??= self::refundStatus($error->reason, $operation, $refund->status);
+                } else {
+                    $payment->status = $error->status ??= self::paymentStatus($error->reason, $operation, $payment->status);
+                }
+                $error->payment = $payment;
+                $error->refund = $refund;
+            }
+            $this->record(new OperationFinished($operation, $payment, $refund, $error, $ms));
+        });
+    }
+
+    /**
+     * Does one operation of a payout.
+     *
+     * @template T of object
+     *
+     * @param  class-string<T>  $contract
+     * @param  Closure(T): mixed  $work  changes the payout
+     *
+     * @throws PaymentException
+     */
+    public function payout(Operation $operation, string $contract, Payout $payout, Closure $work): void
+    {
+        $this->reach($operation, $contract, $payout->gateway, ['payout_id' => $payout->id], $work, function (?PaymentException $error, int $ms) use ($operation, $payout): void {
+            if ($error !== null) {
+                $payout->status = $error->status ??= self::payoutStatus($error->reason, $operation, $payout->status);
+                $error->payout = $payout;
+            }
+            $this->report($operation, $error, ['amount' => $payout->amount->rials, 'status' => $payout->status->value, 'tracking_code' => $payout->trackingCode, 'duration_ms' => $ms]);
+            $this->client->quietly('a listener failed', fn (): mixed => $this->events->dispatch(new PayoutFinished($operation, $payout, $error, $ms)));
+        });
+    }
+
+    /**
+     * Asks a gateway something that no payment has a part in. It is logged without
+     * what was asked and answered, because that tells who a person is.
+     *
+     * @template T of object
+     * @template TAnswer
+     *
+     * @param  class-string<T>  $contract
+     * @param  bool  $valid  whether the numbers and dates have the right form
+     * @param  Closure(T): TAnswer  $ask
+     * @return TAnswer
+     *
+     * @throws PaymentException
+     */
+    public function inquire(Operation $operation, string $contract, string $gateway, bool $valid, Closure $ask): mixed
+    {
+        return $this->reach(
+            $operation,
+            $contract,
+            $gateway,
+            [],
+            static fn (object $gateway): mixed => $valid ? $ask($gateway) : throw new PaymentException(Code::InvalidRequest, '', "a number or date doesn't have the right form"),
+            fn (?PaymentException $error, int $ms) => $this->report($operation, $error, ['duration_ms' => $ms]),
+        );
+    }
+
+    /**
+     * Does work at the gateway with this name, when it can do the operation.
+     *
+     * @template T of object
+     * @template TResult
+     *
+     * @param  class-string<T>  $contract
+     * @param  array<string, string>  $context
+     * @param  Closure(T): TResult  $work
+     * @param  Closure(PaymentException|null, int): void  $end  gets the error and the duration
+     * @return TResult
+     *
+     * @throws PaymentException
+     */
+    private function reach(Operation $operation, string $contract, string $name, array $context, Closure $work, Closure $end): mixed
+    {
         $started = hrtime(true);
         $before = $this->client->context;
-        $this->client->context = ['payment_id' => $payment->id, 'gateway' => $payment->gateway, 'operation' => $operation->value];
-        $error = null;
+        $this->client->context = $context + ['gateway' => $name, 'operation' => $operation->value];
+        [$result, $error] = [null, null];
         try {
-            $gateway = $this->gateways->find($payment->gateway);
+            $gateway = $this->gateways->find($name);
             if (! $gateway instanceof $contract) {
                 throw new PaymentException(Code::Unsupported, '', $gateway === null ? 'no gateway has this name' : '');
             }
-            $operation->changes() ? $this->locked($payment, static fn (): mixed => $work($gateway)) : $work($gateway);
+            $result = $work($gateway);
         } catch (Throwable $e) {
-            $error = $this->standard($e, $operation, $payment, $refund);
+            $error = self::standard($e, $operation, $name);
         }
-        $this->record(new OperationFinished($operation, $payment, $refund, $error, Client::since($started)));
+        $end($error, Client::since($started));
         $this->client->context = $before;
 
-        if ($error !== null) {
-            throw $error;
-        }
+        return $error === null ? $result : throw $error;
     }
 
-    /** The error as one of the package, with the status that the payment or the refund has after it. */
-    private function standard(Throwable $e, Operation $operation, Payment $payment, ?Refund $refund): PaymentException
+    /** The error as one of the package. */
+    private static function standard(Throwable $e, Operation $operation, string $gateway): PaymentException
     {
         if (! $e instanceof PaymentException) {
             $e = new PaymentException(Code::UnknownError, '', '', null, $e);
         } elseif ($e->reason === Code::GatewayUnreachable && $operation->changes() && $operation !== Operation::Start) {
             $e = new PaymentException(Code::UnknownResult, '', '', null, $e->getPrevious());
         }
-        if ($refund !== null) {
-            $refund->status = $e->status ??= self::refundStatus($e->reason, $operation, $refund->status);
-        } else {
-            $payment->status = $e->status ??= self::paymentStatus($e->reason, $operation, $payment->status);
-        }
-        $e->gateway = $payment->gateway;
+        $e->gateway = $gateway;
         $e->operation = $operation;
-        $e->payment = $payment;
-        $e->refund = $refund;
 
         return $e;
     }
@@ -90,8 +161,17 @@ final class Runner
     private static function refundStatus(Code $code, Operation $operation, Status $now): Status
     {
         return match (true) {
-            $operation === Operation::Refund && $code->uncertain() => Status::Unknown,
+            $operation === Operation::Refund && ($code->uncertain() || $code === Code::DuplicateOrder) => Status::Unknown,
             $operation === Operation::Refund && $code !== Code::InProgress, $code === Code::RefundNotFound => Status::Failed,
+            default => $now,
+        };
+    }
+
+    private static function payoutStatus(Code $code, Operation $operation, Status $now): Status
+    {
+        return match (true) {
+            $code->uncertain() && $operation !== Operation::PayoutStatus, $operation === Operation::Payout && $code === Code::DuplicateOrder => Status::Unknown,
+            $operation === Operation::Payout, $operation === Operation::PayoutStatus && $code === Code::NotFound => Status::Failed,
             default => $now,
         };
     }
@@ -132,11 +212,22 @@ final class Runner
     /** Logs, stores, and announces an operation. None of them can make a payment fail that went well. */
     private function record(OperationFinished $event): void
     {
-        [$payment, $refund, $error] = [$event->payment, $event->refund, $event->error];
+        [$payment, $refund] = [$event->payment, $event->refund];
         $context = ['amount' => $payment->amount->rials, 'status' => $payment->status->value, 'tracking_code' => $payment->trackingCode, 'duration_ms' => $event->durationMs];
         if ($refund !== null) {
             $context += ['refund_id' => $refund->id, 'refund_amount' => $refund->amount->rials, 'refund_status' => $refund->status->value];
         }
+        $this->report($event->operation, $event->error, $context);
+
+        if ($event->operation !== Operation::Eligible) {
+            $this->client->quietly('not stored', fn (): mixed => $this->store?->add($event));
+            $this->client->quietly('a listener failed', fn (): mixed => $this->events->dispatch($event));
+        }
+    }
+
+    /** @param  array<string, mixed>  $context */
+    private function report(Operation $operation, ?PaymentException $error, array $context): void
+    {
         if ($error !== null) {
             $context += ['error' => $error->reason->value, 'bank_code' => $error->bankCode, 'bank_message' => Mask::text($error->bankMessage)];
             if ($error->getPrevious() !== null) {
@@ -148,11 +239,6 @@ final class Runner
             $error->status === Status::Unknown => 'error',
             default => 'warning',
         };
-        $this->client->log($level, $event->operation->value.($error === null ? '' : ' failed'), $context);
-
-        if ($event->operation !== Operation::Eligible) {
-            $this->client->quietly('not stored', fn (): mixed => $this->store?->add($event));
-            $this->client->quietly('a listener failed', fn (): mixed => $this->events->dispatch($event));
-        }
+        $this->client->log($level, $operation->value.($error === null ? '' : ' failed'), $context);
     }
 }

@@ -11,14 +11,14 @@ namespace Negahi\Pardakht;
 final class Mask
 {
     /** The parts of field names whose values never go to a log. */
-    private const SECRET = '/token|pass|secret|authorization|^api$|api_?key|(?:merchant|terminal)$|(?:merchant|terminal|acceptor)_?(?:id|code|number|user)|login_?account|^tid$|^pin$|^sign$|ticket|address|postal|national|mail|mobile|phone|cell|identity|(?:^|full_?|payer_?)name$|pan$|card_?(?:no|num(?:ber)?)?$/i';
+    private const SECRET = '/token|pass|secret|authorization|^api$|api_?key|(?:merchant|terminal)$|(?:merchant|terminal|acceptor)_?(?:id|code|number|user)|login_?account|^tid$|^pin$|^sign$|ticket|address|postal|national|mail|mobile|phone|cell|identity|(?:^|full_?|payer_?|first_?|last_?|father_?)name$|owner$|iban|birth|street|avenue|parish|house_?no|(?:account|deposit)_?number|pan$|card_?(?:no|num(?:ber)?)?$/i';
 
-    /** Hides the middle of the card and mobile numbers in text. */
+    /** Hides the middle of the IBANs, and card and mobile numbers, in text. */
     public static function text(string $text): string
     {
         return (string) preg_replace(
-            ['/(?<!\d)(\d{6})\d{6}(\d{4})(?!\d)/', '/(?<!\d)(09\d{2}|989\d{2})\d{3}(\d{4})(?!\d)/'],
-            ['$1******$2', '$1***$2'],
+            ['/(?<!\d)(\d{2})\d{18}(\d{4})(?!\d)/', '/(?<!\d)(\d{6})\d{6}(\d{4})(?!\d)/', '/(?<!\d)(09\d{2}|989\d{2})\d{3}(\d{4})(?!\d)/'],
+            ['$1******$2', '$1******$2', '$1***$2'],
             $text,
         );
     }
@@ -45,7 +45,8 @@ final class Mask
 
         return match (true) {
             $masked !== (string) $value => $masked,
-            preg_match(self::SECRET, $name) === 1 => '***',
+            preg_match(self::SECRET, $name) === 1,
+            $name === 'code' && preg_match('/^\d{10}$/', (string) $value) === 1 => '***', // a postal code
             default => $value,
         };
     }
@@ -66,10 +67,10 @@ final class Mask
     {
         [$base, $query] = explode('?', $url, 2) + [1 => ''];
         if ($query === '') {
-            return $url;
+            return self::text($url);
         }
         parse_str($query, $fields);
 
-        return $base.'?'.urldecode(http_build_query(self::fields($fields)));
+        return self::text($base).'?'.urldecode(http_build_query(self::fields($fields)));
     }
 }

@@ -18,10 +18,13 @@ final class PaymentException extends RuntimeException
     /** The refund as it stands now, of refund() and refundStatus(). */
     public ?Refund $refund = null;
 
+    /** The payout as it stands now, of sendPayout(), payoutStatus(), and cancelPayout(). */
+    public ?Payout $payout = null;
+
     /**
      * @param  string  $bankCode  the gateway's own code
      * @param  string  $bankMessage  the gateway's own message
-     * @param  Status|null  $status  where the payment stands now, or the refund
+     * @param  Status|null  $status  where the payment, refund, or payout stands now; an inquiry has none
      */
     public function __construct(
         public readonly Code $reason,
@@ -44,6 +47,6 @@ final class PaymentException extends RuntimeException
      */
     public function context(): array
     {
-        return ['gateway' => $this->gateway, 'operation' => $this->operation?->value, 'payment_id' => $this->payment?->id, 'status' => $this->status?->value];
+        return ['gateway' => $this->gateway, 'operation' => $this->operation?->value, 'payment_id' => $this->payment?->id, 'payout_id' => $this->payout?->id, 'status' => $this->status?->value];
     }
 }

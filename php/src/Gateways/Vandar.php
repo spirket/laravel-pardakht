@@ -4,7 +4,11 @@ namespace Negahi\Pardakht\Gateways;
 
 use Negahi\Pardakht\Callback;
 use Negahi\Pardakht\Code;
+use Negahi\Pardakht\Contracts\CancelsPayouts;
 use Negahi\Pardakht\Contracts\ChecksStatus;
+use Negahi\Pardakht\Contracts\Inquires;
+use Negahi\Pardakht\Contracts\PaysOut;
+use Negahi\Pardakht\Contracts\Refunds;
 use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
 use Negahi\Pardakht\Money;
@@ -17,11 +21,15 @@ use Negahi\Pardakht\Status;
 /**
  * Vandar.
  *
- * @see https://docs.vandar.io/ipg_service
+ * @see https://docs.vandar.io
  */
-final class Vandar extends Driver implements ChecksStatus
+final class Vandar extends Driver implements CancelsPayouts, ChecksStatus, Inquires, PaysOut, Refunds
 {
+    use VandarServices;
+
     public const REQUIRED = ['api_key'];
+
+    public const SERVICES = [['business', 'refresh_token']];
 
     private const CODES = [
         'IPG_TRANSACTION_AMOUNT_LIMIT_EXCEEDED' => Code::AmountOutOfRange,
@@ -29,9 +37,36 @@ final class Vandar extends Driver implements ChecksStatus
         'IPG_DAILY_TRANSACTION_AMOUNT_LIMIT_EXCEEDED' => Code::NotAllowed,
     ];
 
+    private const SERVICE_URL = 'https://api.vandar.io/';
+
+    private const SERVICE_CODES = [
+        'business_not_found' => Code::InvalidMerchant,
+        'business_inactive' => Code::MerchantInactive,
+        'permission_denied' => Code::NotAllowed,
+        'iban_in_black_list' => Code::NotAllowed,
+        'reached_iban_daily_limit' => Code::NotAllowed,
+        'unprocessable_entity' => Code::InvalidRequest,
+        'refund_validation_failed' => Code::InvalidRequest,
+        'not_enough_resource' => Code::InsufficientBalance,
+        'insufficient_fee_wallet_balance' => Code::InsufficientBalance,
+        'insufficient_wallet_balance' => Code::InsufficientBalance,
+        'refund_insufficient_balance' => Code::InsufficientBalance,
+        'refund_amount_below_minimum' => Code::AmountOutOfRange,
+        'refund_amount_exceeds_transaction' => Code::RefundExceedsPayment,
+        'refund_amount_exceeds_remaining' => Code::RefundExceedsPayment,
+        'refund_invalid_transaction_status' => Code::RefundNotAllowed,
+        'refund_unsupported_port' => Code::RefundNotAllowed,
+        'refund_transaction_not_found' => Code::PaymentNotFound,
+        'refund_fee_calculation_failed' => Code::RefundFailed,
+        'refund_service_error' => Code::GatewayError,
+        'iban_inquiry_problem' => Code::GatewayError,
+        'server_error' => Code::GatewayError,
+        'PROVIDER_ERROR' => Code::GatewayError,
+    ];
+
     public function info(): Info
     {
-        return new Info($this->name, 'وندار', Kind::Facilitator, Money::rial(1_000));
+        return new Info($this->name, 'وندار', $this->setting('api_key') === '' ? Kind::Services : Kind::Facilitator, Money::rial(1_000));
     }
 
     public function start(Order $order, Payment $payment): void

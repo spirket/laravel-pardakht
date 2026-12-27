@@ -5,8 +5,11 @@ use std::sync::{Arc, Mutex};
 
 use laravel::Application;
 use laravel::http::client;
-use laravel_pardakht::gateways::Digipay;
-use laravel_pardakht::{Callback, Customer, Money, Order, PardakhtServiceProvider, Payment, start, verify};
+use laravel_pardakht::gateways::{Digipay, Jibit};
+use laravel_pardakht::{
+    Callback, Customer, Money, Order, PardakhtServiceProvider, Payment, account_of, address_of, identity_of, start,
+    verify,
+};
 use serde_json::json;
 
 #[derive(Clone, Default)]
@@ -22,8 +25,8 @@ impl io::Write for Log {
     }
 }
 
-#[test]
-fn logs_have_no_secrets() {
+/// What `work` logs.
+fn logged(work: impl Future<Output = ()>) -> String {
     let log = Log::default();
     let writer = log.clone();
     let subscriber = tracing_subscriber::fmt()
@@ -31,6 +34,18 @@ fn logs_have_no_secrets() {
         .with_writer(move || writer.clone())
         .finish();
     let _guard = tracing::subscriber::set_default(subscriber);
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap()
+        .block_on(work);
+    let log = log.0.lock().unwrap().clone();
+
+    String::from_utf8(log).unwrap()
+}
+
+#[test]
+fn logs_have_no_secrets() {
     let digipay = Digipay {
         client_id: "c".into(),
         client_secret: "s3cret".into(),
@@ -79,13 +94,7 @@ fn logs_have_no_secrets() {
         })
         .await;
     };
-    tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()
-        .unwrap()
-        .block_on(work);
-
-    let log = String::from_utf8(log.0.lock().unwrap().clone()).unwrap();
+    let log = logged(work);
     for secret in [
         "s3cret",
         "pa55word",
@@ -107,6 +116,71 @@ fn logs_have_no_secrets() {
         "payment_id=\"1\"",
         "pardakht: callback",
     ] {
+        assert!(log.contains(part), "{part} is not in {log}");
+    }
+
+    inquiries();
+}
+
+/// Not a test of its own, for the reason at the top.
+fn inquiries() {
+    let work = async {
+        let app = Application::configure()
+            .for_testing(env!("CARGO_MANIFEST_DIR"))
+            .with_providers(|providers| {
+                providers.add(PardakhtServiceProvider::new().gateway(Jibit::default()));
+            })
+            .with_envs([
+                ("PARDAKHT_LOG_BODIES", "true"),
+                ("JIBIT_INQUIRY_API_KEY", "k3y"),
+                ("JIBIT_INQUIRY_SECRET_KEY", "s3cret"),
+            ])
+            .create();
+        app.scope(async || {
+            let owner = json!({ "firstName": "الناز", "lastName": "نوروزی", "fatherName": "رضا" });
+            let _http = client::fake()
+                .with("*/tokens/generate", json!({ "accessToken": "T0KEN-VALUE" }))
+                .with(
+                    "*/services/postal*",
+                    json!({ "code": "1894156963", "addressInfo": { "address": "خیابان زنهاری", "street": "زنهاری" } }),
+                )
+                .with(
+                    "*/services/identity*",
+                    json!({ "nationalCode": "0011111111", "birthDate": "13700131", "identityInfo": owner }),
+                )
+                .with(
+                    "*",
+                    json!({ "number": "6362141142165890", "ibanInfo": {
+                        "iban": "IR040620000000203505282003", "depositNumber": "0203505282003", "owners": [owner],
+                    } }),
+                );
+            account_of("jibit", "6362141142165890").await.unwrap();
+            account_of("jibit", "IR040620000000203505282003").await.unwrap();
+            identity_of("jibit", "0011111111", "13700131").await.unwrap();
+            address_of("jibit", "1894156963").await.unwrap();
+        })
+        .await;
+    };
+
+    let log = logged(work);
+    for secret in [
+        "k3y",
+        "s3cret",
+        "T0KEN-VALUE",
+        "6362141142165890",
+        "0620000000203505282003",
+        "0203505282003",
+        "0011111111",
+        "13700131",
+        "1894156963",
+        "الناز",
+        "نوروزی",
+        "رضا",
+        "زنهاری",
+    ] {
+        assert!(!log.contains(secret), "{secret} is in {log}");
+    }
+    for part in ["pardakht: account", "636214******5890"] {
         assert!(log.contains(part), "{part} is not in {log}");
     }
 }

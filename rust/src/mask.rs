@@ -7,19 +7,21 @@ use serde_json::Value;
 
 /// The parts of field names whose values never go to a log.
 static SECRET: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)token|pass|secret|authorization|^api$|api_?key|(?:merchant|terminal)$|(?:merchant|terminal|acceptor)_?(?:id|code|number|user)|login_?account|^tid$|^pin$|^sign$|ticket|address|postal|national|mail|mobile|phone|cell|identity|(?:^|full_?|payer_?)name$|pan$|card_?(?:no|num(?:ber)?)?$")
+    Regex::new(r"(?i)token|pass|secret|authorization|^api$|api_?key|(?:merchant|terminal)$|(?:merchant|terminal|acceptor)_?(?:id|code|number|user)|login_?account|^tid$|^pin$|^sign$|ticket|address|postal|national|mail|mobile|phone|cell|identity|(?:^|full_?|payer_?|first_?|last_?|father_?)name$|owner$|iban|birth|street|avenue|parish|house_?no|(?:account|deposit)_?number|pan$|card_?(?:no|num(?:ber)?)?$")
         .expect("the pattern should be valid")
 });
 
 static DIGITS: LazyLock<Regex> = LazyLock::new(|| Regex::new("[0-9]+").expect("the pattern should be valid"));
 
-/// Hides the middle of the card and mobile numbers in text.
+/// Hides the middle of the IBANs, and card and mobile numbers, in text.
 pub fn text(text: &str) -> String {
     DIGITS
         .replace_all(text, |run: &Captures<'_>| {
             let run = &run[0];
             let n = run.len();
-            if n == 16 {
+            if n == 24 {
+                format!("{}******{}", &run[..2], &run[20..])
+            } else if n == 16 {
                 format!("{}******{}", &run[..6], &run[12..])
             } else if (n == 11 && run.starts_with("09")) || (n == 12 && run.starts_with("989")) {
                 format!("{}***{}", &run[..n - 7], &run[n - 4..])
@@ -32,7 +34,8 @@ pub fn text(text: &str) -> String {
 
 pub fn field(name: &str, value: &str) -> String {
     let masked = text(value);
-    if masked == value && !value.is_empty() && SECRET.is_match(name) {
+    let postal_code = name == "code" && value.len() == 10 && value.bytes().all(|digit| digit.is_ascii_digit());
+    if masked == value && !value.is_empty() && (postal_code || SECRET.is_match(name)) {
         "***".to_owned()
     } else {
         masked
@@ -78,12 +81,13 @@ pub fn form<'a>(fields: impl IntoIterator<Item = (&'a str, &'a str)>) -> String 
 
 pub fn url(address: &str) -> String {
     let Some((base, query)) = address.split_once('?') else {
-        return address.to_owned();
+        return text(address);
     };
     let fields: Vec<_> = form_urlencoded::parse(query.as_bytes()).collect();
 
     format!(
-        "{base}?{}",
+        "{}?{}",
+        text(base),
         form(fields.iter().map(|(name, value)| (&**name, &**value)))
     )
 }

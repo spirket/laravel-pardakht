@@ -1,0 +1,86 @@
+# استعلام کارت، شبا و شاهکار در لاراول با وندار و جیبیت
+
+بپرسید یک کارت، شبا یا کد ملی مال کیست، و دو تا از آن‌ها مال یک نفر هستند یا نه.
+
+وندار و جیبیت می‌گویند یک کارت یا شبا مال کیست، و چیزی که یک نفر به شما داده مال خودش است یا نه. هر دو برای هر استعلام کارمزد می‌گیرند، پس جواب را نگه دارید.
+
+## روشن کردن
+
+
+```ini
+VANDAR_BUSINESS=your-business-name
+VANDAR_REFRESH_TOKEN=...
+
+JIBIT_INQUIRY_API_KEY=...
+JIBIT_INQUIRY_SECRET_KEY=...
+```
+
+
+این تنظیمات از تنظیمات پرداخت جدا هستند و می‌توانید فقط یکی را داشته باشید. شرکتی که تنظیمات پرداخت ندارد در صفحه‌ی انتخاب درگاه نمی‌آید و هیچ‌وقت درگاه پیش‌فرض نمی‌شود. قبل از استفاده، بخش [refresh token وندار](../gateways/#facilitators) را بخوانید.
+
+## پرسیدن
+
+
+```go
+account, err := pardakht.AccountOf(ctx, "jibit", "6037991234567890") // a card or an IBAN
+fmt.Println(account.IBAN, account.BankCode, account.Owners)
+
+matching, err := pardakht.Match(ctx, "vandar", pardakht.Person{NationalCode: "0012345678", Mobile: "09121234567"})
+fmt.Println(matching.Matched)
+
+identity, err := pardakht.IdentityOf(ctx, "vandar", "0012345678", "1370-01-31")
+address, err := pardakht.AddressOf(ctx, "jibit", "1234567890")
+```
+
+```rust
+let account = account_of("jibit", "6037991234567890").await?; // a card or an IBAN
+println!("{} {} {:?}", account.iban, account.bank_code, account.owners);
+
+let person = Person {
+    national_code: "0012345678".into(),
+    mobile: "09121234567".into(),
+    ..Default::default()
+};
+println!("{}", match_person("vandar", person).await?.matched);
+
+let identity = identity_of("vandar", "0012345678", "1370-01-31").await?;
+let address = address_of("jibit", "1234567890").await?;
+```
+
+```php
+$account = Pardakht::accountOf('jibit', '6037991234567890'); // a card or an IBAN
+echo $account->iban, $account->bankCode, implode(', ', $account->owners);
+
+$matching = Pardakht::match('vandar', new Person(nationalCode: '0012345678', mobile: '09121234567'));
+echo $matching->matched ? 'yes' : 'no';
+
+$identity = Pardakht::identityOf('vandar', '0012345678', '1370-01-31');
+$address = Pardakht::addressOf('jibit', '1234567890');
+```
+
+
+تاریخ‌ها شمسی‌اند. فاصله، خط تیره و اسلش در کارت، شبا و تاریخ اشکالی ندارد.
+
+## هر کدام چه دارد
+
+| | وندار | جیبیت |
+| --- | --- | --- |
+| حساب یک کارت | دارد، با دو کارمزد | دارد |
+| حساب یک شبا | دارد | دارد |
+| کد ملی و موبایل (شاهکار) | دارد | دارد |
+| کد ملی و شبا | دارد | دارد، با تاریخ تولد هم |
+| کد ملی و کارت | ندارد | دارد، با تاریخ تولد هم |
+| موبایل و کارت | دارد | ندارد |
+| اسم و کارت یا شبا | ندارد | دارد |
+| کد ملی، تاریخ تولد و اسم | دارد | دارد |
+| مشخصات صاحب کد ملی و تاریخ تولد | دارد | دارد |
+| آدرس یک کد پستی | دارد | دارد |
+
+ترکیبی که شرکت ندارد خطای `unsupported` می‌دهد. اسم‌ها از ۸۰ درصد شباهت به بالا یکی حساب می‌شوند، و `similarity` خود عدد را دارد تا خودتان هم بتوانید تصمیم بگیرید.
+
+## وقتی چیزی پیدا نشود
+
+شماره‌ای که شرکت آن را نمی‌شناسد خطای `not_found` می‌دهد. دو چیزی که مال یک نفر نیستند خطا نیستند: `matched` برابر false است. اگر حساب شما نزد شرکت پول کافی نداشته باشد خطا `insufficient_balance` است. خطای استعلام وضعیت ندارد، چون پرداختی در کار نیست.
+
+چیزی که می‌پرسید و جوابی که می‌گیرید هویت یک نفر را نشان می‌دهد، پس هیچ‌کدام در لاگ نمی‌آید. رویداد هم ندارد.
+

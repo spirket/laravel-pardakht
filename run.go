@@ -29,11 +29,21 @@ const (
 	OpStatus       Operation = "status"
 	OpRefundStatus Operation = "refund_status"
 	OpEligible     Operation = "eligible"
+	OpAccount      Operation = "account"
+	OpMatch        Operation = "match"
+	OpIdentity     Operation = "identity"
+	OpAddress      Operation = "address"
+	OpBalance      Operation = "balance"
+	OpPayout       Operation = "payout"
+	OpPayoutStatus Operation = "payout_status"
+	OpCancelPayout Operation = "cancel_payout"
 )
 
 // changes reports whether the operation changes something at the gateway.
 func (o Operation) changes() bool {
-	return !slices.Contains([]Operation{OpStatus, OpRefundStatus, OpEligible}, o)
+	return !slices.Contains([]Operation{
+		OpStatus, OpRefundStatus, OpEligible, OpAccount, OpMatch, OpIdentity, OpAddress, OpBalance, OpPayoutStatus,
+	}, o)
 }
 
 // Event tells the application's listeners that an operation ended, well or
@@ -51,25 +61,13 @@ type Event struct {
 func run[C any](ctx context.Context, op Operation, payment *Payment, refund *Refund, work func(ctx context.Context, gateway C) error) error {
 	p, started := from(ctx), time.Now()
 	ctx = log.With(ctx, "payment_id", payment.ID, "gateway", payment.Gateway, "operation", string(op))
-
-	var err error
-	gateway := p.named[payment.Gateway]
-	if able, ok := gateway.(C); ok {
+	e := reach(ctx, op, payment.Gateway, func(ctx context.Context, gateway C) error {
 		if op.changes() {
-			// A customer who closes the browser must not stop a request that
-			// moves money.
-			ctx = context.WithoutCancel(ctx)
-			err = locked(ctx, p, payment, func() error { return work(ctx, able) })
-		} else {
-			err = work(ctx, able)
+			return locked(ctx, p, payment, func() error { return work(ctx, gateway) })
 		}
-	} else if gateway == nil {
-		err = Fail(Unsupported, "", "no gateway has this name")
-	} else {
-		err = Fail(Unsupported, "", "")
-	}
 
-	e := standard(err, op, payment.Gateway)
+		return work(ctx, gateway)
+	})
 	if e != nil {
 		if e.Status == "" {
 			if refund != nil {
@@ -90,6 +88,24 @@ func run[C any](ctx context.Context, op Operation, payment *Payment, refund *Ref
 	}
 
 	return nil
+}
+
+// reach does work at the gateway with this name, when it can do the operation.
+func reach[C any](ctx context.Context, op Operation, name string, work func(ctx context.Context, gateway C) error) *Error {
+	if op.changes() {
+		// A customer who closes the browser must not stop a request that moves
+		// money.
+		ctx = context.WithoutCancel(ctx)
+	}
+	gateway := from(ctx).named[name]
+	if able, ok := gateway.(C); ok {
+		return standard(work(ctx, able), op, name)
+	}
+	if gateway == nil {
+		return standard(Fail(Unsupported, "", "no gateway has this name"), op, name)
+	}
+
+	return standard(Fail(Unsupported, "", ""), op, name)
 }
 
 // standard returns err as an [Error] of the operation.
@@ -143,25 +159,11 @@ func cacheKey(parts ...string) string {
 // record logs, stores, and announces an operation. None of them can make a
 // payment fail that went well.
 func (p *Pardakht) record(ctx context.Context, e Event) {
-	level, message := slog.LevelInfo, "pardakht: "+string(e.Operation)
 	attrs := []any{"amount", e.Payment.Amount.Rial(), "status", e.Payment.Status, "tracking_code", e.Payment.TrackingCode, "duration_ms", e.Duration.Milliseconds()}
 	if e.Refund != nil {
 		attrs = append(attrs, "refund_id", e.Refund.ID, "refund_amount", e.Refund.Amount.Rial(), "refund_status", e.Refund.Status)
 	}
-	if e.Err != nil {
-		attrs = append(attrs, "error", e.Err.Code, "bank_code", e.Err.BankCode, "bank_message", maskText(e.Err.BankMessage))
-		if e.Err.Err != nil {
-			attrs = append(attrs, "cause", e.Err.Err.Error())
-		}
-		message += " failed"
-		switch {
-		case e.Err.Status == StatusUnknown:
-			level = slog.LevelError
-		case e.Err.Code != Canceled && e.Err.Code != NotPaid && e.Err.Code != InProgress:
-			level = slog.LevelWarn
-		}
-	}
-	slog.Log(ctx, level, message, attrs...)
+	report(ctx, e.Operation, e.Err, attrs...)
 
 	if e.Operation == OpEligible {
 		return
@@ -174,4 +176,23 @@ func (p *Pardakht) record(ctx context.Context, e Event) {
 	if err := event.Dispatch(ctx, e); err != nil {
 		slog.ErrorContext(ctx, "pardakht: a listener failed", "error", err)
 	}
+}
+
+// report logs how an operation ended.
+func report(ctx context.Context, op Operation, e *Error, attrs ...any) {
+	level, message := slog.LevelInfo, "pardakht: "+string(op)
+	if e != nil {
+		attrs = append(attrs, "error", e.Code, "bank_code", e.BankCode, "bank_message", maskText(e.BankMessage))
+		if e.Err != nil {
+			attrs = append(attrs, "cause", e.Err.Error())
+		}
+		message += " failed"
+		switch {
+		case e.Status == StatusUnknown:
+			level = slog.LevelError
+		case e.Code != Canceled && e.Code != NotPaid && e.Code != InProgress:
+			level = slog.LevelWarn
+		}
+	}
+	slog.Log(ctx, level, message, attrs...)
 }

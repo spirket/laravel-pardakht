@@ -22,7 +22,7 @@ type Pardakht struct {
 // Config has the settings, which come from the environment.
 type Config struct {
 	// Default is the gateway of an order that names none. PARDAKHT_GATEWAY
-	// sets it, and it is the first gateway otherwise.
+	// sets it, and it is the first gateway that takes payments otherwise.
 	Default string
 	// Timeout is how long one request to a gateway may take. PARDAKHT_TIMEOUT
 	// sets its seconds.
@@ -64,8 +64,9 @@ func (p *Pardakht) Register(app *laravel.Registrar) error {
 		return fmt.Errorf("pardakht: New needs a gateway")
 	}
 
+	first := max(slices.IndexFunc(p.gateways, func(gateway Gateway) bool { return gateway.Info().Kind != Services }), 0)
 	p.config = Config{
-		Default:   env.String("PARDAKHT_GATEWAY", p.gateways[0].Info().Name),
+		Default:   env.String("PARDAKHT_GATEWAY", p.gateways[first].Info().Name),
 		Timeout:   time.Duration(env.Int("PARDAKHT_TIMEOUT", 30)) * time.Second,
 		LogBodies: env.Bool("PARDAKHT_LOG_BODIES", false),
 		Store:     env.Bool("PARDAKHT_STORE", false),
@@ -107,6 +108,26 @@ func (s *Settings) Require(fields map[string]*string) *Settings {
 		if *field == "" {
 			s.missing = append(s.missing, s.prefix+name)
 		}
+	}
+
+	return s
+}
+
+// RequireAny is [Settings.Require] for a gateway with several services: each
+// group of fields must be whole or empty, and one of them whole.
+func (s *Settings) RequireAny(groups ...map[string]*string) *Settings {
+	any := false
+	for _, group := range groups {
+		before := len(s.missing)
+		s.Require(group)
+		if len(s.missing)-before == len(group) {
+			s.missing = s.missing[:before] // the application doesn't use it
+		} else {
+			any = true
+		}
+	}
+	if !any {
+		s.Require(groups[0])
 	}
 
 	return s

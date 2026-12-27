@@ -1,0 +1,136 @@
+{
+  "gateway": "jibit",
+  "env": {"JIBIT_INQUIRY_API_KEY": "key", "JIBIT_INQUIRY_SECRET_KEY": "s3cret"},
+  "login": {"url": "https://napi.jibit.ir/ide/v1/tokens/generate", "answer": {"accessToken": "T0KEN", "refreshToken": "R"}},
+  "order": {"id": "1", "amount": 100000, "callback_url": "https://shop.test/callback"},
+  "payment": {"id": "1", "gateway": "jibit", "amount": 100000},
+  "callback": {},
+  "cases": [
+    {
+      "name": "account of a card", "operation": "account",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ide/v1/cards?iban=true&number=6362141142165890", "headers": {"Authorization": "Bearer T0KEN"}, "answer": {"number": "6362141142165890", "type": "DEBIT", "ibanInfo": {"bank": "AYANDEH", "depositNumber": "0203505282003", "iban": "IR040620000000203505282003", "status": "ACTIVE", "owners": [{"firstName": "الناز", "lastName": "نوروزی"}, {"firstName": "رضا", "lastName": ""}]}}}
+      ],
+      "ask": {"card_or_iban": "6362141142165890"},
+      "expect": {"iban": "IR040620000000203505282003", "bank_code": "062", "bank": "AYANDEH", "number": "0203505282003", "owners": ["الناز نوروزی", "رضا"], "state": "active"}
+    },
+    {
+      "name": "account of an IBAN", "operation": "account",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ide/v1/ibans?value=IR040620000000203505282003", "answer": {"value": "IR040620000000203505282003", "ibanInfo": {"bank": "AYANDEH", "depositNumber": "0203505282003", "iban": "IR040620000000203505282003", "status": "BLOCK_WITH_DEPOSIT", "owners": [{"firstName": "الناز", "lastName": "نوروزی"}, {"firstName": "رضا", "lastName": ""}]}}}
+      ],
+      "ask": {"card_or_iban": "IR040620000000203505282003"},
+      "expect": {"iban": "IR040620000000203505282003", "state": "blocked"}
+    },
+    {
+      "name": "a stolen card", "operation": "account",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ide/v1/cards?iban=true&number=6362141142165890", "http_status": 412, "answer": {"code": "card.registered_as_stolen", "message": "پیام"}}
+      ],
+      "ask": {"card_or_iban": "6362141142165890"},
+      "error": {"code": "invalid_state", "bank_code": "card.registered_as_stolen", "bank_message": "پیام"}
+    },
+    {
+      "name": "an account that isn't there", "operation": "account",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ide/v1/ibans?value=IR040620000000203505282003", "http_status": 404, "answer": {"code": "iban.not_found", "message": "پیام"}}
+      ],
+      "ask": {"card_or_iban": "IR040620000000203505282003"},
+      "error": {"code": "not_found"}
+    },
+    {
+      "name": "mobile of a person", "operation": "match",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ide/v1/services/matching?mobileNumber=09121234567&nationalCode=0011111111", "answer": {"matched": true}}
+      ],
+      "ask": {"national_code": "0011111111", "mobile": "09121234567"},
+      "expect": {"matched": true}
+    },
+    {
+      "name": "card of another person", "operation": "match",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ide/v1/services/matching?cardNumber=6362141142165890&nationalCode=0011111111", "answer": {"matched": false}}
+      ],
+      "ask": {"national_code": "0011111111", "card": "6362141142165890"},
+      "expect": {"matched": false}
+    },
+    {
+      "name": "IBAN of a person with a birth date", "operation": "match",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ide/v1/services/matching?birthDate=13700131&iban=IR040620000000203505282003&nationalCode=0011111111", "answer": {"matched": true}}
+      ],
+      "ask": {"national_code": "0011111111", "iban": "IR040620000000203505282003", "birth_date": "1370-01-31"},
+      "expect": {"matched": true}
+    },
+    {
+      "name": "card of a name", "operation": "match",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ide/v1/services/matching?cardNumber=6362141142165890&name=Sara+Ahmadi", "answer": {"matched": true}}
+      ],
+      "ask": {"card": "6362141142165890", "first_name": "Sara", "last_name": "Ahmadi"},
+      "expect": {"matched": true}
+    },
+    {
+      "name": "name of a person", "operation": "match",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ide/v1/services/identity/similarity?birthDate=13700131&firstName=Sara&lastName=Ahmadi&nationalCode=0011111111", "answer": {"firstNameSimilarityPercentage": 100, "lastNameSimilarityPercentage": 70}}
+      ],
+      "ask": {"national_code": "0011111111", "birth_date": "13700131", "first_name": "Sara", "last_name": "Ahmadi"},
+      "expect": {"matched": false, "similarity": 70}
+    },
+    {
+      "name": "a pair that Jibit doesn't have", "operation": "match",
+      "ask": {"mobile": "09121234567", "card": "6362141142165890"},
+      "error": {"code": "unsupported"}
+    },
+    {
+      "name": "a wrong mobile", "operation": "match",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ide/v1/services/matching?mobileNumber=0912&nationalCode=0011111111", "http_status": 400, "answer": {"code": "mobileNumber.not_valid", "message": "پیام"}}
+      ],
+      "ask": {"national_code": "0011111111", "mobile": "0912"},
+      "error": {"code": "invalid_request"}
+    },
+    {
+      "name": "a person that nobody may ask about", "operation": "match",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ide/v1/services/matching?mobileNumber=09121234567&nationalCode=0011111111", "http_status": 412, "answer": {"code": "nationalCode.black_listed", "message": "پیام"}}
+      ],
+      "ask": {"national_code": "0011111111", "mobile": "09121234567"},
+      "error": {"code": "not_allowed"}
+    },
+    {
+      "name": "identity", "operation": "identity",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ide/v1/services/identity?birthDate=13700131&nationalCode=0011111111", "answer": {"nationalCode": "0011111111", "birthDate": "13700131", "identityInfo": {"firstName": "الناز", "lastName": "نوروزی", "fatherName": "رضا", "gender": "FEMALE", "alive": true}}}
+      ],
+      "ask": {"national_code": "0011111111", "birth_date": "13700131"},
+      "expect": {"first_name": "الناز", "last_name": "نوروزی", "father_name": "رضا", "gender": "female", "alive": true}
+    },
+    {
+      "name": "the registry is down", "operation": "identity",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ide/v1/services/identity?birthDate=13700131&nationalCode=0011111111", "http_status": 503, "answer": {"code": "providers.not_available", "message": "پیام"}}
+      ],
+      "ask": {"national_code": "0011111111", "birth_date": "13700131"},
+      "error": {"code": "gateway_error"}
+    },
+    {
+      "name": "address", "operation": "address",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ide/v1/services/postal?code=1894156963", "answer": {"code": "1894156963", "addressInfo": {"postalCode": "1894156963", "address": "خیابان زنهاری، پلاک 12", "province": "تهران", "city": "تهران"}}}
+      ],
+      "ask": {"postal_code": "1894156963"},
+      "expect": {"province": "تهران", "city": "تهران", "text": "خیابان زنهاری، پلاک 12"}
+    },
+    {
+      "name": "no payouts without their keys", "operation": "balance",
+      "error": {"code": "unsupported"}
+    },
+    {
+      "name": "no payments without their keys", "operation": "start",
+      "expect": {"status": "failed"},
+      "error": {"code": "unsupported"}
+    }
+  ]
+}

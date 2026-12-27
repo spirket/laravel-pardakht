@@ -8,12 +8,21 @@ use Negahi\Pardakht\Code;
 use Negahi\Pardakht\Contracts\Gateway;
 use Negahi\Pardakht\Payment;
 use Negahi\Pardakht\PaymentException;
+use Negahi\Pardakht\Status;
 
 /** What the gateways of the package share. Extend it for a gateway of your own. */
 abstract class Driver implements Gateway
 {
-    /** The settings without which the gateway can't work. */
+    /** The settings without which the gateway can't take payments. */
     public const REQUIRED = [];
+
+    /**
+     * The settings of each other service of the company. The gateway is active
+     * when it has all of REQUIRED or of one of these.
+     *
+     * @var list<list<string>>
+     */
+    public const SERVICES = [];
 
     /** @param  array<string, mixed>  $settings  its entry in the config */
     final public function __construct(
@@ -49,6 +58,29 @@ abstract class Driver implements Gateway
         }
 
         return 100_000_000_000_000 + (int) hexdec(substr(hash('sha256', $id), 0, 15)) % 900_000_000_000_000;
+    }
+
+    /**
+     * Where money stands that the gateway moved in several parts, because banks
+     * have a limit for one transfer. When only some of them arrived, a person must
+     * look.
+     *
+     * @param  list<Status>  $parts
+     *
+     * @throws PaymentException
+     */
+    protected static function together(array $parts): Status
+    {
+        $all = static fn (Status $status): bool => array_filter($parts, static fn (Status $part): bool => $part !== $status) === [];
+
+        return match (true) {
+            $parts === [], in_array(Status::Unknown, $parts, true) => throw new PaymentException(Code::UnknownResult, '', "the gateway doesn't tell where the money is", Status::Unknown),
+            in_array(Status::Pending, $parts, true) => Status::Pending,
+            $all(Status::Paid) => Status::Paid,
+            in_array(Status::Paid, $parts, true) => throw new PaymentException(Code::UnknownResult, '', 'only a part of the money arrived', Status::Unknown),
+            $all(Status::Canceled) => Status::Canceled,
+            default => Status::Failed,
+        };
     }
 
     /** The time that the banks write without a zone. Iran has no summer time. */

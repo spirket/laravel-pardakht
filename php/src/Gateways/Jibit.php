@@ -6,6 +6,8 @@ use Negahi\Pardakht\Body;
 use Negahi\Pardakht\Callback;
 use Negahi\Pardakht\Code;
 use Negahi\Pardakht\Contracts\ChecksStatus;
+use Negahi\Pardakht\Contracts\Inquires;
+use Negahi\Pardakht\Contracts\PaysOut;
 use Negahi\Pardakht\Contracts\Refunds;
 use Negahi\Pardakht\Contracts\Reverses;
 use Negahi\Pardakht\Info;
@@ -23,9 +25,13 @@ use Negahi\Pardakht\Status;
  *
  * @see https://napi.jibit.ir/ppg/v3/static/docs
  */
-final class Jibit extends Driver implements ChecksStatus, Refunds, Reverses
+final class Jibit extends Driver implements ChecksStatus, Inquires, PaysOut, Refunds, Reverses
 {
+    use JibitServices;
+
     public const REQUIRED = ['api_key', 'secret_key'];
+
+    public const SERVICES = [['inquiry_api_key', 'inquiry_secret_key'], ['payout_api_key', 'payout_secret_key']];
 
     private const URL = 'https://napi.jibit.ir/ppg/v3/';
 
@@ -57,9 +63,29 @@ final class Jibit extends Driver implements ChecksStatus, Refunds, Reverses
         'server.error' => Code::GatewayError,
     ];
 
+    private const INQUIRY_URL = 'https://napi.jibit.ir/ide/v1/';
+
+    private const PAYOUT_URL = 'https://napi.jibit.ir/cobank/v1/';
+
+    /** The codes of the inquiries that their ends don't tell. */
+    private const INQUIRY_CODES = [
+        'invalid.credentials' => Code::InvalidCredentials,
+        'invalid.request_body' => Code::InvalidRequest,
+        'forbidden' => Code::NotAllowed,
+        'daily_limit.reached' => Code::NotAllowed,
+        'handler.too_many_requests' => Code::TooManyRequests,
+        'handler.not_found' => Code::Unsupported,
+        'handler.not_implemented' => Code::Unsupported,
+        'parameters.not_acceptable' => Code::InvalidRequest,
+        'card_type.not_supported' => Code::Unsupported,
+        'providers.not_available' => Code::GatewayError,
+        'conversion.failed' => Code::GatewayError,
+        'server.error' => Code::GatewayError,
+    ];
+
     public function info(): Info
     {
-        return new Info($this->name, 'جیبیت', Kind::Facilitator, Money::rial(5_000), Money::rial(2_000_000_000));
+        return new Info($this->name, 'جیبیت', $this->setting('api_key') === '' ? Kind::Services : Kind::Facilitator, Money::rial(5_000), Money::rial(2_000_000_000));
     }
 
     public function start(Order $order, Payment $payment): void

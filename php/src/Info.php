@@ -23,7 +23,8 @@ final class Info
 
     public function takes(Money $amount): bool
     {
-        return ! ($this->toman && $amount->rials % 10 !== 0)
+        return $this->kind !== Kind::Services
+            && ! ($this->toman && $amount->rials % 10 !== 0)
             && ($this->min === null || $amount->rials >= $this->min->rials)
             && ($this->max === null || $amount->rials <= $this->max->rials);
     }

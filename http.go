@@ -222,12 +222,8 @@ func (a Access) Send(ctx context.Context, request Request) (Response, error) {
 	}
 	for {
 		if !cached {
-			var life time.Duration
-			if token, life, err = a.Fetch(ctx); err != nil {
+			if token, err = a.login(ctx, key, token); err != nil {
 				return Response{}, err
-			}
-			if err := cache.Put(ctx, key, token, max(life-time.Minute, time.Second)); err != nil {
-				slog.ErrorContext(ctx, "pardakht: not cached", "error", err)
 			}
 		}
 		again := request
@@ -240,6 +236,50 @@ func (a Access) Send(ctx context.Context, request Request) (Response, error) {
 			return response, err
 		}
 		cached = false
+	}
+}
+
+// login gets a new token, and one is enough for all requests that need it at the
+// same time. ended is the token that doesn't work any more.
+func (a Access) login(ctx context.Context, key, ended string) (string, error) {
+	timeout := from(ctx).config.Timeout
+	lock := cache.Lock(key+":login", 2*timeout)
+	if err := lock.Block(ctx, timeout); err != nil {
+		slog.ErrorContext(ctx, "pardakht: no lock", "error", err)
+	} else {
+		defer lock.Release(ctx)
+		if token, ok, _ := cache.Get[string](ctx, key); ok && token != ended {
+			return token, nil
+		}
+	}
+	token, life, err := a.Fetch(ctx)
+	if err != nil {
+		return "", err
+	}
+	if err := cache.Put(ctx, key, token, max(life-time.Minute, time.Second)); err != nil {
+		slog.ErrorContext(ctx, "pardakht: not cached", "error", err)
+	}
+
+	return token, nil
+}
+
+// Rotating returns the newest value of a secret that its service replaces at
+// each use, such as a refresh token, and a function that keeps the next one. The
+// first is the application's setting, and a new setting starts over.
+func Rotating(ctx context.Context, first string, life time.Duration) (newest string, keep func(next string)) {
+	key := cacheKey("rotating", first)
+	newest, ok, err := cache.Get[string](ctx, key)
+	if err != nil {
+		slog.ErrorContext(ctx, "pardakht: no cache", "error", err)
+	}
+	if !ok {
+		newest = first
+	}
+
+	return newest, func(next string) {
+		if err := cache.Put(ctx, key, next, life); err != nil {
+			slog.ErrorContext(ctx, "pardakht: a new refresh token is lost, and the application needs one from the gateway's panel", "error", err)
+		}
 	}
 }
 

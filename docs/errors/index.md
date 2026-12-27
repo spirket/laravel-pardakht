@@ -1,6 +1,6 @@
 # Errors of a payment
 
-About 250 codes of the gateways become 30, with the bank's own code and message beside them.
+About 600 codes of the gateways become 32, with the bank's own code and message beside them.
 
 Every action fails in one way:
 
@@ -41,6 +41,7 @@ try {
 | `canceled`, `not_paid`, `customer_not_eligible` | **The customer** didn't pay, or the credit service refused them |
 | `payment_not_found`, `callback_mismatch`, `amount_mismatch`, `verify_expired`, `invalid_state`, `in_progress` | **The payment** can't do this, or can't do it now. After `verify_expired` the money goes back to the customer |
 | `refund_not_allowed`, `refund_expired`, `refund_exceeds_payment`, `refund_not_found`, `refund_failed` | **The refund** |
+| `not_found`, `insufficient_balance` | **An inquiry or a payout.** The company has nothing under this number, or your account there doesn't have the money |
 | `gateway_error`, `gateway_unreachable`, `unknown_result`, `unknown_error` | **The gateway.** Nothing changed after `gateway_unreachable`. After the others it may have |
 
 A code that we don't know is `unknown_error`, with the bank's code and message, and never a guess.

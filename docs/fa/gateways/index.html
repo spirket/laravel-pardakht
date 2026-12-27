@@ -53,6 +53,7 @@
       <nav aria-label="راهنما">
         <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../pay/">گرفتن پرداخت</a></li><li><a href="../gateways/" aria-current="page">درگاه‌ها</a></li></ul>
         <strong>پرداخت‌ها</strong><ul><li><a href="../several/">چند درگاه هم‌زمان</a></li><li><a href="../checkout/">صفحه‌ی انتخاب درگاه</a></li><li><a href="../bnpl/">خرید اقساطی</a></li><li><a href="../refunds/">برگشت پول و کارهای دیگر</a></li></ul>
+        <strong>سرویس‌های دیگر</strong><ul><li><a href="../inquiries/">استعلام</a></li><li><a href="../payouts/">واریز به شبا</a></li></ul>
         <strong>وقتی مشکلی پیش می‌آید</strong><ul><li><a href="../statuses/">وضعیت‌ها</a></li><li><a href="../errors/">خطاها</a></li><li><a href="../lost/">پاسخ گم‌شده</a></li><li><a href="../logs/">لاگ</a></li></ul>
         <strong>مرجع</strong><ul><li><a href="../events/">رویدادها</a></li><li><a href="../stored/">ذخیره‌ی پرداخت‌ها</a></li><li><a href="../tests/">توسعه و تست</a></li><li><a href="../custom/">درگاه دلخواه</a></li><li><a href="../settings/">تنظیمات</a></li><li><a href="../live/">قبل از استفاده‌ی واقعی</a></li></ul>
       </nav>
@@ -61,7 +62,7 @@
       <p class="crumb"><a href="../" dir="ltr">laravel-pardakht</a><i aria-hidden="true">/</i><span>شروع</span></p>
       <h1>درگاه‌های پرداخت ایرانی برای لاراول: سامان، زرین‌پال، زیبال و ۲۹ درگاه دیگر</h1>
       <p class="lead">۳۲ درگاه، متغیرهایی که هر کدام لازم دارد، محدودیت‌هایش و کارهایی که بعد از پرداخت می‌تواند بکند.</p>
-      
+      <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#banks">بانک‌ها</a></li><li><a href="#facilitators">پرداخت‌یارها</a></li><li><a href="#credit">سرویس‌های اعتباری</a></li><li><a href="#sources">هر درگاه از روی چه نوشته شده است</a></li></ul></details>
       <div class="text">
 <p>شروع و تأیید در همه‌ی درگاه‌ها هست. بقیه به سرویس بستگی دارد:</p>
 <div class="ticks" data-only="فقط درگاه‌هایی که این را دارند" data-shown="{n} درگاه از {all}"><div class="table" tabindex="0"><table>
@@ -85,7 +86,7 @@
 <tr><th scope="row"><span class="who"><img src="../../images/providers/zarinpal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>زرین‌پال</strong><code dir="ltr">zarinpal</code></span></span></th><td class="some" data-label="لغو (reverse)"><span class="more">تا ۳۰ دقیقه</span></td><td class="no" data-label="برگشت پول (refund)"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td><td class="yes" data-label="وضعیت (status)"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">دارد</span></span></td><td class="no" data-label="بقیه"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td></tr>
 <tr><th scope="row"><span class="who"><img src="../../images/providers/zibal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>زیبال</strong><code dir="ltr">zibal</code></span></span></th><td class="no" data-label="لغو (reverse)"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td><td class="no" data-label="برگشت پول (refund)"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td><td class="yes" data-label="وضعیت (status)"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">دارد</span></span></td><td class="no" data-label="بقیه"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td></tr>
 <tr><th scope="row"><span class="who"><img src="../../images/providers/jibit.webp" alt="" width="32" height="32" loading="lazy"><span><strong>جیبیت</strong><code dir="ltr">jibit</code></span></span></th><td class="some" data-label="لغو (reverse)"><span class="more">بعضی حساب‌ها</span></td><td class="some" data-label="برگشت پول (refund)"><span class="more">کل یا بخشی</span></td><td class="yes" data-label="وضعیت (status)"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">دارد</span></span></td><td class="no" data-label="بقیه"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../../images/providers/vandar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>وندار</strong><code dir="ltr">vandar</code></span></span></th><td class="no" data-label="لغو (reverse)"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td><td class="no" data-label="برگشت پول (refund)"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td><td class="yes" data-label="وضعیت (status)"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">دارد</span></span></td><td class="no" data-label="بقیه"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../../images/providers/vandar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>وندار</strong><code dir="ltr">vandar</code></span></span></th><td class="no" data-label="لغو (reverse)"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td><td class="some" data-label="برگشت پول (refund)"><span class="more">کل یا بخشی</span></td><td class="yes" data-label="وضعیت (status)"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">دارد</span></span></td><td class="no" data-label="بقیه"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td></tr>
 <tr><th scope="row"><span class="who"><img src="../../images/providers/payping.webp" alt="" width="32" height="32" loading="lazy"><span><strong>پی‌پینگ</strong><code dir="ltr">payping</code></span></span></th><td class="some" data-label="لغو (reverse)"><span class="more">تا ۳۰ دقیقه</span></td><td class="no" data-label="برگشت پول (refund)"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td><td class="no" data-label="وضعیت (status)"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td><td class="no" data-label="بقیه"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td></tr>
 <tr><th scope="row"><span class="who"><img src="../../images/providers/nextpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>نکست‌پی</strong><code dir="ltr">nextpay</code></span></span></th><td class="some" data-label="لغو (reverse)"><span class="more">تا ۲۰ دقیقه</span></td><td class="no" data-label="برگشت پول (refund)"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td><td class="no" data-label="وضعیت (status)"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td><td class="no" data-label="بقیه"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td></tr>
 <tr><th scope="row"><span class="who"><img src="../../images/providers/aqayepardakht.webp" alt="" width="32" height="32" loading="lazy"><span><strong>آقای پرداخت</strong><code dir="ltr">aqayepardakht</code></span></span></th><td class="no" data-label="لغو (reverse)"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td><td class="no" data-label="برگشت پول (refund)"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td><td class="no" data-label="وضعیت (status)"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td><td class="no" data-label="بقیه"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td></tr>
@@ -107,7 +108,8 @@
 <tr><th scope="row"><span class="who"><span class="letter" aria-hidden="true">و</span><span><strong>وایب</strong><code dir="ltr">vibe</code></span></span></th><td class="no" data-label="لغو (reverse)"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td><td class="no" data-label="برگشت پول (refund)"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td><td class="no" data-label="وضعیت (status)"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td><td class="no" data-label="بقیه"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td></tr>
 <tr><th scope="row"><span class="who"><span class="letter" aria-hidden="true">ا</span><span><strong>اعتبارینو</strong><code dir="ltr">etebarino</code></span></span></th><td class="no" data-label="لغو (reverse)"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td><td class="no" data-label="برگشت پول (refund)"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td><td class="no" data-label="وضعیت (status)"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td><td class="no" data-label="بقیه"><span class="tick" aria-hidden="true">—</span><span class="unseen">ندارد</span></td></tr>
 </tbody></table></div></div>
-<p>هر کار دیگری خطای <code dir="ltr">unsupported</code> می‌دهد و درخواستی فرستاده نمی‌شود. پی‌پینگ فقط پرداختی را لغو می‌کند که با <code dir="ltr">isReversible</code> در <code dir="ltr">extra</code> سفارش شروع شده باشد.</p>
+<p>هر کار دیگری خطای <code dir="ltr">unsupported</code> می‌دهد و درخواستی فرستاده نمی‌شود. پی‌پینگ فقط پرداختی را لغو می‌کند که با <code dir="ltr">isReversible</code> در <code dir="ltr">extra</code> سفارش شروع شده باشد. وندار فقط پول پرداخت‌هایی را برمی‌گرداند که از سامان یا به‌پرداخت رد شده‌اند.</p>
+<h2 id="banks"><a href="#banks">بانک‌ها</a></h2>
 <div class="table" tabindex="0"><table>
 <thead>
 <tr>
@@ -165,7 +167,33 @@
 <td></td>
 <td></td>
 </tr>
+</tbody></table></div>
+<p>خانه‌ی خالی یعنی محدودیتی نمی‌شناسیم. مبلغ خارج از محدوده، قبل از فرستادن هر درخواستی خطای <code dir="ltr">amount_out_of_range</code> می‌دهد.</p>
+<p>درباره‌ی سامان سه چیز را بدانید:</p>
+<ul>
+<li>آی‌پی سرورتان را به سامان بدهید، وگرنه هیچ پرداختی شروع نمی‌شود.</li>
+<li>مشتری با فرمی به درگاه می‌رود که مرورگر آن را می‌فرستد، پس از redirect خود پکیج استفاده کنید. صفحه‌ی پرداخت فقط وقتی باز می‌شود که مرورگر بگوید از کدام سایت آمده است، پس <code dir="ltr">Referrer-Policy: no-referrer</code> نفرستید.</li>
+<li>سامان پرداخت را با رسیدی می‌شناسد که در callback می‌آید. اگر مشتری برنگردد رسیدی نیست، پس تأیید خطای <code dir="ltr">in_progress</code> می‌دهد و سامان بعد از ۳۰ دقیقه پول را برمی‌گرداند. پکیج رسیدی را که در یک روز گذشته برای پرداخت دیگری آمده باشد قبول نمی‌کند. این را در cache نگه می‌دارد، پس cache باید بین همه‌ی سرورهایتان مشترک باشد.</li>
+</ul>
+<p>ترمینالی که بلوپی دارد تنظیمی نمی‌خواهد: پرداخت به آدرسی می‌رود که سامان جواب می‌دهد.</p>
+<p>بیشتر بانک‌های دیگر هم آی‌پی سرورتان را می‌خواهند، و این‌ها را هم بدانید:</p>
+<ul>
+<li><strong>ملت و آسان‌پرداخت</strong> بعد از تأیید وضعیت <code dir="ltr">verified</code> می‌دهند و اگر کسی تسویه نکند پول را برمی‌گردانند. تسویه را همیشه صدا بزنید، مثل نمونه‌ی بالا.</li>
+<li><strong>شماره‌ی سفارش در بانک:</strong> ملت، پارسیان، سداد، پاسارگاد، ایران‌کیش، آسان‌پرداخت، سپهر، بیت‌پی و اعتبارینو فقط عدد می‌گیرند. اگر شناسه‌ی شما عددی تا ۱۵ رقم باشد همان فرستاده می‌شود، وگرنه پکیج ۱۵ رقم از روی آن می‌سازد که همیشه یکی است. در Go، <code dir="ltr">pardakht.Number(id)</code> آن را نشان می‌دهد.</li>
+<li><strong>ایران‌کیش</strong> یک کلید عمومی می‌دهد. متن PEM را در <code dir="ltr">.env</code> در یک خط بگذارید، داخل گیومه و با <code dir="ltr">\n</code> به جای پایان هر خط.</li>
+<li><strong>سپهر</strong> روی پورت 8081 کار می‌کند، پس فایروال سرورتان باید اجازه‌ی خروج به آن را بدهد.</li>
+</ul>
+<h2 id="facilitators"><a href="#facilitators">پرداخت‌یارها</a></h2>
+<div class="table" tabindex="0"><table>
+<thead>
 <tr>
+<th>اسم</th>
+<th>متغیرها</th>
+<th>مبلغ (تومان)</th>
+<th>مهلت تأیید</th>
+</tr>
+</thead>
+<tbody><tr>
 <td><code dir="ltr">zarinpal</code></td>
 <td><code dir="ltr">ZARINPAL_MERCHANT_ID</code>، <code dir="ltr">ZARINPAL_SANDBOX</code></td>
 <td>تا ۱۰۰٬۰۰۰٬۰۰۰</td>
@@ -179,13 +207,13 @@
 </tr>
 <tr>
 <td><code dir="ltr">jibit</code></td>
-<td><code dir="ltr">JIBIT_API_KEY</code>، <code dir="ltr">JIBIT_SECRET_KEY</code></td>
+<td><code dir="ltr">JIBIT_API_KEY</code>، <code dir="ltr">JIBIT_SECRET_KEY</code>، و کلیدهای جدا برای <a href="../inquiries/">استعلام</a> و <a href="../payouts/">واریز</a></td>
 <td>۵۰۰ تا ۲۰۰٬۰۰۰٬۰۰۰</td>
 <td></td>
 </tr>
 <tr>
 <td><code dir="ltr">vandar</code></td>
-<td><code dir="ltr">VANDAR_API_KEY</code></td>
+<td><code dir="ltr">VANDAR_API_KEY</code>، و برای برگشت پول، <a href="../inquiries/">استعلام</a> و <a href="../payouts/">واریز</a> <code dir="ltr">VANDAR_BUSINESS</code>، <code dir="ltr">VANDAR_REFRESH_TOKEN</code></td>
 <td>از ۱۰۰</td>
 <td>۲۰ دقیقه</td>
 </tr>
@@ -261,7 +289,25 @@
 <td></td>
 <td></td>
 </tr>
+</tbody></table></div>
+<p><strong>refresh token وندار</strong> برای برگشت پول، استعلام و واریز لازم است و مراقبت می‌خواهد:</p>
+<ul>
+<li>اولین توکن را از پنل وندار بگیرید. وندار با هر استفاده آن را عوض می‌کند، پس بعد از بار اول، تازه‌ترین توکن فقط در cache است. از cacheی استفاده کنید که داده‌اش را نگه دارد و بین همه‌ی سرورهایتان مشترک باشد، مثل Redis.</li>
+<li>اگر ۱۰ روز استفاده نشود تمام می‌شود. روزی یک بار از scheduler <a href="../payouts/">موجودی</a> را بپرسید تا هیچ‌وقت تمام نشود.</li>
+<li>اگر cache پاک شد، یک توکن تازه از پنل در <code dir="ltr">.env</code> بگذارید.</li>
+</ul>
+<p>برگشت پول در وندار از کیف پول شما کم می‌شود، و اگر پاسخش گم شود نمی‌شود دوباره آن را پرسید. در این حالت برگشت <code dir="ltr">unknown</code> است، و قبل از فرستادن دوباره باید یک نفر پنل وندار را ببیند.</p>
+<h2 id="credit"><a href="#credit">سرویس‌های اعتباری</a></h2>
+<div class="table" tabindex="0"><table>
+<thead>
 <tr>
+<th>اسم</th>
+<th>متغیرها</th>
+<th>مبلغ (تومان)</th>
+<th>مهلت تأیید</th>
+</tr>
+</thead>
+<tbody><tr>
 <td><code dir="ltr">digipay</code></td>
 <td><code dir="ltr">DIGIPAY_CLIENT_ID</code>، <code dir="ltr">DIGIPAY_CLIENT_SECRET</code>، <code dir="ltr">DIGIPAY_USERNAME</code>، <code dir="ltr">DIGIPAY_PASSWORD</code>، <code dir="ltr">DIGIPAY_URL</code> (اختیاری)</td>
 <td></td>
@@ -310,22 +356,7 @@
 <td></td>
 </tr>
 </tbody></table></div>
-<p>خانه‌ی خالی یعنی محدودیتی نمی‌شناسیم. مبلغ خارج از محدوده، قبل از فرستادن هر درخواستی خطای <code dir="ltr">amount_out_of_range</code> می‌دهد.</p>
-
-<p>درباره‌ی سامان سه چیز را بدانید:</p>
-<ul>
-<li>آی‌پی سرورتان را به سامان بدهید، وگرنه هیچ پرداختی شروع نمی‌شود.</li>
-<li>مشتری با فرمی به درگاه می‌رود که مرورگر آن را می‌فرستد، پس از redirect خود پکیج استفاده کنید. صفحه‌ی پرداخت فقط وقتی باز می‌شود که مرورگر بگوید از کدام سایت آمده است، پس <code dir="ltr">Referrer-Policy: no-referrer</code> نفرستید.</li>
-<li>سامان پرداخت را با رسیدی می‌شناسد که در callback می‌آید. اگر مشتری برنگردد رسیدی نیست، پس تأیید خطای <code dir="ltr">in_progress</code> می‌دهد و سامان بعد از ۳۰ دقیقه پول را برمی‌گرداند. پکیج رسیدی را که در یک روز گذشته برای پرداخت دیگری آمده باشد قبول نمی‌کند. این را در cache نگه می‌دارد، پس cache باید بین همه‌ی سرورهایتان مشترک باشد.</li>
-</ul>
-<p>ترمینالی که بلوپی دارد تنظیمی نمی‌خواهد: پرداخت به آدرسی می‌رود که سامان جواب می‌دهد.</p>
-<p>بیشتر بانک‌های دیگر هم آی‌پی سرورتان را می‌خواهند، و این‌ها را هم بدانید:</p>
-<ul>
-<li><strong>ملت و آسان‌پرداخت</strong> بعد از تأیید وضعیت <code dir="ltr">verified</code> می‌دهند و اگر کسی تسویه نکند پول را برمی‌گردانند. تسویه را همیشه صدا بزنید، مثل نمونه‌ی بالا.</li>
-<li><strong>شماره‌ی سفارش در بانک:</strong> ملت، پارسیان، سداد، پاسارگاد، ایران‌کیش، آسان‌پرداخت، سپهر، بیت‌پی و اعتبارینو فقط عدد می‌گیرند. اگر شناسه‌ی شما عددی تا ۱۵ رقم باشد همان فرستاده می‌شود، وگرنه پکیج ۱۵ رقم از روی آن می‌سازد که همیشه یکی است. در Go، <code dir="ltr">pardakht.Number(id)</code> آن را نشان می‌دهد.</li>
-<li><strong>ایران‌کیش</strong> یک کلید عمومی می‌دهد. متن PEM را در <code dir="ltr">.env</code> در یک خط بگذارید، داخل گیومه و با <code dir="ltr">\n</code> به جای پایان هر خط.</li>
-<li><strong>سپهر</strong> روی پورت 8081 کار می‌کند، پس فایروال سرورتان باید اجازه‌ی خروج به آن را بدهد.</li>
-</ul>
+<p>این که هر کدام چه چیزی از سفارش می‌خواهد در <a href="../bnpl/">خرید اقساطی</a> آمده است.</p>
 <h2 id="sources"><a href="#sources">هر درگاه از روی چه نوشته شده است</a></h2>
 <div class="table" tabindex="0"><table>
 <thead>
@@ -352,7 +383,7 @@
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>کپی به‌صورت Markdown</span></button>
-      
+      <nav class="toc" aria-label="در این صفحه"><strong>در این صفحه</strong><ul><li><a href="#banks">بانک‌ها</a></li><li><a href="#facilitators">پرداخت‌یارها</a></li><li><a href="#credit">سرویس‌های اعتباری</a></li><li><a href="#sources">هر درگاه از روی چه نوشته شده است</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="کپی شد"></p>

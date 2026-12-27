@@ -66,6 +66,9 @@ const (
 	Bank        Kind = "bank"
 	Facilitator Kind = "facilitator"
 	PayLater    Kind = "pay_later"
+	// Services is a company of which the application has settings for other
+	// services, but none for payments.
+	Services Kind = "services"
 )
 
 // Info is what a checkout page shows of a gateway.
@@ -83,7 +86,7 @@ type Info struct {
 }
 
 func (i Info) takes(amount Money) bool {
-	if i.Toman && amount.rials%10 != 0 {
+	if i.Kind == Services || i.Toman && amount.rials%10 != 0 {
 		return false
 	}
 

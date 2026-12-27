@@ -4,7 +4,10 @@ use async_trait::async_trait;
 use laravel::config::Env;
 use serde::Serialize;
 
-use crate::{Callback, Client, Code, Error, Money, Order, Payment, Refund, Result};
+use crate::{
+    Account, Address, Callback, Client, Code, Error, Identity, Matching, Money, Order, Payment, Payout, Person, Refund,
+    Result,
+};
 
 /// A bank or service that takes payments. Only `info`, `start`, and `verify` are required; what a
 /// gateway doesn't have fails with [`Code::Unsupported`] before anything is sent.
@@ -70,6 +73,46 @@ pub trait Gateway: Send + Sync + 'static {
         unsupported()
     }
 
+    /// Finds the account of a card or an IBAN.
+    async fn account_of(&self, client: &Client, card_or_iban: &str) -> Result<Account> {
+        unsupported()
+    }
+
+    /// Asks whether what a person has belongs to one person.
+    async fn match_person(&self, client: &Client, person: &Person) -> Result<Matching> {
+        unsupported()
+    }
+
+    /// Finds who has a national code. The birth date has only digits, such as 13700131.
+    async fn identity_of(&self, client: &Client, national_code: &str, birth_date: &str) -> Result<Identity> {
+        unsupported()
+    }
+
+    /// Finds the address of a postal code.
+    async fn address_of(&self, client: &Client, postal_code: &str) -> Result<Address> {
+        unsupported()
+    }
+
+    /// The money that payouts can use.
+    async fn balance(&self, client: &Client) -> Result<Money> {
+        unsupported()
+    }
+
+    /// Sends money to an IBAN.
+    async fn send_payout(&self, client: &Client, payout: &mut Payout) -> Result<()> {
+        unsupported()
+    }
+
+    /// Asks where a payout stands.
+    async fn payout_status(&self, client: &Client, payout: &mut Payout) -> Result<()> {
+        unsupported()
+    }
+
+    /// Takes back a payout.
+    async fn cancel_payout(&self, client: &Client, payout: &mut Payout) -> Result<()> {
+        unsupported()
+    }
+
     /// Whether [`eligible`](Self::eligible) asks the service.
     fn asks_eligibility(&self) -> bool {
         false
@@ -93,6 +136,8 @@ pub enum Kind {
     Bank,
     Facilitator,
     PayLater,
+    /// A company of which the application has settings for other services, but none for payments.
+    Services,
 }
 
 /// What a checkout page shows of a gateway.
@@ -131,7 +176,8 @@ impl Info {
 
     /// Whether the amount is within the limits.
     pub fn takes(&self, amount: Money) -> bool {
-        !(self.toman && amount.rials() % 10 != 0)
+        self.kind != Kind::Services
+            && !(self.toman && amount.rials() % 10 != 0)
             && self.min.is_none_or(|min| amount >= min)
             && self.max.is_none_or(|max| amount <= max)
     }

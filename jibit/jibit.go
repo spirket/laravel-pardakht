@@ -1,6 +1,8 @@
-// Package jibit takes payments through Jibit's payment gateway (PPG).
+// Package jibit takes payments through Jibit's payment gateway (PPG), sends
+// payouts with its Cobank, and makes inquiries with its Identicator (IDE).
 //
-// Documentation: https://napi.jibit.ir/ppg/v3/static/docs
+// Documentation: https://napi.jibit.ir/ppg/v3/static/docs and
+// https://developers.jibit.ir
 package jibit
 
 import (
@@ -16,12 +18,22 @@ import (
 	pardakht "github.com/spirket/laravel-pardakht"
 )
 
-// Gateway is one Jibit account. What is empty comes from the environment:
-// JIBIT_API_KEY and JIBIT_SECRET_KEY.
+// Gateway is one Jibit account. Each product has its own keys, and one product
+// is enough. What is empty comes from the environment: JIBIT_API_KEY and
+// JIBIT_SECRET_KEY for payments, JIBIT_INQUIRY_API_KEY and
+// JIBIT_INQUIRY_SECRET_KEY, and JIBIT_PAYOUT_API_KEY and
+// JIBIT_PAYOUT_SECRET_KEY.
 type Gateway struct {
-	Name      string
-	APIKey    string
-	SecretKey string
+	Name             string
+	APIKey           string
+	SecretKey        string
+	InquiryAPIKey    string
+	InquirySecretKey string
+	PayoutAPIKey     string
+	PayoutSecretKey  string
+	// PayoutIBAN is the account that payouts leave, from JIBIT_PAYOUT_IBAN. The
+	// balance needs it.
+	PayoutIBAN string
 }
 
 // New returns the account of the JIBIT_ variables.
@@ -59,12 +71,21 @@ var codes = map[string]pardakht.Code{
 
 // Info returns the name and limits.
 func (g *Gateway) Info() pardakht.Info {
-	return pardakht.Info{Name: cmp.Or(g.Name, "jibit"), Title: "جیبیت", Kind: pardakht.Facilitator, Min: pardakht.Rial(5_000), Max: pardakht.Rial(2_000_000_000)}
+	kind := pardakht.Facilitator
+	if g.APIKey == "" {
+		kind = pardakht.Services
+	}
+
+	return pardakht.Info{Name: cmp.Or(g.Name, "jibit"), Title: "جیبیت", Kind: kind, Min: pardakht.Rial(5_000), Max: pardakht.Rial(2_000_000_000)}
 }
 
 // Configure reads the settings.
 func (g *Gateway) Configure(env *config.Env) error {
-	return pardakht.ReadSettings(env, g.Info().Name).Require(map[string]*string{"API_KEY": &g.APIKey, "SECRET_KEY": &g.SecretKey}).Err()
+	return pardakht.ReadSettings(env, g.Info().Name).RequireAny(
+		map[string]*string{"API_KEY": &g.APIKey, "SECRET_KEY": &g.SecretKey},
+		map[string]*string{"INQUIRY_API_KEY": &g.InquiryAPIKey, "INQUIRY_SECRET_KEY": &g.InquirySecretKey},
+		map[string]*string{"PAYOUT_API_KEY": &g.PayoutAPIKey, "PAYOUT_SECRET_KEY": &g.PayoutSecretKey},
+	).Optional("PAYOUT_IBAN", &g.PayoutIBAN, "").Err()
 }
 
 // Start registers a payment. Jibit takes an order's ID only once.
@@ -272,7 +293,11 @@ func fail(res pardakht.Response) error {
 }
 
 func (g *Gateway) login(ctx context.Context) (string, time.Duration, error) {
-	res, err := pardakht.Send(ctx, pardakht.Request{URL: base + "tokens", JSON: map[string]string{"apiKey": g.APIKey, "secretKey": g.SecretKey}})
+	return login(ctx, base+"tokens", g.APIKey, g.SecretKey, fail)
+}
+
+func login(ctx context.Context, address, apiKey, secretKey string, fail func(pardakht.Response) error) (string, time.Duration, error) {
+	res, err := pardakht.Send(ctx, pardakht.Request{URL: address, JSON: map[string]string{"apiKey": apiKey, "secretKey": secretKey}})
 	if err != nil {
 		return "", 0, err
 	}

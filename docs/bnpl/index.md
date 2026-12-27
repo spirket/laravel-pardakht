@@ -4,6 +4,8 @@ A credit service is a gateway that asks for more about the order.
 
 A credit service is a gateway like the others, and only asks for more about the order. The total of the items, tax, and shipping, less the discount, must be the amount. The package checks it before anything is sent.
 
+## The order
+
 ```go
 pardakht.Order{
 	ID:          rand.Text(),
@@ -70,11 +72,18 @@ new PaymentOrder(
 );
 ```
 
-- **TorobPay** needs the items and everything about the customer except the email. Verify gives `verified`, and settle makes it `paid`. TorobPay settles by itself after 10 minutes.
-- **SnappPay** needs the items and the mobile number. Verify gives `verified`, and settle makes it `paid`. Reverse works before settle, and refund after it. To give back a part, send the items that are left with update. The order's id must have 5 to 10 digits, or a letter in it.
+## What each service needs
+
+- **TorobPay** needs the items and everything about the customer except the email.
+- **SnappPay** needs the items and the mobile number. The order's id must have 5 to 10 digits, or a letter in it.
 - **Azki Vam** and **Tara** need the items and the mobile number. Tara also asks for the customer's IP, which goes in the order's `extra` as `ip`.
 - **Vibe** and **Etebarino** need the items. In Etebarino, an item's `category` is the product group that it gave your shop.
 - **Bajet** can take the customer's `nationalId` and the `basketItems` in `extra`.
-- **Digipay** needs only the mobile number, and the items for buy now, pay later. Call deliver when the customer gets the goods, because credit purchases need it. A purchase that isn't verified within 3 minutes goes back to the customer.
-- An item can have a `kind`: durable, consumable, service, or semi-durable. Digipay uses it.
+- **Digipay** needs only the mobile number, and the items for buy now, pay later. An item can have a `kind`, which Digipay uses: durable, consumable, service, or semi-durable.
+
+## After the payment
+
+- **TorobPay and SnappPay** give `verified` after verify, and settle makes it `paid`. TorobPay settles by itself after 10 minutes.
+- **SnappPay** has reverse before settle, and refund after it. To give back a part, send the items that are left with update.
+- **Digipay** needs deliver when the customer gets the goods, for credit purchases. A purchase that isn't verified within 3 minutes goes back to the customer.
 

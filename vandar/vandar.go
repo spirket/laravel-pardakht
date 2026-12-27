@@ -1,6 +1,7 @@
-// Package vandar takes payments through Vandar.
+// Package vandar takes payments through Vandar, and gives refunds, payouts, and
+// inquiries with its business API.
 //
-// Documentation: https://docs.vandar.io/ipg_service
+// Documentation: https://docs.vandar.io
 package vandar
 
 import (
@@ -15,10 +16,17 @@ import (
 )
 
 // Gateway is one Vandar account. What is empty comes from the environment:
-// VANDAR_API_KEY.
+// VANDAR_API_KEY for payments, and VANDAR_BUSINESS and VANDAR_REFRESH_TOKEN for
+// the rest. One of the two is enough.
 type Gateway struct {
 	Name   string
 	APIKey string
+	// Business is the business's English name in Vandar's panel.
+	Business string
+	// RefreshToken is the first one, from the panel. Vandar replaces it at each
+	// use, and it ends after 10 days without one. The newest is in the cache, so
+	// use a cache that all servers share and that keeps its data.
+	RefreshToken string
 }
 
 // New returns the account of the VANDAR_ variables.
@@ -32,12 +40,20 @@ var codes = map[string]pardakht.Code{
 
 // Info returns the name and limits.
 func (g *Gateway) Info() pardakht.Info {
-	return pardakht.Info{Name: cmp.Or(g.Name, "vandar"), Title: "وندار", Kind: pardakht.Facilitator, Min: pardakht.Rial(1_000)}
+	kind := pardakht.Facilitator
+	if g.APIKey == "" {
+		kind = pardakht.Services
+	}
+
+	return pardakht.Info{Name: cmp.Or(g.Name, "vandar"), Title: "وندار", Kind: kind, Min: pardakht.Rial(1_000)}
 }
 
 // Configure reads the settings.
 func (g *Gateway) Configure(env *config.Env) error {
-	return pardakht.ReadSettings(env, g.Info().Name).Require(map[string]*string{"API_KEY": &g.APIKey}).Err()
+	return pardakht.ReadSettings(env, g.Info().Name).RequireAny(
+		map[string]*string{"API_KEY": &g.APIKey},
+		map[string]*string{"BUSINESS": &g.Business, "REFRESH_TOKEN": &g.RefreshToken},
+	).Err()
 }
 
 // Start registers a payment.

@@ -8,15 +8,17 @@ import (
 )
 
 // secret has the parts of field names whose values never go to a log.
-var secret = regexp.MustCompile(`(?i)token|pass|secret|authorization|^api$|api_?key|(?:merchant|terminal)$|(?:merchant|terminal|acceptor)_?(?:id|code|number|user)|login_?account|^tid$|^pin$|^sign$|ticket|address|postal|national|mail|mobile|phone|cell|identity|(?:^|full_?|payer_?)name$|pan$|card_?(?:no|num(?:ber)?)?$`)
+var secret = regexp.MustCompile(`(?i)token|pass|secret|authorization|^api$|api_?key|(?:merchant|terminal)$|(?:merchant|terminal|acceptor)_?(?:id|code|number|user)|login_?account|^tid$|^pin$|^sign$|ticket|address|postal|national|mail|mobile|phone|cell|identity|(?:^|full_?|payer_?|first_?|last_?|father_?)name$|owner$|iban|birth|street|avenue|parish|house_?no|(?:account|deposit)_?number|pan$|card_?(?:no|num(?:ber)?)?$`)
 
-// digits finds card and mobile numbers in any text.
+// digits finds IBANs, and card and mobile numbers, in any text.
 var digits = regexp.MustCompile(`\d+`)
 
-// maskText hides the middle of the card and mobile numbers in text.
+// maskText hides the middle of the IBANs, and card and mobile numbers, in text.
 func maskText(text string) string {
 	return digits.ReplaceAllStringFunc(text, func(run string) string {
 		switch n := len(run); {
+		case n == 24:
+			return run[:2] + "******" + run[20:]
 		case n == 16:
 			return run[:6] + "******" + run[12:]
 		case n == 11 && strings.HasPrefix(run, "09"), n == 12 && strings.HasPrefix(run, "989"):
@@ -31,7 +33,7 @@ func maskField(name, value string) string {
 	if masked := maskText(value); masked != value || value == "" {
 		return masked
 	}
-	if secret.MatchString(name) {
+	if secret.MatchString(name) || name == "code" && tenForm.MatchString(value) { // a postal code
 		return "***"
 	}
 
@@ -88,9 +90,9 @@ func maskForm(form url.Values) string {
 func maskURL(address string) string {
 	base, query, found := strings.Cut(address, "?")
 	if !found {
-		return address
+		return maskText(address)
 	}
 	values, _ := url.ParseQuery(query)
 
-	return base + "?" + maskForm(values)
+	return maskText(base) + "?" + maskForm(values)
 }

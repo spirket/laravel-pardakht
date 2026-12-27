@@ -106,6 +106,8 @@ type suite struct {
 		Payment   object
 		Callback  json.RawMessage
 		Refund    pardakht.Refund
+		Payout    pardakht.Payout
+		Ask       map[string]string
 		Delivery  struct {
 			Invoice  string
 			At       int64
@@ -159,7 +161,7 @@ func TestGateways(t *testing.T) {
 		if err := json.Unmarshal(data, &s); err != nil {
 			t.Fatal(file, err)
 		}
-		t.Run(s.Gateway, func(t *testing.T) {
+		t.Run(strings.TrimSuffix(filepath.Base(file), ".json"), func(t *testing.T) {
 			for i := range s.Cases {
 				t.Run(s.Cases[i].Name, func(t *testing.T) { s.run(t, i) })
 			}
@@ -253,6 +255,27 @@ func (s suite) run(t *testing.T, i int) {
 	case "deliver":
 		err = pardakht.Deliver(ctx, payment, pardakht.Delivery{Invoice: c.Delivery.Invoice, At: time.Unix(c.Delivery.At, 0), Products: c.Delivery.Products})
 		result = payment
+	case "payout":
+		result, err = pardakht.SendPayout(ctx, c.Payout)
+	case "payout_status":
+		result, err = pardakht.PayoutStatus(ctx, c.Payout)
+	case "cancel_payout":
+		result, err = pardakht.CancelPayout(ctx, c.Payout)
+	case "balance":
+		var balance pardakht.Money
+		balance, err = pardakht.BalanceOf(ctx, s.Gateway)
+		result = object{"balance": balance}
+	case "account":
+		result, err = pardakht.AccountOf(ctx, s.Gateway, c.Ask["card_or_iban"])
+	case "match":
+		result, err = pardakht.Match(ctx, s.Gateway, pardakht.Person{
+			NationalCode: c.Ask["national_code"], Mobile: c.Ask["mobile"], Card: c.Ask["card"], IBAN: c.Ask["iban"],
+			BirthDate: c.Ask["birth_date"], FirstName: c.Ask["first_name"], LastName: c.Ask["last_name"],
+		})
+	case "identity":
+		result, err = pardakht.IdentityOf(ctx, s.Gateway, c.Ask["national_code"], c.Ask["birth_date"])
+	case "address":
+		result, err = pardakht.AddressOf(ctx, s.Gateway, c.Ask["postal_code"])
 	default:
 		t.Fatal("no operation", c.Operation)
 	}
@@ -277,7 +300,7 @@ func (s suite) run(t *testing.T, i int) {
 	}
 	got := object{"code": string(e.Code), "status": string(e.Status), "bank_code": e.BankCode, "bank_message": e.BankMessage}
 	contains(t, "error", c.Error, got)
-	if status := convert[object](t, result)["status"]; status != got["status"] {
+	if status, has := convert[object](t, result)["status"]; has && status != got["status"] || !has && e.Status != "" {
 		t.Errorf("the result has status %v and the error %v", status, got["status"])
 	}
 	if e.Gateway != s.Gateway || string(e.Operation) != c.Operation {

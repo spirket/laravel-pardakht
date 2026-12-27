@@ -3,11 +3,12 @@
 Payments through 24 gateways, such as Mellat, Saman, Sadad, Parsian, Pasargad, Zarinpal, Zibal, Jibit, and Vandar, and buy now, pay later with 8 services, such as SnappPay, Digipay, TorobPay, Azki Vam, and Tara, for [Laravel Go](https://github.com/laravel/go-framework), [Laravel Rust](https://github.com/laravel/rust-framework), and [Laravel for PHP](https://github.com/laravel/framework), versions 10 to 13. [راهنمای فارسی](README.fa.md)
 
 - **One output.** Every gateway takes the same order and returns the same payment.
-- **One set of errors.** About 500 codes of the gateways become 30 codes and 9 statuses. Zibal's `115` and PayPing's `166` are both `invalid_ip`, and you still get the bank's own code and message.
+- **One set of errors.** About 600 codes of the gateways become 32 codes and 9 statuses. Zibal's `115` and PayPing's `166` are both `invalid_ip`, and you still get the bank's own code and message.
 - **Several gateways at once**, and several accounts of one gateway, each under its own name.
 - **Safe with money.** A second callback, two callbacks at once, a callback of another payment, a wrong amount, and a lost answer all have their own rules and tests.
 - **Rials and tomans can't be mixed up**, because an amount is always `rial(...)` or `toman(...)`.
 - **Full logs** of every request, without keys, tokens, or whole card numbers.
+- **Inquiries and payouts** through Vandar and Jibit: whose card or IBAN it is, whether a mobile number belongs to a national code, and money to an IBAN.
 - **No table needed.** Keep the payment with your order, or turn on the package's two tables.
 - **The same behavior in all three languages**, tested on the same requests and answers.
 
@@ -15,7 +16,7 @@ The tests run on answers written from the documentation of 13 gateways, and from
 
 ## Contents
 
-[Install](#install) · [Take a payment](#take-a-payment) · [Gateways](#gateways) · [Several gateways at once](#several-gateways-at-once) · [Checkout page](#checkout-page) · [Buy now, pay later](#buy-now-pay-later) · [Refunds and other actions](#refunds-and-other-actions) · [Statuses](#statuses) · [Errors](#errors) · [Lost answers](#lost-answers) · [Logs](#logs) · [Events](#events) · [Stored payments](#stored-payments) · [Development and tests](#development-and-tests) · [Your own gateway](#your-own-gateway) · [Settings](#settings) · [Before you go live](#before-you-go-live)
+[Install](#install) · [Take a payment](#take-a-payment) · [Gateways](#gateways) · [Several gateways at once](#several-gateways-at-once) · [Checkout page](#checkout-page) · [Buy now, pay later](#buy-now-pay-later) · [Refunds and other actions](#refunds-and-other-actions) · [Inquiries](#inquiries) · [Payouts](#payouts) · [Statuses](#statuses) · [Errors](#errors) · [Lost answers](#lost-answers) · [Logs](#logs) · [Events](#events) · [Stored payments](#stored-payments) · [Development and tests](#development-and-tests) · [Your own gateway](#your-own-gateway) · [Settings](#settings) · [Before you go live](#before-you-go-live)
 
 ## Install
 
@@ -69,6 +70,10 @@ In Go and Rust the application doesn't start when a listed gateway misses a sett
 
 ## Take a payment
 
+A payment has two requests: one starts it and sends the customer to the gateway, and the other verifies it when the customer comes back.
+
+### Keep the payment with the order
+
 Give your orders a JSON column for the payment that can be null, here `payment`:
 
 ```go
@@ -83,7 +88,9 @@ pub payment: Option<Json<Payment>>, // in models::Order; Json is laravel::db::Js
 protected $casts = ['payment' => 'array']; // in App\Models\Order
 ```
 
-**Start** the payment, save it, and send the customer to the gateway:
+### Start it
+
+Start the payment, save it, and send the customer to the gateway:
 
 ```go
 func Pay(r *web.Request) *web.Response {
@@ -145,7 +152,9 @@ public function pay(Order $order)
 }
 ```
 
-When the customer comes back, **verify** the payment that you saved. The money is yours only after it. **Settle** finishes the payment at the services that need it, and does nothing at the others, so call it every time:
+### Verify it in the callback
+
+When the customer comes back, verify the payment that you saved. The money is yours only after it. Settle finishes the payment at the services that need it, and does nothing at the others, so call it every time:
 
 ```go
 func Callback(r *web.Request) *web.Response {
@@ -222,6 +231,8 @@ public function callback(Request $request, Order $order)
 }
 ```
 
+### The routes
+
 Some gateways send the customer back with a `POST` from their own site, so the callback needs both methods and no CSRF check:
 
 ```go
@@ -244,7 +255,7 @@ Route::match(['get', 'post'], '/payments/{order}/callback', [PaymentController::
 $middleware->validateCsrfTokens(except: ['payments/*/callback']);
 ```
 
-Four things to remember:
+### Four things to remember
 
 - **Don't ask for a login on the callback.** Browsers don't send the session's cookie with a `POST` from another site.
 - **Never take an amount or an id from the callback.** The package compares the callback with the payment that you give it, and refuses the callback of another payment.
@@ -269,43 +280,6 @@ Go and Rust have the same fields in their own style, and PHP has them as `$payme
 
 ## Gateways
 
-| Name | Variables | Amounts (toman) | Verify within |
-| --- | --- | --- | --- |
-| `saman` | `SAMAN_TERMINAL_ID` | | 30 minutes |
-| `mellat` | `MELLAT_TERMINAL_ID`, `MELLAT_USERNAME`, `MELLAT_PASSWORD` | | |
-| `parsian` | `PARSIAN_PIN` | | |
-| `sadad` | `SADAD_MERCHANT_ID`, `SADAD_TERMINAL_ID`, `SADAD_KEY` | | |
-| `pasargad` | `PASARGAD_USERNAME`, `PASARGAD_PASSWORD`, `PASARGAD_TERMINAL_NUMBER`, `PASARGAD_URL` (optional) | | |
-| `irankish` | `IRANKISH_TERMINAL_ID`, `IRANKISH_ACCEPTOR_ID`, `IRANKISH_PASSWORD`, `IRANKISH_PUBLIC_KEY` | | |
-| `asanpardakht` | `ASANPARDAKHT_USERNAME`, `ASANPARDAKHT_PASSWORD`, `ASANPARDAKHT_MERCHANT_CONFIG_ID` | | |
-| `sepehr` | `SEPEHR_TERMINAL_ID` | | |
-| `zarinpal` | `ZARINPAL_MERCHANT_ID`, `ZARINPAL_SANDBOX` | to 100,000,000 | |
-| `zibal` | `ZIBAL_MERCHANT` (`zibal` for tests) | 100 to 400,000,000 | |
-| `jibit` | `JIBIT_API_KEY`, `JIBIT_SECRET_KEY` | 500 to 200,000,000 | |
-| `vandar` | `VANDAR_API_KEY` | from 100 | 20 minutes |
-| `payping` | `PAYPING_TOKEN` | | 10 minutes |
-| `nextpay` | `NEXTPAY_API_KEY` | | 10 minutes |
-| `aqayepardakht` | `AQAYEPARDAKHT_PIN` (`sandbox` for tests) | 1,000 to 400,000,000 | |
-| `novinopay` | `NOVINOPAY_MERCHANT_ID` (`test` for tests) | 2,000 to 400,000,000 | 10 minutes |
-| `sepal` | `SEPAL_API_KEY`, `SEPAL_SANDBOX` | from 10,000 | |
-| `paystar` | `PAYSTAR_GATEWAY_ID`, `PAYSTAR_SIGN_KEY` | 10,000 to 50,000,000 | 10 minutes |
-| `bitpay` | `BITPAY_API_KEY` | from 100 | |
-| `shepa` | `SHEPA_API_KEY`, `SHEPA_SANDBOX` | | |
-| `parspal` | `PARSPAL_API_KEY`, `PARSPAL_SANDBOX` | | |
-| `irandargah` | `IRANDARGAH_MERCHANT_ID`, `IRANDARGAH_SANDBOX` | from 1,000 | |
-| `payfa` | `PAYFA_API_KEY` | | |
-| `sepordeh` | `SEPORDEH_MERCHANT_ID` | | |
-| `digipay` | `DIGIPAY_CLIENT_ID`, `DIGIPAY_CLIENT_SECRET`, `DIGIPAY_USERNAME`, `DIGIPAY_PASSWORD`, `DIGIPAY_URL` (optional) | | 3 minutes |
-| `torobpay` | `TOROBPAY_CLIENT_ID`, `TOROBPAY_CLIENT_SECRET`, `TOROBPAY_USERNAME`, `TOROBPAY_PASSWORD`, `TOROBPAY_URL` (optional) | 20,000 to 100,000,000 | 10 minutes |
-| `snapppay` | `SNAPPPAY_CLIENT_ID`, `SNAPPPAY_CLIENT_SECRET`, `SNAPPPAY_USERNAME`, `SNAPPPAY_PASSWORD`, `SNAPPPAY_URL` (optional) | | |
-| `azki` | `AZKI_MERCHANT_ID`, `AZKI_KEY`, `AZKI_URL` (optional) | | |
-| `tara` | `TARA_USERNAME`, `TARA_PASSWORD`, `TARA_SERVICE_ID` (optional), `TARA_URL` (optional) | | |
-| `bajet` | `BAJET_USERNAME`, `BAJET_PASSWORD`, `BAJET_TERMINAL_ID`, `BAJET_URL` (optional) | | |
-| `vibe` | `VIBE_API_KEY` | | |
-| `etebarino` | `ETEBARINO_MERCHANT_CODE`, `ETEBARINO_TERMINAL_CODE`, `ETEBARINO_USERNAME`, `ETEBARINO_PASSWORD` | | |
-
-An empty cell means that we know no limit. An amount outside the limits fails with `amount_out_of_range` before anything is sent.
-
 Every gateway has start and verify. The rest depends on the service:
 
 | | Reverse | Refund | Status | Other |
@@ -321,7 +295,7 @@ Every gateway has start and verify. The rest depends on the service:
 | `zarinpal` | 30 minutes | | ✓ | |
 | `zibal` | | | ✓ | |
 | `jibit` | Some accounts | Whole or part | ✓ | |
-| `vandar` | | | ✓ | |
+| `vandar` | | Whole or part | ✓ | |
 | `payping` | 30 minutes | | | |
 | `nextpay` | 20 minutes | | | |
 | `aqayepardakht` | | | | |
@@ -343,7 +317,22 @@ Every gateway has start and verify. The rest depends on the service:
 | `vibe` | | | | |
 | `etebarino` | | | | |
 
-Anything else fails with `unsupported`, and nothing is sent. PayPing reverses only a payment that started with `isReversible` in the order's `extra`.
+Anything else fails with `unsupported`, and nothing is sent. PayPing reverses only a payment that started with `isReversible` in the order's `extra`. Vandar refunds only the payments that went through Saman or Behpardakht.
+
+### Banks
+
+| Name | Variables | Amounts (toman) | Verify within |
+| --- | --- | --- | --- |
+| `saman` | `SAMAN_TERMINAL_ID` | | 30 minutes |
+| `mellat` | `MELLAT_TERMINAL_ID`, `MELLAT_USERNAME`, `MELLAT_PASSWORD` | | |
+| `parsian` | `PARSIAN_PIN` | | |
+| `sadad` | `SADAD_MERCHANT_ID`, `SADAD_TERMINAL_ID`, `SADAD_KEY` | | |
+| `pasargad` | `PASARGAD_USERNAME`, `PASARGAD_PASSWORD`, `PASARGAD_TERMINAL_NUMBER`, `PASARGAD_URL` (optional) | | |
+| `irankish` | `IRANKISH_TERMINAL_ID`, `IRANKISH_ACCEPTOR_ID`, `IRANKISH_PASSWORD`, `IRANKISH_PUBLIC_KEY` | | |
+| `asanpardakht` | `ASANPARDAKHT_USERNAME`, `ASANPARDAKHT_PASSWORD`, `ASANPARDAKHT_MERCHANT_CONFIG_ID` | | |
+| `sepehr` | `SEPEHR_TERMINAL_ID` | | |
+
+An empty cell means that we know no limit. An amount outside the limits fails with `amount_out_of_range` before anything is sent.
 
 Saman needs three things to know:
 
@@ -359,6 +348,50 @@ Most of the other banks also need the IP of your server, and these are good to k
 - **Bank order numbers.** Mellat, Parsian, Sadad, Pasargad, IranKish, AsanPardakht, Sepehr, BitPay, and Etebarino take only numbers. The package sends your id when it is a number of up to 15 digits, and otherwise makes 15 digits from it, always the same ones. `pardakht.Number(id)` in Go tells them.
 - **IranKish** gives a public key. Put the PEM on one line in `.env`, in quotes and with `\n` for the ends of its lines.
 - **Sepehr** listens on port 8081, so your server's firewall must let it out.
+
+### Facilitators
+
+| Name | Variables | Amounts (toman) | Verify within |
+| --- | --- | --- | --- |
+| `zarinpal` | `ZARINPAL_MERCHANT_ID`, `ZARINPAL_SANDBOX` | to 100,000,000 | |
+| `zibal` | `ZIBAL_MERCHANT` (`zibal` for tests) | 100 to 400,000,000 | |
+| `jibit` | `JIBIT_API_KEY`, `JIBIT_SECRET_KEY`, and other keys for [inquiries](#inquiries) and [payouts](#payouts) | 500 to 200,000,000 | |
+| `vandar` | `VANDAR_API_KEY`, and for refunds, [inquiries](#inquiries), and [payouts](#payouts) `VANDAR_BUSINESS`, `VANDAR_REFRESH_TOKEN` | from 100 | 20 minutes |
+| `payping` | `PAYPING_TOKEN` | | 10 minutes |
+| `nextpay` | `NEXTPAY_API_KEY` | | 10 minutes |
+| `aqayepardakht` | `AQAYEPARDAKHT_PIN` (`sandbox` for tests) | 1,000 to 400,000,000 | |
+| `novinopay` | `NOVINOPAY_MERCHANT_ID` (`test` for tests) | 2,000 to 400,000,000 | 10 minutes |
+| `sepal` | `SEPAL_API_KEY`, `SEPAL_SANDBOX` | from 10,000 | |
+| `paystar` | `PAYSTAR_GATEWAY_ID`, `PAYSTAR_SIGN_KEY` | 10,000 to 50,000,000 | 10 minutes |
+| `bitpay` | `BITPAY_API_KEY` | from 100 | |
+| `shepa` | `SHEPA_API_KEY`, `SHEPA_SANDBOX` | | |
+| `parspal` | `PARSPAL_API_KEY`, `PARSPAL_SANDBOX` | | |
+| `irandargah` | `IRANDARGAH_MERCHANT_ID`, `IRANDARGAH_SANDBOX` | from 1,000 | |
+| `payfa` | `PAYFA_API_KEY` | | |
+| `sepordeh` | `SEPORDEH_MERCHANT_ID` | | |
+
+**Vandar's refresh token** is what refunds, inquiries, and payouts work with, and it needs care:
+
+- Take the first one from Vandar's panel. Vandar replaces it at each use, so after the first time the newest one is only in the cache. Use a cache that keeps its data and that all your servers share, such as Redis.
+- It ends after 10 days without a use. Ask for the [balance](#payouts) once a day from the scheduler, and it never does.
+- If the cache is lost, put a new token from the panel in `.env`.
+
+A refund at Vandar leaves your wallet, and its answer can't be asked again when it is lost. The refund is then `unknown`, and a person must look in Vandar's panel before anyone sends it again.
+
+### Credit services
+
+| Name | Variables | Amounts (toman) | Verify within |
+| --- | --- | --- | --- |
+| `digipay` | `DIGIPAY_CLIENT_ID`, `DIGIPAY_CLIENT_SECRET`, `DIGIPAY_USERNAME`, `DIGIPAY_PASSWORD`, `DIGIPAY_URL` (optional) | | 3 minutes |
+| `torobpay` | `TOROBPAY_CLIENT_ID`, `TOROBPAY_CLIENT_SECRET`, `TOROBPAY_USERNAME`, `TOROBPAY_PASSWORD`, `TOROBPAY_URL` (optional) | 20,000 to 100,000,000 | 10 minutes |
+| `snapppay` | `SNAPPPAY_CLIENT_ID`, `SNAPPPAY_CLIENT_SECRET`, `SNAPPPAY_USERNAME`, `SNAPPPAY_PASSWORD`, `SNAPPPAY_URL` (optional) | | |
+| `azki` | `AZKI_MERCHANT_ID`, `AZKI_KEY`, `AZKI_URL` (optional) | | |
+| `tara` | `TARA_USERNAME`, `TARA_PASSWORD`, `TARA_SERVICE_ID` (optional), `TARA_URL` (optional) | | |
+| `bajet` | `BAJET_USERNAME`, `BAJET_PASSWORD`, `BAJET_TERMINAL_ID`, `BAJET_URL` (optional) | | |
+| `vibe` | `VIBE_API_KEY` | | |
+| `etebarino` | `ETEBARINO_MERCHANT_CODE`, `ETEBARINO_TERMINAL_CODE`, `ETEBARINO_USERNAME`, `ETEBARINO_PASSWORD` | | |
+
+What each of them wants to know about the order is in [Buy now, pay later](#buy-now-pay-later).
 
 ### Where each gateway comes from
 
@@ -457,6 +490,8 @@ foreach (Pardakht::available(Money::toman(250_000)) as $gateway) {
 
 A credit service is a gateway like the others, and only asks for more about the order. The total of the items, tax, and shipping, less the discount, must be the amount. The package checks it before anything is sent.
 
+### The order
+
 ```go
 pardakht.Order{
 	ID:          rand.Text(),
@@ -523,13 +558,20 @@ new PaymentOrder(
 );
 ```
 
-- **TorobPay** needs the items and everything about the customer except the email. Verify gives `verified`, and settle makes it `paid`. TorobPay settles by itself after 10 minutes.
-- **SnappPay** needs the items and the mobile number. Verify gives `verified`, and settle makes it `paid`. Reverse works before settle, and refund after it. To give back a part, send the items that are left with update. The order's id must have 5 to 10 digits, or a letter in it.
+### What each service needs
+
+- **TorobPay** needs the items and everything about the customer except the email.
+- **SnappPay** needs the items and the mobile number. The order's id must have 5 to 10 digits, or a letter in it.
 - **Azki Vam** and **Tara** need the items and the mobile number. Tara also asks for the customer's IP, which goes in the order's `extra` as `ip`.
 - **Vibe** and **Etebarino** need the items. In Etebarino, an item's `category` is the product group that it gave your shop.
 - **Bajet** can take the customer's `nationalId` and the `basketItems` in `extra`.
-- **Digipay** needs only the mobile number, and the items for buy now, pay later. Call deliver when the customer gets the goods, because credit purchases need it. A purchase that isn't verified within 3 minutes goes back to the customer.
-- An item can have a `kind`: durable, consumable, service, or semi-durable. Digipay uses it.
+- **Digipay** needs only the mobile number, and the items for buy now, pay later. An item can have a `kind`, which Digipay uses: durable, consumable, service, or semi-durable.
+
+### After the payment
+
+- **TorobPay and SnappPay** give `verified` after verify, and settle makes it `paid`. TorobPay settles by itself after 10 minutes.
+- **SnappPay** has reverse before settle, and refund after it. To give back a part, send the items that are left with update.
+- **Digipay** needs deliver when the customer gets the goods, for credit purchases. A purchase that isn't verified within 3 minutes goes back to the customer.
 
 ## Refunds and other actions
 
@@ -589,6 +631,182 @@ $payment = Pardakht::status($payment);
 | Update | Lowers a credit payment to the items that are left after a return |
 | Status | Asks where a payment stands and changes nothing. A payment that isn't verified yet is `pending` here, even when the customer paid |
 
+## Inquiries
+
+Vandar and Jibit can tell whose a card or an IBAN is, and whether what a person gave you belongs to them. Both take a fee for each inquiry, so keep the answer.
+
+### Turn it on
+
+```ini
+VANDAR_BUSINESS=your-business-name
+VANDAR_REFRESH_TOKEN=...
+
+JIBIT_INQUIRY_API_KEY=...
+JIBIT_INQUIRY_SECRET_KEY=...
+```
+
+These are apart from the payment settings, and you can have only one of them. A company without settings for payments isn't on the checkout page and is never the default gateway. Read about [Vandar's refresh token](#facilitators) before you use it.
+
+### Ask
+
+```go
+account, err := pardakht.AccountOf(ctx, "jibit", "6037991234567890") // a card or an IBAN
+fmt.Println(account.IBAN, account.BankCode, account.Owners)
+
+matching, err := pardakht.Match(ctx, "vandar", pardakht.Person{NationalCode: "0012345678", Mobile: "09121234567"})
+fmt.Println(matching.Matched)
+
+identity, err := pardakht.IdentityOf(ctx, "vandar", "0012345678", "1370-01-31")
+address, err := pardakht.AddressOf(ctx, "jibit", "1234567890")
+```
+
+```rust
+let account = account_of("jibit", "6037991234567890").await?; // a card or an IBAN
+println!("{} {} {:?}", account.iban, account.bank_code, account.owners);
+
+let person = Person {
+    national_code: "0012345678".into(),
+    mobile: "09121234567".into(),
+    ..Default::default()
+};
+println!("{}", match_person("vandar", person).await?.matched);
+
+let identity = identity_of("vandar", "0012345678", "1370-01-31").await?;
+let address = address_of("jibit", "1234567890").await?;
+```
+
+```php
+$account = Pardakht::accountOf('jibit', '6037991234567890'); // a card or an IBAN
+echo $account->iban, $account->bankCode, implode(', ', $account->owners);
+
+$matching = Pardakht::match('vandar', new Person(nationalCode: '0012345678', mobile: '09121234567'));
+echo $matching->matched ? 'yes' : 'no';
+
+$identity = Pardakht::identityOf('vandar', '0012345678', '1370-01-31');
+$address = Pardakht::addressOf('jibit', '1234567890');
+```
+
+Dates are in the Iranian calendar. Spaces, dashes, and slashes in cards, IBANs, and dates are fine.
+
+### What each one has
+
+| | Vandar | Jibit |
+| --- | --- | --- |
+| The account of a card | Yes, with two fees | Yes |
+| The account of an IBAN | Yes | Yes |
+| National code and mobile number (Shahkar) | Yes | Yes |
+| National code and IBAN | Yes | Yes, also with a birth date |
+| National code and card | No | Yes, also with a birth date |
+| Mobile number and card | Yes | No |
+| Name and a card or an IBAN | No | Yes |
+| National code, birth date, and name | Yes | Yes |
+| Who has a national code and a birth date | Yes | Yes |
+| The address of a postal code | Yes | Yes |
+
+A pair that the company doesn't have fails with `unsupported`. Names match from a similarity of 80 percent, and `similarity` has the number, so you can decide for yourself.
+
+### When it finds nothing
+
+A number that the company doesn't know is the error `not_found`. Two things that don't belong together are no error: `matched` is false. An empty account at the company is `insufficient_balance`. The error of an inquiry has no status, because no payment has a part in it.
+
+What you asked and what came back tell who a person is, so neither is ever in the log. There is no event either.
+
+## Payouts
+
+A payout sends money from your account at Vandar or Jibit to any IBAN, for example to a seller.
+
+### Turn it on
+
+```ini
+VANDAR_BUSINESS=your-business-name
+VANDAR_REFRESH_TOKEN=...
+
+JIBIT_PAYOUT_API_KEY=...
+JIBIT_PAYOUT_SECRET_KEY=...
+JIBIT_PAYOUT_IBAN=IR...
+```
+
+Read about [Vandar's refresh token](#facilitators) before you use it. Jibit may ask for the IP of your server for larger amounts. Without `JIBIT_PAYOUT_IBAN` the balance is `unsupported`.
+
+### Send money
+
+```go
+payout, err := pardakht.SendPayout(ctx, pardakht.Payout{
+	ID:      rand.Text(), // a new one for each payout, also after one that failed
+	Gateway: "vandar",
+	Amount:  pardakht.Toman(500_000),
+	IBAN:    "IR040620000000203505282003",
+	Reason:  "GDDS",
+})
+// Save the payout, also when there is an error.
+```
+
+```rust
+let result = send_payout(Payout {
+    id: Uuid::now_v7().to_string(), // a new one for each payout, also after one that failed
+    gateway: "vandar".into(),
+    amount: Money::toman(500_000),
+    iban: "IR040620000000203505282003".into(),
+    reason: "GDDS".into(),
+    ..Default::default()
+})
+.await;
+// Save the payout, also when there is an error: it is in error.payout.
+```
+
+```php
+try {
+    $payout = Pardakht::sendPayout(new Payout(
+        id: (string) Str::ulid(), // a new one for each payout, also after one that failed
+        gateway: 'vandar',
+        amount: Money::toman(500_000),
+        iban: 'IR040620000000203505282003',
+        reason: 'GDDS',
+    ));
+} catch (PaymentException $e) {
+    $payout = $e->payout;
+}
+// Save $payout->toArray(). Payout::fromArray() reads it.
+```
+
+At Vandar the `reason` is required, and is one of the central bank's codes, such as `GDDS`, and the amount must be whole tomans. At Jibit it is one of Jibit's own names and can be empty.
+
+### Ask where it is
+
+Banks move the money in cycles, so a payout stays `pending` for a while. Ask from a job:
+
+```go
+payout, err = pardakht.PayoutStatus(ctx, payout)
+payout, err = pardakht.CancelPayout(ctx, payout) // only at Vandar, before the bank starts
+balance, err := pardakht.BalanceOf(ctx, "vandar")
+```
+
+```rust
+let payout = payout_status(&payout).await?;
+let payout = cancel_payout(&payout).await?; // only at Vandar, before the bank starts
+let balance = balance_of("vandar").await?;
+```
+
+```php
+$payout = Pardakht::payoutStatus($payout);
+$payout = Pardakht::cancelPayout($payout); // only at Vandar, before the bank starts
+$balance = Pardakht::balanceOf('vandar');
+```
+
+| | |
+| --- | --- |
+| `pending` | On its way |
+| `paid` | It arrived. A bank can still send it back, for example from a closed account, and then it becomes `failed` |
+| `canceled` | You took it back |
+| `failed` | It didn't leave, or it came back |
+| `unknown` | The answer was lost, or only a part arrived |
+
+### When the answer is lost
+
+After `unknown`, never send the money again first. Wait some minutes and ask for the status. When that says `failed` or `canceled`, send a payout with a new id. When it stays `unknown`, a person must look in the company's panel.
+
+A payout with a `tracking_code`, or one that isn't `pending`, is never sent twice: it fails with `invalid_state`. Payouts aren't in the package's tables, so save them yourself. Each operation of a payout dispatches its own event: `PayoutEvent` in Go, and `PayoutFinished` in Rust and PHP.
+
 ## Statuses
 
 | | | What to do |
@@ -646,6 +864,7 @@ try {
 | `canceled`, `not_paid`, `customer_not_eligible` | **The customer** didn't pay, or the credit service refused them |
 | `payment_not_found`, `callback_mismatch`, `amount_mismatch`, `verify_expired`, `invalid_state`, `in_progress` | **The payment** can't do this, or can't do it now. After `verify_expired` the money goes back to the customer |
 | `refund_not_allowed`, `refund_expired`, `refund_exceeds_payment`, `refund_not_found`, `refund_failed` | **The refund** |
+| `not_found`, `insufficient_balance` | **An inquiry or a payout.** The company has nothing under this number, or your account there doesn't have the money |
 | `gateway_error`, `gateway_unreachable`, `unknown_result`, `unknown_error` | **The gateway.** Nothing changed after `gateway_unreachable`. After the others it may have |
 
 A code that we don't know is `unknown_error`, with the bank's code and message, and never a guess.
@@ -771,6 +990,8 @@ The requests go through Laravel's own HTTP client, so its fakes work too.
 
 A gateway needs `info`, `start`, and `verify`. It only talks to its bank. The locks, logs, events, and statuses come from the package.
 
+### Write it
+
 ```go
 type MyBank struct{ Terminal string }
 
@@ -895,13 +1116,19 @@ final class MyBank extends Driver
 }
 ```
 
-Add it to the list in Go and Rust. In PHP, add an entry to `gateways` in `config/pardakht.php` with its class as `driver`. The gateway is active when the settings in `REQUIRED` have values. For a refund, reverse, or status, Go and PHP have an interface for each, and Rust has a method on the same trait. A bank that needs a posted form fills `redirect_fields`, and `redirect` makes the page.
+### Turn it on
+
+Add it to the list in Go and Rust. In PHP, add an entry to `gateways` in `config/pardakht.php` with its class as `driver`. The gateway is active when the settings in `REQUIRED` have values.
+
+### Give it more
+
+For a refund, reverse, status, inquiry, or payout, Go and PHP have an interface for each, and Rust has a method on the same trait. A bank that needs a posted form fills `redirect_fields`, and `redirect` makes the page.
 
 ## Settings
 
 | Variable | Unless set | |
 | --- | --- | --- |
-| `PARDAKHT_GATEWAY` | The first one | The gateway of an order that names none |
+| `PARDAKHT_GATEWAY` | The first one that takes payments | The gateway of an order that names none |
 | `PARDAKHT_TIMEOUT` | `30` | The seconds that one request may take |
 | `PARDAKHT_LOG_BODIES` | `false` | Adds what is sent and received to the log |
 | `PARDAKHT_STORE` | `false` | Keeps payments and events in two tables |

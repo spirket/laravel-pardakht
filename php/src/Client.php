@@ -79,8 +79,7 @@ final class Client
         $cached = is_string($token);
         while (true) {
             if (! $cached) {
-                [$token, $life] = $login();
-                $this->quietly('not cached', fn (): bool => $this->cache->put($key, $token, max($life - 60, 1)));
+                $token = $this->login($key, $login, $token);
             }
             $response = $this->send($url, $json, headers: ['Authorization' => "Bearer $token"] + $headers, method: $method);
             if ($response->status !== 401 || ! $cached) {
@@ -88,6 +87,59 @@ final class Client
             }
             $cached = false;
         }
+    }
+
+    /**
+     * Gets a new token, and one is enough for all requests that need it at the
+     * same time.
+     *
+     * @param  Closure(): array{string, int}  $login
+     * @param  mixed  $ended  the token that doesn't work any more
+     *
+     * @throws PaymentException
+     */
+    private function login(string $key, Closure $login, mixed $ended): string
+    {
+        $lock = $this->quietly('no lock', function () use ($key): mixed {
+            $lock = $this->cache->lock("$key:login", 2 * $this->timeout); // @phpstan-ignore method.notFound
+            $lock->block($this->timeout);
+
+            return $lock;
+        });
+        try {
+            $token = $lock === null ? null : $this->quietly('no cache', fn (): mixed => $this->cache->get($key));
+            if (is_string($token) && $token !== $ended) {
+                return $token;
+            }
+            [$token, $life] = $login();
+            $this->quietly('not cached', fn (): bool => $this->cache->put($key, $token, max($life - 60, 1)));
+
+            return $token;
+        } finally {
+            $this->quietly('not unlocked', static fn (): mixed => $lock?->release());
+        }
+    }
+
+    /**
+     * Uses the newest value of a secret that its service replaces at each use, such
+     * as a refresh token, and keeps the next one.
+     *
+     * @template T
+     *
+     * @param  string  $first  the application's setting; a new setting starts over
+     * @param  int  $life  how many seconds the next one lives
+     * @param  Closure(string): array{string, T}  $use  returns the next value, or an empty one when it stays, and a result
+     * @return T
+     */
+    public function rotating(string $first, int $life, Closure $use): mixed
+    {
+        $key = self::key('rotating', $first);
+        $newest = $this->quietly('no cache', fn (): mixed => $this->cache->get($key));
+        $newest = is_string($newest) ? $newest : $first;
+        [$next, $result] = $use($newest);
+        $this->quietly("a new refresh token is lost, and the application needs one from the gateway's panel", fn (): bool => $this->cache->put($key, $next ?: $newest, $life));
+
+        return $result;
     }
 
     /**

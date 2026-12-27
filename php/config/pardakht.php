@@ -39,10 +39,20 @@ return [
             'driver' => Gateways\Jibit::class,
             'api_key' => env('JIBIT_API_KEY'),
             'secret_key' => env('JIBIT_SECRET_KEY'),
+            // The inquiries (IDE) and the payouts (Cobank) have their own keys. One product is enough.
+            'inquiry_api_key' => env('JIBIT_INQUIRY_API_KEY'),
+            'inquiry_secret_key' => env('JIBIT_INQUIRY_SECRET_KEY'),
+            'payout_api_key' => env('JIBIT_PAYOUT_API_KEY'),
+            'payout_secret_key' => env('JIBIT_PAYOUT_SECRET_KEY'),
+            'payout_iban' => env('JIBIT_PAYOUT_IBAN'), // the account that payouts leave
         ],
         'vandar' => [
             'driver' => Gateways\Vandar::class,
             'api_key' => env('VANDAR_API_KEY'),
+            // Refunds, payouts, and inquiries. Vandar replaces the refresh token at each use, and the
+            // newest is only in the cache: use a store that keeps its data.
+            'business' => env('VANDAR_BUSINESS'),
+            'refresh_token' => env('VANDAR_REFRESH_TOKEN'),
         ],
         'payping' => [
             'driver' => Gateways\PayPing::class,

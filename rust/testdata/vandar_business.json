@@ -1,0 +1,354 @@
+{
+  "gateway": "vandar",
+  "env": {"VANDAR_BUSINESS": "shop", "VANDAR_REFRESH_TOKEN": "first"},
+  "login": {"url": "https://api.vandar.io/v3/refreshtoken", "answer": {"token_type": "Bearer", "expires_in": 432000, "access_token": "T0KEN", "refresh_token": "second"}},
+  "order": {"id": "1001", "amount": 5000000, "callback_url": "https://shop.test/callback"},
+  "payment": {"id": "1001", "gateway": "vandar", "status": "paid", "amount": 5000000, "token": "P4YM3NT", "tracking_code": "166958852971"},
+  "callback": {},
+  "cases": [
+    {
+      "name": "no payments without the key", "operation": "start",
+      "expect": {"status": "failed"},
+      "error": {"code": "unsupported"}
+    },
+    {
+      "name": "refund", "operation": "refund",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/transaction/166958852971/refund", "headers": {"Authorization": "Bearer T0KEN"}, "sent": {"amount": 200000, "payment_number": "9001", "description": "پس دادن کالا"}, "answer": {"status": 1, "data": {"message": "ثبت گردید.", "results": [{"id": "0bbc76c0-9489-11ed-b643-ed25e49760ca", "gateway_transaction_id": 167368910957, "amount": 200000, "status": "PENDING"}]}}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "refund_pending", "tracking_code": "167368910957"}
+    },
+    {
+      "name": "refund in parts", "operation": "refund",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/transaction/166958852971/refund", "answer": {"status": 1, "data": [{"results": [{"gateway_transaction_id": 1, "status": "PENDING"}, {"gateway_transaction_id": 2, "status": "PENDING"}]}]}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"tracking_code": "1,2"}
+    },
+    {
+      "name": "refund of too much", "operation": "refund",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/transaction/166958852971/refund", "http_status": 422, "answer": {"status": 0, "code": "refund_amount_exceeds_remaining", "errors": {"error": "بیشتر از مانده است"}}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "failed"},
+      "error": {"code": "refund_exceeds_payment", "bank_code": "refund_amount_exceeds_remaining", "bank_message": "بیشتر از مانده است"}
+    },
+    {
+      "name": "refund sent twice", "operation": "refund",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/transaction/166958852971/refund", "http_status": 422, "answer": {"status": 0, "code": "refund_validation_failed", "message": "نامعتبر", "errors": {"payment_number": ["قبلا ثبت شده است."]}}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "duplicate_order", "bank_message": "قبلا ثبت شده است."}
+    },
+    {
+      "name": "refund whose answer is lost", "operation": "refund",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/transaction/166958852971/refund", "lost": true}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_result"}
+    },
+    {
+      "name": "refund of an unverified payment", "operation": "refund",
+      "payment": {"tracking_code": ""},
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "failed"},
+      "error": {"code": "invalid_state"}
+    },
+    {
+      "name": "refund arrived", "operation": "refund_status",
+      "http": [
+        {"method": "GET", "url": "https://api.vandar.io/v3/business/shop/transaction?channel=refund&id=1", "answer": {"status": 1, "data": {"id": 1, "status": 2, "channel": "استرداد وجه"}}},
+        {"method": "GET", "url": "https://api.vandar.io/v3/business/shop/transaction?channel=refund&id=2", "answer": {"status": 1, "data": {"id": 2, "status": 2, "channel": "استرداد وجه"}}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا", "status": "refund_pending", "tracking_code": "1,2"},
+      "expect": {"status": "refunded"}
+    },
+    {
+      "name": "refund waits", "operation": "refund_status",
+      "http": [
+        {"method": "GET", "url": "https://api.vandar.io/v3/business/shop/transaction?channel=refund&id=1", "answer": {"status": 1, "data": {"id": 1, "status": 2, "channel": "استرداد وجه"}}},
+        {"method": "GET", "url": "https://api.vandar.io/v3/business/shop/transaction?channel=refund&id=2", "answer": {"status": 1, "data": {"id": 2, "status": -2, "channel": "استرداد وجه"}}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا", "status": "refund_pending", "tracking_code": "1,2"},
+      "expect": {"status": "refund_pending"}
+    },
+    {
+      "name": "refund came back", "operation": "refund_status",
+      "http": [
+        {"method": "GET", "url": "https://api.vandar.io/v3/business/shop/transaction?channel=refund&id=1", "answer": {"status": 1, "data": {"id": 1, "status": -6, "channel": "استرداد وجه"}}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا", "status": "refund_pending", "tracking_code": "1"},
+      "expect": {"status": "failed"}
+    },
+    {
+      "name": "half of a refund arrived", "operation": "refund_status",
+      "http": [
+        {"method": "GET", "url": "https://api.vandar.io/v3/business/shop/transaction?channel=refund&id=1", "answer": {"status": 1, "data": {"id": 1, "status": 2, "channel": "استرداد وجه"}}},
+        {"method": "GET", "url": "https://api.vandar.io/v3/business/shop/transaction?channel=refund&id=2", "answer": {"status": 1, "data": {"id": 2, "status": -6, "channel": "استرداد وجه"}}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا", "status": "refund_pending", "tracking_code": "1,2"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_result"}
+    },
+    {
+      "name": "refund without a number", "operation": "refund_status",
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا", "status": "unknown"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_result"}
+    },
+    {
+      "name": "payout", "operation": "payout",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/settlement/store", "headers": {"Authorization": "Bearer T0KEN"}, "sent": {"amount": 50000, "iban": "IR040620000000203505282003", "track_id": "p-1", "reason_code": "GDDS", "description": "حقوق"}, "answer": {"status": 1, "code": "successful", "data": {"settlement": [{"id": "75ff6c40", "transaction_id": 183756437228, "amount": 500000, "status": "PENDING"}]}, "receipt_url": "https://receipts.vandar.io/68p8Zk"}}
+      ],
+      "payout": {"id": "p-1", "gateway": "vandar", "amount": 500000, "iban": "ir04 0620 0000 0020 3505 2820 03", "reason": "GDDS", "description": "حقوق", "status": "pending"},
+      "expect": {"status": "pending", "iban": "IR040620000000203505282003", "tracking_code": "183756437228"}
+    },
+    {
+      "name": "payout without a reason", "operation": "payout",
+      "payout": {"id": "p-1", "gateway": "vandar", "amount": 500000, "iban": "IR040620000000203505282003", "reason": "", "description": "حقوق", "status": "pending"},
+      "expect": {"status": "failed"},
+      "error": {"code": "invalid_request"}
+    },
+    {
+      "name": "payout with a wrong IBAN", "operation": "payout",
+      "payout": {"id": "p-1", "gateway": "vandar", "amount": 500000, "iban": "IR12", "reason": "GDDS", "description": "حقوق", "status": "pending"},
+      "expect": {"status": "failed"},
+      "error": {"code": "invalid_request"}
+    },
+    {
+      "name": "payout of half a toman", "operation": "payout",
+      "payout": {"id": "p-1", "gateway": "vandar", "amount": 500005, "iban": "IR040620000000203505282003", "reason": "GDDS", "description": "حقوق", "status": "pending"},
+      "expect": {"status": "failed"},
+      "error": {"code": "amount_out_of_range"}
+    },
+    {
+      "name": "payout without the money", "operation": "payout",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/settlement/store", "http_status": 422, "answer": {"status": 0, "code": "not_enough_resource", "error": "اطلاعات ورودی صحیح نیست", "errors": {"amount": ["عدم کفایت موجودی"]}}}
+      ],
+      "payout": {"id": "p-1", "gateway": "vandar", "amount": 500000, "iban": "IR040620000000203505282003", "reason": "GDDS", "description": "حقوق", "status": "pending"},
+      "expect": {"status": "failed"},
+      "error": {"code": "insufficient_balance", "bank_code": "not_enough_resource"}
+    },
+    {
+      "name": "payout whose id is used", "operation": "payout",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/settlement/store", "http_status": 422, "answer": {"status": 0, "code": "unprocessable_entity", "error": "اطلاعات ورودی صحیح نیست", "errors": {"track_id": ["شناسه پیگیری تکراری است"]}}}
+      ],
+      "payout": {"id": "p-1", "gateway": "vandar", "amount": 500000, "iban": "IR040620000000203505282003", "reason": "GDDS", "description": "حقوق", "status": "pending"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "duplicate_order"}
+    },
+    {
+      "name": "payout whose answer is lost", "operation": "payout",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/settlement/store", "lost": true}
+      ],
+      "payout": {"id": "p-1", "gateway": "vandar", "amount": 500000, "iban": "IR040620000000203505282003", "reason": "GDDS", "description": "حقوق", "status": "pending"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_result"}
+    },
+    {
+      "name": "payout is not sent again", "operation": "payout",
+      "payout": {"id": "p-1", "gateway": "vandar", "amount": 500000, "iban": "IR040620000000203505282003", "reason": "GDDS", "description": "حقوق", "status": "unknown"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "invalid_state"}
+    },
+    {
+      "name": "payout is not sent again after it failed", "operation": "payout",
+      "payout": {"id": "p-1", "gateway": "vandar", "amount": 500000, "iban": "IR040620000000203505282003", "reason": "GDDS", "description": "حقوق", "status": "failed"},
+      "expect": {"status": "failed"},
+      "error": {"code": "invalid_state"}
+    },
+    {
+      "name": "payout arrived", "operation": "payout_status",
+      "http": [
+        {"method": "GET", "url": "https://api.vandar.io/v4/business/shop/settlement/p-1", "answer": {"message": "", "data": {"track_id": "p-1", "settlements": [{"iban": "IR040620000000203505282003", "transaction_id": 114355555601, "amount": 500000, "status": "DONE", "tracking_code": "140409120172891238"}]}}}
+      ],
+      "payout": {"id": "p-1", "gateway": "vandar", "amount": 500000, "iban": "IR040620000000203505282003", "reason": "GDDS", "description": "حقوق", "status": "unknown"},
+      "expect": {"status": "paid", "tracking_code": "114355555601", "reference": "140409120172891238"}
+    },
+    {
+      "name": "payout came back", "operation": "payout_status",
+      "http": [
+        {"method": "GET", "url": "https://api.vandar.io/v4/business/shop/settlement/p-1", "answer": {"message": "", "data": {"track_id": "p-1", "settlements": [{"iban": "IR040620000000203505282003", "transaction_id": 114355555601, "amount": 500000, "status": "RETURNED", "tracking_code": null}]}}}
+      ],
+      "payout": {"id": "p-1", "gateway": "vandar", "amount": 500000, "iban": "IR040620000000203505282003", "reason": "GDDS", "description": "حقوق", "status": "paid", "reference": "7"},
+      "expect": {"status": "failed", "reference": "7"}
+    },
+    {
+      "name": "payout waits for a part", "operation": "payout_status",
+      "http": [
+        {"method": "GET", "url": "https://api.vandar.io/v4/business/shop/settlement/p-1", "answer": {"message": "", "data": {"track_id": "p-1", "settlements": [{"iban": "IR040620000000203505282003", "transaction_id": 114355555601, "amount": 500000, "status": "DONE", "tracking_code": "1"}, {"iban": "IR040620000000203505282003", "transaction_id": 114355555602, "amount": 500000, "status": "PENDING", "tracking_code": null}]}}}
+      ],
+      "payout": {"id": "p-1", "gateway": "vandar", "amount": 500000, "iban": "IR040620000000203505282003", "reason": "GDDS", "description": "حقوق", "status": "pending"},
+      "expect": {"status": "pending"}
+    },
+    {
+      "name": "half of a payout arrived", "operation": "payout_status",
+      "http": [
+        {"method": "GET", "url": "https://api.vandar.io/v4/business/shop/settlement/p-1", "answer": {"message": "", "data": {"track_id": "p-1", "settlements": [{"iban": "IR040620000000203505282003", "transaction_id": 114355555601, "amount": 500000, "status": "DONE", "tracking_code": "1"}, {"iban": "IR040620000000203505282003", "transaction_id": 114355555602, "amount": 500000, "status": "RETURNED", "tracking_code": null}]}}}
+      ],
+      "payout": {"id": "p-1", "gateway": "vandar", "amount": 500000, "iban": "IR040620000000203505282003", "reason": "GDDS", "description": "حقوق", "status": "pending"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_result"}
+    },
+    {
+      "name": "payout never arrived at Vandar", "operation": "payout_status",
+      "http": [
+        {"method": "GET", "url": "https://api.vandar.io/v4/business/shop/settlement/p-1", "http_status": 404, "answer": {"message": "یافت نشد"}}
+      ],
+      "payout": {"id": "p-1", "gateway": "vandar", "amount": 500000, "iban": "IR040620000000203505282003", "reason": "GDDS", "description": "حقوق", "status": "unknown"},
+      "expect": {"status": "failed"},
+      "error": {"code": "not_found", "bank_code": "HTTP 404"}
+    },
+    {
+      "name": "payout status is lost", "operation": "payout_status",
+      "http": [
+        {"method": "GET", "url": "https://api.vandar.io/v4/business/shop/settlement/p-1", "lost": true}
+      ],
+      "payout": {"id": "p-1", "gateway": "vandar", "amount": 500000, "iban": "IR040620000000203505282003", "reason": "GDDS", "description": "حقوق", "status": "unknown"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "gateway_unreachable"}
+    },
+    {
+      "name": "cancel a payout", "operation": "cancel_payout",
+      "http": [
+        {"method": "DELETE", "url": "https://api.vandar.io/v4/business/shop/settlement/p-1", "sent": {"cancel_mode": "ALL"}, "answer": {"message": "", "data": {"track_id": "p-1", "settlements": [{"iban": "IR040620000000203505282003", "transaction_id": 114355555601, "amount": 500000, "status": "CANCELED", "tracking_code": null}]}}}
+      ],
+      "payout": {"id": "p-1", "gateway": "vandar", "amount": 500000, "iban": "IR040620000000203505282003", "reason": "GDDS", "description": "حقوق", "status": "pending"},
+      "expect": {"status": "canceled"}
+    },
+    {
+      "name": "cancel is lost", "operation": "cancel_payout",
+      "http": [
+        {"method": "DELETE", "url": "https://api.vandar.io/v4/business/shop/settlement/p-1", "lost": true}
+      ],
+      "payout": {"id": "p-1", "gateway": "vandar", "amount": 500000, "iban": "IR040620000000203505282003", "reason": "GDDS", "description": "حقوق", "status": "pending"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_result"}
+    },
+    {
+      "name": "balance", "operation": "balance",
+      "http": [
+        {"method": "GET", "url": "https://api.vandar.io/v2/business/shop/balance", "answer": {"status": 1, "data": {"wallet": 100000, "wallet_deductible_amount": 70000, "currency": "Toman"}}}
+      ],
+      "expect": {"balance": 700000}
+    },
+    {
+      "name": "account of a card", "operation": "account",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/customers/inquiry/card-to-iban", "sent": {"card_number": "6362141142165890"}, "answer": {"message": "عملیات با موفقیت انجام شد.", "data": {"iban": "IR040620000000203505282003"}, "track_id": "1"}},
+        {"url": "https://api.vandar.io/v3/business/shop/customers/inquiry/iban", "sent": {"iban": "IR040620000000203505282003"}, "answer": {"message": "عملیات با موفقیت انجام شد.", "data": {"account_owners": [{"firstName": "الناز", "lastName": "نوروزی"}], "bank_name": "آینده", "account_number": "0301675881008", "account_description": "حساب فعال است"}, "track_id": "1"}}
+      ],
+      "ask": {"card_or_iban": "6362-1411-4216-5890"},
+      "expect": {"iban": "IR040620000000203505282003", "bank_code": "062", "bank": "آینده", "number": "0301675881008", "owners": ["الناز نوروزی"], "state": "active"}
+    },
+    {
+      "name": "account that isn't there", "operation": "account",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/customers/inquiry/iban", "http_status": 400, "answer": {"message": "شبا یافت نشد", "code": "IBAN_NOT_FOUND"}}
+      ],
+      "ask": {"card_or_iban": "IR040620000000203505282003"},
+      "error": {"code": "not_found", "bank_code": "IBAN_NOT_FOUND"}
+    },
+    {
+      "name": "account of a wrong number", "operation": "account",
+      "ask": {"card_or_iban": "1234"},
+      "error": {"code": "invalid_request"}
+    },
+    {
+      "name": "mobile of a person", "operation": "match",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/customers/inquiry/shahkar", "sent": {"mobile": "09121234567", "national_code": "0011111111"}, "answer": {"message": "عملیات با موفقیت انجام شد.", "data": {"status": "MATCHED"}, "track_id": "1"}}
+      ],
+      "ask": {"national_code": "0011111111", "mobile": "09121234567"},
+      "expect": {"matched": true}
+    },
+    {
+      "name": "mobile of another person", "operation": "match",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/customers/inquiry/shahkar", "http_status": 400, "answer": {"message": "عدم تطابق", "code": "UNMATCHED", "data": {"status": "UNMATCHED"}}}
+      ],
+      "ask": {"national_code": "0011111111", "mobile": "09121234567"},
+      "expect": {"matched": false}
+    },
+    {
+      "name": "IBAN of a person", "operation": "match",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/customers/inquiry/match-national-code-iban", "answer": {"message": "عملیات با موفقیت انجام شد.", "data": {"result": "MATCH"}, "track_id": "1"}}
+      ],
+      "ask": {"national_code": "0011111111", "iban": "IR040620000000203505282003"},
+      "expect": {"matched": true}
+    },
+    {
+      "name": "card of another mobile", "operation": "match",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/customers/inquiry/match-mobile-card", "answer": {"message": "عملیات با موفقیت انجام شد.", "data": {"result": "NOT_MATCH"}, "track_id": "1"}}
+      ],
+      "ask": {"mobile": "09121234567", "card": "6362141142165890"},
+      "expect": {"matched": false}
+    },
+    {
+      "name": "name of a person", "operation": "match",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/customers/inquiry/kyc", "sent": {"birthday": "13700131", "first_name": "الناز", "last_name": "نوروزی"}, "answer": {"message": "عملیات با موفقیت انجام شد.", "data": {"similarity_percentage": 85}, "track_id": "1"}}
+      ],
+      "ask": {"national_code": "0011111111", "birth_date": "1370-01-31", "first_name": "الناز", "last_name": "نوروزی"},
+      "expect": {"matched": true, "similarity": 85}
+    },
+    {
+      "name": "a pair that Vandar doesn't have", "operation": "match",
+      "ask": {"national_code": "0011111111", "card": "6362141142165890"},
+      "error": {"code": "unsupported"}
+    },
+    {
+      "name": "no money for an inquiry", "operation": "match",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/customers/inquiry/shahkar", "http_status": 400, "answer": {"message": "موجودی کافی نیست", "code": "insufficient_wallet_balance"}}
+      ],
+      "ask": {"national_code": "0011111111", "mobile": "09121234567"},
+      "error": {"code": "insufficient_balance"}
+    },
+    {
+      "name": "identity", "operation": "identity",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/customers/inquiry/nid", "sent": {"national_code": "0011111111", "birth_date": "13700131", "inquiry_type": "normal"}, "answer": {"message": "عملیات با موفقیت انجام شد.", "data": {"first_name": "الناز", "last_name": "نوروزی", "father_name": "رضا", "aliveness": "alive", "gender": "female"}, "track_id": "1"}}
+      ],
+      "ask": {"national_code": "0011111111", "birth_date": "1370/01/31"},
+      "expect": {"first_name": "الناز", "last_name": "نوروزی", "father_name": "رضا", "gender": "female", "alive": true}
+    },
+    {
+      "name": "identity of another birth date", "operation": "identity",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/customers/inquiry/nid", "http_status": 400, "answer": {"message": "مطابقت ندارد", "code": "NATIONAL_CODE_AND_BIRTH_DATE_DOES_NOT_MATCH"}}
+      ],
+      "ask": {"national_code": "0011111111", "birth_date": "13700131"},
+      "error": {"code": "not_found"}
+    },
+    {
+      "name": "the registry is down", "operation": "identity",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/customers/inquiry/nid", "http_status": 502, "answer": {"message": "خطای سرویس دهنده", "code": "PROVIDER_ERROR"}}
+      ],
+      "ask": {"national_code": "0011111111", "birth_date": "13700131"},
+      "error": {"code": "gateway_error"}
+    },
+    {
+      "name": "address", "operation": "address",
+      "http": [
+        {"url": "https://api.vandar.io/v3/business/shop/customers/inquiry/postal-code", "sent": {"postal_code": "1894156963"}, "answer": {"message": "عملیات با موفقیت انجام شد.", "data": {"avenue": "بن بست هجدهم", "floor_no": "همکف", "house_no": "12.0", "location": "تهران", "location_type": "شهر", "parish": "شکوفه شمالی ", "post_code": "1894156963", "pre_avenue": "خیابان زنهاری", "state": "تهران", "town_ship": "تهران", "village": "", "zone": "مرکزی", "building_name": ""}, "track_id": "1"}}
+      ],
+      "ask": {"postal_code": "18941-56963"},
+      "expect": {"province": "تهران", "city": "تهران", "text": "شکوفه شمالی، خیابان زنهاری، بن بست هجدهم، پلاک 12، طبقه همکف"}
+    }
+  ]
+}

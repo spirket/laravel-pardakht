@@ -4,6 +4,8 @@
 
 یک درگاه `info`، `start` و `verify` لازم دارد و فقط با بانک خودش حرف می‌زند. قفل، لاگ، رویداد و وضعیت‌ها با پکیج است.
 
+## نوشتن درگاه
+
 
 ```go
 type MyBank struct{ Terminal string }
@@ -130,5 +132,11 @@ final class MyBank extends Driver
 ```
 
 
-در Go و Rust آن را به فهرست اضافه کنید. در PHP یک ورودی به `gateways` در `config/pardakht.php` اضافه کنید که `driver` آن همین کلاس باشد. درگاه وقتی فعال است که تنظیمات `REQUIRED` مقدار داشته باشند. برای برگشت پول، لغو و وضعیت، در Go و PHP یک interface جدا هست و در Rust یک متد روی همان trait. اگر بانک فرم `POST` بخواهد، `redirect_fields` را پر کنید تا `redirect` صفحه‌اش را بسازد.
+## روشن کردن
+
+در Go و Rust آن را به فهرست اضافه کنید. در PHP یک ورودی به `gateways` در `config/pardakht.php` اضافه کنید که `driver` آن همین کلاس باشد. درگاه وقتی فعال است که تنظیمات `REQUIRED` مقدار داشته باشند.
+
+## امکانات بیشتر
+
+برای برگشت پول، لغو، وضعیت، استعلام و واریز، در Go و PHP یک interface جدا هست و در Rust یک متد روی همان trait. اگر بانک فرم `POST` بخواهد، `redirect_fields` را پر کنید تا `redirect` صفحه‌اش را بسازد.
 

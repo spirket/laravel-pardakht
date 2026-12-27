@@ -11,8 +11,10 @@
 - [صفحه‌ی انتخاب درگاه برای مشتری](https://spirket.github.io/laravel-pardakht/fa/checkout/index.md): درگاه‌هایی را که می‌توانند این سفارش را بگیرند به مشتری نشان دهید.
 - [خرید اقساطی با دیجی‌پی، ترب‌پی، اسنپ‌پی و ۵ سرویس دیگر](https://spirket.github.io/laravel-pardakht/fa/bnpl/index.md): سرویس اعتباری هم یک درگاه است که فقط اطلاعات بیشتری از سفارش می‌خواهد.
 - [برگشت پول، لغو و تسویه‌ی پرداخت](https://spirket.github.io/laravel-pardakht/fa/refunds/index.md): لغو، برگشت پول، تسویه، تحویل و به‌روزرسانی، هر جا که درگاه آن را دارد.
+- [استعلام کارت، شبا و شاهکار در لاراول با وندار و جیبیت](https://spirket.github.io/laravel-pardakht/fa/inquiries/index.md): بپرسید یک کارت، شبا یا کد ملی مال کیست، و دو تا از آن‌ها مال یک نفر هستند یا نه.
+- [واریز به شبا با وندار و جیبیت](https://spirket.github.io/laravel-pardakht/fa/payouts/index.md): پول را فقط یک بار به یک شبا بفرستید، دنبالش کنید، و بدانید اگر پاسخ گم شد چه کنید.
 - [وضعیت‌های پرداخت](https://spirket.github.io/laravel-pardakht/fa/statuses/index.md): نُه وضعیت، و اینکه در هر کدام چه کار کنید.
-- [خطاهای پرداخت](https://spirket.github.io/laravel-pardakht/fa/errors/index.md): حدود ۲۵۰ کد درگاه‌ها به ۳۰ کد تبدیل می‌شوند، و کد و پیام خود بانک هم کنارشان هست.
+- [خطاهای پرداخت](https://spirket.github.io/laravel-pardakht/fa/errors/index.md): حدود ۶۰۰ کد درگاه‌ها به ۳۲ کد تبدیل می‌شوند، و کد و پیام خود بانک هم کنارشان هست.
 - [وقتی پاسخ درگاه گم می‌شود](https://spirket.github.io/laravel-pardakht/fa/lost/index.md): وقتی تأیید پاسخی ندارد وضعیت unknown است و یک job دوباره تأیید می‌کند.
 - [لاگ همه‌ی درخواست‌ها به درگاه](https://spirket.github.io/laravel-pardakht/fa/logs/index.md): همه‌ی درخواست‌ها و پاسخ‌ها، بدون کلید، توکن و شماره‌ی کامل کارت.
 - [رویدادهای پرداخت و برگشت پول](https://spirket.github.io/laravel-pardakht/fa/events/index.md): به هر پرداختی که شروع، پرداخت یا برگشت داده شده و به هر خطا گوش کنید.

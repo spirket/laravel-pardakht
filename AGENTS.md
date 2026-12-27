@@ -12,6 +12,7 @@ The packages have a light CQRS. An action changes something at a gateway, a quer
 | --- | --- |
 | `actions.go`, `rust/src/actions.rs`, the first half of `php/src/Pardakht.php` | Start, verify, settle, reverse, refund, deliver, and update |
 | `queries.go`, `rust/src/queries.rs`, the second half of `php/src/Pardakht.php` | The gateways, what is available, and the status of payments and refunds |
+| `services.go`, `rust/src/services.rs`, the end of the queries in `php/src/Pardakht.php` | Inquiries and payouts, which have no payment. `vandar` and `jibit` have them |
 | `run.go`, `rust/src/run.rs`, `php/src/Runner.php` | What is the same for every operation: the lock, the status after an error, logs, the store, and the event |
 | `http.go`, `rust/src/{client,body}.rs`, `php/src/{Client,Body,Response}.php` | Requests, answers, and access tokens |
 | `gateway.go`, `rust/src/gateway.rs`, `php/src/{Contracts,Gateways/Driver.php}` | What a gateway is |
@@ -52,7 +53,8 @@ PostgreSQL and MySQL are tested only when `PARDAKHT_TEST_POSTGRES_URL` and `PARD
 - Amounts are rials everywhere but in the requests of the gateways that count in tomans.
 - Keys, tokens, and whole card numbers never go to a log, an error, or the store.
 - Logs, the store, the cache, and listeners can't fail a payment.
+- What an inquiry asks and answers never goes to a log, and it has no event.
 - Tests never use a real account.
-- Write each change of the guide in `README.md` and `README.fa.md`, then build the site. Never edit a page in `docs/`. A new `##` heading needs its name in `order` in `build.js`, with a title and a summary in both languages.
+- Write each change of the guide in `README.md` and `README.fa.md`, then build the site. Never edit a page in `docs/`. A new `##` heading needs its name in `order` in `build.js`, with a title and a summary in both languages, and a new `###` heading its name in `parts`.
 - `docs/` and `tools/` have a `go.mod` only to keep them out of the module that Go downloads.
 - Don't publish, tag, or change a version. The maintainer does that.

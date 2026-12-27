@@ -1,15 +1,19 @@
 use async_trait::async_trait;
 use laravel::config::Env;
 use serde_json::json;
+use sha2::{Digest, Sha256};
 
-use super::{encode, fields, or, same, same_amount};
-use crate::provider::setting;
+use super::{encode, fields, joined, or, owner, same, same_amount, together};
+use crate::client::hex;
+use crate::provider::{settings, variable};
 use crate::{
-    Access, Body, Callback, Client, Code, Error, Gateway, Info, Kind, Money, Order, Payment, Refund, Request, Response,
-    Result, Status,
+    Access, Account, AccountState, Address, Body, Callback, Client, Code, Error, Gateway, Identity, Info, Kind,
+    Matching, Money, Order, Payment, Payout, Person, Refund, Request, Response, Result, Status,
 };
 
-/// [Jibit's payment gateway](https://napi.jibit.ir/ppg/v3/static/docs) (PPG). It takes an order's id only once.
+/// [Jibit's payment gateway](https://napi.jibit.ir/ppg/v3/static/docs) (PPG), and
+/// its [inquiries and payouts](https://developers.jibit.ir) (IDE and Cobank). Each has its own keys,
+/// and one of them is enough. The payment gateway takes an order's id only once.
 #[derive(Clone, Default)]
 pub struct Jibit {
     /// The gateway's name, which its variables start with. Empty is `jibit`.
@@ -18,6 +22,16 @@ pub struct Jibit {
     pub api_key: String,
     /// `JIBIT_SECRET_KEY`.
     pub secret_key: String,
+    /// The inquiries' key, `JIBIT_INQUIRY_API_KEY`.
+    pub inquiry_api_key: String,
+    /// `JIBIT_INQUIRY_SECRET_KEY`.
+    pub inquiry_secret_key: String,
+    /// The payouts' key, `JIBIT_PAYOUT_API_KEY`.
+    pub payout_api_key: String,
+    /// `JIBIT_PAYOUT_SECRET_KEY`.
+    pub payout_secret_key: String,
+    /// The account that payouts leave, `JIBIT_PAYOUT_IBAN`. The balance needs it.
+    pub payout_iban: String,
 }
 
 fn code(bank_code: &str) -> Option<Code> {
@@ -49,14 +63,39 @@ impl Gateway for Jibit {
         Info {
             min: Some(Money::rial(5_000)),
             max: Some(Money::rial(2_000_000_000)),
-            ..Info::new(&self.name, "jibit", "جیبیت", Kind::Facilitator)
+            ..Info::new(
+                &self.name,
+                "jibit",
+                "جیبیت",
+                if self.api_key.is_empty() {
+                    Kind::Services
+                } else {
+                    Kind::Facilitator
+                },
+            )
         }
     }
 
     fn configure(&mut self, env: &Env) -> std::result::Result<(), String> {
         let name = self.info().name;
-        setting(&mut self.api_key, env, &name, "API_KEY");
-        setting(&mut self.secret_key, env, &name, "SECRET_KEY");
+        settings(
+            env,
+            &name,
+            &mut [
+                &mut [("API_KEY", &mut self.api_key), ("SECRET_KEY", &mut self.secret_key)],
+                &mut [
+                    ("INQUIRY_API_KEY", &mut self.inquiry_api_key),
+                    ("INQUIRY_SECRET_KEY", &mut self.inquiry_secret_key),
+                ],
+                &mut [
+                    ("PAYOUT_API_KEY", &mut self.payout_api_key),
+                    ("PAYOUT_SECRET_KEY", &mut self.payout_secret_key),
+                ],
+            ],
+        );
+        if self.payout_iban.is_empty() {
+            self.payout_iban = env.get(&variable(&name, "PAYOUT_IBAN")).unwrap_or_default();
+        }
 
         Ok(())
     }
@@ -220,9 +259,146 @@ impl Gateway for Jibit {
 
         Ok(())
     }
+
+    async fn account_of(&self, client: &Client, card_or_iban: &str) -> Result<Account> {
+        let res = if card_or_iban.starts_with("IR") {
+            self.inquire(client, "ibans", &[("value", card_or_iban)]).await?
+        } else {
+            self.inquire(client, "cards", &[("iban", "true"), ("number", card_or_iban)])
+                .await?
+        };
+        let info = res.at(["ibanInfo"]);
+
+        Ok(Account {
+            iban: info.text(["iban"]),
+            bank: info.text(["bank"]),
+            number: info.text(["depositNumber"]),
+            owners: info.list(["owners"]).iter().map(owner).collect(),
+            state: match info.text(["status"]).as_str() {
+                "ACTIVE" => Some(AccountState::Active),
+                "BLOCK_WITH_DEPOSIT" | "BLOCK_WITHOUT_DEPOSIT" => Some(AccountState::Blocked),
+                "IDLE" => Some(AccountState::Idle),
+                _ => None,
+            },
+            ..Account::default()
+        })
+    }
+
+    /// A national code with a mobile number (Shahkar), a card, an IBAN, or a name and birth date,
+    /// and a card or an IBAN with a name.
+    async fn match_person(&self, client: &Client, person: &Person) -> Result<Matching> {
+        let given = person.given();
+        let names = given == "national_code,birth_date,first_name,last_name";
+        let mut full_name = String::new();
+        match given.as_str() {
+            "card,first_name,last_name" | "iban,first_name,last_name" => {
+                full_name = format!("{} {}", person.first_name, person.last_name);
+            }
+            "national_code,mobile"
+            | "national_code,card"
+            | "national_code,iban"
+            | "national_code,card,birth_date"
+            | "national_code,iban,birth_date" => {}
+            _ if names => {}
+            _ => {
+                let message = format!("Jibit can't compare {given}");
+                return Err(Error::new(Code::Unsupported, "", message));
+            }
+        }
+        let query = [
+            ("birthDate", &*person.birth_date),
+            ("cardNumber", &person.card),
+            ("firstName", if names { &person.first_name } else { "" }),
+            ("iban", &person.iban),
+            ("lastName", if names { &person.last_name } else { "" }),
+            ("mobileNumber", &person.mobile),
+            ("name", &full_name),
+            ("nationalCode", &person.national_code),
+        ];
+        if !names {
+            let res = self.inquire(client, "services/matching", &query).await?;
+            return Ok(Matching::new(res.is_true(["matched"])));
+        }
+        let res = self.inquire(client, "services/identity/similarity", &query).await?;
+        let first = res.int(["firstNameSimilarityPercentage"]);
+
+        Ok(Matching::names(first.min(res.int(["lastNameSimilarityPercentage"]))))
+    }
+
+    async fn identity_of(&self, client: &Client, national_code: &str, birth_date: &str) -> Result<Identity> {
+        let query = [("birthDate", birth_date), ("nationalCode", national_code)];
+        let info = self
+            .inquire(client, "services/identity", &query)
+            .await?
+            .at(["identityInfo"]);
+        let gender = match info.text(["gender"]).as_str() {
+            "MALE" => "male",
+            "FEMALE" => "female",
+            _ => "",
+        };
+
+        Ok(Identity {
+            first_name: info.text(["firstName"]),
+            last_name: info.text(["lastName"]),
+            father_name: info.text(["fatherName"]),
+            gender: gender.to_owned(),
+            alive: info.is_true(["alive"]),
+        })
+    }
+
+    async fn address_of(&self, client: &Client, postal_code: &str) -> Result<Address> {
+        let res = self
+            .inquire(client, "services/postal", &[("code", postal_code)])
+            .await?;
+        let info = res.at(["addressInfo"]);
+
+        Ok(Address {
+            province: info.text(["province"]),
+            city: info.text(["city"]),
+            text: info.text(["address"]),
+        })
+    }
+
+    /// The reason can be one of Jibit's names, such as `KHARID_KALA`.
+    async fn send_payout(&self, client: &Client, payout: &mut Payout) -> Result<()> {
+        let body = json!({
+            "recordTrackId": uuid(&payout.id),
+            "destinationIban": payout.iban,
+            "amount": payout.amount,
+        });
+        let optional = [
+            ("sourceIban", &*self.payout_iban),
+            ("transferReason", &payout.reason),
+            ("requestDescription", &payout.description),
+        ];
+        let body = fields(body, &optional, &payout.extra);
+        let request = Request::post(format!("{PAYOUT}orders/settlement")).json(body);
+
+        settled(payout, &self.pay(client, request).await?)
+    }
+
+    async fn payout_status(&self, client: &Client, payout: &mut Payout) -> Result<()> {
+        let request = Request::get(format!("{PAYOUT}orders/settlement/{}", uuid(&payout.id)));
+
+        settled(payout, &self.pay(client, request).await?)
+    }
+
+    /// What is left in the account of `payout_iban`.
+    async fn balance(&self, client: &Client) -> Result<Money> {
+        if self.payout_iban.is_empty() {
+            let message = "this needs Jibit's payout_iban";
+            return Err(Error::new(Code::Unsupported, "", message));
+        }
+        let url = format!("{PAYOUT}orders/balance/{}/aug-balance", encode(&self.payout_iban));
+        let res = self.pay(client, Request::get(url)).await?;
+
+        Ok(Money::rial(res.int(["realBalance", "remainingBalance"])))
+    }
 }
 
 const BASE: &str = "https://napi.jibit.ir/ppg/v3/";
+const INQUIRY: &str = "https://napi.jibit.ir/ide/v1/";
+const PAYOUT: &str = "https://napi.jibit.ir/cobank/v1/";
 
 impl Jibit {
     async fn purchase(&self, client: &Client, payment: &Payment) -> Result<Body> {
@@ -238,24 +414,170 @@ impl Jibit {
     async fn send(&self, client: &Client, request: Request) -> Result<Response> {
         let access = Access {
             account: &[BASE, &self.api_key],
-            login: || self.login(client),
+            login: || {
+                login(
+                    client,
+                    format!("{BASE}tokens"),
+                    &self.api_key,
+                    &self.secret_key,
+                    failure,
+                )
+            },
         };
         let res = access.send(client, request).await?;
 
         if res.ok() { Ok(res) } else { Err(failure(&res)) }
     }
 
-    async fn login(&self, client: &Client) -> Result<(String, i64)> {
-        let body = json!({ "apiKey": self.api_key, "secretKey": self.secret_key });
-        let res = client.send(Request::post(format!("{BASE}tokens")).json(body)).await?;
-        let token = res.text(["accessToken"]);
+    /// Asks the inquiry service. What is empty is not sent.
+    async fn inquire(&self, client: &Client, service: &str, query: &[(&str, &str)]) -> Result<Response> {
+        let query: Vec<_> = query
+            .iter()
+            .filter(|(_, value)| !value.is_empty())
+            .map(|(name, value)| format!("{name}={}", encode(value)))
+            .collect();
+        let request = Request::get(format!("{INQUIRY}{service}?{}", query.join("&")));
 
-        if token.is_empty() {
-            Err(failure(&res))
-        } else {
-            Ok((token, 86_400))
-        }
+        product(
+            client,
+            INQUIRY,
+            &self.inquiry_api_key,
+            &self.inquiry_secret_key,
+            request,
+        )
+        .await
     }
+
+    async fn pay(&self, client: &Client, request: Request) -> Result<Response> {
+        product(client, PAYOUT, &self.payout_api_key, &self.payout_secret_key, request).await
+    }
+}
+
+/// Sends a request to one of the products that have their own keys.
+async fn product(client: &Client, base: &str, api_key: &str, secret_key: &str, request: Request) -> Result<Response> {
+    if api_key.is_empty() {
+        let message = format!("the settings have no keys for {base}");
+        return Err(Error::new(Code::Unsupported, "", message));
+    }
+    let access = Access {
+        account: &[base, api_key],
+        login: || {
+            login(
+                client,
+                format!("{base}tokens/generate"),
+                api_key,
+                secret_key,
+                product_failure,
+            )
+        },
+    };
+    let res = access.send(client, request).await?;
+
+    if res.ok() { Ok(res) } else { Err(product_failure(&res)) }
+}
+
+async fn login(
+    client: &Client,
+    url: String,
+    api_key: &str,
+    secret_key: &str,
+    failure: fn(&Response) -> Error,
+) -> Result<(String, i64)> {
+    let body = json!({ "apiKey": api_key, "secretKey": secret_key });
+    let res = client.send(Request::post(url).json(body)).await?;
+    let token = res.text(["accessToken"]);
+
+    if token.is_empty() {
+        Err(failure(&res))
+    } else {
+        Ok((token, 86_400))
+    }
+}
+
+fn settled(payout: &mut Payout, res: &Response) -> Result<()> {
+    let mut records = res.list(["records"]);
+    records.retain(|record| record.text(["recordType"]) != "ARCHIVE"); // another record took its place
+    let references = joined(records.iter().map(|record| record.text(["bankReferenceNumber"])));
+    payout.tracking_code = or(res.text(["referenceNumber"]), || payout.tracking_code.clone());
+    payout.reference = or(references, || payout.reference.clone());
+    let parts: Vec<_> = records
+        .iter()
+        .map(|record| match record.text(["state"]).as_str() {
+            "RECEIVED"
+            | "WAITING_FOR_FEE"
+            | "WAITING_FOR_BALANCE"
+            | "SOURCE_PROCESSING"
+            | "DESTINATION_PROCESSING"
+            | "WAITING_FOR_AUTO_RENEW" => Status::Pending,
+            "TRANSFERRED" => Status::Paid,
+            "CANCELLED" => Status::Canceled,
+            "FAILED" | "TRANSFERRED_REVERTED" => Status::Failed,
+            _ => Status::Unknown,
+        })
+        .collect();
+    payout.status = together(&parts)?;
+
+    Ok(())
+}
+
+/// The code of an inquiry's error. Jibit has one for each field, such as `nationalCode.not_valid`.
+fn inquiry_code(bank_code: &str) -> Option<Code> {
+    let (field, problem) = bank_code.split_once('.').unwrap_or((bank_code, ""));
+    Some(match (bank_code, problem) {
+        ("invalid.credentials", _) => Code::InvalidCredentials,
+        ("invalid.request_body" | "parameters.not_acceptable", _) => Code::InvalidRequest,
+        ("forbidden" | "daily_limit.reached", _) => Code::NotAllowed,
+        ("handler.too_many_requests", _) => Code::TooManyRequests,
+        ("handler.not_found" | "handler.not_implemented" | "card_type.not_supported", _) => Code::Unsupported,
+        ("providers.not_available" | "conversion.failed" | "server.error", _) => Code::GatewayError,
+        (_, "not_valid" | "is_required" | "length_exceeded" | "not_provided" | "too_many") => Code::InvalidRequest,
+        (_, "not_found" | "owner_not_found") => Code::NotFound,
+        (_, "black_listed") => Code::NotAllowed,
+        _ if field == "card" && !problem.is_empty() => Code::InvalidState, // it is lost, expired, or stopped
+        _ => return None,
+    })
+}
+
+fn product_failure(res: &Response) -> Error {
+    let error = res
+        .list(["errors"])
+        .into_iter()
+        .next()
+        .unwrap_or_else(|| res.body.clone());
+    let bank_code = error.text(["code"]);
+
+    res.failure(
+        inquiry_code(&bank_code).or_else(|| code(&bank_code)),
+        bank_code,
+        error.text(["message"]),
+    )
+}
+
+/// The id that Jibit takes: the payout's own when it is a UUID, or one that is always the same for
+/// it.
+fn uuid(id: &str) -> String {
+    let parts: Vec<_> = id.split('-').collect();
+    let lengths: Vec<_> = parts.iter().map(|part| part.len()).collect();
+    let digits = |part: &&str| {
+        part.bytes()
+            .all(|digit| digit.is_ascii_digit() || (b'a'..=b'f').contains(&digit))
+    };
+    if lengths == [8, 4, 4, 4, 12] && parts.iter().all(digits) {
+        return id.to_owned();
+    }
+    let mut hash = Sha256::digest(id);
+    hash[6] = hash[6] & 0x0f | 0x80;
+    hash[8] = hash[8] & 0x3f | 0x80;
+    let hex = hex(&hash);
+
+    format!(
+        "{}-{}-{}-{}-{}",
+        &hex[..8],
+        &hex[8..12],
+        &hex[12..16],
+        &hex[16..20],
+        &hex[20..32]
+    )
 }
 
 fn failure(res: &Response) -> Error {

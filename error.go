@@ -44,6 +44,10 @@ const (
 	RefundNotFound       Code = "refund_not_found"
 	RefundFailed         Code = "refund_failed"
 
+	// The company's other services.
+	NotFound            Code = "not_found"            // it has nothing under this number
+	InsufficientBalance Code = "insufficient_balance" // the shop's own account there
+
 	// The gateway.
 	GatewayError       Code = "gateway_error"
 	GatewayUnreachable Code = "gateway_unreachable" // nothing changed there
@@ -56,8 +60,8 @@ type Error struct {
 	Code      Code
 	Gateway   string
 	Operation Operation
-	// Status is where the payment stands now, or the refund for [RefundPayment]
-	// and [RefundStatus].
+	// Status is where the payment, refund, or payout stands now. An inquiry has
+	// none.
 	Status Status
 	// BankCode and BankMessage are the gateway's own words.
 	BankCode    string
@@ -122,9 +126,21 @@ func (e *Error) paymentStatus(now Status) Status {
 // refundStatus returns where a refund stands after e.
 func (e *Error) refundStatus(now Status) Status {
 	switch {
-	case e.Operation == OpRefund && e.uncertain():
+	case e.Operation == OpRefund && (e.uncertain() || e.Code == DuplicateOrder):
 		return StatusUnknown
 	case e.Operation == OpRefund && e.Code != InProgress, e.Code == RefundNotFound:
+		return StatusFailed
+	}
+
+	return now
+}
+
+// payoutStatus returns where a payout stands after e.
+func (e *Error) payoutStatus(now Status) Status {
+	switch {
+	case e.uncertain() && e.Operation != OpPayoutStatus, e.Operation == OpPayout && e.Code == DuplicateOrder:
+		return StatusUnknown
+	case e.Operation == OpPayout, e.Operation == OpPayoutStatus && e.Code == NotFound:
 		return StatusFailed
 	}
 

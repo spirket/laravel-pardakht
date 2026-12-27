@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{Operation, Payment, Refund, Status};
+use crate::{Operation, Payment, Payout, Refund, Status};
 
 /// The result of every action and query.
 pub type Result<T> = std::result::Result<T, Error>;
@@ -65,6 +65,10 @@ pub enum Code {
     RefundNotFound,
     /// The gateway tried and could not.
     RefundFailed,
+    /// The company has nothing under this number.
+    NotFound,
+    /// The shop's own account at the company doesn't have the money.
+    InsufficientBalance,
     /// The gateway or its bank has a problem.
     GatewayError,
     /// No answer, and nothing changed there.
@@ -105,6 +109,8 @@ impl Code {
             Self::RefundExceedsPayment => "refund_exceeds_payment",
             Self::RefundNotFound => "refund_not_found",
             Self::RefundFailed => "refund_failed",
+            Self::NotFound => "not_found",
+            Self::InsufficientBalance => "insufficient_balance",
             Self::GatewayError => "gateway_error",
             Self::GatewayUnreachable => "gateway_unreachable",
             Self::UnknownResult => "unknown_result",
@@ -137,14 +143,15 @@ pub struct Error {
     pub gateway: String,
     /// What was asked of it.
     pub operation: Option<Operation>,
-    /// Where the payment stands now, or the refund for [`refund`](crate::refund()) and
-    /// [`refund_status`](crate::refund_status).
+    /// Where the payment, refund, or payout stands now. An inquiry has none.
     pub status: Option<Status>,
     /// The payment as it stands now, for you to save.
     pub payment: Option<Box<Payment>>,
     /// The refund as it stands now, of [`refund`](crate::refund()) and
     /// [`refund_status`](crate::refund_status).
     pub refund: Option<Box<Refund>>,
+    /// The payout as it stands now, of the actions and the query for payouts.
+    pub payout: Option<Box<Payout>>,
     pub(crate) source: Option<Arc<dyn StdError + Send + Sync>>,
 }
 
@@ -161,6 +168,7 @@ impl Error {
             status: None,
             payment: None,
             refund: None,
+            payout: None,
             source: None,
         }
     }

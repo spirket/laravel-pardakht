@@ -47,6 +47,14 @@ impl Request {
         }
     }
 
+    /// A request that takes something back. [`json`](Self::json) can add a body.
+    pub fn delete(url: impl Into<String>) -> Self {
+        Self {
+            method: Method::DELETE,
+            ..Self::get(url)
+        }
+    }
+
     /// A request that has no body until [`json`](Self::json) or [`form`](Self::form) adds one.
     pub fn post(url: impl Into<String>) -> Self {
         Self {
@@ -159,12 +167,9 @@ impl Client {
     /// Returns an error when no answer came, or when the request can't be sent.
     pub async fn send(&self, request: Request) -> Result<Response> {
         let started = Instant::now();
-        let pending = if request.method == Method::GET {
-            client::get
-        } else {
-            client::post
-        };
-        let mut pending = pending(&request.url).accept_json().timeout(self.timeout);
+        let mut pending = client::request(request.method.clone(), &request.url)
+            .accept_json()
+            .timeout(self.timeout);
         for (name, value) in &request.headers {
             pending = pending.header(name, value);
         }
@@ -295,24 +300,68 @@ where
         let mut parts = vec!["token"];
         parts.extend(self.account);
         let key = key(&parts);
-        let mut cached: Option<String> = quietly("no cache", cache::get(&key).await).flatten();
-        loop {
-            let from_cache = cached.is_some();
-            let token = match cached.take() {
-                Some(token) => token,
-                None => {
-                    let (token, life) = (self.login)().await?;
-                    let life = Duration::from_secs(u64::try_from(life - 60).unwrap_or(1).max(1));
-                    quietly("not cached", cache::put(&key, &token, ExactDuration::from(life)).await);
-                    token
-                }
-            };
+        let cached: Option<String> = quietly("no cache", cache::get(&key).await).flatten();
+        if let Some(token) = &cached {
             let response = client.send(request.clone().token(token)).await?;
-            if response.status != 401 || !from_cache {
+            if response.status != 401 {
                 return Ok(response);
             }
         }
+        let token = self.token(client, &key, cached).await?;
+
+        client.send(request.token(token)).await
     }
+
+    /// Gets a new token, and one is enough for all requests that need it at the same time. `ended`
+    /// is the token that doesn't work any more.
+    async fn token(&self, client: &Client, key: &str, ended: Option<String>) -> Result<String> {
+        let timeout = client.timeout;
+        let lock = quietly(
+            "no lock",
+            cache::lock(&format!("{key}:login"), ExactDuration::from(*timeout * 2)),
+        );
+        let mut held = None;
+        if let Some(lock) = &lock {
+            held = quietly("no lock", lock.block(timeout).await).map(|()| lock);
+        }
+        let mut token = None;
+        if held.is_some() {
+            token = quietly("no cache", cache::get::<String>(key).await).flatten();
+        }
+        let result = match token.filter(|token| Some(token) != ended.as_ref()) {
+            Some(token) => Ok(token),
+            None => self.fetch(key).await,
+        };
+        if let Some(lock) = held {
+            quietly("not unlocked", lock.release().await);
+        }
+
+        result
+    }
+
+    async fn fetch(&self, key: &str) -> Result<String> {
+        let (token, life) = (self.login)().await?;
+        let life = Duration::from_secs(u64::try_from(life - 60).unwrap_or(1).max(1));
+        quietly("not cached", cache::put(key, &token, ExactDuration::from(life)).await);
+
+        Ok(token)
+    }
+}
+
+/// The newest value of a secret that its service replaces at each use, such as a refresh token.
+/// `first` is the application's setting, and a new setting starts over.
+pub async fn newest(first: &str) -> String {
+    quietly("no cache", cache::get(&key(&["rotating", first])).await)
+        .flatten()
+        .unwrap_or_else(|| first.to_owned())
+}
+
+/// Keeps the next value for [`newest`].
+pub async fn keep(first: &str, next: &str, life: Duration) {
+    quietly(
+        "a new refresh token is lost, and the application needs one from the gateway's panel",
+        cache::put(&key(&["rotating", first]), next, ExactDuration::from(life)).await,
+    );
 }
 
 /// The value, or a line in the log: a payment must not fail for the cache.

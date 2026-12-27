@@ -49,6 +49,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/refunds/"/>
   </url>
   <url>
+    <loc>https://spirket.github.io/laravel-pardakht/inquiries/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/inquiries/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/inquiries/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/inquiries/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/payouts/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/payouts/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/payouts/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/payouts/"/>
+  </url>
+  <url>
     <loc>https://spirket.github.io/laravel-pardakht/statuses/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/statuses/"/>
     <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/statuses/"/>
@@ -155,6 +167,18 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/refunds/"/>
     <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/refunds/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/refunds/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/inquiries/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/inquiries/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/inquiries/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/inquiries/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/payouts/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/payouts/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/payouts/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/payouts/"/>
   </url>
   <url>
     <loc>https://spirket.github.io/laravel-pardakht/fa/statuses/</loc>

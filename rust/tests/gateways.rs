@@ -12,8 +12,9 @@ use laravel_pardakht::gateways::{
     SnappPay, Tara, TorobPay, Vandar, Vibe, Zarinpal, Zibal,
 };
 use laravel_pardakht::{
-    Callback, Customer, Delivery, Item, ItemKind, Money, Order, PardakhtServiceProvider, Payment, Refund, Result,
-    deliver, refund, refund_status, reverse, settle, start, status, update, verify,
+    Callback, Customer, Delivery, Item, ItemKind, Money, Order, PardakhtServiceProvider, Payment, Payout, Person,
+    Refund, Result, account_of, address_of, balance_of, cancel_payout, deliver, identity_of, match_person,
+    payout_status, refund, refund_status, reverse, send_payout, settle, start, status, update, verify,
 };
 use serde_json::{Value, json};
 
@@ -40,6 +41,8 @@ suites! {
     irandargah: IranDargah,
     irankish: IranKish,
     jibit: Jibit,
+    jibit_inquiry: Jibit,
+    jibit_payout: Jibit,
     mellat: Mellat,
     nextpay: NextPay,
     novinopay: NovinoPay,
@@ -59,6 +62,7 @@ suites! {
     tara: Tara,
     torobpay: TorobPay,
     vandar: Vandar,
+    vandar_business: Vandar,
     vibe: Vibe,
     zarinpal: Zarinpal,
     zibal: Zibal,
@@ -140,9 +144,10 @@ async fn check(suite: &Value, case: &Value) {
             contains(expected, &got, "error");
             assert_eq!(suite["gateway"], error.gateway);
             assert_eq!(case["operation"], error.operation.unwrap().as_str());
-            let result = match (&error.refund, &error.payment) {
-                (Some(refund), _) => json!(refund),
-                (None, payment) => json!(payment),
+            let result = match (&error.refund, &error.payout, &error.payment) {
+                (Some(refund), ..) => json!(refund),
+                (_, Some(payout), _) => json!(payout),
+                (.., payment) => json!(payment),
             };
             assert_eq!(json!(error.status), result["status"]);
             result
@@ -182,6 +187,10 @@ fn answers(expected: Vec<Value>, login: Option<Value>) -> HttpFake {
 
 async fn act(case: &Value, suite: &Value, payment: &Payment, callback: Option<Callback>) -> Result<Value> {
     let asked: Refund = serde_json::from_value(case["refund"].clone()).unwrap_or_default();
+    let mut payout: Payout = serde_json::from_value(case["payout"].clone()).unwrap_or_default();
+    let gateway = suite["gateway"].as_str().unwrap();
+    gateway.clone_into(&mut payout.gateway);
+    let ask = |name: &str| string(&case["ask"][name]);
 
     Ok(match case["operation"].as_str().unwrap() {
         "start" => json!(start(order(case.get("order").unwrap_or(&suite["order"]))).await?),
@@ -202,6 +211,25 @@ async fn act(case: &Value, suite: &Value, payment: &Payment, callback: Option<Ca
             deliver(payment, delivery).await?;
             json!(payment)
         }
+        "account" => json!(account_of(gateway, &ask("card_or_iban")).await?),
+        "match" => {
+            let person = Person {
+                national_code: ask("national_code"),
+                mobile: ask("mobile"),
+                card: ask("card"),
+                iban: ask("iban"),
+                birth_date: ask("birth_date"),
+                first_name: ask("first_name"),
+                last_name: ask("last_name"),
+            };
+            json!(match_person(gateway, person).await?)
+        }
+        "identity" => json!(identity_of(gateway, &ask("national_code"), &ask("birth_date")).await?),
+        "address" => json!(address_of(gateway, &ask("postal_code")).await?),
+        "balance" => json!({ "balance": balance_of(gateway).await? }),
+        "payout" => json!(send_payout(payout).await?),
+        "payout_status" => json!(payout_status(&payout).await?),
+        "cancel_payout" => json!(cancel_payout(&payout).await?),
         other => panic!("no operation {other}"),
     })
 }

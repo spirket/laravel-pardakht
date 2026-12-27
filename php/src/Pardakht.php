@@ -8,10 +8,13 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response as Page;
 use Illuminate\Support\Collection;
 use LogicException;
+use Negahi\Pardakht\Contracts\CancelsPayouts;
 use Negahi\Pardakht\Contracts\ChecksEligibility;
 use Negahi\Pardakht\Contracts\ChecksStatus;
 use Negahi\Pardakht\Contracts\Delivers;
 use Negahi\Pardakht\Contracts\Gateway;
+use Negahi\Pardakht\Contracts\Inquires;
+use Negahi\Pardakht\Contracts\PaysOut;
 use Negahi\Pardakht\Contracts\Refunds;
 use Negahi\Pardakht\Contracts\Reverses;
 use Negahi\Pardakht\Contracts\Settles;
@@ -45,13 +48,16 @@ final class Pardakht
      */
     public function start(Order $order): Payment
     {
-        $names = [$order->gateway ?? $this->default ?? (string) array_key_first($this->gateways->all()), ...$order->fallback];
+        $names = [$order->gateway ?? $this->default ?? $this->gateways->first(), ...$order->fallback];
         $last = array_key_last($names);
         foreach ($names as $i => $name) {
             $payment = new Payment($order->id, $name, $order->amount);
             try {
                 $this->runner->run(Operation::Start, Gateway::class, $payment, null, static function (Gateway $gateway) use ($order, $payment): void {
                     $order->check();
+                    if ($gateway->info()->kind === Kind::Services) {
+                        throw new PaymentException(Code::Unsupported, '', 'the gateway has no settings for payments');
+                    }
                     if (! $gateway->info()->takes($order->amount)) {
                         throw new PaymentException(Code::AmountOutOfRange);
                     }
@@ -303,6 +309,127 @@ final class Pardakht
         return $refund;
     }
 
+    /**
+     * Finds the account of a card or an IBAN, and whose it is. The company takes a
+     * fee for each inquiry, also when it finds nothing.
+     *
+     * @throws PaymentException
+     */
+    public function accountOf(string $gateway, string $cardOrIban): Account
+    {
+        $cardOrIban = self::compact($cardOrIban);
+
+        return $this->runner->inquire(Operation::Account, Inquires::class, $gateway, preg_match('/^(IR\d{24}|\d{16})$/D', $cardOrIban) === 1, static fn (Inquires $gateway): Account => $gateway->accountOf($cardOrIban));
+    }
+
+    /**
+     * Asks whether what a person has belongs to one person: a national code and
+     * the owner of a mobile number, a card, or an IBAN, or a name. A gateway has
+     * only some of these pairs, and the others are Code::Unsupported.
+     *
+     * @throws PaymentException
+     */
+    public function match(string $gateway, Person $person): Matching
+    {
+        $person = new Person($person->nationalCode, $person->mobile, self::compact($person->card), self::compact($person->iban), self::compact($person->birthDate), $person->firstName, $person->lastName);
+        $valid = preg_match('/^(\d{10})?$/D', $person->nationalCode) === 1
+            && preg_match('/^(\d{16})?$/D', $person->card) === 1
+            && preg_match('/^(IR\d{24})?$/D', $person->iban) === 1
+            && preg_match('/^(1[34]\d{6})?$/D', $person->birthDate) === 1;
+
+        return $this->runner->inquire(Operation::Match, Inquires::class, $gateway, $valid, static fn (Inquires $gateway): Matching => $gateway->match($person));
+    }
+
+    /**
+     * Finds who has a national code and a birth date, which is in the Iranian
+     * calendar: 1370-01-31.
+     *
+     * @throws PaymentException
+     */
+    public function identityOf(string $gateway, string $nationalCode, string $birthDate): Identity
+    {
+        $birthDate = self::compact($birthDate);
+        $valid = preg_match('/^\d{10}$/D', $nationalCode) === 1 && preg_match('/^1[34]\d{6}$/D', $birthDate) === 1;
+
+        return $this->runner->inquire(Operation::Identity, Inquires::class, $gateway, $valid, static fn (Inquires $gateway): Identity => $gateway->identityOf($nationalCode, $birthDate));
+    }
+
+    /**
+     * Finds the address of a postal code.
+     *
+     * @throws PaymentException
+     */
+    public function addressOf(string $gateway, string $postalCode): Address
+    {
+        $postalCode = self::compact($postalCode);
+
+        return $this->runner->inquire(Operation::Address, Inquires::class, $gateway, preg_match('/^\d{10}$/D', $postalCode) === 1, static fn (Inquires $gateway): Address => $gateway->addressOf($postalCode));
+    }
+
+    /**
+     * The money that payouts can use.
+     *
+     * @throws PaymentException
+     */
+    public function balanceOf(string $gateway): Money
+    {
+        return $this->runner->inquire(Operation::Balance, PaysOut::class, $gateway, true, static fn (PaysOut $gateway): Money => $gateway->balance());
+    }
+
+    /**
+     * Sends money to an IBAN. Banks move it in cycles, so it stays Pending until
+     * payoutStatus() says otherwise.
+     *
+     * A payout is sent only once. When its answer was lost it is Unknown: ask
+     * payoutStatus(), and send a payout with a new id only after that one says
+     * Failed or Canceled.
+     *
+     * @throws PaymentException
+     */
+    public function sendPayout(Payout $payout): Payout
+    {
+        $payout = clone $payout;
+        $payout->iban = self::compact($payout->iban);
+        $this->runner->payout(Operation::Payout, PaysOut::class, $payout, static function (PaysOut $gateway) use ($payout): void {
+            if ($payout->status !== Status::Pending || $payout->trackingCode !== '') {
+                throw new PaymentException(Code::InvalidState, '', 'the payout was sent before', $payout->status);
+            }
+            if ($payout->id === '' || $payout->amount->rials <= 0 || preg_match('/^IR\d{24}$/D', $payout->iban) !== 1) {
+                throw new PaymentException(Code::InvalidRequest, '', 'the payout needs an id, an amount, and an IBAN');
+            }
+            $gateway->sendPayout($payout);
+        });
+
+        return $payout;
+    }
+
+    /**
+     * Asks where a payout stands. A bank can also send a paid one back, for example
+     * when the account is closed, and then it is Failed.
+     *
+     * @throws PaymentException
+     */
+    public function payoutStatus(Payout $payout): Payout
+    {
+        $payout = clone $payout;
+        $this->runner->payout(Operation::PayoutStatus, PaysOut::class, $payout, static fn (PaysOut $gateway) => $gateway->payoutStatus($payout));
+
+        return $payout;
+    }
+
+    /**
+     * Takes back a payout that the bank didn't start yet.
+     *
+     * @throws PaymentException
+     */
+    public function cancelPayout(Payout $payout): Payout
+    {
+        $payout = clone $payout;
+        $this->runner->payout(Operation::CancelPayout, CancelsPayouts::class, $payout, static fn (CancelsPayouts $gateway) => $gateway->cancelPayout($payout));
+
+        return $payout;
+    }
+
     /** A payment from the package's own table, which the config's store turns on. */
     public function find(string $id): ?Payment
     {
@@ -313,6 +440,12 @@ final class Pardakht
     public function history(string $id): Collection
     {
         return $this->store()->history($id);
+    }
+
+    /** A card, an IBAN, or a date without what people write between the digits. */
+    private static function compact(string $number): string
+    {
+        return strtoupper(str_replace([' ', '-', '/'], '', $number));
     }
 
     private function store(): Store

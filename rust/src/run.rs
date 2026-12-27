@@ -12,7 +12,7 @@ use tracing::Instrument;
 
 use crate::client::{key, millis, quietly};
 use crate::{
-    Callback, Client, Code, Delivery, Eligibility, Error, Gateway, Order, Payment, Refund, Result, Status, mask,
+    Callback, Client, Code, Delivery, Eligibility, Error, Gateway, Kind, Order, Payment, Refund, Result, Status, mask,
 };
 
 /// What was asked of a gateway, as logs and events name it.
@@ -30,6 +30,14 @@ pub enum Operation {
     Status,
     RefundStatus,
     Eligible,
+    Account,
+    Match,
+    Identity,
+    Address,
+    Balance,
+    Payout,
+    PayoutStatus,
+    CancelPayout,
 }
 
 impl Operation {
@@ -46,12 +54,31 @@ impl Operation {
             Self::Status => "status",
             Self::RefundStatus => "refund_status",
             Self::Eligible => "eligible",
+            Self::Account => "account",
+            Self::Match => "match",
+            Self::Identity => "identity",
+            Self::Address => "address",
+            Self::Balance => "balance",
+            Self::Payout => "payout",
+            Self::PayoutStatus => "payout_status",
+            Self::CancelPayout => "cancel_payout",
         }
     }
 
     /// Whether the operation changes something at the gateway.
-    const fn changes(self) -> bool {
-        !matches!(self, Self::Status | Self::RefundStatus | Self::Eligible)
+    pub(crate) const fn changes(self) -> bool {
+        !matches!(
+            self,
+            Self::Status
+                | Self::RefundStatus
+                | Self::Eligible
+                | Self::Account
+                | Self::Match
+                | Self::Identity
+                | Self::Address
+                | Self::Balance
+                | Self::PayoutStatus
+        )
     }
 }
 
@@ -133,11 +160,13 @@ impl Pardakht {
         }
     }
 
-    pub fn find(&self, name: &str) -> Option<&dyn Gateway> {
+    /// The gateway with this name.
+    pub fn gateway(&self, name: &str) -> Result<&dyn Gateway> {
         self.gateways
             .iter()
             .map(|gateway| &**gateway)
             .find(|gateway| gateway.info().name == name)
+            .ok_or_else(|| Error::new(Code::Unsupported, "", "no gateway has this name"))
     }
 
     /// Does one operation at the payment's gateway, and everything around it that is the same for
@@ -162,7 +191,7 @@ impl Pardakht {
             Ok(result) => result,
             Err(panicked) => {
                 let mut after = before;
-                Err(standard(
+                Err(failed(
                     Error::caused(Code::UnknownError, panicked),
                     operation,
                     &mut after,
@@ -179,7 +208,7 @@ impl Pardakht {
         } else {
             self.work(command, &mut subject).await
         };
-        let error = result.err().map(|error| standard(error, operation, &mut subject));
+        let error = result.err().map(|error| failed(error, operation, &mut subject));
         let event = OperationFinished {
             operation,
             payment: subject.payment.clone(),
@@ -225,15 +254,17 @@ impl Pardakht {
             refund,
             eligibility,
         } = subject;
-        let Some(gateway) = self.find(&payment.gateway) else {
-            return Err(Error::new(Code::Unsupported, "", "no gateway has this name"));
-        };
+        let gateway = self.gateway(&payment.gateway)?;
         let client = &self.client;
         let mut none = Refund::default();
         let refund = refund.as_mut().unwrap_or(&mut none);
         match command {
             Command::Start(order) => {
                 order.check(true)?;
+                if gateway.info().kind == Kind::Services {
+                    let message = "the gateway has no settings for payments";
+                    return Err(Error::new(Code::Unsupported, "", message));
+                }
                 if !gateway.info().takes(order.amount) {
                     return Err(Error::new(Code::AmountOutOfRange, "", ""));
                 }
@@ -302,55 +333,19 @@ impl Pardakht {
     /// well.
     async fn record(&self, event: OperationFinished) {
         let payment = &event.payment;
-        let (amount, status, tracking_code) = (payment.amount.rials(), payment.status.as_str(), &payment.tracking_code);
-        let (operation, duration_ms) = (event.operation, event.duration_ms);
-        let refund = event.refund.as_ref();
-        let (refund_id, refund_amount, refund_status) = (
-            refund.map(|refund| &refund.id),
-            refund.map(|refund| refund.amount.rials()),
-            refund.map(|refund| refund.status.as_str()),
+        report(
+            event.operation,
+            event.error.as_ref(),
+            Ended {
+                amount: Some(payment.amount.rials()),
+                status: Some(payment.status.as_str()),
+                tracking_code: Some(&payment.tracking_code),
+                refund: event.refund.as_ref(),
+                duration_ms: event.duration_ms,
+            },
         );
-        if let Some(error) = &event.error {
-            let (code, bank_code, bank_message) =
-                (error.code.as_str(), &error.bank_code, mask::text(&error.bank_message));
-            let cause = error.source.as_ref().map(|source| mask::text(&source.to_string()));
-            macro_rules! failed {
-                ($level:ident) => {
-                    tracing::$level!(
-                        amount,
-                        status,
-                        tracking_code,
-                        refund_id,
-                        refund_amount,
-                        refund_status,
-                        duration_ms,
-                        error = code,
-                        bank_code,
-                        bank_message,
-                        cause,
-                        "pardakht: {operation} failed"
-                    )
-                };
-            }
-            match error.code {
-                _ if error.status == Some(Status::Unknown) => failed!(error),
-                Code::Canceled | Code::NotPaid | Code::InProgress => failed!(info),
-                _ => failed!(warn),
-            }
-        } else {
-            tracing::info!(
-                amount,
-                status,
-                tracking_code,
-                refund_id,
-                refund_amount,
-                refund_status,
-                duration_ms,
-                "pardakht: {operation}"
-            );
-        }
 
-        if operation == Operation::Eligible {
+        if event.operation == Operation::Eligible {
             return;
         }
         #[cfg(feature = "store")]
@@ -361,11 +356,84 @@ impl Pardakht {
     }
 }
 
-/// The error with the status that the payment or the refund has after it.
-fn standard(mut error: Error, operation: Operation, subject: &mut Subject) -> Error {
+/// What a log line tells of an operation that ended.
+#[derive(Default)]
+pub struct Ended<'a> {
+    pub amount: Option<i64>,
+    pub status: Option<&'a str>,
+    pub tracking_code: Option<&'a str>,
+    pub refund: Option<&'a Refund>,
+    pub duration_ms: u64,
+}
+
+/// Logs how an operation ended.
+pub fn report(operation: Operation, error: Option<&Error>, ended: Ended<'_>) {
+    let Ended {
+        amount,
+        status,
+        tracking_code,
+        refund,
+        duration_ms,
+    } = ended;
+    let (refund_id, refund_amount, refund_status) = (
+        refund.map(|refund| &refund.id),
+        refund.map(|refund| refund.amount.rials()),
+        refund.map(|refund| refund.status.as_str()),
+    );
+    let Some(error) = error else {
+        tracing::info!(
+            amount,
+            status,
+            tracking_code,
+            refund_id,
+            refund_amount,
+            refund_status,
+            duration_ms,
+            "pardakht: {operation}"
+        );
+        return;
+    };
+    let (code, bank_code, bank_message) = (error.code.as_str(), &error.bank_code, mask::text(&error.bank_message));
+    let cause = error.source.as_ref().map(|source| mask::text(&source.to_string()));
+    macro_rules! failed {
+        ($level:ident) => {
+            tracing::$level!(
+                amount,
+                status,
+                tracking_code,
+                refund_id,
+                refund_amount,
+                refund_status,
+                duration_ms,
+                error = code,
+                bank_code,
+                bank_message,
+                cause,
+                "pardakht: {operation} failed"
+            )
+        };
+    }
+    match error.code {
+        _ if error.status == Some(Status::Unknown) => failed!(error),
+        Code::Canceled | Code::NotPaid | Code::InProgress => failed!(info),
+        _ => failed!(warn),
+    }
+}
+
+/// The error of an operation at a gateway.
+pub fn standard(mut error: Error, operation: Operation, gateway: &str) -> Error {
     if error.code == Code::GatewayUnreachable && operation.changes() && operation != Operation::Start {
         error.code = Code::UnknownResult;
     }
+    gateway.clone_into(&mut error.gateway);
+    error.operation = Some(operation);
+
+    error
+}
+
+/// The error with the status that the payment or the refund has after it.
+fn failed(error: Error, operation: Operation, subject: &mut Subject) -> Error {
+    let mut error = standard(error, operation, &subject.payment.gateway);
     let Subject { payment, refund, .. } = subject;
     let status = match refund {
         Some(refund) => {
@@ -382,8 +450,6 @@ fn standard(mut error: Error, operation: Operation, subject: &mut Subject) -> Er
         }
     };
     error.status = Some(status);
-    error.gateway.clone_from(&payment.gateway);
-    error.operation = Some(operation);
     error.payment = Some(Box::new(payment.clone()));
     error.refund = refund.clone().map(Box::new);
 
@@ -403,6 +469,7 @@ const fn payment_status(code: Code, operation: Operation, now: Status) -> Status
 const fn refund_status(code: Code, operation: Operation, now: Status) -> Status {
     match (operation, code) {
         (_, Code::RefundNotFound) => Status::Failed,
+        (Operation::Refund, Code::DuplicateOrder) => Status::Unknown,
         (Operation::Refund, _) if code.uncertain() => Status::Unknown,
         (Operation::Refund, Code::InProgress) => now,
         (Operation::Refund, _) => Status::Failed,
