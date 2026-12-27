@@ -11,8 +11,8 @@ Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 18 more Ira
 - [A checkout page where the customer chooses the gateway](https://spirket.github.io/laravel-pardakht/checkout/index.md): Show the customer the gateways that can take this order.
 - [Buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more](https://spirket.github.io/laravel-pardakht/bnpl/index.md): A credit service is a gateway that asks for more about the order.
 - [Refund, reverse, and settle a payment](https://spirket.github.io/laravel-pardakht/refunds/index.md): Reverse, refund, settle, deliver, and update, where the gateway has them.
-- [Card, IBAN, and Shahkar inquiries in Laravel with Vandar and Jibit](https://spirket.github.io/laravel-pardakht/inquiries/index.md): Ask whose a card, an IBAN, or a national code is, and whether two of them belong together.
-- [Send money to an IBAN with Vandar and Jibit](https://spirket.github.io/laravel-pardakht/payouts/index.md): Send money to an IBAN once, follow it, and know what to do when the answer is lost.
+- [Card, IBAN, and Shahkar inquiries in Laravel with Vandar, Jibit, and NextPay](https://spirket.github.io/laravel-pardakht/inquiries/index.md): Ask whose a card, an IBAN, or a national code is, and whether two of them belong together.
+- [Send money to an IBAN with Vandar, Jibit, NextPay, and Aqaye Pardakht](https://spirket.github.io/laravel-pardakht/payouts/index.md): Send money to an IBAN once, follow it, and know what to do when the answer is lost.
 - [The statuses of a payment](https://spirket.github.io/laravel-pardakht/statuses/index.md): The nine statuses, and what to do at each one.
 - [Errors of a payment](https://spirket.github.io/laravel-pardakht/errors/index.md): About 650 codes of the gateways become 32, with the bank's own code and message beside them.
 - [When the gateway's answer is lost](https://spirket.github.io/laravel-pardakht/lost/index.md): When a verify has no answer the status is unknown, and a job verifies again.

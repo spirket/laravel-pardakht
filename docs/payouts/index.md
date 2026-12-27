@@ -1,8 +1,8 @@
-# Send money to an IBAN with Vandar and Jibit
+# Send money to an IBAN with Vandar, Jibit, NextPay, and Aqaye Pardakht
 
 Send money to an IBAN once, follow it, and know what to do when the answer is lost.
 
-A payout sends money from your account at Vandar or Jibit to any IBAN, for example to a seller.
+A payout sends money from your account at Vandar, Jibit, or NextPay to any IBAN, for example to a seller. Aqaye Pardakht sends it only to the IBANs that you registered in its panel.
 
 ## Turn it on
 
@@ -13,9 +13,15 @@ VANDAR_REFRESH_TOKEN=...
 JIBIT_PAYOUT_API_KEY=...
 JIBIT_PAYOUT_SECRET_KEY=...
 JIBIT_PAYOUT_IBAN=IR...
+
+NEXTPAY_WID=...
+NEXTPAY_AUTH=...
+
+AQAYEPARDAKHT_ACCOUNT=...
+AQAYEPARDAKHT_CODE=...
 ```
 
-Read about [Vandar's refresh token](../gateways/#facilitators) before you use it. Jibit may ask for the IP of your server for larger amounts. Without `JIBIT_PAYOUT_IBAN` the balance is `unsupported`.
+Read about [Vandar's refresh token](../gateways/#facilitators) before you use it. Jibit may ask for the IP of your server for larger amounts. Without `JIBIT_PAYOUT_IBAN` the balance is `unsupported`. Aqaye Pardakht needs `AQAYEPARDAKHT_PIN` too.
 
 ## Send money
 
@@ -58,7 +64,12 @@ try {
 // Save $payout->toArray(). Payout::fromArray() reads it.
 ```
 
-At Vandar the `reason` is required, and is one of the central bank's codes, such as `GDDS`, and the amount must be whole tomans. At Jibit it is one of Jibit's own names and can be empty.
+Each company wants something of its own:
+
+- **Vandar** requires the `reason`, one of the central bank's codes, such as `GDDS`, and the amount must be whole tomans.
+- **Jibit** takes one of its own names as the `reason`, and it can be empty.
+- **NextPay** requires the name of the account's owner, as `name` in the payout's `extra`. The id can have only English letters, digits, `-`, and `_`. The fee leaves your balance, so the whole amount arrives.
+- **Aqaye Pardakht** takes whole tomans, from 5,000.
 
 ## Ask where it is
 
@@ -89,6 +100,11 @@ $balance = Pardakht::balanceOf('vandar');
 | `canceled` | You took it back |
 | `failed` | It didn't leave, or it came back |
 | `unknown` | The answer was lost, or only a part arrived |
+
+Two of them tell less:
+
+- **NextPay** explains only the status of a payout that arrived. Until then the status call is the error `unknown_result`, with NextPay's own word in `bank_code`, and the payout keeps the status that it had. Look in NextPay's panel when it stays so for more than a day or two.
+- **Aqaye Pardakht** doesn't take your id. When the answer of a payout is lost, nobody can ask for it, and a person must look in its panel before anyone sends it again.
 
 ## When the answer is lost
 

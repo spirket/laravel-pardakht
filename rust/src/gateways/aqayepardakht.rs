@@ -2,10 +2,11 @@ use async_trait::async_trait;
 use laravel::config::Env;
 use serde_json::{Value, json};
 
-use super::{fields, same};
-use crate::provider::setting;
+use super::{fields, or, same, together};
+use crate::provider::{setting, variable};
 use crate::{
-    Callback, Client, Code, Error, Gateway, Info, Kind, Money, Order, Payment, Request, Response, Result, Status,
+    Callback, Client, Code, Error, Gateway, Info, Kind, Money, Order, Payment, Payout, Request, Response, Result,
+    Status,
 };
 
 /// [Aqaye Pardakht](https://aqayepardakht.ir/api/). The pin `sandbox` pays with no money.
@@ -15,6 +16,10 @@ pub struct AqayePardakht {
     pub name: String,
     /// `AQAYEPARDAKHT_PIN`.
     pub pin: String,
+    /// `AQAYEPARDAKHT_ACCOUNT`, the account's number. The status of payments and payouts need it.
+    pub account: String,
+    /// `AQAYEPARDAKHT_CODE`, the account's secret.
+    pub code: String,
 }
 
 fn code(bank_code: &str) -> Option<Code> {
@@ -46,6 +51,11 @@ impl Gateway for AqayePardakht {
     fn configure(&mut self, env: &Env) -> std::result::Result<(), String> {
         let name = self.info().name;
         setting(&mut self.pin, env, &name, "PIN");
+        for (field, setting) in [(&mut self.account, "ACCOUNT"), (&mut self.code, "CODE")] {
+            if field.is_empty() {
+                *field = env.get(&variable(&name, setting)).unwrap_or_default();
+            }
+        }
 
         Ok(())
     }
@@ -99,9 +109,146 @@ impl Gateway for AqayePardakht {
 
         Ok(())
     }
+
+    /// Aqaye Pardakht doesn't tell whether the payment was verified, so one that isn't paid here
+    /// stays pending until verify.
+    async fn status(&self, client: &Client, payment: &mut Payment) -> Result<()> {
+        let body = json!({ "transid": payment.token });
+        let res = self.service(client, "transinquiry", status_code, body).await?;
+        let bank_code = res.text(["code"]);
+        if bank_code != "1" {
+            return Err(res.failure(status_code(&bank_code), bank_code, ""));
+        }
+        if payment.status != Status::Paid {
+            payment.status = Status::Pending;
+        }
+
+        Ok(())
+    }
+
+    /// Only to an IBAN that is registered in the panel. Aqaye Pardakht doesn't take the
+    /// application's id.
+    async fn send_payout(&self, client: &Client, payout: &mut Payout) -> Result<()> {
+        if payout.amount.rials() % 10 != 0 {
+            let message = "Aqaye Pardakht takes only whole tomans";
+            return Err(Error::new(Code::AmountOutOfRange, "", message));
+        }
+        let body = json!({ "amount": payout.amount.tomans(), "iban": payout.iban });
+        let body = fields(body, &[], &payout.extra);
+        let mut with_pin = body.clone();
+        with_pin["pin"] = json!(self.pin);
+        let res = match self.service(client, "withdraw/request", payout_code, with_pin).await {
+            // Some accounts must not send the pin.
+            Err(error) if error.bank_code == "-13" => {
+                self.service(client, "withdraw/request", payout_code, body).await?
+            }
+            result => result?,
+        };
+
+        withdrawn(payout, &res)
+    }
+
+    /// When the answer of `send_payout` was lost there is nothing to ask with, and a person must
+    /// look in the panel.
+    async fn payout_status(&self, client: &Client, payout: &mut Payout) -> Result<()> {
+        if payout.tracking_code.is_empty() {
+            let message = "look for the payout in Aqaye Pardakht's panel";
+            return Err(Error::new(Code::UnknownResult, "", message));
+        }
+        let body = json!({ "id": payout.tracking_code });
+        let res = self.service(client, "withdraw/details", payout_code, body).await?;
+
+        withdrawn(payout, &res)
+    }
+
+    /// The money in the account.
+    async fn balance(&self, client: &Client) -> Result<Money> {
+        let res = self.service(client, "getmoney", balance_code, json!({})).await?;
+
+        Ok(Money::toman(res.int(["money"])))
+    }
+}
+
+// Each service of the account has its own meaning for a code.
+
+fn status_code(bank_code: &str) -> Option<Code> {
+    Some(match bank_code {
+        "-1" | "-2" | "-3" => Code::InvalidRequest,
+        "-4" | "-7" => Code::InvalidCredentials,
+        "-5" => Code::MerchantInactive,
+        "-6" => Code::PaymentNotFound,
+        "0" => Code::InProgress, // not paid, and the customer may still be at the bank
+        _ => return None,
+    })
+}
+
+fn balance_code(bank_code: &str) -> Option<Code> {
+    Some(match bank_code {
+        "-1" | "-2" => Code::InvalidRequest,
+        "-3" | "-5" => Code::InvalidCredentials,
+        "-4" => Code::MerchantInactive,
+        _ => return None,
+    })
+}
+
+/// -8 is not here, because the documentation gives it two meanings.
+fn payout_code(bank_code: &str) -> Option<Code> {
+    Some(match bank_code {
+        "-1" | "-2" | "-5" | "-6" | "-7" | "-9" | "-10" | "-13" => Code::InvalidRequest,
+        "-3" | "-4" => Code::InvalidCredentials,
+        "-11" | "-12" => Code::InsufficientBalance,
+        "-14" | "-15" => Code::InvalidMerchant,
+        "-16" | "-17" => Code::NotAllowed,
+        "-18" => Code::GatewayError,
+        "-19" => Code::NotFound,
+        "-20" => Code::MerchantInactive,
+        "-21" => Code::AmountOutOfRange,
+        _ => return None,
+    })
+}
+
+fn withdrawn(payout: &mut Payout, res: &Response) -> Result<()> {
+    let mut parts = Vec::new();
+    for part in res.list(["data"]) {
+        parts.push(match part.text(["status"]).as_str() {
+            "0" => Status::Pending,
+            "1" => Status::Paid,
+            "2" => Status::Canceled,
+            _ => Status::Unknown, // 3 is blocked, which doesn't tell where the money is
+        });
+        payout.tracking_code = or(part.text(["id"]), || payout.tracking_code.clone());
+        payout.reference = or(part.text(["tracking_number"]), || payout.reference.clone());
+    }
+    payout.status = together(&parts)?;
+
+    Ok(())
 }
 
 impl AqayePardakht {
+    /// Sends a request of the account, which has a secret of its own.
+    async fn service(
+        &self,
+        client: &Client,
+        path: &str,
+        known: fn(&str) -> Option<Code>,
+        mut body: Value,
+    ) -> Result<Response> {
+        if self.account.is_empty() || self.code.is_empty() {
+            let message = "this needs Aqaye Pardakht's account and code";
+            return Err(Error::new(Code::Unsupported, "", message));
+        }
+        body["account"] = json!(self.account);
+        body["code"] = json!(self.code);
+        let url = format!("https://panel.aqayepardakht.ir/api/v2/{path}");
+        let res = client.send(Request::post(url).json(body)).await?;
+        if res.text(["status"]) == "success" {
+            return Ok(res);
+        }
+        let bank_code = res.text(["code"]);
+
+        Err(res.failure(known(&bank_code), bank_code, res.text(["message"])))
+    }
+
     async fn send(&self, client: &Client, method: &str, mut body: Value) -> Result<Response> {
         body["pin"] = json!(self.pin);
         let url = format!("https://panel.aqayepardakht.ir/api/v2/{method}");

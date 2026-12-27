@@ -1,8 +1,8 @@
-# Card, IBAN, and Shahkar inquiries in Laravel with Vandar and Jibit
+# Card, IBAN, and Shahkar inquiries in Laravel with Vandar, Jibit, and NextPay
 
 Ask whose a card, an IBAN, or a national code is, and whether two of them belong together.
 
-Vandar and Jibit can tell whose a card or an IBAN is, and whether what a person gave you belongs to them. Both take a fee for each inquiry, so keep the answer.
+Vandar, Jibit, and NextPay can tell whose a card or an IBAN is, and whether what a person gave you belongs to them. All of them take a fee for each inquiry, so keep the answer.
 
 ## Turn it on
 
@@ -12,6 +12,8 @@ VANDAR_REFRESH_TOKEN=...
 
 JIBIT_INQUIRY_API_KEY=...
 JIBIT_INQUIRY_SECRET_KEY=...
+
+NEXTPAY_INQUIRY_API=...
 ```
 
 These are apart from the payment settings, and you can have only one of them. A company without settings for payments isn't on the checkout page and is never the default gateway. Read about [Vandar's refresh token](../gateways/#facilitators) before you use it.
@@ -59,18 +61,20 @@ Dates are in the Iranian calendar. Spaces, dashes, and slashes in cards, IBANs, 
 
 ## What each one has
 
-| | Vandar | Jibit |
-| --- | --- | --- |
-| The account of a card | Yes, with two fees | Yes |
-| The account of an IBAN | Yes | Yes |
-| National code and mobile number (Shahkar) | Yes | Yes |
-| National code and IBAN | Yes | Yes, also with a birth date |
-| National code and card | No | Yes, also with a birth date |
-| Mobile number and card | Yes | No |
-| Name and a card or an IBAN | No | Yes |
-| National code, birth date, and name | Yes | Yes |
-| Who has a national code and a birth date | Yes | Yes |
-| The address of a postal code | Yes | Yes |
+| | Vandar | Jibit | NextPay |
+| --- | --- | --- | --- |
+| The account of a card | Yes, with two fees | Yes | Yes, the IBAN and the name |
+| The account of an IBAN | Yes | Yes | No |
+| National code and mobile number (Shahkar) | Yes | Yes | Yes |
+| National code and IBAN | Yes | Yes, also with a birth date | No |
+| National code and card | No | Yes, also with a birth date | No |
+| Mobile number and card | Yes | No | No |
+| Name and a card or an IBAN | No | Yes | No |
+| National code, birth date, and name | Yes | Yes | No |
+| Who has a national code and a birth date | Yes | Yes | Yes |
+| The address of a postal code | Yes | Yes | No |
+
+NextPay documents the whole answer only for who has a national code. The fields of the card and of Shahkar come from another open package, so try these two first. It has an inquiry for an IBAN too, but we don't know the fields of its answer.
 
 A pair that the company doesn't have fails with `unsupported`. Names match from a similarity of 80 percent, and `similarity` has the number, so you can decide for yourself.
 

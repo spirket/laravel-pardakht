@@ -1,0 +1,143 @@
+{
+  "gateway": "nextpay",
+  "env": {"NEXTPAY_WID": "32", "NEXTPAY_AUTH": "s3cret", "NEXTPAY_INQUIRY_API": "inquiry-key"},
+  "order": {"id": "1", "amount": 100000, "callback_url": "https://shop.test/callback"},
+  "payment": {"id": "1", "gateway": "nextpay", "amount": 100000},
+  "callback": {},
+  "cases": [
+    {
+      "name": "no payments without the key", "operation": "start",
+      "expect": {"status": "failed"},
+      "error": {"code": "unsupported"}
+    },
+    {
+      "name": "payout", "operation": "payout",
+      "http": [
+        {"url": "https://nextpay.org/nx/gateway/checkout_withoutfee", "sent": {"wid": "32", "auth": "s3cret", "amount": "500000", "currency": "IRR", "sheba": "040620000000203505282003", "name": "سارا محمدی", "tracker": "b55-22_33s"}, "answer": {"code": 200, "message": "ok", "trace": 95012, "total": 50200}}
+      ],
+      "payout": {"id": "b55-22_33s", "gateway": "nextpay", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending"},
+      "payout_extra": {"name": "سارا محمدی"},
+      "expect": {"status": "pending", "tracking_code": "95012"}
+    },
+    {
+      "name": "payout without the owner's name sends nothing", "operation": "payout",
+      "payout": {"id": "b55-22_33s", "gateway": "nextpay", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending"},
+      "expect": {"status": "failed"},
+      "error": {"code": "invalid_request"}
+    },
+    {
+      "name": "payout with an id that NextPay doesn't take sends nothing", "operation": "payout",
+      "payout": {"id": "a/1", "gateway": "nextpay", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending"},
+      "payout_extra": {"name": "سارا محمدی"},
+      "expect": {"status": "failed"},
+      "error": {"code": "invalid_request"}
+    },
+    {
+      "name": "payout that NextPay refuses with a number it doesn't explain", "operation": "payout",
+      "http": [
+        {"url": "https://nextpay.org/nx/gateway/checkout_withoutfee", "answer": {"code": 999, "message": "refused"}}
+      ],
+      "payout": {"id": "b55-22_33s", "gateway": "nextpay", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending"},
+      "payout_extra": {"name": "سارا محمدی"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_error", "bank_code": "999", "bank_message": "refused"}
+    },
+    {
+      "name": "payout whose answer is lost", "operation": "payout",
+      "http": [
+        {"url": "https://nextpay.org/nx/gateway/checkout_withoutfee", "lost": true}
+      ],
+      "payout": {"id": "b55-22_33s", "gateway": "nextpay", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending"},
+      "payout_extra": {"name": "سارا محمدی"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_result"}
+    },
+    {
+      "name": "payout arrived", "operation": "payout_status",
+      "http": [
+        {"url": "https://nextpay.org/nx/gateway/get_checkout_status_tracker", "sent": {"wid": "32", "auth": "s3cret", "tracker": "b55-22_33s"}, "answer": {"code": 200, "message": "ok", "checkoutId": 95012, "checkoutAmountIRR": 500000, "destination": "040620000000203505282003", "trackingNumber": "14000423056203152106", "status": "Completed", "statusDescription": "Your withdrawal request has been completed", "tracker": "b55-22_33s"}}
+      ],
+      "payout": {"id": "b55-22_33s", "gateway": "nextpay", "amount": 500000, "iban": "IR040620000000203505282003", "status": "unknown"},
+      "expect": {"status": "paid", "tracking_code": "95012", "reference": "14000423056203152106"}
+    },
+    {
+      "name": "payout with a status that NextPay doesn't explain", "operation": "payout_status",
+      "http": [
+        {"url": "https://nextpay.org/nx/gateway/get_checkout_status_tracker", "answer": {"code": 200, "message": "ok", "checkoutId": 95012, "checkoutAmountIRR": 500000, "destination": "040620000000203505282003", "trackingNumber": null, "status": "Other", "statusDescription": "something else", "tracker": "b55-22_33s"}}
+      ],
+      "payout": {"id": "b55-22_33s", "gateway": "nextpay", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending", "tracking_code": "95012"},
+      "expect": {"status": "pending", "tracking_code": "95012"},
+      "error": {"code": "unknown_result", "bank_code": "Other", "bank_message": "something else"}
+    },
+    {
+      "name": "balance", "operation": "balance",
+      "http": [
+        {"url": "https://nextpay.org/nx/gateway/get_balance", "sent": {"wid": "32", "auth": "s3cret"}, "answer": {"code": 200, "totalBalanceIRR": 900000, "withdrawableBalanceIRT": 50000, "withdrawableBalanceIRR": 500000}}
+      ],
+      "expect": {"balance": 500000}
+    },
+    {
+      "name": "account of a card", "operation": "account",
+      "http": [
+        {"url": "https://nextpay.org/nx/inquiry/fullcard", "sent": {"inquiry_api": "inquiry-key", "card": "6362141142165890"}, "answer": {"code": 200, "error": null, "data": {"card": "6362141142165890", "name": "سارا محمدی", "iban": "040620000000203505282003"}, "fee": 400}}
+      ],
+      "ask": {"card_or_iban": "6362141142165890"},
+      "expect": {"iban": "IR040620000000203505282003", "bank_code": "062", "owners": ["سارا محمدی"]}
+    },
+    {
+      "name": "account of an IBAN sends nothing", "operation": "account",
+      "ask": {"card_or_iban": "IR040620000000203505282003"},
+      "error": {"code": "unsupported"}
+    },
+    {
+      "name": "Shahkar", "operation": "match",
+      "http": [
+        {"url": "https://nextpay.org/nx/inquiry/shahkar", "sent": {"inquiry_api": "inquiry-key", "national_id": "0012345678", "mobile": "09121234567"}, "answer": {"code": 200, "error": null, "data": {"match": true}}}
+      ],
+      "ask": {"national_code": "0012345678", "mobile": "09121234567"},
+      "expect": {"matched": true}
+    },
+    {
+      "name": "Shahkar of another person", "operation": "match",
+      "http": [
+        {"url": "https://nextpay.org/nx/inquiry/shahkar", "answer": {"code": 200, "error": null, "data": {"match": false}}}
+      ],
+      "ask": {"national_code": "0012345678", "mobile": "09121234567"},
+      "expect": {"matched": false}
+    },
+    {
+      "name": "a pair that NextPay doesn't have sends nothing", "operation": "match",
+      "ask": {"national_code": "0012345678", "card": "6362141142165890"},
+      "error": {"code": "unsupported"}
+    },
+    {
+      "name": "identity", "operation": "identity",
+      "http": [
+        {"url": "https://nextpay.org/nx/inquiry/sabtahval", "sent": {"inquiry_api": "inquiry-key", "national_id": "0012345678", "birth_year": "1371", "birth_month": "07", "birth_day": "19"}, "answer": {"code": 200, "error": null, "data": {"inq": "SABTAHVAL", "inq_id": 11197, "national_id": "0012345678", "jalali_birth": "1371-07-19", "match": true, "first_name": "پویا", "last_name": "محمدی", "father_name": "احمد", "is_alive": 1}}}
+      ],
+      "ask": {"national_code": "0012345678", "birth_date": "1371-07-19"},
+      "expect": {"first_name": "پویا", "last_name": "محمدی", "father_name": "احمد", "gender": "", "alive": true}
+    },
+    {
+      "name": "identity with another birth date", "operation": "identity",
+      "http": [
+        {"url": "https://nextpay.org/nx/inquiry/sabtahval", "answer": {"code": 200, "error": null, "data": {"match": false}}}
+      ],
+      "ask": {"national_code": "0012345678", "birth_date": "1371-07-19"},
+      "error": {"code": "not_found"}
+    },
+    {
+      "name": "inquiry without credit", "operation": "identity",
+      "http": [
+        {"url": "https://nextpay.org/nx/inquiry/sabtahval", "answer": {"code": 402, "error": "اعتبار کافی نیست", "data": null}}
+      ],
+      "ask": {"national_code": "0012345678", "birth_date": "1371-07-19"},
+      "error": {"code": "insufficient_balance", "bank_code": "402", "bank_message": "اعتبار کافی نیست"}
+    },
+    {
+      "name": "address sends nothing", "operation": "address",
+      "ask": {"postal_code": "1234567890"},
+      "error": {"code": "unsupported"}
+    }
+  ]
+}

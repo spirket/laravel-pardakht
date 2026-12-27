@@ -32,6 +32,7 @@ macro_rules! suites {
 
 suites! {
     aqayepardakht: AqayePardakht,
+    aqayepardakht_account: AqayePardakht,
     asanpardakht: AsanPardakht,
     azki: Azki,
     bajet: Bajet,
@@ -45,6 +46,7 @@ suites! {
     jibit_payout: Jibit,
     mellat: Mellat,
     nextpay: NextPay,
+    nextpay_services: NextPay,
     novinopay: NovinoPay,
     parsian: Parsian,
     parspal: ParsPal,
@@ -190,6 +192,7 @@ async fn act(case: &Value, suite: &Value, payment: &Payment, callback: Option<Ca
     let mut payout: Payout = serde_json::from_value(case["payout"].clone()).unwrap_or_default();
     let gateway = suite["gateway"].as_str().unwrap();
     gateway.clone_into(&mut payout.gateway);
+    payout.extra = serde_json::from_value(case["payout_extra"].clone()).unwrap_or_default();
     let ask = |name: &str| string(&case["ask"][name]);
 
     Ok(match case["operation"].as_str().unwrap() {

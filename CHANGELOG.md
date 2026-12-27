@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0
+
+More of what NextPay and Aqaye Pardakht offer, in all three languages:
+
+- **NextPay:** payouts to an IBAN, their status, and the balance, with `NEXTPAY_WID` and `NEXTPAY_AUTH`. Inquiries of the account of a card, of a national code with a mobile number (Shahkar), and of who has a national code, with `NEXTPAY_INQUIRY_API`.
+- **Aqaye Pardakht:** the status of a payment, payouts to the IBANs of its panel, their status, and the balance, with `AQAYEPARDAKHT_ACCOUNT` and `AQAYEPARDAKHT_CODE`.
+
+The log hides the secrets of these services. A PHP application that published `config/pardakht.php` adds the new settings there too.
+
 ## 0.4.0
 
 We read the site and the documentation of each gateway, and added what they offer:

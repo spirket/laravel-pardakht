@@ -1,6 +1,8 @@
-// Package nextpay takes payments through NextPay.
+// Package nextpay takes payments through NextPay, and has its payouts and
+// inquiries.
 //
-// Documentation: https://nextpay.org/nx/docs
+// Documentation: https://nextpay.org/nx/docs, and docs-withdraw and docs-inquiry
+// beside it
 package nextpay
 
 import (
@@ -16,10 +18,14 @@ import (
 )
 
 // Gateway is one NextPay account. What is empty comes from the environment:
-// NEXTPAY_API_KEY.
+// NEXTPAY_API_KEY for payments, NEXTPAY_WID and NEXTPAY_AUTH for payouts, and
+// NEXTPAY_INQUIRY_API for inquiries. One of the three is enough.
 type Gateway struct {
-	Name   string
-	APIKey string
+	Name       string
+	APIKey     string
+	WID        string // the number of the payout service in the panel
+	Auth       string // its secret
+	InquiryAPI string
 }
 
 // New returns the account of the NEXTPAY_ variables.
@@ -78,12 +84,21 @@ func init() {
 
 // Info returns the name and limits.
 func (g *Gateway) Info() pardakht.Info {
-	return pardakht.Info{Name: cmp.Or(g.Name, "nextpay"), Title: "نکست‌پی", Kind: pardakht.Facilitator}
+	kind := pardakht.Facilitator
+	if g.APIKey == "" {
+		kind = pardakht.Services
+	}
+
+	return pardakht.Info{Name: cmp.Or(g.Name, "nextpay"), Title: "نکست‌پی", Kind: kind}
 }
 
 // Configure reads the settings.
 func (g *Gateway) Configure(env *config.Env) error {
-	return pardakht.ReadSettings(env, g.Info().Name).Require(map[string]*string{"API_KEY": &g.APIKey}).Err()
+	return pardakht.ReadSettings(env, g.Info().Name).RequireAny(
+		map[string]*string{"API_KEY": &g.APIKey},
+		map[string]*string{"WID": &g.WID, "AUTH": &g.Auth},
+		map[string]*string{"INQUIRY_API": &g.InquiryAPI},
+	).Err()
 }
 
 // Start registers a payment.

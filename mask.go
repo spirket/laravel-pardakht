@@ -8,7 +8,7 @@ import (
 )
 
 // secret has the parts of field names whose values never go to a log.
-var secret = regexp.MustCompile(`(?i)token|pass|secret|authorization|^api$|api_?key|(?:merchant|terminal)$|(?:merchant|terminal|acceptor)_?(?:id|code|number|user)|login_?account|^tid$|^pin$|^sign$|ticket|address|postal|national|mail|mobile|phone|cell|identity|(?:^|full_?|payer_?|first_?|last_?|father_?)name$|owner$|iban|birth|street|avenue|parish|house_?no|(?:account|deposit)_?number|pan$|card_?(?:no|num(?:ber)?)?$`)
+var secret = regexp.MustCompile(`(?i)token|pass|secret|authorization|(?:^|_)api$|api_?key|(?:merchant|terminal)$|(?:merchant|terminal|acceptor)_?(?:id|code|number|user)|login_?account|^tid$|^pin$|^auth$|^wid$|^account$|^sign$|ticket|address|postal|national|mail|mobile|phone|cell|identity|(?:^|full_?|payer_?|first_?|last_?|father_?|holder_?)name$|owner$|iban|sheba|birth|street|avenue|parish|house_?no|(?:account|deposit)_?number|pan$|card_?(?:no|num(?:ber)?)?$`)
 
 // digits finds IBANs, and card and mobile numbers, in any text.
 var digits = regexp.MustCompile(`\d+`)
@@ -43,6 +43,9 @@ func maskField(name, value string) string {
 func maskValue(name string, value any) any {
 	switch value := value.(type) {
 	case map[string]any:
+		if value["account"] != nil && value["code"] != nil { // the secret of Aqaye Pardakht
+			value["code"] = "***"
+		}
 		for key := range value {
 			value[key] = maskValue(key, value[key])
 		}

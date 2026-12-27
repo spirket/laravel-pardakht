@@ -8,7 +8,7 @@ Payments through 24 gateways, such as Mellat, Saman, Sadad, Parsian, Pasargad, Z
 - **Safe with money.** A second callback, two callbacks at once, a callback of another payment, a wrong amount, and a lost answer all have their own rules and tests.
 - **Rials and tomans can't be mixed up**, because an amount is always `rial(...)` or `toman(...)`.
 - **Full logs** of every request, without keys, tokens, or whole card numbers.
-- **Inquiries and payouts** through Vandar and Jibit: whose card or IBAN it is, whether a mobile number belongs to a national code, and money to an IBAN.
+- **Inquiries and payouts** through Vandar, Jibit, and NextPay, and payouts through Aqaye Pardakht: whose card or IBAN it is, whether a mobile number belongs to a national code, and money to an IBAN.
 - **No table needed.** Keep the payment with your order, or turn on the package's two tables.
 - **The same behavior in all three languages**, tested on the same requests and answers.
 
@@ -301,8 +301,8 @@ Every gateway has start and verify. The rest depends on the service. This is wha
 | `jibit` | ✓ Some accounts | ✓ Whole or part | ✓ | ✓ Inquiries, payouts |
 | `vandar` | — | ✓ Whole or part | ✓ | ✓ Inquiries, payouts |
 | `payping` | ✓ 30 minutes | — | ✓ | — |
-| `nextpay` | ✓ 20 minutes | — | — | Only at the gateway: inquiries, payouts |
-| `aqayepardakht` | — | — | Only at the gateway | Only at the gateway: payouts |
+| `nextpay` | ✓ 20 minutes | — | — | ✓ Inquiries, payouts |
+| `aqayepardakht` | — | — | ✓ | ✓ Payouts |
 | `novinopay` | — | — | — | — |
 | `sepal` | — | — | ✓ | — |
 | `paystar` | — | — | ✓ | — |
@@ -332,6 +332,7 @@ Some of them have conditions:
 - **Shepa** refunds from the balance of its refund service, which you ask it to turn on. It can't tell later where a refund is, so `RefundStatus` fails with `unsupported`.
 - **PayPing** explains only the status of a paid payment, and the others come as `unknown_error` with its number. It reverses only a payment that started with `isReversible` in the order's `extra`.
 - **Vandar** refunds only the payments that went through Saman or Behpardakht.
+- **Aqaye Pardakht** needs `AQAYEPARDAKHT_ACCOUNT` and `AQAYEPARDAKHT_CODE` for the status. It tells only that the customer paid, and not whether you verified, so the payment stays `pending` until you verify it. A payment that isn't paid is the error `in_progress`.
 
 ### Banks
 
@@ -372,8 +373,8 @@ Most of the other banks also need the IP of your server, and these are good to k
 | `jibit` | `JIBIT_API_KEY`, `JIBIT_SECRET_KEY`, and other keys for [inquiries](#inquiries) and [payouts](#payouts) | 500 to 200,000,000 | |
 | `vandar` | `VANDAR_API_KEY`, and for refunds, [inquiries](#inquiries), and [payouts](#payouts) `VANDAR_BUSINESS`, `VANDAR_REFRESH_TOKEN` | from 100 | 20 minutes |
 | `payping` | `PAYPING_TOKEN` | | 10 minutes |
-| `nextpay` | `NEXTPAY_API_KEY` | | 10 minutes |
-| `aqayepardakht` | `AQAYEPARDAKHT_PIN` (`sandbox` for tests) | 1,000 to 400,000,000 | |
+| `nextpay` | `NEXTPAY_API_KEY`, and other keys for [inquiries](#inquiries) and [payouts](#payouts) | | 10 minutes |
+| `aqayepardakht` | `AQAYEPARDAKHT_PIN` (`sandbox` for tests), and for the status and [payouts](#payouts) `AQAYEPARDAKHT_ACCOUNT`, `AQAYEPARDAKHT_CODE` | 1,000 to 400,000,000 | |
 | `novinopay` | `NOVINOPAY_MERCHANT_ID` (`test` for tests) | 2,000 to 400,000,000 | 10 minutes |
 | `sepal` | `SEPAL_API_KEY`, `SEPAL_SANDBOX` | from 10,000 | |
 | `paystar` | `PAYSTAR_GATEWAY_ID`, `PAYSTAR_SIGN_KEY` | 10,000 to 50,000,000 | 10 minutes |
@@ -647,7 +648,7 @@ $payment = Pardakht::status($payment);
 
 ## Inquiries
 
-Vandar and Jibit can tell whose a card or an IBAN is, and whether what a person gave you belongs to them. Both take a fee for each inquiry, so keep the answer.
+Vandar, Jibit, and NextPay can tell whose a card or an IBAN is, and whether what a person gave you belongs to them. All of them take a fee for each inquiry, so keep the answer.
 
 ### Turn it on
 
@@ -657,6 +658,8 @@ VANDAR_REFRESH_TOKEN=...
 
 JIBIT_INQUIRY_API_KEY=...
 JIBIT_INQUIRY_SECRET_KEY=...
+
+NEXTPAY_INQUIRY_API=...
 ```
 
 These are apart from the payment settings, and you can have only one of them. A company without settings for payments isn't on the checkout page and is never the default gateway. Read about [Vandar's refresh token](#facilitators) before you use it.
@@ -704,18 +707,20 @@ Dates are in the Iranian calendar. Spaces, dashes, and slashes in cards, IBANs, 
 
 ### What each one has
 
-| | Vandar | Jibit |
-| --- | --- | --- |
-| The account of a card | Yes, with two fees | Yes |
-| The account of an IBAN | Yes | Yes |
-| National code and mobile number (Shahkar) | Yes | Yes |
-| National code and IBAN | Yes | Yes, also with a birth date |
-| National code and card | No | Yes, also with a birth date |
-| Mobile number and card | Yes | No |
-| Name and a card or an IBAN | No | Yes |
-| National code, birth date, and name | Yes | Yes |
-| Who has a national code and a birth date | Yes | Yes |
-| The address of a postal code | Yes | Yes |
+| | Vandar | Jibit | NextPay |
+| --- | --- | --- | --- |
+| The account of a card | Yes, with two fees | Yes | Yes, the IBAN and the name |
+| The account of an IBAN | Yes | Yes | No |
+| National code and mobile number (Shahkar) | Yes | Yes | Yes |
+| National code and IBAN | Yes | Yes, also with a birth date | No |
+| National code and card | No | Yes, also with a birth date | No |
+| Mobile number and card | Yes | No | No |
+| Name and a card or an IBAN | No | Yes | No |
+| National code, birth date, and name | Yes | Yes | No |
+| Who has a national code and a birth date | Yes | Yes | Yes |
+| The address of a postal code | Yes | Yes | No |
+
+NextPay documents the whole answer only for who has a national code. The fields of the card and of Shahkar come from another open package, so try these two first. It has an inquiry for an IBAN too, but we don't know the fields of its answer.
 
 A pair that the company doesn't have fails with `unsupported`. Names match from a similarity of 80 percent, and `similarity` has the number, so you can decide for yourself.
 
@@ -727,7 +732,7 @@ What you asked and what came back tell who a person is, so neither is ever in th
 
 ## Payouts
 
-A payout sends money from your account at Vandar or Jibit to any IBAN, for example to a seller.
+A payout sends money from your account at Vandar, Jibit, or NextPay to any IBAN, for example to a seller. Aqaye Pardakht sends it only to the IBANs that you registered in its panel.
 
 ### Turn it on
 
@@ -738,9 +743,15 @@ VANDAR_REFRESH_TOKEN=...
 JIBIT_PAYOUT_API_KEY=...
 JIBIT_PAYOUT_SECRET_KEY=...
 JIBIT_PAYOUT_IBAN=IR...
+
+NEXTPAY_WID=...
+NEXTPAY_AUTH=...
+
+AQAYEPARDAKHT_ACCOUNT=...
+AQAYEPARDAKHT_CODE=...
 ```
 
-Read about [Vandar's refresh token](#facilitators) before you use it. Jibit may ask for the IP of your server for larger amounts. Without `JIBIT_PAYOUT_IBAN` the balance is `unsupported`.
+Read about [Vandar's refresh token](#facilitators) before you use it. Jibit may ask for the IP of your server for larger amounts. Without `JIBIT_PAYOUT_IBAN` the balance is `unsupported`. Aqaye Pardakht needs `AQAYEPARDAKHT_PIN` too.
 
 ### Send money
 
@@ -783,7 +794,12 @@ try {
 // Save $payout->toArray(). Payout::fromArray() reads it.
 ```
 
-At Vandar the `reason` is required, and is one of the central bank's codes, such as `GDDS`, and the amount must be whole tomans. At Jibit it is one of Jibit's own names and can be empty.
+Each company wants something of its own:
+
+- **Vandar** requires the `reason`, one of the central bank's codes, such as `GDDS`, and the amount must be whole tomans.
+- **Jibit** takes one of its own names as the `reason`, and it can be empty.
+- **NextPay** requires the name of the account's owner, as `name` in the payout's `extra`. The id can have only English letters, digits, `-`, and `_`. The fee leaves your balance, so the whole amount arrives.
+- **Aqaye Pardakht** takes whole tomans, from 5,000.
 
 ### Ask where it is
 
@@ -814,6 +830,11 @@ $balance = Pardakht::balanceOf('vandar');
 | `canceled` | You took it back |
 | `failed` | It didn't leave, or it came back |
 | `unknown` | The answer was lost, or only a part arrived |
+
+Two of them tell less:
+
+- **NextPay** explains only the status of a payout that arrived. Until then the status call is the error `unknown_result`, with NextPay's own word in `bank_code`, and the payout keeps the status that it had. Look in NextPay's panel when it stays so for more than a day or two.
+- **Aqaye Pardakht** doesn't take your id. When the answer of a payout is lost, nobody can ask for it, and a person must look in its panel before anyone sends it again.
 
 ### When the answer is lost
 

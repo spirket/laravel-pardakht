@@ -14,8 +14,10 @@ import (
 	"go.laravel.com/laraveltest"
 
 	pardakht "github.com/spirket/laravel-pardakht"
+	"github.com/spirket/laravel-pardakht/aqayepardakht"
 	"github.com/spirket/laravel-pardakht/fake"
 	"github.com/spirket/laravel-pardakht/jibit"
+	"github.com/spirket/laravel-pardakht/nextpay"
 	"github.com/spirket/laravel-pardakht/vandar"
 )
 
@@ -65,12 +67,16 @@ func TestRefreshTokenOfVandarRotates(t *testing.T) {
 }
 
 func TestLogsDoNotTellWhoAPersonIs(t *testing.T) {
-	client := newApp(t, pardakht.New(jibit.New()).Configure(func(c *pardakht.Config) { c.LogBodies = true }),
-		laraveltest.Env(map[string]string{"JIBIT_INQUIRY_API_KEY": "k3y", "JIBIT_INQUIRY_SECRET_KEY": "s3cret"}))
+	client := newApp(t, pardakht.New(jibit.New(), nextpay.New(), aqayepardakht.New()).Configure(func(c *pardakht.Config) { c.LogBodies = true }),
+		laraveltest.Env(map[string]string{"JIBIT_INQUIRY_API_KEY": "k3y", "JIBIT_INQUIRY_SECRET_KEY": "s3cret",
+			"NEXTPAY_WID": "w1d", "NEXTPAY_AUTH": "auth-secret", "NEXTPAY_INQUIRY_API": "1nquiry", "AQAYEPARDAKHT_PIN": "shop-pin", "AQAYEPARDAKHT_ACCOUNT": "acc0unt", "AQAYEPARDAKHT_CODE": "c0de"}))
 	httpclienttest.New(client).
 		Respond("*/tokens/generate", httpclienttest.JSON(map[string]any{"accessToken": "T0KEN-VALUE"})).
 		Respond("*/services/postal*", httpclienttest.JSON(map[string]any{"code": "1894156963", "addressInfo": map[string]any{"postalCode": "1894156963", "address": "خیابان زنهاری", "street": "زنهاری"}})).
 		Respond("*/services/identity*", httpclienttest.JSON(map[string]any{"nationalCode": "0011111111", "birthDate": "13700131", "identityInfo": map[string]any{"firstName": "الناز", "lastName": "نوروزی", "fatherName": "رضا"}})).
+		Respond("*/getmoney", httpclienttest.JSON(map[string]any{"status": "success", "money": 5})).
+		Respond("*/get_balance", httpclienttest.JSON(map[string]any{"code": 200, "withdrawableBalanceIRR": 50})).
+		Respond("*/sabtahval", httpclienttest.JSON(map[string]any{"code": 200, "data": map[string]any{"match": true, "national_id": "0011111111", "jalali_birth": "13700131", "first_name": "الناز"}})).
 		Respond("*", httpclienttest.JSON(map[string]any{"number": "6362141142165890", "ibanInfo": map[string]any{"iban": "IR040620000000203505282003", "depositNumber": "0203505282003", "owners": []any{map[string]any{"firstName": "الناز", "lastName": "نوروزی"}}}}))
 	var logs bytes.Buffer
 	before := slog.Default()
@@ -83,13 +89,16 @@ func TestLogsDoNotTellWhoAPersonIs(t *testing.T) {
 		func() error { _, err := pardakht.AccountOf(ctx, "jibit", "IR040620000000203505282003"); return err },
 		func() error { _, err := pardakht.IdentityOf(ctx, "jibit", "0011111111", "13700131"); return err },
 		func() error { _, err := pardakht.AddressOf(ctx, "jibit", "1894156963"); return err },
+		func() error { _, err := pardakht.IdentityOf(ctx, "nextpay", "0011111111", "13700131"); return err },
+		func() error { _, err := pardakht.BalanceOf(ctx, "nextpay"); return err },
+		func() error { _, err := pardakht.BalanceOf(ctx, "aqayepardakht"); return err },
 	} {
 		if err := ask(); err != nil {
 			t.Fatal(err)
 		}
 	}
 	text := logs.String()
-	for _, secret := range []string{"k3y", "s3cret", "T0KEN-VALUE", "6362141142165890", "0620000000203505282003", "0203505282003", "0011111111", "13700131", "1894156963", "الناز", "نوروزی", "رضا", "زنهاری"} {
+	for _, secret := range []string{"k3y", "s3cret", "w1d", "auth-secret", "1nquiry", "acc0unt", "c0de", "T0KEN-VALUE", "6362141142165890", "0620000000203505282003", "0203505282003", "0011111111", "13700131", "1894156963", "الناز", "نوروزی", "رضا", "زنهاری"} {
 		if strings.Contains(text, secret) {
 			t.Errorf("the log has %s:\n%s", secret, text)
 		}

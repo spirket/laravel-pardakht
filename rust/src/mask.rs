@@ -7,7 +7,7 @@ use serde_json::Value;
 
 /// The parts of field names whose values never go to a log.
 static SECRET: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)token|pass|secret|authorization|^api$|api_?key|(?:merchant|terminal)$|(?:merchant|terminal|acceptor)_?(?:id|code|number|user)|login_?account|^tid$|^pin$|^sign$|ticket|address|postal|national|mail|mobile|phone|cell|identity|(?:^|full_?|payer_?|first_?|last_?|father_?)name$|owner$|iban|birth|street|avenue|parish|house_?no|(?:account|deposit)_?number|pan$|card_?(?:no|num(?:ber)?)?$")
+    Regex::new(r"(?i)token|pass|secret|authorization|(?:^|_)api$|api_?key|(?:merchant|terminal)$|(?:merchant|terminal|acceptor)_?(?:id|code|number|user)|login_?account|^tid$|^pin$|^auth$|^wid$|^account$|^sign$|ticket|address|postal|national|mail|mobile|phone|cell|identity|(?:^|full_?|payer_?|first_?|last_?|father_?|holder_?)name$|owner$|iban|sheba|birth|street|avenue|parish|house_?no|(?:account|deposit)_?number|pan$|card_?(?:no|num(?:ber)?)?$")
         .expect("the pattern should be valid")
 });
 
@@ -48,13 +48,18 @@ pub fn json(value: Value) -> Value {
 
 fn named(name: &str, value: Value) -> Value {
     match value {
-        Value::Object(fields) => fields
-            .into_iter()
-            .map(|(name, value)| {
-                let value = named(&name, value);
-                (name, value)
-            })
-            .collect(),
+        Value::Object(mut fields) => {
+            if fields.contains_key("account") && fields.contains_key("code") {
+                fields["code"] = "***".into(); // the secret of Aqaye Pardakht
+            }
+            fields
+                .into_iter()
+                .map(|(name, value)| {
+                    let value = named(&name, value);
+                    (name, value)
+                })
+                .collect()
+        }
         Value::Array(values) => values.into_iter().map(|value| named(name, value)).collect(),
         Value::String(text) => Value::String(field(name, &text)),
         Value::Number(number) => {

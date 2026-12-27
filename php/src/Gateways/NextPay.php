@@ -4,6 +4,8 @@ namespace Negahi\Pardakht\Gateways;
 
 use Negahi\Pardakht\Callback;
 use Negahi\Pardakht\Code;
+use Negahi\Pardakht\Contracts\Inquires;
+use Negahi\Pardakht\Contracts\PaysOut;
 use Negahi\Pardakht\Contracts\Reverses;
 use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
@@ -17,9 +19,21 @@ use Negahi\Pardakht\Status;
  *
  * @see https://nextpay.org/nx/docs
  */
-final class NextPay extends Driver implements Reverses
+final class NextPay extends Driver implements Inquires, PaysOut, Reverses
 {
+    use NextPayServices;
+
     public const REQUIRED = ['api_key'];
+
+    public const SERVICES = [['wid', 'auth'], ['inquiry_api']];
+
+    /** NextPay has no list for its payouts. */
+    private const INQUIRY_CODES = [
+        400 => Code::InvalidRequest,
+        402 => Code::InsufficientBalance,
+        403 => Code::InvalidCredentials,
+        503 => Code::GatewayError,
+    ];
 
     private const CODES = [
         -1 => Code::InProgress,
@@ -80,7 +94,7 @@ final class NextPay extends Driver implements Reverses
 
     public function info(): Info
     {
-        return new Info($this->name, 'نکست‌پی', Kind::Facilitator);
+        return new Info($this->name, 'نکست‌پی', $this->setting('api_key') === '' ? Kind::Services : Kind::Facilitator);
     }
 
     public function start(Order $order, Payment $payment): void

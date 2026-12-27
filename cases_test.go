@@ -107,6 +107,7 @@ type suite struct {
 		Callback  json.RawMessage
 		Refund    pardakht.Refund
 		Payout    pardakht.Payout
+		Extra     object `json:"payout_extra"`
 		Ask       map[string]string
 		Delivery  struct {
 			Invoice  string
@@ -256,6 +257,7 @@ func (s suite) run(t *testing.T, i int) {
 		err = pardakht.Deliver(ctx, payment, pardakht.Delivery{Invoice: c.Delivery.Invoice, At: time.Unix(c.Delivery.At, 0), Products: c.Delivery.Products})
 		result = payment
 	case "payout":
+		c.Payout.Extra = c.Extra
 		result, err = pardakht.SendPayout(ctx, c.Payout)
 	case "payout_status":
 		result, err = pardakht.PayoutStatus(ctx, c.Payout)

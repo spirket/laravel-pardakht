@@ -23,8 +23,8 @@
 | `jibit` | ✓ بعضی حساب‌ها | ✓ کل یا بخشی | ✓ | ✓ استعلام، واریز |
 | `vandar` | — | ✓ کل یا بخشی | ✓ | ✓ استعلام، واریز |
 | `payping` | ✓ تا ۳۰ دقیقه | — | ✓ | — |
-| `nextpay` | ✓ تا ۲۰ دقیقه | — | — | فقط در خود درگاه: استعلام، واریز |
-| `aqayepardakht` | — | — | فقط در خود درگاه | فقط در خود درگاه: واریز |
+| `nextpay` | ✓ تا ۲۰ دقیقه | — | — | ✓ استعلام، واریز |
+| `aqayepardakht` | — | — | ✓ | ✓ واریز |
 | `novinopay` | — | — | — | — |
 | `sepal` | — | — | ✓ | — |
 | `paystar` | — | — | ✓ | — |
@@ -54,6 +54,7 @@
 - **شپا** پول را از موجودی سرویس استردادش برمی‌گرداند، که باید از شپا بخواهید روشنش کند. بعداً نمی‌تواند بگوید برگشت به کجا رسید، پس `RefundStatus` خطای `unsupported` می‌دهد.
 - **پی‌پینگ** فقط وضعیت پرداخت موفق را توضیح داده، و بقیه با شماره‌ی خودش `unknown_error` می‌آیند. فقط پرداختی را لغو می‌کند که با `isReversible` در `extra` سفارش شروع شده باشد.
 - **وندار** فقط پول پرداخت‌هایی را برمی‌گرداند که از سامان یا به‌پرداخت رد شده‌اند.
+- **آقای پرداخت** برای وضعیت `AQAYEPARDAKHT_ACCOUNT` و `AQAYEPARDAKHT_CODE` می‌خواهد. فقط می‌گوید مشتری پرداخت کرده و نمی‌گوید شما تأییدش کرده‌اید یا نه، پس پرداخت تا وقتی تأییدش کنید `pending` می‌ماند. پرداختی که انجام نشده خطای `in_progress` می‌دهد.
 
 ## بانک‌ها
 
@@ -94,8 +95,8 @@
 | `jibit` | `JIBIT_API_KEY`، `JIBIT_SECRET_KEY`، و کلیدهای جدا برای [استعلام](../inquiries/index.md) و [واریز](../payouts/index.md) | ۵۰۰ تا ۲۰۰٬۰۰۰٬۰۰۰ | |
 | `vandar` | `VANDAR_API_KEY`، و برای برگشت پول، [استعلام](../inquiries/index.md) و [واریز](../payouts/index.md) `VANDAR_BUSINESS`، `VANDAR_REFRESH_TOKEN` | از ۱۰۰ | ۲۰ دقیقه |
 | `payping` | `PAYPING_TOKEN` | | ۱۰ دقیقه |
-| `nextpay` | `NEXTPAY_API_KEY` | | ۱۰ دقیقه |
-| `aqayepardakht` | `AQAYEPARDAKHT_PIN` (برای تست `sandbox`) | ۱٬۰۰۰ تا ۴۰۰٬۰۰۰٬۰۰۰ | |
+| `nextpay` | `NEXTPAY_API_KEY`، و کلیدهای جدا برای [استعلام](../inquiries/index.md) و [واریز](../payouts/index.md) | | ۱۰ دقیقه |
+| `aqayepardakht` | `AQAYEPARDAKHT_PIN` (برای تست `sandbox`)، و برای وضعیت و [واریز](../payouts/index.md) `AQAYEPARDAKHT_ACCOUNT`، `AQAYEPARDAKHT_CODE` | ۱٬۰۰۰ تا ۴۰۰٬۰۰۰٬۰۰۰ | |
 | `novinopay` | `NOVINOPAY_MERCHANT_ID` (برای تست `test`) | ۲٬۰۰۰ تا ۴۰۰٬۰۰۰٬۰۰۰ | ۱۰ دقیقه |
 | `sepal` | `SEPAL_API_KEY`، `SEPAL_SANDBOX` | از ۱۰٬۰۰۰ | |
 | `paystar` | `PAYSTAR_GATEWAY_ID`، `PAYSTAR_SIGN_KEY` | ۱۰٬۰۰۰ تا ۵۰٬۰۰۰٬۰۰۰ | ۱۰ دقیقه |

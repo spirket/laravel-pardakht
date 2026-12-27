@@ -11,8 +11,8 @@
 - [A checkout page where the customer chooses the gateway](https://spirket.github.io/laravel-pardakht/checkout/index.md): Show the customer the gateways that can take this order.
 - [Buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more](https://spirket.github.io/laravel-pardakht/bnpl/index.md): A credit service is a gateway that asks for more about the order.
 - [Refund, reverse, and settle a payment](https://spirket.github.io/laravel-pardakht/refunds/index.md): Reverse, refund, settle, deliver, and update, where the gateway has them.
-- [Card, IBAN, and Shahkar inquiries in Laravel with Vandar and Jibit](https://spirket.github.io/laravel-pardakht/inquiries/index.md): Ask whose a card, an IBAN, or a national code is, and whether two of them belong together.
-- [Send money to an IBAN with Vandar and Jibit](https://spirket.github.io/laravel-pardakht/payouts/index.md): Send money to an IBAN once, follow it, and know what to do when the answer is lost.
+- [Card, IBAN, and Shahkar inquiries in Laravel with Vandar, Jibit, and NextPay](https://spirket.github.io/laravel-pardakht/inquiries/index.md): Ask whose a card, an IBAN, or a national code is, and whether two of them belong together.
+- [Send money to an IBAN with Vandar, Jibit, NextPay, and Aqaye Pardakht](https://spirket.github.io/laravel-pardakht/payouts/index.md): Send money to an IBAN once, follow it, and know what to do when the answer is lost.
 - [The statuses of a payment](https://spirket.github.io/laravel-pardakht/statuses/index.md): The nine statuses, and what to do at each one.
 - [Errors of a payment](https://spirket.github.io/laravel-pardakht/errors/index.md): About 650 codes of the gateways become 32, with the bank's own code and message beside them.
 - [When the gateway's answer is lost](https://spirket.github.io/laravel-pardakht/lost/index.md): When a verify has no answer the status is unknown, and a job verifies again.
@@ -33,8 +33,8 @@
 - [صفحه‌ی انتخاب درگاه برای مشتری](https://spirket.github.io/laravel-pardakht/fa/checkout/index.md): درگاه‌هایی را که می‌توانند این سفارش را بگیرند به مشتری نشان دهید.
 - [خرید اقساطی با دیجی‌پی، ترب‌پی، اسنپ‌پی و ۵ سرویس دیگر](https://spirket.github.io/laravel-pardakht/fa/bnpl/index.md): سرویس اعتباری هم یک درگاه است که فقط اطلاعات بیشتری از سفارش می‌خواهد.
 - [برگشت پول، لغو و تسویه‌ی پرداخت](https://spirket.github.io/laravel-pardakht/fa/refunds/index.md): لغو، برگشت پول، تسویه، تحویل و به‌روزرسانی، هر جا که درگاه آن را دارد.
-- [استعلام کارت، شبا و شاهکار در لاراول با وندار و جیبیت](https://spirket.github.io/laravel-pardakht/fa/inquiries/index.md): بپرسید یک کارت، شبا یا کد ملی مال کیست، و دو تا از آن‌ها مال یک نفر هستند یا نه.
-- [واریز به شبا با وندار و جیبیت](https://spirket.github.io/laravel-pardakht/fa/payouts/index.md): پول را فقط یک بار به یک شبا بفرستید، دنبالش کنید، و بدانید اگر پاسخ گم شد چه کنید.
+- [استعلام کارت، شبا و شاهکار در لاراول با وندار، جیبیت و نکست‌پی](https://spirket.github.io/laravel-pardakht/fa/inquiries/index.md): بپرسید یک کارت، شبا یا کد ملی مال کیست، و دو تا از آن‌ها مال یک نفر هستند یا نه.
+- [واریز به شبا با وندار، جیبیت، نکست‌پی و آقای پرداخت](https://spirket.github.io/laravel-pardakht/fa/payouts/index.md): پول را فقط یک بار به یک شبا بفرستید، دنبالش کنید، و بدانید اگر پاسخ گم شد چه کنید.
 - [وضعیت‌های پرداخت](https://spirket.github.io/laravel-pardakht/fa/statuses/index.md): نُه وضعیت، و اینکه در هر کدام چه کار کنید.
 - [خطاهای پرداخت](https://spirket.github.io/laravel-pardakht/fa/errors/index.md): حدود ۶۵۰ کد درگاه‌ها به ۳۲ کد تبدیل می‌شوند، و کد و پیام خود بانک هم کنارشان هست.
 - [وقتی پاسخ درگاه گم می‌شود](https://spirket.github.io/laravel-pardakht/fa/lost/index.md): وقتی تأیید پاسخی ندارد وضعیت unknown است و یک job دوباره تأیید می‌کند.

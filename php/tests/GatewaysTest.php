@@ -52,6 +52,9 @@ final class GatewaysTest extends TestCase
         $callback = array_key_exists('callback', $case) ? $case['callback'] : $suite['callback'];
         $refund = isset($case['refund']) ? Refund::fromArray($case['refund']) : null;
         $payout = isset($case['payout']) ? Payout::fromArray($case['payout']) : null;
+        if (isset($case['payout_extra'])) {
+            $payout->extra = $case['payout_extra'];
+        }
         [$gateway, $ask] = [$suite['gateway'], $case['ask'] ?? []];
 
         [$expected, $logins] = [$case['http'] ?? [], 0];

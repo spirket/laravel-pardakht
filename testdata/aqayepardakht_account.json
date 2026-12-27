@@ -1,0 +1,133 @@
+{
+  "gateway": "aqayepardakht",
+  "env": {"AQAYEPARDAKHT_PIN": "shop-pin", "AQAYEPARDAKHT_ACCOUNT": "12345", "AQAYEPARDAKHT_CODE": "s3cret"},
+  "order": {"id": "1", "amount": 100000, "callback_url": "https://shop.test/callback"},
+  "payment": {"id": "1001", "gateway": "aqayepardakht", "status": "pending", "amount": 2500000, "token": "7e1ec5f2"},
+  "callback": {},
+  "cases": [
+    {
+      "name": "the status of a payment that waits for verify", "operation": "status",
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/transinquiry", "sent": {"account": "12345", "code": "s3cret", "transid": "7e1ec5f2"}, "answer": {"status": "success", "code": "1"}}
+      ],
+      "expect": {"status": "pending"}
+    },
+    {
+      "name": "the status of a verified payment", "operation": "status",
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/transinquiry", "answer": {"status": "success", "code": "1"}}
+      ],
+      "payment": {"status": "paid"},
+      "expect": {"status": "paid"}
+    },
+    {
+      "name": "the status of a payment that isn't paid", "operation": "status",
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/transinquiry", "http_status": 422, "answer": {"status": "error", "code": "0"}}
+      ],
+      "error": {"code": "in_progress", "status": "pending", "bank_code": "0"}
+    },
+    {
+      "name": "the status of a payment that isn't there", "operation": "status",
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/transinquiry", "http_status": 422, "answer": {"status": "error", "code": "-6"}}
+      ],
+      "error": {"code": "payment_not_found", "status": "pending", "bank_code": "-6"}
+    },
+    {
+      "name": "payout", "operation": "payout",
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/withdraw/request", "sent": {"account": "12345", "code": "s3cret", "amount": 50000, "iban": "IR040620000000203505282003", "pin": "shop-pin"}, "answer": {"status": "success", "data": [{"id": 11111, "amount": "50000", "wage": "100", "holder_name": "سارا محمدی", "bank_name": "ملی", "iban": "IR040620000000203505282003", "status": "0", "created_at": "2022-10-01 12:12:12"}]}}
+      ],
+      "payout": {"id": "p1", "gateway": "aqayepardakht", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending"},
+      "expect": {"status": "pending", "tracking_code": "11111"}
+    },
+    {
+      "name": "payout of an account that must not send the pin", "operation": "payout",
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/withdraw/request", "http_status": 422, "answer": {"status": "error", "code": "-13"}},
+        {"url": "https://panel.aqayepardakht.ir/api/v2/withdraw/request", "sent": {"account": "12345", "code": "s3cret", "amount": 50000, "iban": "IR040620000000203505282003"}, "answer": {"status": "success", "data": [{"id": 11111, "amount": "50000", "wage": "100", "holder_name": "سارا محمدی", "bank_name": "ملی", "iban": "IR040620000000203505282003", "status": "0", "created_at": "2022-10-01 12:12:12"}]}}
+      ],
+      "payout": {"id": "p1", "gateway": "aqayepardakht", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending"},
+      "expect": {"status": "pending", "tracking_code": "11111"}
+    },
+    {
+      "name": "payout to an IBAN that isn't in the panel", "operation": "payout",
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/withdraw/request", "http_status": 422, "answer": {"status": "error", "code": "-17"}}
+      ],
+      "payout": {"id": "p1", "gateway": "aqayepardakht", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending"},
+      "expect": {"status": "failed"},
+      "error": {"code": "not_allowed", "bank_code": "-17"}
+    },
+    {
+      "name": "payout of more than the balance", "operation": "payout",
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/withdraw/request", "http_status": 422, "answer": {"status": "error", "code": "-12"}}
+      ],
+      "payout": {"id": "p1", "gateway": "aqayepardakht", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending"},
+      "expect": {"status": "failed"},
+      "error": {"code": "insufficient_balance", "bank_code": "-12"}
+    },
+    {
+      "name": "payout of rials that are no toman sends nothing", "operation": "payout",
+      "payout": {"id": "p1", "gateway": "aqayepardakht", "amount": 500005, "iban": "IR040620000000203505282003", "status": "pending"},
+      "expect": {"status": "failed"},
+      "error": {"code": "amount_out_of_range"}
+    },
+    {
+      "name": "payout whose answer is lost", "operation": "payout",
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/withdraw/request", "lost": true}
+      ],
+      "payout": {"id": "p1", "gateway": "aqayepardakht", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_result"}
+    },
+    {
+      "name": "the status of a payout whose answer was lost sends nothing", "operation": "payout_status",
+      "payout": {"id": "p1", "gateway": "aqayepardakht", "amount": 500000, "iban": "IR040620000000203505282003", "status": "unknown"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_result"}
+    },
+    {
+      "name": "payout arrived", "operation": "payout_status",
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/withdraw/details", "sent": {"account": "12345", "code": "s3cret", "id": "11111"}, "answer": {"status": "success", "data": [{"id": 11111, "amount": "50000", "wage": "100", "holder_name": "سارا محمدی", "bank_name": "ملی", "iban": "IR040620000000203505282003", "status": "1", "created_at": "2022-10-01 12:12:12", "tracking_number": "140107050192878208"}]}}
+      ],
+      "payout": {"id": "p1", "gateway": "aqayepardakht", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending", "tracking_code": "11111"},
+      "expect": {"status": "paid", "tracking_code": "11111", "reference": "140107050192878208"}
+    },
+    {
+      "name": "payout canceled", "operation": "payout_status",
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/withdraw/details", "answer": {"status": "success", "data": [{"id": 11111, "amount": "50000", "wage": "100", "holder_name": "سارا محمدی", "bank_name": "ملی", "iban": "IR040620000000203505282003", "status": "2", "created_at": "2022-10-01 12:12:12", "comment": "علت"}]}}
+      ],
+      "payout": {"id": "p1", "gateway": "aqayepardakht", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending", "tracking_code": "11111"},
+      "expect": {"status": "canceled"}
+    },
+    {
+      "name": "payout blocked", "operation": "payout_status",
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/withdraw/details", "answer": {"status": "success", "data": [{"id": 11111, "amount": "50000", "wage": "100", "holder_name": "سارا محمدی", "bank_name": "ملی", "iban": "IR040620000000203505282003", "status": "3", "created_at": "2022-10-01 12:12:12"}]}}
+      ],
+      "payout": {"id": "p1", "gateway": "aqayepardakht", "amount": 500000, "iban": "IR040620000000203505282003", "status": "pending", "tracking_code": "11111"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_result"}
+    },
+    {
+      "name": "balance", "operation": "balance",
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/getmoney", "sent": {"account": "12345", "code": "s3cret"}, "answer": {"status": "success", "money": 10000}}
+      ],
+      "expect": {"balance": 100000}
+    },
+    {
+      "name": "balance with a wrong secret", "operation": "balance",
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/getmoney", "http_status": 422, "answer": {"status": "error", "code": "-5"}}
+      ],
+      "error": {"code": "invalid_credentials", "bank_code": "-5"}
+    }
+  ]
+}

@@ -64,10 +64,17 @@ return [
         'nextpay' => [
             'driver' => Gateways\NextPay::class,
             'api_key' => env('NEXTPAY_API_KEY'),
+            // The payouts and the inquiries have their own keys. One product is enough.
+            'wid' => env('NEXTPAY_WID'),
+            'auth' => env('NEXTPAY_AUTH'),
+            'inquiry_api' => env('NEXTPAY_INQUIRY_API'),
         ],
         'aqayepardakht' => [
             'driver' => Gateways\AqayePardakht::class,
             'pin' => env('AQAYEPARDAKHT_PIN'), // "sandbox" is for tests
+            // For the status of payments, and for payouts.
+            'account' => env('AQAYEPARDAKHT_ACCOUNT'),
+            'code' => env('AQAYEPARDAKHT_CODE'),
         ],
         'novinopay' => [
             'driver' => Gateways\NovinoPay::class,

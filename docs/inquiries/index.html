@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Card, IBAN, and Shahkar inquiries in Laravel with Vandar and Jibit | Laravel Pardakht</title>
+  <title>Card, IBAN, and Shahkar inquiries in Laravel with Vandar, Jibit, and NextPay | Laravel Pardakht</title>
   <meta name="description" content="Ask whose a card, an IBAN, or a national code is, and whether two of them belong together.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-pardakht/inquiries/">
@@ -15,12 +15,12 @@
   <meta property="og:site_name" content="laravel-pardakht">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
-  <meta property="og:title" content="Card, IBAN, and Shahkar inquiries in Laravel with Vandar and Jibit | Laravel Pardakht">
+  <meta property="og:title" content="Card, IBAN, and Shahkar inquiries in Laravel with Vandar, Jibit, and NextPay | Laravel Pardakht">
   <meta property="og:description" content="Ask whose a card, an IBAN, or a national code is, and whether two of them belong together.">
   <meta property="og:url" content="https://spirket.github.io/laravel-pardakht/inquiries/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-pardakht/inquiries/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Card, IBAN, and Shahkar inquiries in Laravel with Vandar and Jibit","description":"Ask whose a card, an IBAN, or a national code is, and whether two of them belong together.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/inquiries/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Card, IBAN, and Shahkar inquiries in Laravel with Vandar and Jibit","item":"https://spirket.github.io/laravel-pardakht/inquiries/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Card, IBAN, and Shahkar inquiries in Laravel with Vandar, Jibit, and NextPay","description":"Ask whose a card, an IBAN, or a national code is, and whether two of them belong together.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/inquiries/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Card, IBAN, and Shahkar inquiries in Laravel with Vandar, Jibit, and NextPay","item":"https://spirket.github.io/laravel-pardakht/inquiries/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../style.css?v=8b968753">
@@ -60,17 +60,19 @@
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-pardakht</a><i aria-hidden="true">/</i><span>Other services</span></p>
-      <h1>Card, IBAN, and Shahkar inquiries in Laravel with Vandar and Jibit</h1>
+      <h1>Card, IBAN, and Shahkar inquiries in Laravel with Vandar, Jibit, and NextPay</h1>
       <p class="lead">Ask whose a card, an IBAN, or a national code is, and whether two of them belong together.</p>
       <details class="jump"><summary>On this page</summary><ul><li><a href="#setup">Turn it on</a></li><li><a href="#ask">Ask</a></li><li><a href="#services">What each one has</a></li><li><a href="#nothing">When it finds nothing</a></li></ul></details>
       <div class="text">
-<p>Vandar and Jibit can tell whose a card or an IBAN is, and whether what a person gave you belongs to them. Both take a fee for each inquiry, so keep the answer.</p>
+<p>Vandar, Jibit, and NextPay can tell whose a card or an IBAN is, and whether what a person gave you belongs to them. All of them take a fee for each inquiry, so keep the answer.</p>
 <h2 id="setup"><a href="#setup">Turn it on</a></h2>
 <figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr"><span class="hljs-attr">VANDAR_BUSINESS</span>=your-business-name
 <span class="hljs-attr">VANDAR_REFRESH_TOKEN</span>=...
 
 <span class="hljs-attr">JIBIT_INQUIRY_API_KEY</span>=...
-<span class="hljs-attr">JIBIT_INQUIRY_SECRET_KEY</span>=...</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<span class="hljs-attr">JIBIT_INQUIRY_SECRET_KEY</span>=...
+
+<span class="hljs-attr">NEXTPAY_INQUIRY_API</span>=...</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <p>These are apart from the payment settings, and you can have only one of them. A company without settings for payments isn&#39;t on the checkout page and is never the default gateway. Read about <a href="../gateways/#facilitators">Vandar&#39;s refresh token</a> before you use it.</p>
 <h2 id="ask"><a href="#ask">Ask</a></h2>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">account</span> = <span class="hljs-title function_ invoke__">account_of</span>(<span class="hljs-string">&quot;jibit&quot;</span>, <span class="hljs-string">&quot;6037991234567890&quot;</span>).<span class="hljs-keyword">await</span>?; <span class="hljs-comment">// a card or an IBAN</span>
@@ -107,6 +109,7 @@ address, err := pardakht.AddressOf(ctx, <span class="hljs-string">&quot;jibit&qu
 <th></th>
 <th>Vandar</th>
 <th>Jibit</th>
+<th>NextPay</th>
 </tr>
 </thead>
 <tbody><tr><td data-label="
@@ -114,62 +117,73 @@ address, err := pardakht.AddressOf(ctx, <span class="hljs-string">&quot;jibit&qu
 ">The account of a card</td>
 <td data-label="Vandar">Yes, with two fees</td>
 <td data-label="Jibit">Yes</td>
+<td data-label="NextPay">Yes, the IBAN and the name</td>
 </tr>
 <tr><td data-label="
 
 ">The account of an IBAN</td>
 <td data-label="Vandar">Yes</td>
 <td data-label="Jibit">Yes</td>
+<td data-label="NextPay">No</td>
 </tr>
 <tr><td data-label="
 
 ">National code and mobile number (Shahkar)</td>
 <td data-label="Vandar">Yes</td>
 <td data-label="Jibit">Yes</td>
+<td data-label="NextPay">Yes</td>
 </tr>
 <tr><td data-label="
 
 ">National code and IBAN</td>
 <td data-label="Vandar">Yes</td>
 <td data-label="Jibit">Yes, also with a birth date</td>
+<td data-label="NextPay">No</td>
 </tr>
 <tr><td data-label="
 
 ">National code and card</td>
 <td data-label="Vandar">No</td>
 <td data-label="Jibit">Yes, also with a birth date</td>
+<td data-label="NextPay">No</td>
 </tr>
 <tr><td data-label="
 
 ">Mobile number and card</td>
 <td data-label="Vandar">Yes</td>
 <td data-label="Jibit">No</td>
+<td data-label="NextPay">No</td>
 </tr>
 <tr><td data-label="
 
 ">Name and a card or an IBAN</td>
 <td data-label="Vandar">No</td>
 <td data-label="Jibit">Yes</td>
+<td data-label="NextPay">No</td>
 </tr>
 <tr><td data-label="
 
 ">National code, birth date, and name</td>
 <td data-label="Vandar">Yes</td>
 <td data-label="Jibit">Yes</td>
+<td data-label="NextPay">No</td>
 </tr>
 <tr><td data-label="
 
 ">Who has a national code and a birth date</td>
 <td data-label="Vandar">Yes</td>
 <td data-label="Jibit">Yes</td>
+<td data-label="NextPay">Yes</td>
 </tr>
 <tr><td data-label="
 
 ">The address of a postal code</td>
 <td data-label="Vandar">Yes</td>
 <td data-label="Jibit">Yes</td>
+<td data-label="NextPay">No</td>
 </tr>
 </tbody></table></div>
+<p>NextPay documents the whole answer only for who has a national code. The fields of the card and of Shahkar come from another open package, so try these two first. It has an inquiry for an IBAN too, but we don&#39;t know the fields of its answer.</p>
 <p>A pair that the company doesn&#39;t have fails with <code dir="ltr">unsupported</code>. Names match from a similarity of 80 percent, and <code dir="ltr">similarity</code> has the number, so you can decide for yourself.</p>
 <h2 id="nothing"><a href="#nothing">When it finds nothing</a></h2>
 <p>A number that the company doesn&#39;t know is the error <code dir="ltr">not_found</code>. Two things that don&#39;t belong together are no error: <code dir="ltr">matched</code> is false. An empty account at the company is <code dir="ltr">insufficient_balance</code>. The error of an inquiry has no status, because no payment has a part in it.</p>

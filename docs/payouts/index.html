@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Send money to an IBAN with Vandar and Jibit | Laravel Pardakht</title>
+  <title>Send money to an IBAN with Vandar, Jibit, NextPay, and Aqaye Pardakht | Laravel Pardakht</title>
   <meta name="description" content="Send money to an IBAN once, follow it, and know what to do when the answer is lost.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-pardakht/payouts/">
@@ -15,12 +15,12 @@
   <meta property="og:site_name" content="laravel-pardakht">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
-  <meta property="og:title" content="Send money to an IBAN with Vandar and Jibit | Laravel Pardakht">
+  <meta property="og:title" content="Send money to an IBAN with Vandar, Jibit, NextPay, and Aqaye Pardakht | Laravel Pardakht">
   <meta property="og:description" content="Send money to an IBAN once, follow it, and know what to do when the answer is lost.">
   <meta property="og:url" content="https://spirket.github.io/laravel-pardakht/payouts/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-pardakht/payouts/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Send money to an IBAN with Vandar and Jibit","description":"Send money to an IBAN once, follow it, and know what to do when the answer is lost.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/payouts/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Send money to an IBAN with Vandar and Jibit","item":"https://spirket.github.io/laravel-pardakht/payouts/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Send money to an IBAN with Vandar, Jibit, NextPay, and Aqaye Pardakht","description":"Send money to an IBAN once, follow it, and know what to do when the answer is lost.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/payouts/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Send money to an IBAN with Vandar, Jibit, NextPay, and Aqaye Pardakht","item":"https://spirket.github.io/laravel-pardakht/payouts/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../style.css?v=8b968753">
@@ -60,19 +60,25 @@
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-pardakht</a><i aria-hidden="true">/</i><span>Other services</span></p>
-      <h1>Send money to an IBAN with Vandar and Jibit</h1>
+      <h1>Send money to an IBAN with Vandar, Jibit, NextPay, and Aqaye Pardakht</h1>
       <p class="lead">Send money to an IBAN once, follow it, and know what to do when the answer is lost.</p>
       <details class="jump"><summary>On this page</summary><ul><li><a href="#setup">Turn it on</a></li><li><a href="#send">Send money</a></li><li><a href="#status">Ask where it is</a></li><li><a href="#lost">When the answer is lost</a></li></ul></details>
       <div class="text">
-<p>A payout sends money from your account at Vandar or Jibit to any IBAN, for example to a seller.</p>
+<p>A payout sends money from your account at Vandar, Jibit, or NextPay to any IBAN, for example to a seller. Aqaye Pardakht sends it only to the IBANs that you registered in its panel.</p>
 <h2 id="setup"><a href="#setup">Turn it on</a></h2>
 <figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr"><span class="hljs-attr">VANDAR_BUSINESS</span>=your-business-name
 <span class="hljs-attr">VANDAR_REFRESH_TOKEN</span>=...
 
 <span class="hljs-attr">JIBIT_PAYOUT_API_KEY</span>=...
 <span class="hljs-attr">JIBIT_PAYOUT_SECRET_KEY</span>=...
-<span class="hljs-attr">JIBIT_PAYOUT_IBAN</span>=IR...</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>Read about <a href="../gateways/#facilitators">Vandar&#39;s refresh token</a> before you use it. Jibit may ask for the IP of your server for larger amounts. Without <code dir="ltr">JIBIT_PAYOUT_IBAN</code> the balance is <code dir="ltr">unsupported</code>.</p>
+<span class="hljs-attr">JIBIT_PAYOUT_IBAN</span>=IR...
+
+<span class="hljs-attr">NEXTPAY_WID</span>=...
+<span class="hljs-attr">NEXTPAY_AUTH</span>=...
+
+<span class="hljs-attr">AQAYEPARDAKHT_ACCOUNT</span>=...
+<span class="hljs-attr">AQAYEPARDAKHT_CODE</span>=...</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<p>Read about <a href="../gateways/#facilitators">Vandar&#39;s refresh token</a> before you use it. Jibit may ask for the IP of your server for larger amounts. Without <code dir="ltr">JIBIT_PAYOUT_IBAN</code> the balance is <code dir="ltr">unsupported</code>. Aqaye Pardakht needs <code dir="ltr">AQAYEPARDAKHT_PIN</code> too.</p>
 <h2 id="send"><a href="#send">Send money</a></h2>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">result</span> = <span class="hljs-title function_ invoke__">send_payout</span>(Payout {
     id: Uuid::<span class="hljs-title function_ invoke__">now_v7</span>().<span class="hljs-title function_ invoke__">to_string</span>(), <span class="hljs-comment">// a new one for each payout, also after one that failed</span>
@@ -102,7 +108,13 @@
     <span class="hljs-variable">$payout</span> = <span class="hljs-variable">$e</span>-&gt;payout;
 }
 <span class="hljs-comment">// Save $payout-&gt;toArray(). Payout::fromArray() reads it.</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>At Vandar the <code dir="ltr">reason</code> is required, and is one of the central bank&#39;s codes, such as <code dir="ltr">GDDS</code>, and the amount must be whole tomans. At Jibit it is one of Jibit&#39;s own names and can be empty.</p>
+<p>Each company wants something of its own:</p>
+<ul>
+<li><strong>Vandar</strong> requires the <code dir="ltr">reason</code>, one of the central bank&#39;s codes, such as <code dir="ltr">GDDS</code>, and the amount must be whole tomans.</li>
+<li><strong>Jibit</strong> takes one of its own names as the <code dir="ltr">reason</code>, and it can be empty.</li>
+<li><strong>NextPay</strong> requires the name of the account&#39;s owner, as <code dir="ltr">name</code> in the payout&#39;s <code dir="ltr">extra</code>. The id can have only English letters, digits, <code dir="ltr">-</code>, and <code dir="ltr">_</code>. The fee leaves your balance, so the whole amount arrives.</li>
+<li><strong>Aqaye Pardakht</strong> takes whole tomans, from 5,000.</li>
+</ul>
 <h2 id="status"><a href="#status">Ask where it is</a></h2>
 <p>Banks move the money in cycles, so a payout stays <code dir="ltr">pending</code> for a while. Ask from a job:</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">let</span> <span class="hljs-variable">payout</span> = <span class="hljs-title function_ invoke__">payout_status</span>(&amp;payout).<span class="hljs-keyword">await</span>?;
@@ -145,6 +157,11 @@ balance, err := pardakht.BalanceOf(ctx, <span class="hljs-string">&quot;vandar&q
 <td data-label="">The answer was lost, or only a part arrived</td>
 </tr>
 </tbody></table></div>
+<p>Two of them tell less:</p>
+<ul>
+<li><strong>NextPay</strong> explains only the status of a payout that arrived. Until then the status call is the error <code dir="ltr">unknown_result</code>, with NextPay&#39;s own word in <code dir="ltr">bank_code</code>, and the payout keeps the status that it had. Look in NextPay&#39;s panel when it stays so for more than a day or two.</li>
+<li><strong>Aqaye Pardakht</strong> doesn&#39;t take your id. When the answer of a payout is lost, nobody can ask for it, and a person must look in its panel before anyone sends it again.</li>
+</ul>
 <h2 id="lost"><a href="#lost">When the answer is lost</a></h2>
 <p>After <code dir="ltr">unknown</code>, never send the money again first. Wait some minutes and ask for the status. When that says <code dir="ltr">failed</code> or <code dir="ltr">canceled</code>, send a payout with a new id. When it stays <code dir="ltr">unknown</code>, a person must look in the company&#39;s panel.</p>
 <p>A payout with a <code dir="ltr">tracking_code</code>, or one that isn&#39;t <code dir="ltr">pending</code>, is never sent twice: it fails with <code dir="ltr">invalid_state</code>. Payouts aren&#39;t in the package&#39;s tables, so save them yourself. Each operation of a payout dispatches its own event: <code dir="ltr">PayoutEvent</code> in Go, and <code dir="ltr">PayoutFinished</code> in Rust and PHP.</p>

@@ -1,4 +1,5 @@
-// Package aqayepardakht takes payments through Aqaye Pardakht.
+// Package aqayepardakht takes payments through Aqaye Pardakht, and has its
+// payouts.
 //
 // Documentation: https://aqayepardakht.ir/api/
 package aqayepardakht
@@ -15,10 +16,14 @@ import (
 )
 
 // Gateway is one Aqaye Pardakht account. What is empty comes from the
-// environment: AQAYEPARDAKHT_PIN. The pin "sandbox" pays with no money.
+// environment: AQAYEPARDAKHT_PIN, and AQAYEPARDAKHT_ACCOUNT and
+// AQAYEPARDAKHT_CODE for the status and the payouts. The pin "sandbox" pays with
+// no money.
 type Gateway struct {
-	Name string
-	Pin  string
+	Name    string
+	Pin     string
+	Account string // the account's number
+	Code    string // the account's secret
 }
 
 // New returns the account of the AQAYEPARDAKHT_ variables.
@@ -52,7 +57,11 @@ func (g *Gateway) Info() pardakht.Info {
 
 // Configure reads the settings.
 func (g *Gateway) Configure(env *config.Env) error {
-	return pardakht.ReadSettings(env, g.Info().Name).Require(map[string]*string{"PIN": &g.Pin}).Err()
+	return pardakht.ReadSettings(env, g.Info().Name).
+		Require(map[string]*string{"PIN": &g.Pin}).
+		Optional("ACCOUNT", &g.Account, "").
+		Optional("CODE", &g.Code, "").
+		Err()
 }
 
 // Start registers a payment.

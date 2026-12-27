@@ -23,8 +23,8 @@ Every gateway has start and verify. The rest depends on the service. This is wha
 | `jibit` | ✓ Some accounts | ✓ Whole or part | ✓ | ✓ Inquiries, payouts |
 | `vandar` | — | ✓ Whole or part | ✓ | ✓ Inquiries, payouts |
 | `payping` | ✓ 30 minutes | — | ✓ | — |
-| `nextpay` | ✓ 20 minutes | — | — | Only at the gateway: inquiries, payouts |
-| `aqayepardakht` | — | — | Only at the gateway | Only at the gateway: payouts |
+| `nextpay` | ✓ 20 minutes | — | — | ✓ Inquiries, payouts |
+| `aqayepardakht` | — | — | ✓ | ✓ Payouts |
 | `novinopay` | — | — | — | — |
 | `sepal` | — | — | ✓ | — |
 | `paystar` | — | — | ✓ | — |
@@ -54,6 +54,7 @@ Some of them have conditions:
 - **Shepa** refunds from the balance of its refund service, which you ask it to turn on. It can't tell later where a refund is, so `RefundStatus` fails with `unsupported`.
 - **PayPing** explains only the status of a paid payment, and the others come as `unknown_error` with its number. It reverses only a payment that started with `isReversible` in the order's `extra`.
 - **Vandar** refunds only the payments that went through Saman or Behpardakht.
+- **Aqaye Pardakht** needs `AQAYEPARDAKHT_ACCOUNT` and `AQAYEPARDAKHT_CODE` for the status. It tells only that the customer paid, and not whether you verified, so the payment stays `pending` until you verify it. A payment that isn't paid is the error `in_progress`.
 
 ## Banks
 
@@ -94,8 +95,8 @@ Most of the other banks also need the IP of your server, and these are good to k
 | `jibit` | `JIBIT_API_KEY`, `JIBIT_SECRET_KEY`, and other keys for [inquiries](../inquiries/index.md) and [payouts](../payouts/index.md) | 500 to 200,000,000 | |
 | `vandar` | `VANDAR_API_KEY`, and for refunds, [inquiries](../inquiries/index.md), and [payouts](../payouts/index.md) `VANDAR_BUSINESS`, `VANDAR_REFRESH_TOKEN` | from 100 | 20 minutes |
 | `payping` | `PAYPING_TOKEN` | | 10 minutes |
-| `nextpay` | `NEXTPAY_API_KEY` | | 10 minutes |
-| `aqayepardakht` | `AQAYEPARDAKHT_PIN` (`sandbox` for tests) | 1,000 to 400,000,000 | |
+| `nextpay` | `NEXTPAY_API_KEY`, and other keys for [inquiries](../inquiries/index.md) and [payouts](../payouts/index.md) | | 10 minutes |
+| `aqayepardakht` | `AQAYEPARDAKHT_PIN` (`sandbox` for tests), and for the status and [payouts](../payouts/index.md) `AQAYEPARDAKHT_ACCOUNT`, `AQAYEPARDAKHT_CODE` | 1,000 to 400,000,000 | |
 | `novinopay` | `NOVINOPAY_MERCHANT_ID` (`test` for tests) | 2,000 to 400,000,000 | 10 minutes |
 | `sepal` | `SEPAL_API_KEY`, `SEPAL_SANDBOX` | from 10,000 | |
 | `paystar` | `PAYSTAR_GATEWAY_ID`, `PAYSTAR_SIGN_KEY` | 10,000 to 50,000,000 | 10 minutes |

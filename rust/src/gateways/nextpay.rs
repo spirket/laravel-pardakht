@@ -2,17 +2,28 @@ use async_trait::async_trait;
 use laravel::config::Env;
 use serde_json::{Value, json};
 
-use super::{fields, form, same};
-use crate::provider::setting;
-use crate::{Callback, Client, Code, Gateway, Info, Kind, Order, Payment, Request, Response, Result, Status};
+use super::{fields, form, or, same};
+use crate::provider::settings;
+use crate::{
+    Account, Address, Body, Callback, Client, Code, Error, Gateway, Identity, Info, Kind, Matching, Money, Order,
+    Payment, Payout, Person, Request, Response, Result, Status,
+};
 
-/// [NextPay](https://nextpay.org/nx/docs).
+/// [NextPay](https://nextpay.org/nx/docs), with its [payouts](https://nextpay.org/nx/docs-withdraw)
+/// and [inquiries](https://nextpay.org/nx/docs-inquiry). Payments need `api_key`, payouts need `wid`
+/// and `auth`, and inquiries need `inquiry_api`. One of the three is enough.
 #[derive(Clone, Default)]
 pub struct NextPay {
     /// The gateway's name, which its variables start with. Empty is `nextpay`.
     pub name: String,
     /// `NEXTPAY_API_KEY`.
     pub api_key: String,
+    /// `NEXTPAY_WID`, the number of the payout service in NextPay's panel.
+    pub wid: String,
+    /// `NEXTPAY_AUTH`, the secret of the payout service.
+    pub auth: String,
+    /// `NEXTPAY_INQUIRY_API`.
+    pub inquiry_api: String,
 }
 
 fn code(bank_code: &str) -> Option<Code> {
@@ -40,12 +51,26 @@ fn code(bank_code: &str) -> Option<Code> {
 #[async_trait]
 impl Gateway for NextPay {
     fn info(&self) -> Info {
-        Info::new(&self.name, "nextpay", "نکست‌پی", Kind::Facilitator)
+        let kind = if self.api_key.is_empty() {
+            Kind::Services
+        } else {
+            Kind::Facilitator
+        };
+
+        Info::new(&self.name, "nextpay", "نکست‌پی", kind)
     }
 
     fn configure(&mut self, env: &Env) -> std::result::Result<(), String> {
         let name = self.info().name;
-        setting(&mut self.api_key, env, &name, "API_KEY");
+        settings(
+            env,
+            &name,
+            &mut [
+                &mut [("API_KEY", &mut self.api_key)],
+                &mut [("WID", &mut self.wid), ("AUTH", &mut self.auth)],
+                &mut [("INQUIRY_API", &mut self.inquiry_api)],
+            ],
+        );
 
         Ok(())
     }
@@ -93,6 +118,134 @@ impl Gateway for NextPay {
 
         Ok(())
     }
+
+    /// From the balance, which also pays the fee. NextPay needs the name of the account's owner in
+    /// `extra`, under `name`.
+    async fn send_payout(&self, client: &Client, payout: &mut Payout) -> Result<()> {
+        if payout
+            .extra
+            .get("name")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .is_empty()
+        {
+            let message = "NextPay needs the name of the account's owner in extra";
+            return Err(Error::new(Code::InvalidRequest, "", message));
+        }
+        let taken = |byte: u8| byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_';
+        if !payout.id.bytes().all(taken) {
+            let message = "NextPay takes only letters, digits, - and _ in the id";
+            return Err(Error::new(Code::InvalidRequest, "", message));
+        }
+        let body = json!({
+            "amount": payout.amount,
+            "currency": "IRR",
+            "sheba": payout.iban.trim_start_matches("IR"),
+            "tracker": payout.id,
+        });
+        let body = fields(body, &[], &payout.extra);
+        payout.tracking_code = self.pay(client, "checkout_withoutfee", body).await?.text(["trace"]);
+
+        Ok(())
+    }
+
+    /// NextPay explains only the status `Completed`. Any other is [`Code::UnknownResult`] with
+    /// NextPay's own word, and the payout keeps its status.
+    async fn payout_status(&self, client: &Client, payout: &mut Payout) -> Result<()> {
+        let body = json!({ "tracker": payout.id });
+        let res = self.pay(client, "get_checkout_status_tracker", body).await?;
+        payout.tracking_code = or(res.text(["checkoutId"]), || payout.tracking_code.clone());
+        payout.reference = or(res.text(["trackingNumber"]), || payout.reference.clone());
+        let status = res.text(["status"]);
+        if status != "Completed" {
+            return Err(Error::new(Code::UnknownResult, status, res.text(["statusDescription"])));
+        }
+        payout.status = Status::Paid;
+
+        Ok(())
+    }
+
+    /// What can be paid out.
+    async fn balance(&self, client: &Client) -> Result<Money> {
+        let res = self.pay(client, "get_balance", json!({})).await?;
+
+        Ok(Money::rial(res.int(["withdrawableBalanceIRR"])))
+    }
+
+    /// Only of a card. NextPay doesn't document what it answers for an IBAN.
+    async fn account_of(&self, client: &Client, card_or_iban: &str) -> Result<Account> {
+        if card_or_iban.starts_with("IR") {
+            let message = "NextPay finds only the account of a card";
+            return Err(Error::new(Code::Unsupported, "", message));
+        }
+        let data = self
+            .inquire(client, "fullcard", json!({ "card": card_or_iban }))
+            .await?;
+        let mut iban = data.text(["iban"]);
+        if !iban.is_empty() && !iban.starts_with("IR") {
+            iban.insert_str(0, "IR");
+        }
+
+        Ok(Account {
+            iban,
+            owners: Some(data.text(["name"]))
+                .filter(|name| !name.is_empty())
+                .into_iter()
+                .collect(),
+            ..Account::default()
+        })
+    }
+
+    /// A national code with a mobile number (Shahkar).
+    async fn match_person(&self, client: &Client, person: &Person) -> Result<Matching> {
+        let given = person.given();
+        if given != "national_code,mobile" {
+            let message = format!("NextPay can't compare {given}");
+            return Err(Error::new(Code::Unsupported, "", message));
+        }
+        let body = json!({ "national_id": person.national_code, "mobile": person.mobile });
+
+        Ok(Matching::new(
+            self.inquire(client, "shahkar", body).await?.is_true(["match"]),
+        ))
+    }
+
+    async fn identity_of(&self, client: &Client, national_code: &str, birth_date: &str) -> Result<Identity> {
+        let body = json!({
+            "national_id": national_code,
+            "birth_year": birth_date[..4],
+            "birth_month": birth_date[4..6],
+            "birth_day": birth_date[6..],
+        });
+        let data = self.inquire(client, "sabtahval", body).await?;
+        if !data.is_true(["match"]) {
+            let message = "the national code and the birth date don't belong together";
+            return Err(Error::new(Code::NotFound, "", message));
+        }
+
+        Ok(Identity {
+            first_name: data.text(["first_name"]),
+            last_name: data.text(["last_name"]),
+            father_name: data.text(["father_name"]),
+            alive: data.text(["is_alive"]) == "1",
+            ..Identity::default()
+        })
+    }
+
+    /// NextPay has no addresses.
+    async fn address_of(&self, _: &Client, _: &str) -> Result<Address> {
+        Err(Error::new(Code::Unsupported, "", "NextPay has no addresses"))
+    }
+}
+
+fn inquiry_code(bank_code: &str) -> Option<Code> {
+    Some(match bank_code {
+        "400" => Code::InvalidRequest,
+        "402" => Code::InsufficientBalance,
+        "403" => Code::InvalidCredentials,
+        "503" => Code::GatewayError,
+        _ => return None,
+    })
 }
 
 fn transaction(payment: &Payment) -> Value {
@@ -100,6 +253,28 @@ fn transaction(payment: &Payment) -> Value {
 }
 
 impl NextPay {
+    async fn pay(&self, client: &Client, method: &str, mut body: Value) -> Result<Response> {
+        if self.wid.is_empty() {
+            return Err(Error::new(Code::Unsupported, "", "this needs NextPay's wid and auth"));
+        }
+        body["wid"] = json!(self.wid);
+        body["auth"] = json!(self.auth);
+
+        // NextPay has no list of codes for its payouts.
+        service(client, &format!("gateway/{method}"), |_| None, body).await
+    }
+
+    /// The data of an inquiry.
+    async fn inquire(&self, client: &Client, method: &str, mut body: Value) -> Result<Body> {
+        if self.inquiry_api.is_empty() {
+            return Err(Error::new(Code::Unsupported, "", "this needs NextPay's inquiry_api"));
+        }
+        body["inquiry_api"] = json!(self.inquiry_api);
+        let res = service(client, &format!("inquiry/{method}"), inquiry_code, body).await?;
+
+        Ok(res.at(["data"]))
+    }
+
     /// Returns the answer when its code is `ok`, which differs per call.
     async fn send(&self, client: &Client, method: &str, ok: &str, mut body: Value) -> Result<Response> {
         body["api_key"] = json!(self.api_key);
@@ -112,4 +287,19 @@ impl NextPay {
 
         Err(res.failure(code(&bank_code), bank_code, res.text(["message"])))
     }
+}
+
+async fn service(client: &Client, path: &str, known: fn(&str) -> Option<Code>, body: Value) -> Result<Response> {
+    let request = Request::post(format!("https://nextpay.org/nx/{path}")).form(form(body));
+    let res = client.send(request).await?;
+    let bank_code = res.text(["code"]);
+    if bank_code == "200" {
+        return Ok(res);
+    }
+
+    Err(res.failure(
+        known(&bank_code),
+        bank_code,
+        or(res.text(["message"]), || res.text(["error"])),
+    ))
 }

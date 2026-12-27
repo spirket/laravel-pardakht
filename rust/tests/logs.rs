@@ -5,10 +5,10 @@ use std::sync::{Arc, Mutex};
 
 use laravel::Application;
 use laravel::http::client;
-use laravel_pardakht::gateways::{Digipay, Jibit};
+use laravel_pardakht::gateways::{AqayePardakht, Digipay, Jibit, NextPay};
 use laravel_pardakht::{
-    Callback, Customer, Money, Order, PardakhtServiceProvider, Payment, account_of, address_of, identity_of, start,
-    verify,
+    Callback, Customer, Money, Order, PardakhtServiceProvider, Payment, account_of, address_of, balance_of,
+    identity_of, start, verify,
 };
 use serde_json::json;
 
@@ -128,12 +128,23 @@ fn inquiries() {
         let app = Application::configure()
             .for_testing(env!("CARGO_MANIFEST_DIR"))
             .with_providers(|providers| {
-                providers.add(PardakhtServiceProvider::new().gateway(Jibit::default()));
+                providers.add(
+                    PardakhtServiceProvider::new()
+                        .gateway(Jibit::default())
+                        .gateway(NextPay::default())
+                        .gateway(AqayePardakht::default()),
+                );
             })
             .with_envs([
                 ("PARDAKHT_LOG_BODIES", "true"),
                 ("JIBIT_INQUIRY_API_KEY", "k3y"),
                 ("JIBIT_INQUIRY_SECRET_KEY", "s3cret"),
+                ("NEXTPAY_WID", "w1d"),
+                ("NEXTPAY_AUTH", "auth-secret"),
+                ("NEXTPAY_INQUIRY_API", "1nquiry"),
+                ("AQAYEPARDAKHT_PIN", "shop-pin"),
+                ("AQAYEPARDAKHT_ACCOUNT", "acc0unt"),
+                ("AQAYEPARDAKHT_CODE", "c0de"),
             ])
             .create();
         app.scope(async || {
@@ -144,6 +155,9 @@ fn inquiries() {
                     "*/services/postal*",
                     json!({ "code": "1894156963", "addressInfo": { "address": "خیابان زنهاری", "street": "زنهاری" } }),
                 )
+                .with("*/getmoney", json!({ "status": "success", "money": 5 }))
+.with("*/get_balance", json!({ "code": 200, "withdrawableBalanceIRR": 50 }))
+.with("*/sabtahval", json!({ "code": 200, "data": { "match": true, "national_id": "0011111111", "jalali_birth": "13700131", "first_name": "الناز" } }))
                 .with(
                     "*/services/identity*",
                     json!({ "nationalCode": "0011111111", "birthDate": "13700131", "identityInfo": owner }),
@@ -158,6 +172,9 @@ fn inquiries() {
             account_of("jibit", "IR040620000000203505282003").await.unwrap();
             identity_of("jibit", "0011111111", "13700131").await.unwrap();
             address_of("jibit", "1894156963").await.unwrap();
+identity_of("nextpay", "0011111111", "13700131").await.unwrap();
+balance_of("nextpay").await.unwrap();
+balance_of("aqayepardakht").await.unwrap();
         })
         .await;
     };
@@ -166,6 +183,11 @@ fn inquiries() {
     for secret in [
         "k3y",
         "s3cret",
+        "w1d",
+        "auth-secret",
+        "1nquiry",
+        "acc0unt",
+        "c0de",
         "T0KEN-VALUE",
         "6362141142165890",
         "0620000000203505282003",

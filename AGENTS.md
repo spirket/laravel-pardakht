@@ -12,7 +12,7 @@ The packages have a light CQRS. An action changes something at a gateway, a quer
 | --- | --- |
 | `actions.go`, `rust/src/actions.rs`, the first half of `php/src/Pardakht.php` | Start, verify, settle, reverse, refund, deliver, and update |
 | `queries.go`, `rust/src/queries.rs`, the second half of `php/src/Pardakht.php` | The gateways, what is available, and the status of payments and refunds |
-| `services.go`, `rust/src/services.rs`, the end of the queries in `php/src/Pardakht.php` | Inquiries and payouts, which have no payment. `vandar` and `jibit` have them |
+| `services.go`, `rust/src/services.rs`, the end of the queries in `php/src/Pardakht.php` | Inquiries and payouts, which have no payment. `vandar`, `jibit`, and `nextpay` have them, and `aqayepardakht` has payouts |
 | `run.go`, `rust/src/run.rs`, `php/src/Runner.php` | What is the same for every operation: the lock, the status after an error, logs, the store, and the event |
 | `http.go`, `rust/src/{client,body}.rs`, `php/src/{Client,Body,Response}.php` | Requests, answers, and access tokens |
 | `gateway.go`, `rust/src/gateway.rs`, `php/src/{Contracts,Gateways/Driver.php}` | What a gateway is |

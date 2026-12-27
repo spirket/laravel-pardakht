@@ -52,6 +52,8 @@ final class ServicesTest extends TestCase
     {
         config()->set('pardakht.log_bodies', true);
         $this->gateway('jibit', 'jibit', inquiry_api_key: 'k3y', inquiry_secret_key: 's3cret');
+        $this->gateway('nextpay', 'nextpay', wid: 'w1d', auth: 'auth-secret', inquiry_api: '1nquiry');
+        $this->gateway('aqayepardakht', 'aqayepardakht', pin: 'shop-pin', account: 'acc0unt', code: 'c0de');
         $logs = '';
         Event::listen(function (MessageLogged $e) use (&$logs): void {
             $logs .= "$e->level $e->message ".json_encode($e->context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)."\n";
@@ -60,6 +62,9 @@ final class ServicesTest extends TestCase
             '*/tokens/generate' => Http::response(['accessToken' => 'T0KEN-VALUE']),
             '*/services/postal*' => Http::response(['code' => '1894156963', 'addressInfo' => ['postalCode' => '1894156963', 'address' => 'خیابان زنهاری', 'street' => 'زنهاری']]),
             '*/services/identity*' => Http::response(['nationalCode' => '0011111111', 'birthDate' => '13700131', 'identityInfo' => ['firstName' => 'الناز', 'lastName' => 'نوروزی', 'fatherName' => 'رضا']]),
+            '*/getmoney' => Http::response(['status' => 'success', 'money' => 5]),
+            '*/get_balance' => Http::response(['code' => 200, 'withdrawableBalanceIRR' => 50]),
+            '*/sabtahval' => Http::response(['code' => 200, 'data' => ['match' => true, 'national_id' => '0011111111', 'jalali_birth' => '13700131', 'first_name' => 'الناز']]),
             '*' => Http::response(['number' => '6362141142165890', 'ibanInfo' => ['iban' => self::IBAN, 'depositNumber' => '0203505282003', 'owners' => [['firstName' => 'الناز', 'lastName' => 'نوروزی']]]]),
         ]);
 
@@ -67,8 +72,11 @@ final class ServicesTest extends TestCase
         Pardakht::accountOf('jibit', self::IBAN);
         Pardakht::identityOf('jibit', '0011111111', '13700131');
         Pardakht::addressOf('jibit', '1894156963');
+        Pardakht::identityOf('nextpay', '0011111111', '13700131');
+        Pardakht::balanceOf('nextpay');
+        Pardakht::balanceOf('aqayepardakht');
 
-        foreach (['k3y', 's3cret', 'T0KEN-VALUE', '6362141142165890', '0620000000203505282003', '0203505282003', '0011111111', '13700131', '1894156963', 'الناز', 'نوروزی', 'رضا', 'زنهاری'] as $secret) {
+        foreach (['k3y', 's3cret', 'w1d', 'auth-secret', '1nquiry', 'acc0unt', 'c0de', 'T0KEN-VALUE', '6362141142165890', '0620000000203505282003', '0203505282003', '0011111111', '13700131', '1894156963', 'الناز', 'نوروزی', 'رضا', 'زنهاری'] as $secret) {
             $this->assertStringNotContainsString($secret, $logs);
         }
         $this->assertStringContainsString('636214******5890', $logs);

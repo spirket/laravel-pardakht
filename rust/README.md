@@ -52,7 +52,7 @@ println!("{}", payment.tracking_code);
 # }
 ```
 
-Vandar and Jibit also have inquiries, such as `account_of` and `match_person`, and payouts to an IBAN with `send_payout`.
+Vandar, Jibit, and NextPay also have inquiries, such as `account_of` and `match_person`. They and Aqaye Pardakht have payouts to an IBAN with `send_payout`.
 
 The feature `store` keeps payments and their events in two tables.
 
