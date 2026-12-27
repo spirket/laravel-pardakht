@@ -1,0 +1,75 @@
+<?php
+
+namespace Negahi\Pardakht;
+
+/**
+ * Hides secrets, and what tells who the customer is, before anything goes to a
+ * log.
+ *
+ * @internal
+ */
+final class Mask
+{
+    /** The parts of field names whose values never go to a log. */
+    private const SECRET = '/token|password|secret|authorization|api_?key|merchant(?:_?id)?$|terminal_?id|^pin$|^sign$|ticket|address|postal|national|mail|mobile|phone|cell|identity|(?:^|full_?|payer_?)name$|pan$|card_?(?:no|num(?:ber)?)?$/i';
+
+    /** Hides the middle of the card and mobile numbers in text. */
+    public static function text(string $text): string
+    {
+        return (string) preg_replace(
+            ['/(?<!\d)(\d{6})\d{6}(\d{4})(?!\d)/', '/(?<!\d)(09\d{2}|989\d{2})\d{3}(\d{4})(?!\d)/'],
+            ['$1******$2', '$1***$2'],
+            $text,
+        );
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $fields
+     * @return array<array-key, mixed>
+     */
+    public static function fields(array $fields): array
+    {
+        foreach ($fields as $name => $value) {
+            $fields[$name] = is_array($value) ? self::fields($value) : self::field((string) $name, $value);
+        }
+
+        return $fields;
+    }
+
+    private static function field(string $name, mixed $value): mixed
+    {
+        if (! is_scalar($value) || is_bool($value) || $value === '') {
+            return $value;
+        }
+        $masked = self::text((string) $value);
+
+        return match (true) {
+            $masked !== (string) $value => $masked,
+            preg_match(self::SECRET, $name) === 1 => '***',
+            default => $value,
+        };
+    }
+
+    /**
+     * Hides the secrets of a JSON body, and the numbers of any other.
+     *
+     * @return array<array-key, mixed>|string
+     */
+    public static function json(string $body): array|string
+    {
+        $fields = json_decode($body, true, 512, JSON_BIGINT_AS_STRING);
+
+        return is_array($fields) ? self::fields($fields) : self::text($body);
+    }
+
+    public static function url(string $url): string
+    {
+        [$base, $query] = explode('?', $url, 2) + [1 => ''];
+        if ($query === '') {
+            return $url;
+        }
+        parse_str($query, $fields);
+
+        return $base.'?'.urldecode(http_build_query(self::fields($fields)));
+    }
+}

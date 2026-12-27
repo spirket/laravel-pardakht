@@ -1,0 +1,36 @@
+<?php
+
+namespace Negahi\Pardakht;
+
+/** A gateway's answer. */
+final class Response extends Body
+{
+    public function __construct(public readonly int $status, string $body)
+    {
+        parent::__construct(Body::parse($body)->value);
+    }
+
+    /** Whether the HTTP status is a 2xx. */
+    public function ok(): bool
+    {
+        return $this->status >= 200 && $this->status < 300;
+    }
+
+    /**
+     * The error for an answer that has a code of the gateway, or none that the
+     * gateway's codes have.
+     *
+     * @param  array<array-key, Code>  $codes
+     */
+    public function failure(array $codes, string $bankCode, string $bankMessage): PaymentException
+    {
+        $code = $codes[$bankCode] ?? match (true) {
+            $this->status === 401 => Code::InvalidCredentials,
+            $this->status === 429 => Code::TooManyRequests,
+            $this->status >= 500 => Code::GatewayError,
+            default => Code::UnknownError,
+        };
+
+        return new PaymentException($code, $bankCode === '' ? "HTTP $this->status" : $bankCode, $bankMessage);
+    }
+}

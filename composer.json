@@ -1,0 +1,75 @@
+{
+    "name": "spirket/laravel-pardakht",
+    "description": "Iranian payment gateways and buy now, pay later for Laravel: one output, one set of error codes, and full logs for all of them.",
+    "keywords": [
+        "laravel",
+        "payment",
+        "payment-gateway",
+        "bnpl",
+        "iran",
+        "persian",
+        "farsi",
+        "zarinpal",
+        "digipay",
+        "torobpay",
+        "zibal",
+        "jibit",
+        "vandar"
+    ],
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Morteza Negahi"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/spirket/laravel-pardakht/issues",
+        "source": "https://github.com/spirket/laravel-pardakht"
+    },
+    "require": {
+        "php": "^8.1",
+        "ext-json": "*",
+        "guzzlehttp/guzzle": "^7.8",
+        "illuminate/cache": "^10.0|^11.0|^12.0|^13.0",
+        "illuminate/database": "^10.0|^11.0|^12.0|^13.0",
+        "illuminate/http": "^10.0|^11.0|^12.0|^13.0",
+        "illuminate/support": "^10.0|^11.0|^12.0|^13.0"
+    },
+    "require-dev": {
+        "laravel/framework": "^10.48|^11.0|^12.0|^13.0",
+        "laravel/pint": "^1.0",
+        "orchestra/testbench": "^8.0|^9.0|^10.0|^11.0",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^10.5|^11.0|^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Negahi\\Pardakht\\": "php/src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Negahi\\Pardakht\\Tests\\": "php/tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Negahi\\Pardakht\\PardakhtServiceProvider"
+            ],
+            "aliases": {
+                "Pardakht": "Negahi\\Pardakht\\Facades\\Pardakht"
+            }
+        }
+    },
+    "scripts": {
+        "test": "phpunit -c php/phpunit.xml",
+        "analyse": "phpstan analyse -c php/phpstan.neon --memory-limit=1G",
+        "format": "pint --config php/pint.json php"
+    },
+    "config": {
+        "vendor-dir": "php/vendor",
+        "sort-packages": true
+    },
+    "minimum-stability": "stable"
+}

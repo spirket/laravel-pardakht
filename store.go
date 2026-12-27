@@ -74,13 +74,15 @@ var migrations = []db.Migration{{Name: "2026_12_26_000000_create_pardakht_tables
 }}}
 
 func store(ctx context.Context, e Event) error {
-	data, err := json.Marshal(e.Payment)
-	if err != nil {
-		return err
-	}
-	stored := []storedPayment{{PaymentID: e.Payment.ID, Gateway: e.Payment.Gateway, Status: string(e.Payment.Status), Amount: e.Payment.Amount.Rial(), Data: string(data)}}
-	if _, err := model.Upsert(ctx, stored, []string{"payment_id"}, "gateway", "status", "amount", "data", "updated_at"); err != nil {
-		return err
+	if e.Refund == nil { // a refund doesn't change its payment
+		data, err := json.Marshal(e.Payment)
+		if err != nil {
+			return err
+		}
+		stored := []storedPayment{{PaymentID: e.Payment.ID, Gateway: e.Payment.Gateway, Status: string(e.Payment.Status), Amount: e.Payment.Amount.Rial(), Data: string(data)}}
+		if _, err := model.Upsert(ctx, stored, []string{"payment_id"}, "gateway", "status", "amount", "data", "updated_at"); err != nil {
+			return err
+		}
 	}
 
 	event := StoredEvent{

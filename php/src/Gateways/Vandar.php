@@ -1,0 +1,114 @@
+<?php
+
+namespace Negahi\Pardakht\Gateways;
+
+use Negahi\Pardakht\Callback;
+use Negahi\Pardakht\Code;
+use Negahi\Pardakht\Contracts\ChecksStatus;
+use Negahi\Pardakht\Info;
+use Negahi\Pardakht\Kind;
+use Negahi\Pardakht\Money;
+use Negahi\Pardakht\Order;
+use Negahi\Pardakht\Payment;
+use Negahi\Pardakht\PaymentException;
+use Negahi\Pardakht\Response;
+use Negahi\Pardakht\Status;
+
+/**
+ * Vandar.
+ *
+ * @see https://docs.vandar.io/ipg_service
+ */
+final class Vandar extends Driver implements ChecksStatus
+{
+    public const REQUIRED = ['api_key'];
+
+    private const CODES = [
+        'IPG_TRANSACTION_AMOUNT_LIMIT_EXCEEDED' => Code::AmountOutOfRange,
+        'IPG_DAILY_TRANSACTION_COUNT_LIMIT_EXCEEDED' => Code::NotAllowed,
+        'IPG_DAILY_TRANSACTION_AMOUNT_LIMIT_EXCEEDED' => Code::NotAllowed,
+    ];
+
+    public function info(): Info
+    {
+        return new Info($this->name, 'وندار', Kind::Facilitator, Money::rial(1_000));
+    }
+
+    public function start(Order $order, Payment $payment): void
+    {
+        $res = $this->send('send', $order->extra + [
+            'amount' => $order->amount->rials,
+            'callback_url' => $order->callbackUrl,
+            'factorNumber' => $order->id,
+        ] + self::filled(['mobile_number' => $order->customer->mobile, 'description' => $order->description]));
+        if ($res->text('status') !== '1') {
+            throw self::failure($res);
+        }
+        $payment->token = $res->text('token');
+        $payment->redirectUrl = "https://ipg.vandar.io/v4/$payment->token";
+    }
+
+    /**
+     * Works for 20 minutes. Vandar answers a verify only once, so the transaction
+     * comes first and tells whether an earlier one was lost.
+     */
+    public function verify(Payment $payment, ?Callback $callback): void
+    {
+        if ($callback !== null) {
+            self::same($callback->get('token'), $payment->token, 'token');
+            if ($callback->get('payment_status') !== 'OK') {
+                throw new PaymentException(Code::NotPaid, $callback->get('payment_status'));
+            }
+        }
+        $res = $this->send('transaction', ['token' => $payment->token]);
+        $code = $res->text('code');
+        match ($code) {
+            '1', '2' => null,
+            '3' => throw new PaymentException(Code::VerifyExpired, $code, $res->text('message')),
+            '4' => throw new PaymentException(Code::NotPaid, $code, $res->text('message')),
+            default => throw self::failure($res),
+        };
+        // The amount has the fee too when the customer pays it.
+        if ($res->int('amount') < $payment->amount->rials) {
+            throw new PaymentException(Code::AmountMismatch, '', 'the payment is of '.$res->text('amount'));
+        }
+        $payment->trackingCode = $res->text('transId');
+        $payment->reference = $res->text('trackingCode') ?: $res->text('refnumber');
+        $payment->card = $res->text('cardNumber');
+        $payment->alreadyVerified = $code === '2';
+
+        if (! $payment->alreadyVerified) {
+            $res = $this->send('verify', ['token' => $payment->token]);
+            if ($res->text('status') !== '1') {
+                throw self::failure($res);
+            }
+        }
+        $payment->status = Status::Paid;
+    }
+
+    public function status(Payment $payment): void
+    {
+        $res = $this->send('transaction', ['token' => $payment->token]);
+        $payment->status = match ($res->text('code')) {
+            '1' => Status::Pending,
+            '2' => Status::Paid,
+            '3', '4' => Status::Failed,
+            default => throw self::failure($res),
+        };
+    }
+
+    private static function failure(Response $res): PaymentException
+    {
+        $errors = $res->list('errors');
+        $message = $res->text('message') ?: ($errors === [] ? '' : $errors[0]->text());
+        $code = $res->text('code');
+
+        return $code === '0' ? new PaymentException(Code::PaymentNotFound, $code, $message) : $res->failure(self::CODES, $code, $message);
+    }
+
+    /** @param  array<string, mixed>  $body */
+    private function send(string $method, array $body): Response
+    {
+        return $this->client->send("https://ipg.vandar.io/api/v4/$method", $body + ['api_key' => $this->setting('api_key')]);
+    }
+}

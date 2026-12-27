@@ -206,7 +206,7 @@ func TestStore(t *testing.T) {
 				t.Fatal(err)
 			}
 			found, err := pardakht.Find(ctx, "1")
-			if err != nil || found.Amount != pardakht.Toman(250_000) || found.Token != "fake-1" {
+			if err != nil || found.Amount != pardakht.Toman(250_000) || found.Token != "fake-1" || found.Status != pardakht.StatusPaid {
 				t.Errorf("found %+v, %v", found, err)
 			}
 			history, err := pardakht.History(ctx, "1")
