@@ -1,6 +1,6 @@
 # laravel-pardakht
 
-Iranian payments for [Laravel Rust](https://github.com/laravel/rust-framework) through Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, and PayStar, and buy now, pay later with Digipay and TorobPay. Every gateway takes the same order, returns the same payment, and fails with the same codes.
+Iranian payments for [Laravel Rust](https://github.com/laravel/rust-framework) through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, and PayStar, and buy now, pay later with Digipay and TorobPay. Every gateway takes the same order, returns the same payment, and fails with the same codes.
 
 Add the gateways to the application's providers, and their settings to `.env`:
 

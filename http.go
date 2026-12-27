@@ -68,12 +68,13 @@ func Send(ctx context.Context, request Request) (Response, error) {
 	}
 	slog.InfoContext(ctx, "pardakht: request", append(attrs, "http_status", res.Status)...)
 
-	return Response{Status: res.Status, Body: Parse(res.Body)}, nil
+	return Response{Status: res.Status, Header: res.Header, Body: Parse(res.Body)}, nil
 }
 
 // Response is a gateway's answer.
 type Response struct {
 	Status int
+	Header http.Header
 	Body
 }
 
@@ -99,6 +100,26 @@ func (r Response) Fail(codes map[string]Code, bankCode, bankMessage string) *Err
 	}
 
 	return Fail(UnknownError, bankCode, bankMessage)
+}
+
+// Claim keeps the receipt that the callback brought for this payment only. It is
+// for a [Gateway] whose bank knows a payment by its receipt and not by its
+// token: without it, a customer could bring the receipt of one order to another
+// order of the same amount. Such banks take a new receipt back within the hour.
+func Claim(ctx context.Context, payment Payment, receipt string) error {
+	key := cacheKey("receipt", payment.Gateway, receipt)
+	added, err := cache.Add(ctx, key, payment.Token, 24*time.Hour)
+	if err == nil && !added {
+		var owner string
+		if owner, _, err = cache.Get[string](ctx, key); err == nil && owner != payment.Token {
+			return Fail(CallbackMismatch, "", "the receipt is of another payment")
+		}
+	}
+	if err != nil {
+		slog.ErrorContext(ctx, "pardakht: receipt not kept", "error", err)
+	}
+
+	return nil
 }
 
 // Body is JSON whose types can't be trusted: gateways write the same number

@@ -27,6 +27,7 @@ import (
 	"github.com/spirket/laravel-pardakht/novinopay"
 	"github.com/spirket/laravel-pardakht/payping"
 	"github.com/spirket/laravel-pardakht/paystar"
+	"github.com/spirket/laravel-pardakht/saman"
 	"github.com/spirket/laravel-pardakht/sepal"
 	"github.com/spirket/laravel-pardakht/torobpay"
 	"github.com/spirket/laravel-pardakht/vandar"
@@ -45,6 +46,7 @@ var gateways = map[string]func() pardakht.Gateway{
 	"nextpay":       func() pardakht.Gateway { return nextpay.New() },
 	"aqayepardakht": func() pardakht.Gateway { return aqayepardakht.New() },
 	"novinopay":     func() pardakht.Gateway { return novinopay.New() },
+	"saman":         func() pardakht.Gateway { return saman.New() },
 	"sepal":         func() pardakht.Gateway { return sepal.New() },
 	"paystar":       func() pardakht.Gateway { return paystar.New() },
 }
@@ -86,6 +88,7 @@ type exchange struct {
 	Sent       object
 	HTTPStatus int `json:"http_status"`
 	Answer     json.RawMessage
+	Answered   map[string]string `json:"answer_headers"`
 	Lost       bool
 }
 
@@ -97,6 +100,10 @@ func (e exchange) answer() httpclienttest.Answer {
 	response := httpclienttest.Text(string(e.Answer))
 	if json.Unmarshal(e.Answer, &text) == nil {
 		response = httpclienttest.Text(text)
+	}
+
+	for name, value := range e.Answered {
+		response = response.WithHeader(name, value)
 	}
 
 	return response.WithStatus(max(e.HTTPStatus, 200))

@@ -8,7 +8,7 @@ import (
 )
 
 // secret has the parts of field names whose values never go to a log.
-var secret = regexp.MustCompile(`(?i)token|password|secret|authorization|api_?key|merchant(?:_?id)?$|terminal_?id|^pin$|^sign$|ticket|address|postal|national|mail|mobile|phone|cell|identity|(?:^|full_?|payer_?)name$|pan$|card_?(?:no|num(?:ber)?)?$`)
+var secret = regexp.MustCompile(`(?i)token|password|secret|authorization|api_?key|merchant(?:_?id)?$|terminal_?(?:id|number)|^pin$|^sign$|ticket|address|postal|national|mail|mobile|phone|cell|identity|(?:^|full_?|payer_?)name$|pan$|card_?(?:no|num(?:ber)?)?$`)
 
 // digits finds card and mobile numbers in any text.
 var digits = regexp.MustCompile(`\d+`)

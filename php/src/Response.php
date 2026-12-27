@@ -5,9 +5,16 @@ namespace Negahi\Pardakht;
 /** A gateway's answer. */
 final class Response extends Body
 {
-    public function __construct(public readonly int $status, string $body)
+    /** @param  array<string, list<string>>  $headers */
+    public function __construct(public readonly int $status, string $body, private readonly array $headers = [])
     {
         parent::__construct(Body::parse($body)->value);
+    }
+
+    /** A header, or nothing when the answer doesn't have it. */
+    public function header(string $name): string
+    {
+        return array_change_key_case($this->headers)[strtolower($name)][0] ?? '';
     }
 
     /** Whether the HTTP status is a 2xx. */

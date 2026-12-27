@@ -1,6 +1,6 @@
 ---
 name: laravel-pardakht
-description: Take payments through Iranian gateways and buy now, pay later services in Laravel Go, Laravel Rust, or Laravel PHP with spirket/laravel-pardakht (Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, PayStar, Digipay, TorobPay). Use for starting and verifying payments, callbacks, refunds, installments, and payment errors.
+description: Take payments through Iranian gateways and buy now, pay later services in Laravel Go, Laravel Rust, or Laravel PHP with spirket/laravel-pardakht (Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, PayStar, Digipay, TorobPay). Use for starting and verifying payments, callbacks, refunds, installments, and payment errors.
 ---
 
 # Iranian payments

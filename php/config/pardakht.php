@@ -60,6 +60,10 @@ return [
             'driver' => Gateways\NovinoPay::class,
             'merchant_id' => env('NOVINOPAY_MERCHANT_ID'), // "test" is for tests
         ],
+        'saman' => [
+            'driver' => Gateways\Saman::class,
+            'terminal_id' => env('SAMAN_TERMINAL_ID'),
+        ],
         'sepal' => [
             'driver' => Gateways\Sepal::class,
             'api_key' => env('SEPAL_API_KEY'),

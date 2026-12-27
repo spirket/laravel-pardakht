@@ -1,6 +1,6 @@
 # Laravel Pardakht: Iranian payments and BNPL for PHP, Golang, and Rust
 
-Payments through Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, and PayStar, and buy now, pay later with Digipay and TorobPay, for [Laravel Go](https://github.com/laravel/go-framework), [Laravel Rust](https://github.com/laravel/rust-framework), and [Laravel for PHP](https://github.com/laravel/framework), versions 10 to 13. [راهنمای فارسی](README.fa.md)
+Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, and PayStar, and buy now, pay later with Digipay and TorobPay, for [Laravel Go](https://github.com/laravel/go-framework), [Laravel Rust](https://github.com/laravel/rust-framework), and [Laravel for PHP](https://github.com/laravel/framework), versions 10 to 13. [راهنمای فارسی](README.fa.md)
 
 - **One output.** Every gateway takes the same order and returns the same payment.
 - **One set of errors.** About 250 codes of the gateways become 30 codes and 9 statuses. Zibal's `115` and PayPing's `166` are both `invalid_ip`, and you still get the bank's own code and message.
@@ -271,6 +271,7 @@ Go and Rust have the same fields in their own style, and PHP has them as `$payme
 
 | Name | Variables | Amounts (toman) | Verify within |
 | --- | --- | --- | --- |
+| `saman` | `SAMAN_TERMINAL_ID` | | 30 minutes |
 | `zarinpal` | `ZARINPAL_MERCHANT_ID`, `ZARINPAL_SANDBOX` | to 100,000,000 | |
 | `zibal` | `ZIBAL_MERCHANT` (`zibal` for tests) | 100 to 400,000,000 | |
 | `jibit` | `JIBIT_API_KEY`, `JIBIT_SECRET_KEY` | 500 to 200,000,000 | |
@@ -290,6 +291,7 @@ Every gateway has start and verify. The rest depends on the service:
 
 | | Reverse | Refund | Status | Other |
 | --- | --- | --- | --- | --- |
+| `saman` | 50 minutes | | | |
 | `zarinpal` | 30 minutes | | ✓ | |
 | `zibal` | | | ✓ | |
 | `jibit` | Some accounts | Whole or part | ✓ | |
@@ -305,7 +307,15 @@ Every gateway has start and verify. The rest depends on the service:
 
 Anything else fails with `unsupported`, and nothing is sent. PayPing reverses only a payment that started with `isReversible` in the order's `extra`.
 
-**Not here yet:** SnappPay, Azki Vam, Tara, Lendo, Saman, Behpardakht (Mellat), Sadad (Melli), Parsian, Pasargad, IranKish, AsanPardakht, and Sepehr. We add a gateway only from its own documentation, and theirs isn't public or we couldn't open it. If you have it, please [open an issue](https://github.com/spirket/laravel-pardakht/issues).
+Saman needs three things to know:
+
+- Give Saman the IP of your server, or no payment starts.
+- The customer goes there with a form that the browser posts, so use the package's redirect. The payment page opens only when the browser tells which site it came from, so don't send `Referrer-Policy: no-referrer`.
+- Saman knows a payment by the receipt in the callback. When the customer never comes back there is no receipt, so verify fails with `in_progress`, and Saman gives the money back after 30 minutes. The package refuses a receipt that came for another payment in the last day. It keeps this in the cache, so use one that all your servers share.
+
+A terminal that has BluPay needs no setting: the payment goes to the address that Saman answers.
+
+**Not here yet:** SnappPay, Azki Vam, Tara, Lendo, Behpardakht (Mellat), Sadad (Melli), Parsian, Pasargad, IranKish, AsanPardakht, and Sepehr. We add a gateway only from its own documentation, and theirs isn't public or we couldn't open it. If you have it, please [open an issue](https://github.com/spirket/laravel-pardakht/issues).
 
 ## Several gateways at once
 

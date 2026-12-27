@@ -3,7 +3,7 @@ use laravel::axum::body::to_bytes;
 use laravel::event;
 use laravel::foundation::ApplicationBuilder;
 use laravel::http::client;
-use laravel_pardakht::gateways::{Fake, Jibit, TorobPay, Zarinpal, Zibal};
+use laravel_pardakht::gateways::{Fake, Jibit, Saman, TorobPay, Zarinpal, Zibal};
 use laravel_pardakht::{
     Callback, Code, Kind, Money, Operation, OperationFinished, Order, PardakhtServiceProvider, Payment, Status,
     available, gateways, redirect, reverse, start, verify,
@@ -146,6 +146,33 @@ async fn a_second_callback_does_not_ask_again(_app: Application) {
     assert_eq!((&*first.tracking_code, &*second.tracking_code), ("7", "7"));
     assert!(verify(&first, None).await.unwrap().already_verified);
     http.assert_sent_count(1);
+}
+
+#[laravel::test]
+async fn a_receipt_pays_for_one_payment() {
+    let saman = Saman {
+        terminal_id: "2015".into(),
+        ..Default::default()
+    };
+    let app = configure(PardakhtServiceProvider::new().gateway(saman)).create();
+    app.scope(async || {
+        let answer = json!({ "ResultCode": 0, "TransactionDetail": { "OrginalAmount": 1000 } });
+        let http = client::fake().with("*", answer);
+        let verify = async |id: &str| {
+            let payment = Payment {
+                id: id.into(),
+                token: format!("T{id}"),
+                ..started("saman")
+            };
+            let callback: Callback = [("State", "OK"), ("Status", "2"), ("ResNum", id), ("RefNum", "receipt")].into();
+            verify(&payment, callback).await
+        };
+
+        assert!(verify("1").await.unwrap().paid());
+        assert_eq!(verify("2").await.unwrap_err().code, Code::CallbackMismatch);
+        http.assert_sent_count(1);
+    })
+    .await;
 }
 
 #[laravel::test(app = create)]

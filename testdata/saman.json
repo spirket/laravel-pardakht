@@ -1,0 +1,164 @@
+{
+  "gateway": "saman",
+  "env": {"SAMAN_TERMINAL_ID": "2015"},
+  "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "customer": {"name": "سارا", "mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "saman", "status": "pending", "amount": 2500000, "token": "2c3c1fefac5a48feb9f9be7e445dd9b2"},
+  "callback": {"State": "OK", "Status": "2", "ResNum": "1001", "RefNum": "jJnBmy/IojtTemplUH5ke9ULCGtDtb", "Token": "2c3c1fefac5a48feb9f9be7e445dd9b2", "TerminalId": "2015", "MID": "2015", "Rrn": "14226761817", "TraceNo": "100428", "Amount": "2500000", "SecurePan": "621986****8080"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://sep.shaparak.ir/onlinepg/onlinepg", "sent": {"action": "token", "TerminalId": "2015", "Amount": 2500000, "ResNum": "1001", "RedirectUrl": "https://shop.test/callback", "CellNumber": "9121234567"}, "answer": {"status": 1, "token": "2c3c1fefac5a48feb9f9be7e445dd9b2"}}
+      ],
+      "expect": {"token": "2c3c1fefac5a48feb9f9be7e445dd9b2", "redirect_url": "https://sep.shaparak.ir/OnlinePG/OnlinePG", "redirect_fields": {"Token": "2c3c1fefac5a48feb9f9be7e445dd9b2", "GetMethod": "true"}}
+    },
+    {
+      "name": "start at a terminal that has BluPay", "operation": "start",
+      "http": [
+        {"url": "https://sep.shaparak.ir/onlinepg/onlinepg", "answer_headers": {"X-IPG-Url": "https://neo-pg.sep.ir/transaction/init"}, "answer": {"status": 1, "token": "2c3c1fefac5a48feb9f9be7e445dd9b2"}}
+      ],
+      "expect": {"token": "2c3c1fefac5a48feb9f9be7e445dd9b2", "redirect_url": "https://neo-pg.sep.ir/transaction/init", "redirect_fields": {"Token": "2c3c1fefac5a48feb9f9be7e445dd9b2", "GetMethod": "true"}}
+    },
+    {
+      "name": "start with a field that is wrong", "operation": "start",
+      "http": [
+        {"url": "https://sep.shaparak.ir/onlinepg/onlinepg", "answer": {"status": -1, "errorCode": "5", "errorDesc": "پارامترهای ارسال شده نامعتبر است."}}
+      ],
+      "error": {"code": "invalid_request", "status": "failed", "bank_code": "5", "bank_message": "پارامترهای ارسال شده نامعتبر است."}
+    },
+    {
+      "name": "start from an IP that is not set", "operation": "start",
+      "http": [
+        {"url": "https://sep.shaparak.ir/onlinepg/onlinepg", "answer": {"status": -1, "errorCode": "8"}}
+      ],
+      "error": {"code": "invalid_ip", "status": "failed", "bank_code": "8"}
+    },
+    {
+      "name": "start with a wrong terminal", "operation": "start",
+      "http": [
+        {"url": "https://sep.shaparak.ir/onlinepg/onlinepg", "answer": {"status": -1, "errorCode": "12"}}
+      ],
+      "error": {"code": "invalid_merchant", "status": "failed", "bank_code": "12"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://sep.shaparak.ir/verifyTxnRandomSessionkey/ipg/VerifyTransaction", "sent": {"RefNum": "jJnBmy/IojtTemplUH5ke9ULCGtDtb", "TerminalNumber": 2015}, "answer": {"TransactionDetail": {"RRN": "14226761817", "RefNum": "50", "MaskedPan": "621986****8080", "HashedPan": "b96a", "TerminalNumber": 2015, "OrginalAmount": 2500000, "AffectiveAmount": 2500000, "StraceDate": "2026-12-26 18:11:06", "StraceNo": "100428"}, "ResultCode": 0, "ResultDescription": "عملیات با موفقیت انجام شد", "Success": true}}
+      ],
+      "expect": {"status": "paid", "reference": "jJnBmy/IojtTemplUH5ke9ULCGtDtb", "tracking_code": "14226761817", "card": "621986****8080"}
+    },
+    {
+      "name": "verify again", "operation": "verify",
+      "http": [
+        {"url": "https://sep.shaparak.ir/verifyTxnRandomSessionkey/ipg/VerifyTransaction", "answer": {"TransactionDetail": {"RRN": "14226761817", "RefNum": "50", "MaskedPan": "621986****8080", "HashedPan": "b96a", "TerminalNumber": 2015, "OrginalAmount": 2500000, "AffectiveAmount": 2500000, "StraceDate": "2026-12-26 18:11:06", "StraceNo": "100428"}, "ResultCode": 2, "ResultDescription": "عملیات با موفقیت انجام شد", "Success": false}}
+      ],
+      "expect": {"status": "paid", "reference": "jJnBmy/IojtTemplUH5ke9ULCGtDtb", "already_verified": true}
+    },
+    {
+      "name": "verify again without the payment in the answer", "operation": "verify",
+      "http": [
+        {"url": "https://sep.shaparak.ir/verifyTxnRandomSessionkey/ipg/VerifyTransaction", "answer": {"ResultCode": 2, "ResultDescription": "درخواست تکراری می باشد.", "Success": false}}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown", "bank_code": "2"}
+    },
+    {
+      "name": "the gateway took another amount", "operation": "verify",
+      "http": [
+        {"url": "https://sep.shaparak.ir/verifyTxnRandomSessionkey/ipg/VerifyTransaction", "answer": {"TransactionDetail": {"RRN": "14226761817", "RefNum": "50", "MaskedPan": "621986****8080", "HashedPan": "b96a", "TerminalNumber": 2015, "OrginalAmount": 100000, "AffectiveAmount": 2500000, "StraceDate": "2026-12-26 18:11:06", "StraceNo": "100428"}, "ResultCode": 0, "ResultDescription": "عملیات با موفقیت انجام شد", "Success": true}}
+      ],
+      "error": {"code": "amount_mismatch", "status": "unknown"}
+    },
+    {
+      "name": "verify too late", "operation": "verify",
+      "http": [
+        {"url": "https://sep.shaparak.ir/verifyTxnRandomSessionkey/ipg/VerifyTransaction", "answer": {"ResultCode": -6, "ResultDescription": "بیش از نیم ساعت از زمان اجرای تراکنش گذشته است.", "Success": false}}
+      ],
+      "error": {"code": "verify_expired", "status": "failed", "bank_code": "-6"}
+    },
+    {
+      "name": "verify what went back", "operation": "verify",
+      "http": [
+        {"url": "https://sep.shaparak.ir/verifyTxnRandomSessionkey/ipg/VerifyTransaction", "answer": {"ResultCode": 5, "ResultDescription": "تراکنش برگشت خورده می باشد", "Success": false}}
+      ],
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "5"}
+    },
+    {
+      "name": "verify from an IP that is not set", "operation": "verify",
+      "http": [
+        {"url": "https://sep.shaparak.ir/verifyTxnRandomSessionkey/ipg/VerifyTransaction", "answer": {"ResultCode": -106, "ResultDescription": "آدرس آی پی درخواستی غیر مجاز می باشد", "Success": false}}
+      ],
+      "error": {"code": "invalid_ip", "status": "pending", "bank_code": "-106"}
+    },
+    {
+      "name": "the customer canceled", "operation": "verify",
+      "callback": {"State": "CanceledByUser", "Status": "1", "ResNum": "1001", "Token": "2c3c1fefac5a48feb9f9be7e445dd9b2"},
+      "error": {"code": "canceled", "status": "canceled", "bank_code": "1", "bank_message": "CanceledByUser"}
+    },
+    {
+      "name": "the customer did not pay", "operation": "verify",
+      "callback": {"State": "Failed", "Status": "3", "ResNum": "1001", "Token": "2c3c1fefac5a48feb9f9be7e445dd9b2"},
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "3", "bank_message": "Failed"}
+    },
+    {
+      "name": "a callback without a receipt", "operation": "verify",
+      "callback": {"State": "OK", "Status": "2", "ResNum": "1001"},
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "2"}
+    },
+    {
+      "name": "a callback of another payment", "operation": "verify",
+      "callback": {"State": "OK", "Status": "2", "ResNum": "1000", "RefNum": "jJnBmy/IojtTemplUH5ke9ULCGtDtb", "Token": "2c3c1fefac5a48feb9f9be7e445dd9b2", "TerminalId": "2015", "MID": "2015", "Rrn": "14226761817", "TraceNo": "100428", "Amount": "2500000", "SecurePan": "621986****8080"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "a callback with another token", "operation": "verify",
+      "callback": {"State": "OK", "Status": "2", "ResNum": "1001", "RefNum": "jJnBmy/IojtTemplUH5ke9ULCGtDtb", "Token": "1", "TerminalId": "2015", "MID": "2015", "Rrn": "14226761817", "TraceNo": "100428", "Amount": "2500000", "SecurePan": "621986****8080"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "the customer never came back", "operation": "verify",
+      "callback": null,
+      "error": {"code": "in_progress", "status": "pending"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://sep.shaparak.ir/verifyTxnRandomSessionkey/ipg/VerifyTransaction", "lost": true}
+      ],
+      "expect": {"reference": "jJnBmy/IojtTemplUH5ke9ULCGtDtb"},
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "verify later without the callback", "operation": "verify",
+      "payment": {"status": "unknown", "reference": "jJnBmy/IojtTemplUH5ke9ULCGtDtb"},
+      "callback": null,
+      "http": [
+        {"url": "https://sep.shaparak.ir/verifyTxnRandomSessionkey/ipg/VerifyTransaction", "sent": {"RefNum": "jJnBmy/IojtTemplUH5ke9ULCGtDtb", "TerminalNumber": 2015}, "answer": {"TransactionDetail": {"RRN": "14226761817", "RefNum": "50", "MaskedPan": "621986****8080", "HashedPan": "b96a", "TerminalNumber": 2015, "OrginalAmount": 2500000, "AffectiveAmount": 2500000, "StraceDate": "2026-12-26 18:11:06", "StraceNo": "100428"}, "ResultCode": 0, "ResultDescription": "عملیات با موفقیت انجام شد", "Success": true}}
+      ],
+      "expect": {"status": "paid", "reference": "jJnBmy/IojtTemplUH5ke9ULCGtDtb"}
+    },
+    {
+      "name": "reverse", "operation": "reverse",
+      "payment": {"status": "paid", "reference": "jJnBmy/IojtTemplUH5ke9ULCGtDtb"},
+      "http": [
+        {"url": "https://sep.shaparak.ir/verifyTxnRandomSessionkey/ipg/ReverseTransaction", "sent": {"RefNum": "jJnBmy/IojtTemplUH5ke9ULCGtDtb", "TerminalNumber": 2015}, "answer": {"TransactionDetail": {"RRN": "14226761817", "RefNum": "50", "MaskedPan": "621986****8080", "HashedPan": "b96a", "TerminalNumber": 2015, "OrginalAmount": 2500000, "AffectiveAmount": 2500000, "StraceDate": "2026-12-26 18:11:06", "StraceNo": "100428"}, "ResultCode": 0, "ResultDescription": "عملیات با موفقیت انجام شد", "Success": true}}
+      ],
+      "expect": {"status": "reversed"}
+    },
+    {
+      "name": "reverse again", "operation": "reverse",
+      "payment": {"status": "paid", "reference": "jJnBmy/IojtTemplUH5ke9ULCGtDtb"},
+      "http": [
+        {"url": "https://sep.shaparak.ir/verifyTxnRandomSessionkey/ipg/ReverseTransaction", "answer": {"ResultCode": 2, "ResultDescription": "درخواست تکراری می باشد.", "Success": false}}
+      ],
+      "expect": {"status": "reversed"}
+    },
+    {
+      "name": "reverse at a terminal that is not active", "operation": "reverse",
+      "payment": {"status": "paid", "reference": "jJnBmy/IojtTemplUH5ke9ULCGtDtb"},
+      "http": [
+        {"url": "https://sep.shaparak.ir/verifyTxnRandomSessionkey/ipg/ReverseTransaction", "answer": {"ResultCode": -104, "ResultDescription": "ترمینال ارسالی غیرفعال می باشد", "Success": false}}
+      ],
+      "error": {"code": "merchant_inactive", "status": "paid", "bank_code": "-104"}
+    }
+  ]
+}

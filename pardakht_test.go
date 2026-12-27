@@ -26,6 +26,7 @@ import (
 	pardakht "github.com/spirket/laravel-pardakht"
 	"github.com/spirket/laravel-pardakht/digipay"
 	"github.com/spirket/laravel-pardakht/fake"
+	"github.com/spirket/laravel-pardakht/saman"
 	"github.com/spirket/laravel-pardakht/torobpay"
 	"github.com/spirket/laravel-pardakht/zarinpal"
 )
@@ -246,4 +247,29 @@ func TestSettingsThatAreMissing(t *testing.T) {
 	if err := fake.New().Configure(config.NewEnv(map[string]string{"APP_ENV": "production"})); err == nil {
 		t.Error("the fake gateway starts in production")
 	}
+}
+
+func TestAReceiptPaysForOnePayment(t *testing.T) {
+	client := newApp(t, pardakht.New(&saman.Gateway{TerminalID: "2015"}))
+	fake := httpclienttest.New(client).Respond("*", httpclienttest.NewSequence(
+		httpclienttest.FailedConnection(),
+		httpclienttest.Text(`{"ResultCode":0,"TransactionDetail":{"OrginalAmount":1000}}`),
+	))
+	started := func(id string) (pardakht.Payment, url.Values) {
+		return pardakht.Payment{ID: id, Gateway: "saman", Status: pardakht.StatusPending, Amount: pardakht.Rial(1000), Token: "T" + id},
+			url.Values{"State": {"OK"}, "Status": {"2"}, "ResNum": {id}, "RefNum": {"receipt"}}
+	}
+
+	payment, callback := started("1")
+	if _, err := pardakht.Verify(client.Context(), payment, callback); pardakht.CodeOf(err) != pardakht.UnknownResult {
+		t.Fatal(err)
+	}
+	if payment, err := pardakht.Verify(client.Context(), payment, callback); err != nil || !payment.Paid() {
+		t.Fatal(payment, err)
+	}
+	payment, callback = started("2")
+	if payment, err := pardakht.Verify(client.Context(), payment, callback); pardakht.CodeOf(err) != pardakht.CallbackMismatch || payment.Paid() {
+		t.Fatal(payment, err)
+	}
+	fake.AssertSentCount(2)
 }

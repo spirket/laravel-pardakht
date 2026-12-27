@@ -67,7 +67,7 @@ final class GatewaysTest extends TestCase
                 throw new ConnectionException('lost');
             }
 
-            return Http::response($next['answer'], $next['http_status'] ?? 200);
+            return Http::response($next['answer'], $next['http_status'] ?? 200, $next['answer_headers'] ?? []);
         });
 
         if ($case['cached_login'] ?? false) {

@@ -7,7 +7,8 @@ use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
 use laravel::http::client::{self, FakeHandler, HttpFake, Request};
 use laravel_pardakht::gateways::{
-    AqayePardakht, Digipay, Jibit, NextPay, NovinoPay, PayPing, PayStar, Sepal, TorobPay, Vandar, Zarinpal, Zibal,
+    AqayePardakht, Digipay, Jibit, NextPay, NovinoPay, PayPing, PayStar, Saman, Sepal, TorobPay, Vandar, Zarinpal,
+    Zibal,
 };
 use laravel_pardakht::{
     Callback, Customer, Delivery, Item, ItemKind, Money, Order, PardakhtServiceProvider, Payment, Refund, Result,
@@ -35,6 +36,7 @@ suites! {
     novinopay: NovinoPay,
     payping: PayPing,
     paystar: PayStar,
+    saman: Saman,
     sepal: Sepal,
     torobpay: TorobPay,
     vandar: Vandar,
@@ -143,7 +145,10 @@ fn answers(expected: Vec<Value>, login: Option<Value>) -> HttpFake {
             return client::failed_connection();
         }
         let status = u16::try_from(expected["http_status"].as_u64().unwrap_or(200)).unwrap();
-        let response = client::response().status(status);
+        let mut response = client::response().status(status);
+        for (name, value) in expected["answer_headers"].as_object().into_iter().flatten() {
+            response = response.header(name, value.as_str().unwrap());
+        }
 
         match &expected["answer"] {
             Value::String(text) => response.body(text.clone()).into(),

@@ -3,14 +3,14 @@ use std::ops::Deref;
 use std::time::Instant;
 
 use laravel::cache;
-use laravel::http::Method;
 use laravel::http::client;
+use laravel::http::{HeaderMap, Method};
 use laravel::time::ExactDuration;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::time::Duration;
 
-use crate::{Body, Code, Error, Result, mask};
+use crate::{Body, Code, Error, Payment, Result, mask};
 
 /// Sends the requests of the gateways, and logs them.
 #[derive(Clone, Debug)]
@@ -94,6 +94,8 @@ impl Request {
 pub struct Response {
     /// The HTTP status.
     pub status: u16,
+    /// The headers.
+    pub headers: HeaderMap,
     /// The JSON.
     pub body: Body,
 }
@@ -107,6 +109,14 @@ impl Deref for Response {
 }
 
 impl Response {
+    /// A header, or nothing when the answer doesn't have it.
+    pub fn header(&self, name: &str) -> &str {
+        self.headers
+            .get(name)
+            .and_then(|value| value.to_str().ok())
+            .unwrap_or_default()
+    }
+
     /// Whether the HTTP status is a 2xx.
     pub const fn ok(&self) -> bool {
         self.status >= 200 && self.status < 300
@@ -173,6 +183,7 @@ impl Client {
         match answer {
             Ok(answer) => {
                 let status = answer.status().as_u16();
+                let headers = answer.headers().clone();
                 let body = Body::parse(answer.bytes());
                 if self.log_bodies {
                     let received = match &body.0 {
@@ -192,7 +203,7 @@ impl Client {
                     tracing::info!(method, url, duration_ms, http_status = status, "pardakht: request");
                 }
 
-                Ok(Response { status, body })
+                Ok(Response { status, headers, body })
             }
             Err(client::Error::Connection(error)) => {
                 let error = mask::text(&error.to_string());
@@ -202,6 +213,34 @@ impl Client {
             }
             Err(error) => Err(Error::caused(Code::UnknownError, mask::text(&error.to_string()))),
         }
+    }
+}
+
+impl Client {
+    /// Keeps the receipt that the callback brought for this payment only. It is for a gateway whose
+    /// bank knows a payment by its receipt and not by its token: without it, a customer could bring
+    /// the receipt of one order to another order of the same amount. Such banks take a new receipt
+    /// back within the hour.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Code::CallbackMismatch`] when the receipt is of another payment.
+    pub async fn claim(&self, payment: &Payment, receipt: &str) -> Result<()> {
+        let key = key(&["receipt", &payment.gateway, receipt]);
+        let day = ExactDuration::from(Duration::from_secs(86_400));
+        if quietly("receipt not kept", cache::add(&key, &payment.token, day).await) != Some(false) {
+            return Ok(());
+        }
+        let owner: Option<String> = quietly("receipt not kept", cache::get(&key).await).flatten();
+        if owner.is_some_and(|owner| owner != payment.token) {
+            return Err(Error::new(
+                Code::CallbackMismatch,
+                "",
+                "the receipt is of another payment",
+            ));
+        }
+
+        Ok(())
     }
 }
 

@@ -125,6 +125,23 @@ final class PardakhtTest extends TestCase
         Http::assertSentCount(1);
     }
 
+    public function test_a_receipt_pays_for_one_payment(): void
+    {
+        $this->gateway('saman', 'saman', terminal_id: '2015');
+        Http::fake(['*' => Http::sequence([
+            Http::failedConnection(),
+            Http::response(['ResultCode' => 0, 'TransactionDetail' => ['OrginalAmount' => 1000]]),
+        ])]);
+        $verify = static fn (string $id): Payment => Pardakht::verify(
+            new Payment($id, 'saman', Money::rial(1000), token: "T$id"),
+            ['State' => 'OK', 'Status' => '2', 'ResNum' => $id, 'RefNum' => 'receipt'],
+        );
+
+        $this->assertSame(Code::UnknownResult, self::fails(static fn () => $verify('1'))->reason);
+        $this->assertTrue($verify('1')->paid());
+        $this->assertSame(Code::CallbackMismatch, self::fails(static fn () => $verify('2'))->reason);
+    }
+
     public function test_two_callbacks_at_once_wait_for_each_other(): void
     {
         config()->set('pardakht.timeout', 1);

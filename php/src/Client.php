@@ -53,7 +53,7 @@ final class Client
         }
         $this->log('info', 'request', $context + ['duration_ms' => self::since($started), 'http_status' => $answer->status()] + ($this->logBodies ? ['received' => Mask::json($answer->body())] : []));
 
-        return new Response($answer->status(), $answer->body());
+        return new Response($answer->status(), $answer->body(), $answer->headers());
     }
 
     /**
@@ -83,6 +83,24 @@ final class Client
                 return $response;
             }
             $cached = false;
+        }
+    }
+
+    /**
+     * Keeps the receipt that the callback brought for this payment only. It is
+     * for a gateway whose bank knows a payment by its receipt and not by its
+     * token: without it, a customer could bring the receipt of one order to
+     * another order of the same amount. Such banks take a new receipt back
+     * within the hour.
+     *
+     * @throws PaymentException
+     */
+    public function claim(Payment $payment, string $receipt): void
+    {
+        $key = self::key('receipt', $payment->gateway, $receipt);
+        $owner = $this->quietly('receipt not kept', fn (): mixed => $this->cache->add($key, $payment->token, 86400) ? $payment->token : $this->cache->get($key));
+        if ($owner !== null && $owner !== $payment->token) {
+            throw new PaymentException(Code::CallbackMismatch, '', 'the receipt is of another payment');
         }
     }
 
