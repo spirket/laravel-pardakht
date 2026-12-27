@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"گرفتن پرداخت در لاراول با درگاه ایرانی","description":"پرداخت را شروع کنید، مشتری را به بانک بفرستید و وقتی برگشت آن را تأیید کنید.","inLanguage":"fa","url":"https://spirket.github.io/laravel-pardakht/fa/pay/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/fa/"},{"@type":"ListItem","position":2,"name":"گرفتن پرداخت در لاراول با درگاه ایرانی","item":"https://spirket.github.io/laravel-pardakht/fa/pay/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=3edceba1">
+  <link rel="stylesheet" href="../../style.css?v=eaddeb47">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=3edceba1" defer></script>
+  <script src="../../site.js?v=eaddeb47" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -58,8 +58,10 @@
       </nav>
     </aside>
     <main id="content">
+      <p class="crumb"><a href="../" dir="ltr">laravel-pardakht</a><i aria-hidden="true">/</i><span>شروع</span></p>
       <h1>گرفتن پرداخت در لاراول با درگاه ایرانی</h1>
       <p class="lead">پرداخت را شروع کنید، مشتری را به بانک بفرستید و وقتی برگشت آن را تأیید کنید.</p>
+      
       <div class="text">
 <p>برای سفارش‌هایتان یک ستون JSON برای پرداخت بگذارید که بتواند null باشد؛ اینجا اسمش <code dir="ltr">payment</code> است:</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">pub</span> payment: <span class="hljs-type">Option</span>&lt;Json&lt;Payment&gt;&gt;, <span class="hljs-comment">// in models::Order; Json is laravel::db::Json</span></code></pre><pre class="go" tabindex="0"><code dir="ltr">Payment *db.JSON[pardakht.Payment] <span class="hljs-string">`json:&quot;payment&quot;`</span> <span class="hljs-comment">// in models.Order</span></code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">protected</span> <span class="hljs-variable">$casts</span> = [<span class="hljs-string">&#x27;payment&#x27;</span> =&gt; <span class="hljs-string">&#x27;array&#x27;</span>]; <span class="hljs-comment">// in App\Models\Order</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>

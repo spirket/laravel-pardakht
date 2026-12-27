@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"صفحه‌ی انتخاب درگاه برای مشتری","description":"درگاه‌هایی را که می‌توانند این سفارش را بگیرند به مشتری نشان دهید.","inLanguage":"fa","url":"https://spirket.github.io/laravel-pardakht/fa/checkout/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/fa/"},{"@type":"ListItem","position":2,"name":"صفحه‌ی انتخاب درگاه برای مشتری","item":"https://spirket.github.io/laravel-pardakht/fa/checkout/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=3edceba1">
+  <link rel="stylesheet" href="../../style.css?v=eaddeb47">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=3edceba1" defer></script>
+  <script src="../../site.js?v=eaddeb47" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -58,8 +58,10 @@
       </nav>
     </aside>
     <main id="content">
+      <p class="crumb"><a href="../" dir="ltr">laravel-pardakht</a><i aria-hidden="true">/</i><span>پرداخت‌ها</span></p>
       <h1>صفحه‌ی انتخاب درگاه برای مشتری</h1>
       <p class="lead">درگاه‌هایی را که می‌توانند این سفارش را بگیرند به مشتری نشان دهید.</p>
+      
       <div class="text">
 <p><code dir="ltr">Available</code> درگاه‌هایی را برمی‌گرداند که این مبلغ را می‌پذیرند، تا مشتری انتخاب کند. درگاه‌هایی با محدوده‌ی دیگر را کنار می‌گذارد، از ترب‌پی و اسنپ‌پی می‌پرسد که این مبلغ را قبول می‌کنند یا نه، و برای پاسخ بیشتر از ۵ ثانیه صبر نمی‌کند:</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">gateway</span> <span class="hljs-keyword">in</span> laravel_pardakht::<span class="hljs-title function_ invoke__">available</span>(Money::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">250_000</span>)).<span class="hljs-keyword">await</span>? {
