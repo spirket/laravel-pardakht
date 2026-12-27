@@ -14,7 +14,7 @@
 - [استعلام کارت، شبا و شاهکار در لاراول با وندار و جیبیت](https://spirket.github.io/laravel-pardakht/fa/inquiries/index.md): بپرسید یک کارت، شبا یا کد ملی مال کیست، و دو تا از آن‌ها مال یک نفر هستند یا نه.
 - [واریز به شبا با وندار و جیبیت](https://spirket.github.io/laravel-pardakht/fa/payouts/index.md): پول را فقط یک بار به یک شبا بفرستید، دنبالش کنید، و بدانید اگر پاسخ گم شد چه کنید.
 - [وضعیت‌های پرداخت](https://spirket.github.io/laravel-pardakht/fa/statuses/index.md): نُه وضعیت، و اینکه در هر کدام چه کار کنید.
-- [خطاهای پرداخت](https://spirket.github.io/laravel-pardakht/fa/errors/index.md): حدود ۶۰۰ کد درگاه‌ها به ۳۲ کد تبدیل می‌شوند، و کد و پیام خود بانک هم کنارشان هست.
+- [خطاهای پرداخت](https://spirket.github.io/laravel-pardakht/fa/errors/index.md): حدود ۶۵۰ کد درگاه‌ها به ۳۲ کد تبدیل می‌شوند، و کد و پیام خود بانک هم کنارشان هست.
 - [وقتی پاسخ درگاه گم می‌شود](https://spirket.github.io/laravel-pardakht/fa/lost/index.md): وقتی تأیید پاسخی ندارد وضعیت unknown است و یک job دوباره تأیید می‌کند.
 - [لاگ همه‌ی درخواست‌ها به درگاه](https://spirket.github.io/laravel-pardakht/fa/logs/index.md): همه‌ی درخواست‌ها و پاسخ‌ها، بدون کلید، توکن و شماره‌ی کامل کارت.
 - [رویدادهای پرداخت و برگشت پول](https://spirket.github.io/laravel-pardakht/fa/events/index.md): به هر پرداختی که شروع، پرداخت یا برگشت داده شده و به هر خطا گوش کنید.

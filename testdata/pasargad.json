@@ -81,18 +81,54 @@
       "error": {"code": "callback_mismatch", "status": "pending"}
     },
     {
-      "name": "reverse", "operation": "reverse", "payment": {"status": "paid"},
+      "name": "reverse", "operation": "reverse",
       "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/verify-transactions", "sent": {"invoice": "1001", "urlId": "U1"}, "answer": {"resultCode": 0, "resultMsg": "Successful", "data": "ok"}},
         {"url": "https://pep.shaparak.ir/dorsa1/api/payment/reverse-transactions", "sent": {"invoice": "1001", "urlId": "U1"}, "answer": {"resultCode": 0, "resultMsg": "Successful", "data": null}}
       ],
       "expect": {"status": "reversed"}
     },
     {
-      "name": "reverse again is no error", "operation": "reverse", "payment": {"status": "paid"},
+      "name": "reverse again is no error", "operation": "reverse",
       "http": [
-        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/reverse-transactions", "answer": {"resultCode": 13033}}
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/verify-transactions", "answer": {"resultCode": 13033}}
       ],
       "expect": {"status": "reversed"}
+    },
+    {
+      "name": "the status of a confirmed payment", "operation": "status",
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/payment-inquiry", "sent": {"invoiceId": "1001"}, "answer": {"resultCode": 0, "data": {"status": 13029, "amount": 250000}}}
+      ],
+      "expect": {"status": "paid"}
+    },
+    {
+      "name": "the status of a payment that waits for confirm", "operation": "status",
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/payment-inquiry", "sent": {"invoiceId": "1001"}, "answer": {"resultCode": 0, "data": {"status": 0, "amount": 250000}}}
+      ],
+      "expect": {"status": "pending"}
+    },
+    {
+      "name": "the status of a reversed payment", "operation": "status", "payment": {"status": "paid"},
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/payment-inquiry", "sent": {"invoiceId": "1001"}, "answer": {"resultCode": 0, "data": {"status": 13033, "amount": 250000}}}
+      ],
+      "expect": {"status": "reversed"}
+    },
+    {
+      "name": "the status of an unknown payment", "operation": "status",
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/payment-inquiry", "sent": {"invoiceId": "1001"}, "answer": {"resultCode": 0, "data": {"status": 13016, "amount": 250000}}}
+      ],
+      "error": {"code": "payment_not_found", "status": "pending", "bank_code": "13016"}
+    },
+    {
+      "name": "reverse a confirmed payment", "operation": "reverse", "payment": {"status": "paid"},
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/verify-transactions", "answer": {"resultCode": 13029, "resultMsg": "confirmed"}}
+      ],
+      "error": {"code": "invalid_state", "status": "paid", "bank_code": "13029", "bank_message": "confirmed"}
     }
   ]
 }

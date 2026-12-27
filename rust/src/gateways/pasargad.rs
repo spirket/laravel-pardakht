@@ -8,9 +8,7 @@ use crate::{
     Access, Callback, Client, Code, Error, Gateway, Info, Kind, Order, Payment, Request, Response, Result, Status,
 };
 
-/// Pasargad Electronic Payment (PEP).
-///
-/// This follows the packages that work with it.
+/// [Pasargad Electronic Payment](https://github.com/pep-ipg/Dorsa-IPG-pasargad) (PEP).
 #[derive(Clone, Default)]
 pub struct Pasargad {
     /// The gateway's name, which its variables start with. Empty is `pasargad`.
@@ -29,14 +27,14 @@ fn code(bank_code: &str) -> Option<Code> {
     Some(match bank_code {
         "1" | "13022" | "13025" | "13030" | "13033" | "13082" => Code::NotPaid,
         "2" => Code::UnknownResult,
-        "401" | "13002" | "13303" | "13352" | "13407" => Code::InvalidCredentials,
+        "401" | "13001" | "13002" | "13004" | "13008" | "13303" | "13352" | "13407" => Code::InvalidCredentials,
         "500" | "13005" | "13084" | "13085" | "13091" | "13096" | "13319" | "13329" => Code::GatewayError,
         "13000" | "13350" | "13351" => Code::InvalidRequest,
         "13003" | "13062" | "13094" => Code::DuplicateOrder,
         "13009" | "13016" | "13018" => Code::PaymentNotFound,
         "13021" | "13045" => Code::Canceled,
         "13028" => Code::InvalidCallbackUrl,
-        "13035" | "13076" => Code::InvalidState,
+        "13029" | "13035" | "13076" => Code::InvalidState,
         "13047" | "13099" | "13301" | "13343" | "13399" => Code::InvalidMerchant,
         "13049" => Code::InProgress,
         "13055" | "13068" => Code::AmountOutOfRange,
@@ -48,7 +46,7 @@ fn code(bank_code: &str) -> Option<Code> {
 }
 
 // Of a payment that an earlier call confirmed.
-const DONE: &[&str] = &["13029", "13046", "13383"];
+const DONE: &[&str] = &["13029", "13046"];
 
 #[async_trait]
 impl Gateway for Pasargad {
@@ -109,7 +107,7 @@ impl Gateway for Pasargad {
         if status == "13022" && callback.is_none() {
             return Err(Error::new(Code::InProgress, status, ""));
         }
-        if !payment.already_verified && status != "0" && status != "13031" {
+        if !payment.already_verified && !["0", "13031", "13034"].contains(&status.as_str()) {
             return Err(res.failure(code(&status), status, ""));
         }
         same_amount(res.int(["data", "amount"]), payment)?;
@@ -128,9 +126,31 @@ impl Gateway for Pasargad {
         Ok(())
     }
 
+    async fn status(&self, client: &Client, payment: &mut Payment) -> Result<()> {
+        let body = json!({ "invoiceId": number(&payment.id).to_string() });
+        let res = self.send(client, "payment-inquiry", body, &[]).await?;
+        let status = res.text(["data", "status"]);
+        payment.status = match status.as_str() {
+            "13029" | "13046" => Status::Paid,
+            "13034" => Status::Verified,
+            "0" | "13022" | "13031" => Status::Pending,
+            "13021" | "13045" => Status::Canceled,
+            "13025" | "13030" => Status::Failed,
+            "13033" => Status::Reversed,
+            _ => return Err(res.failure(code(&status), status, "")),
+        };
+
+        Ok(())
+    }
+
+    /// Works for a paid payment that verify, which confirms, was not called for. Pasargad reverses
+    /// only what its own softer verify had, so that goes first.
     async fn reverse(&self, client: &Client, payment: &mut Payment) -> Result<()> {
-        self.send(client, "reverse-transactions", named(payment), &["13033"])
-            .await?;
+        let done = &["13033"];
+        let res = self.send(client, "verify-transactions", named(payment), done).await?;
+        if res.text(["resultCode"]) == "0" {
+            self.send(client, "reverse-transactions", named(payment), done).await?;
+        }
         payment.status = Status::Reversed;
 
         Ok(())

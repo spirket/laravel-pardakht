@@ -1,6 +1,6 @@
 // Package sepordeh takes payments through Sepordeh.
 //
-// This follows the packages that work with it.
+// Documentation: https://sepordeh.com/webservice/
 package sepordeh
 
 import (
@@ -14,13 +14,12 @@ import (
 	pardakht "github.com/spirket/laravel-pardakht"
 )
 
-const host = "https://sepordeh.com/merchant/invoices/"
-
 // Gateway is one Sepordeh gateway. What is empty comes from the environment:
-// SEPORDEH_MERCHANT_ID.
+// SEPORDEH_MERCHANT_ID, and SEPORDEH_SANDBOX for tests.
 type Gateway struct {
 	Name       string
 	MerchantID string
+	Sandbox    bool
 }
 
 // New returns the gateway of the SEPORDEH_ variables.
@@ -42,7 +41,18 @@ func (g *Gateway) Info() pardakht.Info {
 
 // Configure reads the settings.
 func (g *Gateway) Configure(env *config.Env) error {
-	return pardakht.ReadSettings(env, g.Info().Name).Require(map[string]*string{"MERCHANT_ID": &g.MerchantID}).Err()
+	settings := pardakht.ReadSettings(env, g.Info().Name)
+	g.Sandbox = g.Sandbox || settings.Bool("SANDBOX")
+
+	return settings.Require(map[string]*string{"MERCHANT_ID": &g.MerchantID}).Err()
+}
+
+func (g *Gateway) host() string {
+	if g.Sandbox {
+		return "https://sandbox.sepordeh.com/merchant/invoices/"
+	}
+
+	return "https://api.sepordeh.com/merchant/invoices/"
 }
 
 // Start registers a payment.
@@ -62,7 +72,7 @@ func (g *Gateway) Start(ctx context.Context, order pardakht.Order) (pardakht.Pay
 		return pardakht.Payment{}, fail(res)
 	}
 
-	return pardakht.Payment{Token: token, RedirectURL: host + "pay/automatic:true/id:" + token}, nil
+	return pardakht.Payment{Token: token, RedirectURL: g.host() + "pay/id:" + token}, nil
 }
 
 // Verify asks for the money, with the receipt that only the callback has. The
@@ -104,10 +114,33 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 	return payment, nil
 }
 
+// PaymentStatus asks where a payment of the last 24 hours stands.
+func (g *Gateway) PaymentStatus(ctx context.Context, payment pardakht.Payment) (pardakht.Payment, error) {
+	res, err := g.send(ctx, "get", url.Values{"id": {payment.Token}, "invoice_id": {payment.Token}})
+	if err != nil {
+		return payment, err
+	}
+	if res.Text("status") != "200" {
+		return payment, fail(res)
+	}
+	switch status := res.Text("information", "status_id"); status {
+	case "0", "2":
+		payment.Status = pardakht.StatusPending
+	case "1":
+		payment.Status = pardakht.StatusPaid
+	case "3":
+		payment.Status = pardakht.StatusReversed
+	default:
+		return payment, pardakht.Fail(pardakht.UnknownError, status, "")
+	}
+
+	return payment, nil
+}
+
 func (g *Gateway) send(ctx context.Context, path string, form url.Values) (pardakht.Response, error) {
 	form.Set("merchant", g.MerchantID)
 
-	return pardakht.Send(ctx, pardakht.Request{URL: host + path, Form: form})
+	return pardakht.Send(ctx, pardakht.Request{URL: g.host() + path + "/", Form: form})
 }
 
 func fail(res pardakht.Response) error {

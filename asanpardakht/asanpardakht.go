@@ -1,6 +1,6 @@
 // Package asanpardakht takes payments through Asan Pardakht (AP).
 //
-// This follows the packages that work with its REST service.
+// Documentation: https://asanpardakht.ir/technical-documents
 package asanpardakht
 
 import (
@@ -10,6 +10,7 @@ import (
 	"maps"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"time"
 
@@ -37,6 +38,10 @@ var (
 	startCodes = map[string]pardakht.Code{
 		"400": pardakht.InvalidRequest,
 		"401": pardakht.InvalidCredentials,
+		"412": pardakht.GatewayError,
+		"449": pardakht.GatewayError,
+		"469": pardakht.InvalidRequest,
+		"470": pardakht.InvalidRequest,
 		"471": pardakht.NotAllowed,
 		"473": pardakht.InvalidCredentials,
 		"474": pardakht.InvalidIP,
@@ -49,34 +54,40 @@ var (
 		"481": pardakht.InvalidRequest,
 		"482": pardakht.InvalidRequest,
 		"483": pardakht.InvalidRequest,
+		"484": pardakht.GatewayError,
 		"485": pardakht.InvalidRequest,
 		"486": pardakht.AmountOutOfRange,
 		"487": pardakht.NotAllowed,
 		"488": pardakht.InvalidCallbackURL,
 		"489": pardakht.DuplicateOrder,
 		"490": pardakht.MerchantInactive,
+		"491": pardakht.InvalidRequest,
 		"492": pardakht.InvalidRequest,
+		"494": pardakht.InvalidRequest,
+		"495": pardakht.InvalidRequest,
+		"571": pardakht.InvalidMerchant,
+		"577": pardakht.MerchantInactive,
 	}
 	resultCodes = map[string]pardakht.Code{
 		"401": pardakht.InvalidCredentials,
-		"471": pardakht.NotAllowed,
+		"471": pardakht.InvalidMerchantOrIP,
 		"472": pardakht.NotPaid,
-		"473": pardakht.InvalidCredentials,
-		"474": pardakht.InvalidIP,
+		"571": pardakht.GatewayError,
 	}
+	// Of Verify, Settlement, Cancel, and Reverse. What 473 to 476 mean is in
+	// each call.
 	codes = map[string]pardakht.Code{
 		"400": pardakht.InvalidRequest,
 		"401": pardakht.InvalidCredentials,
 		"471": pardakht.NotPaid,
 		"472": pardakht.InvalidState,
 		"473": pardakht.InvalidState,
-		"474": pardakht.NotPaid, // it is going back
+		"474": pardakht.InvalidState,
 		"475": pardakht.InvalidState,
-		"476": pardakht.NotPaid,
-		"477": pardakht.NotAllowed,
-		"478": pardakht.Canceled,
-		"571": pardakht.InProgress,
-		"572": pardakht.UnknownResult,
+		"476": pardakht.InvalidState,
+		"477": pardakht.InvalidMerchantOrIP,
+		"478": pardakht.InvalidState,
+		"572": pardakht.PaymentNotFound,
 		"573": pardakht.GatewayError,
 	}
 )
@@ -138,25 +149,23 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 	payment.TrackingCode = res.Text("rrn")
 	payment.Card = res.Text("cardNumber")
 
-	payment.Status = pardakht.StatusVerified
-	switch res, err = g.act(ctx, "Verify", payment); {
-	case err == nil:
-	case res.Status == 472:
-		payment.AlreadyVerified = true
-	case res.Status == 473, res.Status == 475:
-		payment.Status, payment.AlreadyVerified = pardakht.StatusPaid, true
-	default:
-		payment.Status = pardakht.StatusPending
-
+	status, err := g.act(ctx, "Verify", payment, []int{472, 473, 475}, 474, 476, 478)
+	if err != nil {
 		return payment, err
 	}
+	payment.Status = pardakht.StatusVerified
+	if status == 473 || status == 475 {
+		payment.Status = pardakht.StatusPaid
+	}
+	payment.AlreadyVerified = status != http.StatusOK
 
 	return payment, nil
 }
 
-// Settle finishes a verified payment. Calling it again is no error.
+// Settle finishes a verified payment, within 3 hours. Calling it again is no
+// error.
 func (g *Gateway) Settle(ctx context.Context, payment pardakht.Payment) (pardakht.Payment, error) {
-	if res, err := g.act(ctx, "Settlement", payment); err != nil && res.Status != 473 && res.Status != 475 {
+	if _, err := g.act(ctx, "Settlement", payment, []int{474, 476}, 473, 475); err != nil {
 		return payment, err
 	}
 	payment.Status = pardakht.StatusPaid
@@ -164,9 +173,14 @@ func (g *Gateway) Settle(ctx context.Context, payment pardakht.Payment) (pardakh
 	return payment, nil
 }
 
-// Reverse gives the whole payment back before it is settled.
+// Reverse gives the whole payment back before it is settled. A verified payment
+// has another call than the others.
 func (g *Gateway) Reverse(ctx context.Context, payment pardakht.Payment) (pardakht.Payment, error) {
-	if res, err := g.act(ctx, "Reverse", payment); err != nil && res.Status != 474 && res.Status != 476 {
+	status, err := g.act(ctx, "Cancel", payment, []int{472, 474, 476, 479})
+	if status == 472 {
+		_, err = g.act(ctx, "Reverse", payment, []int{473, 475})
+	}
+	if err != nil {
 		return payment, err
 	}
 	payment.Status = pardakht.StatusReversed
@@ -174,12 +188,24 @@ func (g *Gateway) Reverse(ctx context.Context, payment pardakht.Payment) (pardak
 	return payment, nil
 }
 
-func (g *Gateway) act(ctx context.Context, path string, payment pardakht.Payment) (pardakht.Response, error) {
-	return g.send(ctx, codes, http.MethodPost, path, map[string]any{
+// act returns the HTTP status. done are the statuses of what an earlier call
+// did, and reversed those of a payment that goes back.
+func (g *Gateway) act(ctx context.Context, path string, payment pardakht.Payment, done []int, reversed ...int) (int, error) {
+	res, err := g.send(ctx, codes, http.MethodPost, path, map[string]any{
 		"merchantConfigurationId": g.MerchantConfigID,
 		"payGateTranId":           json.Number(cmp.Or(payment.Reference, "0")),
 	})
+	switch {
+	case slices.Contains(done, res.Status):
+		err = nil
+	case slices.Contains(reversed, res.Status):
+		err = pardakht.Fail(pardakht.NotPaid, strconv.Itoa(res.Status), message(res))
+	}
+
+	return res.Status, err
 }
+
+func message(res pardakht.Response) string { return cmp.Or(res.Text("message"), res.Text()) }
 
 func (g *Gateway) send(ctx context.Context, codes map[string]pardakht.Code, method, path string, body map[string]any) (pardakht.Response, error) {
 	request := pardakht.Request{
@@ -192,7 +218,7 @@ func (g *Gateway) send(ctx context.Context, codes map[string]pardakht.Code, meth
 	}
 	res, err := pardakht.Send(ctx, request)
 	if err == nil && res.Status != http.StatusOK {
-		err = res.Fail(codes, strconv.Itoa(res.Status), res.Text())
+		err = res.Fail(codes, strconv.Itoa(res.Status), message(res))
 	}
 
 	return res, err

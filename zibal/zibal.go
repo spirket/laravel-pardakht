@@ -1,6 +1,7 @@
 // Package zibal takes payments through Zibal.
 //
-// Documentation: https://help.zibal.ir/ipg
+// Documentation: https://help.zibal.ir/ipg, and https://help.zibal.ir/platform/
+// for the refunds.
 package zibal
 
 import (
@@ -16,10 +17,15 @@ import (
 )
 
 // Gateway is one Zibal account. What is empty comes from the environment:
-// ZIBAL_MERCHANT. The merchant "zibal" pays with no money.
+// ZIBAL_MERCHANT. The merchant "zibal" pays with no money. Refunds also need
+// ZIBAL_ACCESS_TOKEN and ZIBAL_ACCOUNT_ID.
 type Gateway struct {
 	Name     string
 	Merchant string
+	// AccessToken is one of the panel's API tokens, and AccountID the company's
+	// bank account that is connected to Zibal and that refunds leave.
+	AccessToken string
+	AccountID   string
 }
 
 // New returns the account of the ZIBAL_ variables.
@@ -56,7 +62,11 @@ func (g *Gateway) Info() pardakht.Info {
 
 // Configure reads the settings.
 func (g *Gateway) Configure(env *config.Env) error {
-	return pardakht.ReadSettings(env, g.Info().Name).Require(map[string]*string{"MERCHANT": &g.Merchant}).Err()
+	return pardakht.ReadSettings(env, g.Info().Name).
+		Require(map[string]*string{"MERCHANT": &g.Merchant}).
+		Optional("ACCESS_TOKEN", &g.AccessToken, "").
+		Optional("ACCOUNT_ID", &g.AccountID, "").
+		Err()
 }
 
 // Start registers a payment.

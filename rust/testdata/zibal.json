@@ -1,6 +1,6 @@
 {
   "gateway": "zibal",
-  "env": {"ZIBAL_MERCHANT": "shop"},
+  "env": {"ZIBAL_MERCHANT": "shop", "ZIBAL_ACCESS_TOKEN": "T0KEN", "ZIBAL_ACCOUNT_ID": "77"},
   "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"name": "سارا", "mobile": "09121234567"}},
   "payment": {"id": "1001", "gateway": "zibal", "status": "pending", "amount": 2500000, "token": "15966442233311"},
   "callback": {"trackId": "15966442233311", "success": "1", "status": "2", "orderId": "1001"},
@@ -103,6 +103,116 @@
         {"url": "https://gateway.zibal.ir/v1/inquiry", "answer": {"message": "success", "result": 100, "status": 3, "amount": 2500000, "refNumber": 776655, "cardNumber": "62198610****3218", "orderId": "1001"}}
       ],
       "expect": {"status": "canceled"}
+    },
+    {
+      "name": "refund a part", "operation": "refund", "payment": {"status": "paid", "tracking_code": "776655"},
+      "http": [
+        {"url": "https://api.zibal.ir/v1/account/refund", "headers": {"Authorization": "Bearer T0KEN"}, "sent": {"trackId": 15966442233311, "accountId": "77", "amount": 200000, "tryReverse": false, "description": "پس دادن کالا"}, "answer": {"status": true, "result": 1, "message": "موفق", "data": {"reversed": false, "remaining": 2300000, "split": [{"wageAmount": 0, "amount": 200000, "refundId": "R1"}]}}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "refund_pending", "tracking_code": "R1"}
+    },
+    {
+      "name": "refund the whole payment at once", "operation": "refund", "payment": {"status": "paid", "tracking_code": "776655"},
+      "http": [
+        {"url": "https://api.zibal.ir/v1/account/refund", "sent": {"amount": 2500000, "tryReverse": true}, "answer": {"status": true, "result": 1, "data": {"reversed": true}}}
+      ],
+      "refund": {"id": "9001", "amount": 2500000, "reason": "پس دادن کالا"},
+      "expect": {"status": "refunded"}
+    },
+    {
+      "name": "refund in parts", "operation": "refund", "payment": {"status": "paid", "tracking_code": "776655"},
+      "http": [
+        {"url": "https://api.zibal.ir/v1/account/refund", "answer": {"status": true, "result": 1, "data": {"reversed": false, "split": [{"amount": 100000, "refundId": "R1"}, {"amount": 100000, "refundId": "R2"}]}}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"tracking_code": "R1,R2"}
+    },
+    {
+      "name": "refund of too much", "operation": "refund", "payment": {"status": "paid", "tracking_code": "776655"},
+      "http": [
+        {"url": "https://api.zibal.ir/v1/account/refund", "http_status": 400, "answer": {"status": false, "result": 6, "message": "بیشتر است"}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "failed"},
+      "error": {"code": "refund_exceeds_payment", "bank_code": "6", "bank_message": "بیشتر است"}
+    },
+    {
+      "name": "refund sent twice", "operation": "refund", "payment": {"status": "paid", "tracking_code": "776655"},
+      "http": [
+        {"url": "https://api.zibal.ir/v1/account/refund", "http_status": 400, "answer": {"status": false, "result": 4, "message": "انجام شده"}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "duplicate_order", "bank_code": "4"}
+    },
+    {
+      "name": "refund whose answer is lost", "operation": "refund", "payment": {"status": "paid", "tracking_code": "776655"},
+      "http": [
+        {"url": "https://api.zibal.ir/v1/account/refund", "lost": true}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_result"}
+    },
+    {
+      "name": "refund arrived", "operation": "refund_status", "payment": {"status": "paid", "tracking_code": "776655"},
+      "http": [
+        {"url": "https://api.zibal.ir/v1/account/refund/inquiry", "sent": {"refundId": "R1"}, "answer": {"message": "موفق", "result": 1, "data": [{"refundId": "R1", "amount": 100000, "status": 2}]}},
+        {"url": "https://api.zibal.ir/v1/account/refund/inquiry", "sent": {"refundId": "R2"}, "answer": {"message": "موفق", "result": 1, "data": [{"refundId": "R2", "amount": 100000, "status": 2}]}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا", "status": "refund_pending", "tracking_code": "R1,R2"},
+      "expect": {"status": "refunded"}
+    },
+    {
+      "name": "refund waits", "operation": "refund_status", "payment": {"status": "paid", "tracking_code": "776655"},
+      "http": [
+        {"url": "https://api.zibal.ir/v1/account/refund/inquiry", "sent": {"refundId": "R1"}, "answer": {"message": "موفق", "result": 1, "data": [{"refundId": "R1", "amount": 200000, "status": 1}]}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا", "status": "refund_pending", "tracking_code": "R1"},
+      "expect": {"status": "refund_pending"}
+    },
+    {
+      "name": "refund failed", "operation": "refund_status", "payment": {"status": "paid", "tracking_code": "776655"},
+      "http": [
+        {"url": "https://api.zibal.ir/v1/account/refund/inquiry", "sent": {"refundId": "R1"}, "answer": {"message": "موفق", "result": 1, "data": [{"refundId": "R1", "amount": 200000, "status": 3}]}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا", "status": "refund_pending", "tracking_code": "R1"},
+      "expect": {"status": "failed"}
+    },
+    {
+      "name": "find a refund whose answer was lost", "operation": "refund_status", "payment": {"status": "paid", "tracking_code": "776655"},
+      "http": [
+        {"url": "https://api.zibal.ir/v1/account/refund/inquiry", "sent": {"transactionTrackId": 15966442233311}, "answer": {"message": "موفق", "result": 1, "data": [{"refundId": "R1", "amount": 200000, "status": 0}]}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا", "status": "unknown"},
+      "expect": {"status": "refund_pending", "tracking_code": "R1"}
+    },
+    {
+      "name": "a lost refund among others", "operation": "refund_status", "payment": {"status": "paid", "tracking_code": "776655"},
+      "http": [
+        {"url": "https://api.zibal.ir/v1/account/refund/inquiry", "sent": {"transactionTrackId": 15966442233311}, "answer": {"message": "موفق", "result": 1, "data": [{"refundId": "R1", "amount": 500000, "status": 2}]}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا", "status": "unknown"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_result"}
+    },
+    {
+      "name": "a lost refund that never was", "operation": "refund_status", "payment": {"status": "paid", "tracking_code": "776655"},
+      "http": [
+        {"url": "https://api.zibal.ir/v1/account/refund/inquiry", "sent": {"transactionTrackId": 15966442233311}, "answer": {"message": "موفق", "result": 1, "data": []}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا", "status": "unknown"},
+      "expect": {"status": "failed"},
+      "error": {"code": "refund_not_found"}
+    },
+    {
+      "name": "a lost refund that was a reversal", "operation": "refund_status", "payment": {"status": "paid", "tracking_code": "776655"},
+      "http": [
+        {"url": "https://api.zibal.ir/v1/account/refund/inquiry", "answer": {"result": 1, "data": {"reversed": true}}}
+      ],
+      "refund": {"id": "9001", "amount": 2500000, "reason": "پس دادن کالا", "status": "unknown"},
+      "expect": {"status": "refunded"}
     }
   ]
 }

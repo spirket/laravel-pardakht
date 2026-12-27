@@ -14,7 +14,7 @@ Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 18 more Ira
 - [Card, IBAN, and Shahkar inquiries in Laravel with Vandar and Jibit](https://spirket.github.io/laravel-pardakht/inquiries/index.md): Ask whose a card, an IBAN, or a national code is, and whether two of them belong together.
 - [Send money to an IBAN with Vandar and Jibit](https://spirket.github.io/laravel-pardakht/payouts/index.md): Send money to an IBAN once, follow it, and know what to do when the answer is lost.
 - [The statuses of a payment](https://spirket.github.io/laravel-pardakht/statuses/index.md): The nine statuses, and what to do at each one.
-- [Errors of a payment](https://spirket.github.io/laravel-pardakht/errors/index.md): About 600 codes of the gateways become 32, with the bank's own code and message beside them.
+- [Errors of a payment](https://spirket.github.io/laravel-pardakht/errors/index.md): About 650 codes of the gateways become 32, with the bank's own code and message beside them.
 - [When the gateway's answer is lost](https://spirket.github.io/laravel-pardakht/lost/index.md): When a verify has no answer the status is unknown, and a job verifies again.
 - [Logs of every request to a gateway](https://spirket.github.io/laravel-pardakht/logs/index.md): Every request and answer, without keys, tokens, or whole card numbers.
 - [Events for payments and refunds](https://spirket.github.io/laravel-pardakht/events/index.md): Listen for each payment that was started, paid, or refunded, and for each failure.

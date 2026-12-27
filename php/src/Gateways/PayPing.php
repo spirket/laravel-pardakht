@@ -5,6 +5,7 @@ namespace Negahi\Pardakht\Gateways;
 use Negahi\Pardakht\Body;
 use Negahi\Pardakht\Callback;
 use Negahi\Pardakht\Code;
+use Negahi\Pardakht\Contracts\ChecksStatus;
 use Negahi\Pardakht\Contracts\Reverses;
 use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
@@ -19,7 +20,7 @@ use Negahi\Pardakht\Status;
  *
  * @see https://docs.payping.ir
  */
-final class PayPing extends Driver implements Reverses
+final class PayPing extends Driver implements ChecksStatus, Reverses
 {
     public const REQUIRED = ['token'];
 
@@ -128,6 +129,24 @@ final class PayPing extends Driver implements Reverses
         $payment->status = Status::Reversed;
     }
 
+    /** PayPing's documentation explains only the status of a paid payment. */
+    public function status(Payment $payment): void
+    {
+        $res = $this->send('report/'.rawurlencode($payment->token));
+        if ($res->status === 404) {
+            throw new PaymentException(Code::PaymentNotFound, '404');
+        }
+        if (! $res->ok()) {
+            throw self::failure($res);
+        }
+        $status = $res->text('paymentStatus');
+        $payment->status = match (true) {
+            $res->text('reverse', 'reversedOn') !== '' => Status::Reversed,
+            $status === '25' => Status::Paid,
+            default => throw new PaymentException(Code::UnknownError, $status, "PayPing doesn't explain this status"),
+        };
+    }
+
     /** @return array<string, mixed> */
     private static function reference(Payment $payment): array
     {
@@ -141,9 +160,9 @@ final class PayPing extends Driver implements Reverses
         return $res->failure(self::CODES, $res->text('metaData', 'code'), $errors === [] ? $res->text('title') : $errors[0]->text('message'));
     }
 
-    /** @param  array<string, mixed>  $body */
-    private function send(string $path, array $body): Response
+    /** @param  array<string, mixed>|null  $body  nothing to only ask */
+    private function send(string $path, ?array $body = null): Response
     {
-        return $this->client->send("https://api.payping.ir/v3/$path", $body, headers: ['Authorization' => 'Bearer '.$this->setting('token')]);
+        return $this->client->send("https://api.payping.ir/v3/$path", $body, headers: ['Authorization' => 'Bearer '.$this->setting('token')], method: $body === null ? 'GET' : 'POST');
     }
 }

@@ -2,15 +2,18 @@
 
 namespace Negahi\Pardakht\Gateways;
 
+use Negahi\Pardakht\Body;
 use Negahi\Pardakht\Callback;
 use Negahi\Pardakht\Code;
 use Negahi\Pardakht\Contracts\ChecksStatus;
+use Negahi\Pardakht\Contracts\Refunds;
 use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
 use Negahi\Pardakht\Money;
 use Negahi\Pardakht\Order;
 use Negahi\Pardakht\Payment;
 use Negahi\Pardakht\PaymentException;
+use Negahi\Pardakht\Refund;
 use Negahi\Pardakht\Response;
 use Negahi\Pardakht\Status;
 
@@ -18,8 +21,9 @@ use Negahi\Pardakht\Status;
  * Zibal. The merchant "zibal" pays with no money.
  *
  * @see https://help.zibal.ir/ipg
+ * @see https://help.zibal.ir/platform/ for the refunds
  */
-final class Zibal extends Driver implements ChecksStatus
+final class Zibal extends Driver implements ChecksStatus, Refunds
 {
     public const REQUIRED = ['merchant'];
 
@@ -45,6 +49,38 @@ final class Zibal extends Driver implements ChecksStatus
         141 => Code::InvalidRequest,
         202 => Code::NotPaid,
         203 => Code::PaymentNotFound,
+    ];
+
+    private const ACCOUNT_CODES = [
+        2 => Code::InvalidCredentials,
+        3 => Code::InvalidCredentials,
+        4 => Code::NotAllowed,
+        6 => Code::InvalidRequest,
+        7 => Code::InvalidIp,
+        8 => Code::InvalidCredentials,
+    ];
+
+    private const REFUND_CODES = [
+        1 => Code::PaymentNotFound,
+        2 => Code::InvalidCredentials, // the access token or the account
+        3 => Code::DuplicateOrder,
+        4 => Code::DuplicateOrder,
+        5 => Code::RefundNotAllowed,
+        6 => Code::RefundExceedsPayment,
+        7 => Code::RefundNotAllowed,
+        8 => Code::RefundNotAllowed,
+        9 => Code::InsufficientBalance,
+        10 => Code::AmountOutOfRange,
+        11 => Code::InsufficientBalance,
+        14 => Code::InvalidCredentials,
+        15 => Code::RefundNotAllowed, // at this hour
+        16 => Code::RefundNotAllowed,
+        17 => Code::AmountOutOfRange,
+        18 => Code::RefundFailed,
+        19 => Code::UnknownResult,
+        20 => Code::RefundFailed,
+        29 => Code::InsufficientBalance,
+        500 => Code::UnknownResult,
     ];
 
     public function info(): Info
@@ -119,6 +155,76 @@ final class Zibal extends Driver implements ChecksStatus
             '18' => Status::Reversed,
             default => self::why($status)->reason === Code::NotPaid ? Status::Failed : throw self::why($status),
         };
+    }
+
+    /**
+     * From the company's bank account that is connected to Zibal. A whole payment
+     * is reversed when its bank still can, and that is at once.
+     */
+    public function refund(Payment $payment, Refund $refund): void
+    {
+        $res = $this->account('refund', [
+            'trackId' => (int) $payment->token,
+            'accountId' => $this->setting('account_id'),
+            'amount' => $refund->amount->rials,
+            'tryReverse' => $refund->amount->rials === $payment->amount->rials,
+        ] + self::filled(['description' => $refund->reason]), self::REFUND_CODES);
+        $refund->status = $res->true('data', 'reversed') ? Status::Refunded : Status::RefundPending;
+        $refund->trackingCode = implode(',', array_map(static fn (Body $part): string => $part->text('refundId'), $res->list('data', 'split')));
+    }
+
+    /** Without a trackingCode, because its answer was lost, it takes the refunds of the payment when they are of this amount. */
+    public function refundStatus(Payment $payment, Refund $refund): void
+    {
+        $asked = $refund->trackingCode === '' ? [['transactionTrackId' => (int) $payment->token]]
+            : array_map(static fn (string $id): array => ['refundId' => $id], explode(',', $refund->trackingCode));
+        $parts = [];
+        foreach ($asked as $which) {
+            $res = $this->account('refund/inquiry', $which, self::ACCOUNT_CODES);
+            if ($res->true('reversed') || $res->true('data', 'reversed')) {
+                $refund->status = Status::Refunded;
+
+                return;
+            }
+            array_push($parts, ...$res->list('data'));
+        }
+        if ($parts === []) {
+            throw new PaymentException(Code::RefundNotFound);
+        }
+        if ($refund->trackingCode === '' && array_sum(array_map(static fn (Body $part): int => $part->int('amount'), $parts)) !== $refund->amount->rials) {
+            throw new PaymentException(Code::UnknownResult, '', 'the payment has refunds of another amount');
+        }
+        $status = self::together(array_map(static fn (Body $part): Status => match ($part->text('status')) {
+            '0', '1' => Status::Pending,
+            '2' => Status::Paid,
+            '3' => Status::Failed,
+            default => Status::Unknown,
+        }, $parts));
+        $refund->status = match ($status) {
+            Status::Paid => Status::Refunded,
+            Status::Pending => Status::RefundPending,
+            default => $status,
+        };
+        $refund->trackingCode = implode(',', array_map(static fn (Body $part): string => $part->text('refundId'), $parts));
+    }
+
+    /**
+     * @param  array<string, mixed>  $body
+     * @param  array<int, Code>  $codes
+     */
+    private function account(string $path, array $body, array $codes): Response
+    {
+        if ($this->setting('access_token') === '' || $this->setting('account_id') === '') {
+            throw new PaymentException(Code::Unsupported, '', "this needs Zibal's access_token and account_id");
+        }
+        $res = $this->client->send("https://api.zibal.ir/v1/account/$path", $body, headers: ['Authorization' => 'Bearer '.$this->setting('access_token')]);
+        $result = $res->text('result');
+        // 1 is a success, and in an error it is a payment that Zibal doesn't know.
+        if (! $res->ok() || $result !== '1') {
+            throw $res->failure($codes, $result, $res->text('message'));
+        }
+
+        return $res;
     }
 
     private function inquire(Payment $payment): Response

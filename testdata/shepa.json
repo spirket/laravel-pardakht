@@ -54,6 +54,44 @@
     {
       "name": "a callback of another payment sends nothing", "operation": "verify", "callback": {"status": "success", "token": "TK2"},
       "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "refund", "operation": "refund", "payment": {"status": "paid", "tracking_code": "70", "reference": "12"},
+      "http": [
+        {"url": "https://merchant.shepa.com/api/v1/refund-transaction", "sent": {"api": "key", "amount": 200000, "transaction_id": "12"}, "answer": {"success": true, "result": "RF1", "errors": []}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "refund_pending", "tracking_code": "RF1"}
+    },
+    {
+      "name": "refund without the service", "operation": "refund", "payment": {"status": "paid", "tracking_code": "70", "reference": "12"},
+      "http": [
+        {"url": "https://merchant.shepa.com/api/v1/refund-transaction", "answer": {"success": false, "errors": ["service is off"]}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_error", "bank_message": "service is off"}
+    },
+    {
+      "name": "refund whose answer is lost", "operation": "refund", "payment": {"status": "paid", "tracking_code": "70", "reference": "12"},
+      "http": [
+        {"url": "https://merchant.shepa.com/api/v1/refund-transaction", "lost": true}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "unknown"},
+      "error": {"code": "unknown_result"}
+    },
+    {
+      "name": "refund of an unverified payment", "operation": "refund",
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا"},
+      "expect": {"status": "failed"},
+      "error": {"code": "invalid_state"}
+    },
+    {
+      "name": "Shepa can't tell where a refund is", "operation": "refund_status", "payment": {"status": "paid", "tracking_code": "70", "reference": "12"},
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا", "status": "refund_pending", "tracking_code": "RF1"},
+      "expect": {"status": "refund_pending"},
+      "error": {"code": "unsupported"}
     }
   ]
 }

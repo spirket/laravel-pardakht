@@ -459,7 +459,7 @@ document.querySelectorAll(".ticks").forEach((box) => {
   const rows = [...box.querySelectorAll("tbody tr")];
   const heads = [...box.querySelectorAll("thead th")].slice(1);
   // A cell with words, such as "30 minutes", has the thing too.
-  const has = (row, at) => !row.children[at + 1].classList.contains("no");
+  const has = (row, at) => row.children[at + 1].classList.contains("yes");
   const columns = heads.map((head, at) => at).filter((at) => rows.some((row) => has(row, at)) && rows.some((row) => !has(row, at)));
   if (!columns.length) return;
   const bar = Object.assign(document.createElement("div"), { className: "only" });

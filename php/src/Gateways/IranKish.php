@@ -4,6 +4,7 @@ namespace Negahi\Pardakht\Gateways;
 
 use Negahi\Pardakht\Callback;
 use Negahi\Pardakht\Code;
+use Negahi\Pardakht\Contracts\Reverses;
 use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
 use Negahi\Pardakht\Money;
@@ -16,9 +17,9 @@ use Negahi\Pardakht\Status;
 /**
  * IranKish.
  *
- * This follows the packages that work with it.
+ * @see https://www.irankish.com/page/download_module
  */
-final class IranKish extends Driver
+final class IranKish extends Driver implements Reverses
 {
     public const REQUIRED = ['terminal_id', 'acceptor_id', 'password', 'public_key'];
 
@@ -27,19 +28,59 @@ final class IranKish extends Driver
     private const CODES = [
         '02' => Code::NotPaid, // it was reversed
         '03' => Code::InvalidMerchant,
+        '05' => Code::NotPaid,
+        '12' => Code::InvalidRequest,
+        '13' => Code::AmountOutOfRange,
+        '14' => Code::NotPaid,
         '17' => Code::Canceled,
         '25' => Code::PaymentNotFound,
         '30' => Code::InvalidRequest,
+        '31' => Code::NotPaid,
+        '34' => Code::NotPaid,
         '40' => Code::Unsupported,
+        '51' => Code::NotPaid,
+        '54' => Code::NotPaid,
+        '55' => Code::NotPaid,
+        '56' => Code::NotPaid,
         '57' => Code::NotAllowed,
         '58' => Code::NotAllowed,
         '61' => Code::AmountOutOfRange,
+        '62' => Code::NotPaid,
         '63' => Code::InvalidCredentials,
         '64' => Code::InvalidRequest,
+        '65' => Code::NotPaid,
+        '75' => Code::NotPaid,
+        '78' => Code::NotPaid,
+        '79' => Code::NotPaid,
+        '80' => Code::GatewayError,
+        '84' => Code::GatewayError,
         '86' => Code::GatewayError,
+        '90' => Code::GatewayError,
+        '91' => Code::GatewayError,
+        '92' => Code::GatewayError,
         '94' => Code::DuplicateOrder,
         '96' => Code::GatewayError,
         '97' => Code::InvalidCredentials,
+        '901' => Code::InvalidRequest,
+        '902' => Code::InvalidRequest,
+        '905' => Code::InvalidRequest,
+        '906' => Code::NotPaid,
+        '907' => Code::InvalidCallbackUrl,
+        '909' => Code::InvalidMerchant,
+        '910' => Code::InvalidRequest,
+        '911' => Code::InvalidRequest,
+        '912' => Code::NotAllowed,
+        '913' => Code::InvalidRequest,
+        '914' => Code::InvalidIp,
+        '915' => Code::InvalidMerchant,
+        '916' => Code::InvalidMerchant,
+        '918' => Code::MerchantInactive,
+        '919' => Code::InvalidRequest,
+        '920' => Code::PaymentNotFound,
+        '921' => Code::NotPaid,
+        '922' => Code::InvalidCredentials,
+        '928' => Code::AmountOutOfRange,
+        '936' => Code::InvalidCallbackUrl,
     ];
 
     public function info(): Info
@@ -92,12 +133,7 @@ final class IranKish extends Driver
         if ($payment->reference === '') {
             throw new PaymentException(Code::InProgress, '', 'only the callback has the receipt');
         }
-        $res = $this->client->send(self::HOST.'/api/v3/confirmation/purchase', [
-            'terminalId' => $this->setting('terminal_id'),
-            'retrievalReferenceNumber' => $payment->reference,
-            'systemTraceAuditNumber' => $payment->meta['trace'] ?? '',
-            'tokenIdentity' => $payment->token,
-        ]);
+        $res = $this->confirm('purchase', $payment);
         if ($res->text('responseCode') !== '00' || ! $res->true('status')) {
             throw self::failed($res);
         }
@@ -106,6 +142,26 @@ final class IranKish extends Driver
         }
         $payment->status = Status::Paid;
         $payment->trackingCode = $payment->reference;
+    }
+
+    /** Works until 23:45 of the same day, for a terminal that may do it. Calling it again is no error. */
+    public function reverse(Payment $payment): void
+    {
+        $res = $this->confirm('reversePurchase', $payment);
+        if (! in_array($res->text('responseCode'), ['00', '02', '2'], true)) {
+            throw self::failed($res);
+        }
+        $payment->status = Status::Reversed;
+    }
+
+    private function confirm(string $path, Payment $payment): Response
+    {
+        return $this->client->send(self::HOST."/api/v3/confirmation/$path", [
+            'terminalId' => $this->setting('terminal_id'),
+            'retrievalReferenceNumber' => $payment->reference,
+            'systemTraceAuditNumber' => $payment->meta['trace'] ?? '',
+            'tokenIdentity' => $payment->token,
+        ]);
     }
 
     private static function failed(Response $res): PaymentException

@@ -4,6 +4,7 @@ namespace Negahi\Pardakht\Gateways;
 
 use Negahi\Pardakht\Callback;
 use Negahi\Pardakht\Code;
+use Negahi\Pardakht\Contracts\ChecksStatus;
 use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
 use Negahi\Pardakht\Money;
@@ -16,9 +17,9 @@ use Negahi\Pardakht\Status;
 /**
  * ParsPal.
  *
- * This follows the packages that work with it.
+ * @see https://developer.parspal.com
  */
-final class ParsPal extends Driver
+final class ParsPal extends Driver implements ChecksStatus
 {
     public const REQUIRED = ['api_key'];
 
@@ -99,6 +100,16 @@ final class ParsPal extends Driver
         $payment->status = Status::Paid;
         $payment->trackingCode = $payment->reference;
         $payment->alreadyVerified = $status === 'VERIFIED';
+    }
+
+    /** A payment that is not verified is pending, whether the customer paid or not. */
+    public function status(Payment $payment): void
+    {
+        $res = $this->send('inquiry', ['payment_id' => $payment->token, 'amount' => $payment->amount->rials]);
+        if ($res->text('status') !== 'ACCEPTED') {
+            throw self::failed($res);
+        }
+        $payment->status = $res->true('is_verified') ? Status::Paid : Status::Pending;
     }
 
     /** @param  array<string, mixed>  $body */

@@ -1,6 +1,6 @@
 // Package parspal takes payments through ParsPal.
 //
-// This follows the packages that work with it, which agree on its service.
+// Documentation: https://developer.parspal.com
 package parspal
 
 import (
@@ -127,6 +127,24 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 	payment.Status = pardakht.StatusPaid
 	payment.TrackingCode = payment.Reference
 	payment.AlreadyVerified = status == "VERIFIED"
+
+	return payment, nil
+}
+
+// PaymentStatus asks where a payment stands. One that is not verified is
+// pending, whether the customer paid or not.
+func (g *Gateway) PaymentStatus(ctx context.Context, payment pardakht.Payment) (pardakht.Payment, error) {
+	res, err := g.send(ctx, "inquiry", map[string]any{"payment_id": payment.Token, "amount": payment.Amount})
+	if err != nil {
+		return payment, err
+	}
+	if res.Text("status") != "ACCEPTED" {
+		return payment, fail(res)
+	}
+	payment.Status = pardakht.StatusPending
+	if res.True("is_verified") {
+		payment.Status = pardakht.StatusPaid
+	}
 
 	return payment, nil
 }

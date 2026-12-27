@@ -8,6 +8,7 @@ import (
 	"context"
 	"net/url"
 	"strconv"
+	"strings"
 
 	"go.laravel.com/config"
 
@@ -31,6 +32,7 @@ var codes = map[string]pardakht.Code{
 	"-4": pardakht.InvalidState,
 	"-5": pardakht.InvalidIP,
 	"-6": pardakht.NotAllowed,
+	"-7": pardakht.CallbackMismatch,
 }
 
 // Info returns the name.
@@ -93,22 +95,41 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 	if payment.Reference == "" {
 		return payment, pardakht.Fail(pardakht.InProgress, "", "only the callback has the receipt")
 	}
-	res, err := g.send(ctx, "Advice", url.Values{"digitalreceipt": {payment.Reference}, "Tid": {g.TerminalID}})
+	res, err := g.act(ctx, "Advice", payment)
 	if err != nil {
 		return payment, err
 	}
-	// ReturnId is the amount, or the code of an error.
-	status, result := res.Text("Status"), res.Int("ReturnId")
-	if (status != "Ok" && status != "Duplicate") || result <= 0 {
-		return payment, res.Fail(codes, res.Text("ReturnId"), res.Text("Message"))
-	}
-	if err := payment.Took(pardakht.Rial(result)); err != nil {
+	if err := payment.Took(pardakht.Rial(res.Int("ReturnId"))); err != nil {
 		return payment, err
 	}
 	payment.Status = pardakht.StatusPaid
-	payment.AlreadyVerified = status == "Duplicate"
+	payment.AlreadyVerified = strings.EqualFold(res.Text("Status"), "Duplicate")
 
 	return payment, nil
+}
+
+// Reverse gives the whole payment back, for a terminal that may do it. Calling
+// it again is no error.
+func (g *Gateway) Reverse(ctx context.Context, payment pardakht.Payment) (pardakht.Payment, error) {
+	if _, err := g.act(ctx, "Rollback", payment); err != nil {
+		return payment, err
+	}
+	payment.Status = pardakht.StatusReversed
+
+	return payment, nil
+}
+
+func (g *Gateway) act(ctx context.Context, path string, payment pardakht.Payment) (pardakht.Response, error) {
+	res, err := g.send(ctx, path, url.Values{"digitalreceipt": {payment.Reference}, "Tid": {g.TerminalID}})
+	if err != nil {
+		return res, err
+	}
+	// ReturnId is the amount, or the code of an error.
+	if status := strings.ToLower(res.Text("Status")); (status != "ok" && status != "duplicate") || res.Int("ReturnId") <= 0 {
+		return res, res.Fail(codes, res.Text("ReturnId"), res.Text("Message"))
+	}
+
+	return res, nil
 }
 
 func (g *Gateway) send(ctx context.Context, path string, form url.Values) (pardakht.Response, error) {

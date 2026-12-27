@@ -7,6 +7,7 @@ import (
 	"cmp"
 	"context"
 	"maps"
+	"net/http"
 	"net/url"
 
 	"go.laravel.com/config"
@@ -152,6 +153,28 @@ func (g *Gateway) Reverse(ctx context.Context, payment pardakht.Payment) (pardak
 	return payment, nil
 }
 
+// PaymentStatus asks where a payment stands. PayPing's documentation explains
+// only the status of a paid one.
+func (g *Gateway) PaymentStatus(ctx context.Context, payment pardakht.Payment) (pardakht.Payment, error) {
+	res, err := g.send(ctx, "report/"+url.PathEscape(payment.Token), nil)
+	switch status := res.Text("paymentStatus"); {
+	case err != nil:
+		return payment, err
+	case res.Status == http.StatusNotFound:
+		return payment, pardakht.Fail(pardakht.PaymentNotFound, "404", "")
+	case !res.OK():
+		return payment, fail(res)
+	case res.Text("reverse", "reversedOn") != "":
+		payment.Status = pardakht.StatusReversed
+	case status == "25":
+		payment.Status = pardakht.StatusPaid
+	default:
+		return payment, pardakht.Fail(pardakht.UnknownError, status, "PayPing doesn't explain this status")
+	}
+
+	return payment, nil
+}
+
 func reference(payment pardakht.Payment) map[string]any {
 	return map[string]any{"paymentRefId": payment.Meta["payment_ref_id"], "paymentCode": payment.Token}
 }
@@ -166,5 +189,10 @@ func fail(res pardakht.Response) error {
 }
 
 func (g *Gateway) send(ctx context.Context, path string, body map[string]any) (pardakht.Response, error) {
-	return pardakht.Send(ctx, pardakht.Request{URL: "https://api.payping.ir/v3/" + path, Client: httpclient.AcceptJSON().Token(g.Token), JSON: body})
+	request := pardakht.Request{Method: http.MethodGet, URL: "https://api.payping.ir/v3/" + path, Client: httpclient.AcceptJSON().Token(g.Token)}
+	if body != nil {
+		request.Method, request.JSON = http.MethodPost, body
+	}
+
+	return pardakht.Send(ctx, request)
 }

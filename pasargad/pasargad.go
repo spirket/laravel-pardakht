@@ -1,6 +1,6 @@
 // Package pasargad takes payments through Pasargad Electronic Payment (PEP).
 //
-// This follows the packages that work with it.
+// Documentation: https://github.com/pep-ipg/Dorsa-IPG-pasargad
 package pasargad
 
 import (
@@ -36,9 +36,12 @@ var codes = map[string]pardakht.Code{
 	"401":   pardakht.InvalidCredentials,
 	"500":   pardakht.GatewayError,
 	"13000": pardakht.InvalidRequest,
+	"13001": pardakht.InvalidCredentials,
 	"13002": pardakht.InvalidCredentials,
 	"13003": pardakht.DuplicateOrder,
+	"13004": pardakht.InvalidCredentials,
 	"13005": pardakht.GatewayError,
+	"13008": pardakht.InvalidCredentials,
 	"13009": pardakht.PaymentNotFound,
 	"13016": pardakht.PaymentNotFound,
 	"13018": pardakht.PaymentNotFound,
@@ -46,6 +49,7 @@ var codes = map[string]pardakht.Code{
 	"13022": pardakht.NotPaid,
 	"13025": pardakht.NotPaid,
 	"13028": pardakht.InvalidCallbackURL,
+	"13029": pardakht.InvalidState, // it was confirmed
 	"13030": pardakht.NotPaid,
 	"13033": pardakht.NotPaid, // it was reversed
 	"13035": pardakht.InvalidState,
@@ -80,7 +84,7 @@ var codes = map[string]pardakht.Code{
 }
 
 // done are the codes of a payment that an earlier call confirmed.
-var done = map[string]bool{"13029": true, "13046": true, "13383": true}
+var done = map[string]bool{"13029": true, "13046": true}
 
 // Info returns the name.
 func (g *Gateway) Info() pardakht.Info {
@@ -139,7 +143,7 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 		payment.AlreadyVerified = true
 	case status == "13022" && callback == nil:
 		return payment, pardakht.Fail(pardakht.InProgress, status, "")
-	case status != "0" && status != "13031":
+	case status != "0" && status != "13031" && status != "13034":
 		return payment, res.Fail(codes, status, "")
 	}
 	if paid.Int("amount") != payment.Amount.Rial() {
@@ -161,9 +165,40 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 	return payment, nil
 }
 
-// Reverse gives the whole payment back.
+// PaymentStatus asks where a payment stands.
+func (g *Gateway) PaymentStatus(ctx context.Context, payment pardakht.Payment) (pardakht.Payment, error) {
+	res, err := g.send(ctx, "payment-inquiry", map[string]any{"invoiceId": pardakht.Number(payment.ID)})
+	if err != nil {
+		return payment, err
+	}
+	switch status := res.Text("data", "status"); status {
+	case "13029", "13046":
+		payment.Status = pardakht.StatusPaid
+	case "13034":
+		payment.Status = pardakht.StatusVerified
+	case "0", "13022", "13031":
+		payment.Status = pardakht.StatusPending
+	case "13021", "13045":
+		payment.Status = pardakht.StatusCanceled
+	case "13025", "13030":
+		payment.Status = pardakht.StatusFailed
+	case "13033":
+		payment.Status = pardakht.StatusReversed
+	default:
+		return payment, res.Fail(codes, status, "")
+	}
+
+	return payment, nil
+}
+
+// Reverse gives a paid payment back that [Gateway.Verify], which confirms, was
+// not called for. Pasargad reverses only what its own softer verify had, so that
+// goes first.
 func (g *Gateway) Reverse(ctx context.Context, payment pardakht.Payment) (pardakht.Payment, error) {
-	res, err := g.send(ctx, "reverse-transactions", named(payment))
+	res, err := g.send(ctx, "verify-transactions", named(payment))
+	if err == nil {
+		res, err = g.send(ctx, "reverse-transactions", named(payment))
+	}
 	// 13033 is a reverse whose first answer was lost.
 	if err != nil && res.Text("resultCode") != "13033" {
 		return payment, err

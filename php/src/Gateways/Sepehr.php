@@ -4,6 +4,7 @@ namespace Negahi\Pardakht\Gateways;
 
 use Negahi\Pardakht\Callback;
 use Negahi\Pardakht\Code;
+use Negahi\Pardakht\Contracts\Reverses;
 use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
 use Negahi\Pardakht\Money;
@@ -18,7 +19,7 @@ use Negahi\Pardakht\Status;
  *
  * This follows the packages that work with it.
  */
-final class Sepehr extends Driver
+final class Sepehr extends Driver implements Reverses
 {
     public const REQUIRED = ['terminal_id'];
 
@@ -29,6 +30,7 @@ final class Sepehr extends Driver
         '-4' => Code::InvalidState,
         '-5' => Code::InvalidIp,
         '-6' => Code::NotAllowed,
+        '-7' => Code::CallbackMismatch,
     ];
 
     public function info(): Info
@@ -73,14 +75,28 @@ final class Sepehr extends Driver
         if ($payment->reference === '') {
             throw new PaymentException(Code::InProgress, '', 'only the callback has the receipt');
         }
-        $res = $this->send('Advice', ['digitalreceipt' => $payment->reference, 'Tid' => $this->setting('terminal_id')]);
-        // ReturnId is the amount, or the code of an error.
-        if (! in_array($res->text('Status'), ['Ok', 'Duplicate'], true) || $res->int('ReturnId') <= 0) {
-            throw $res->failure(self::CODES, $res->text('ReturnId'), $res->text('Message'));
-        }
+        $res = $this->act('Advice', $payment);
         $payment->took(Money::rial($res->int('ReturnId')));
         $payment->status = Status::Paid;
-        $payment->alreadyVerified = $res->text('Status') === 'Duplicate';
+        $payment->alreadyVerified = strtolower($res->text('Status')) === 'duplicate';
+    }
+
+    /** For a terminal that may do it. Calling it again is no error. */
+    public function reverse(Payment $payment): void
+    {
+        $this->act('Rollback', $payment);
+        $payment->status = Status::Reversed;
+    }
+
+    private function act(string $path, Payment $payment): Response
+    {
+        $res = $this->send($path, ['digitalreceipt' => $payment->reference, 'Tid' => $this->setting('terminal_id')]);
+        // ReturnId is the amount, or the code of an error.
+        if (! in_array(strtolower($res->text('Status')), ['ok', 'duplicate'], true) || $res->int('ReturnId') <= 0) {
+            throw $res->failure(self::CODES, $res->text('ReturnId'), $res->text('Message'));
+        }
+
+        return $res;
     }
 
     /** @param  array<string, mixed>  $form */

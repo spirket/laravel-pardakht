@@ -17,9 +17,7 @@ use crate::{
     Callback, Client, Code, Error, Gateway, Info, Kind, Money, Order, Payment, Request, Response, Result, Status,
 };
 
-/// `IranKish`.
-///
-/// This follows the packages that work with it.
+/// [`IranKish`](https://www.irankish.com/page/download_module).
 #[derive(Clone, Default)]
 pub struct IranKish {
     /// The gateway's name, which its variables start with. Empty is `irankish`.
@@ -38,17 +36,21 @@ const HOST: &str = "https://ikc.shaparak.ir";
 
 fn code(bank_code: &str) -> Option<Code> {
     Some(match bank_code {
-        "02" => Code::NotPaid,
-        "03" => Code::InvalidMerchant,
+        "02" | "05" | "14" | "31" | "34" | "51" | "54" | "55" | "56" | "62" | "65" | "75" | "78" | "79" | "906"
+        | "921" => Code::NotPaid,
+        "03" | "909" | "915" | "916" => Code::InvalidMerchant,
+        "12" | "30" | "64" | "901" | "902" | "905" | "910" | "911" | "913" | "919" => Code::InvalidRequest,
+        "13" | "61" | "928" => Code::AmountOutOfRange,
         "17" => Code::Canceled,
-        "25" => Code::PaymentNotFound,
-        "30" | "64" => Code::InvalidRequest,
+        "25" | "920" => Code::PaymentNotFound,
         "40" => Code::Unsupported,
-        "57" | "58" => Code::NotAllowed,
-        "61" => Code::AmountOutOfRange,
-        "63" | "97" => Code::InvalidCredentials,
-        "86" | "96" => Code::GatewayError,
+        "57" | "58" | "912" => Code::NotAllowed,
+        "63" | "97" | "922" => Code::InvalidCredentials,
+        "80" | "84" | "86" | "90" | "91" | "92" | "96" => Code::GatewayError,
         "94" => Code::DuplicateOrder,
+        "907" | "936" => Code::InvalidCallbackUrl,
+        "914" => Code::InvalidIp,
+        "918" => Code::MerchantInactive,
         _ => return None,
     })
 }
@@ -127,14 +129,7 @@ impl Gateway for IranKish {
         if payment.reference.is_empty() {
             return Err(Error::new(Code::InProgress, "", "only the callback has the receipt"));
         }
-        let body = json!({
-            "terminalId": self.terminal_id,
-            "retrievalReferenceNumber": payment.reference,
-            "systemTraceAuditNumber": payment.meta("trace"),
-            "tokenIdentity": payment.token,
-        });
-        let url = format!("{HOST}/api/v3/confirmation/purchase");
-        let res = client.send(Request::post(url).json(body)).await?;
+        let res = self.confirm(client, "purchase", payment).await?;
         if res.text(["responseCode"]) != "00" || !res.is_true(["status"]) {
             return Err(failed(&res));
         }
@@ -143,6 +138,17 @@ impl Gateway for IranKish {
         }
         payment.status = Status::Paid;
         payment.tracking_code.clone_from(&payment.reference);
+
+        Ok(())
+    }
+
+    /// Works until 23:45 of the same day, for a terminal that may do it. Calling it again is no error.
+    async fn reverse(&self, client: &Client, payment: &mut Payment) -> Result<()> {
+        let res = self.confirm(client, "reversePurchase", payment).await?;
+        if !["00", "02", "2"].contains(&res.text(["responseCode"]).as_str()) {
+            return Err(failed(&res));
+        }
+        payment.status = Status::Reversed;
 
         Ok(())
     }
@@ -156,6 +162,18 @@ fn failed(res: &Response) -> Error {
 }
 
 impl IranKish {
+    async fn confirm(&self, client: &Client, path: &str, payment: &Payment) -> Result<Response> {
+        let body = json!({
+            "terminalId": self.terminal_id,
+            "retrievalReferenceNumber": payment.reference,
+            "systemTraceAuditNumber": payment.meta("trace"),
+            "tokenIdentity": payment.token,
+        });
+        let url = format!("{HOST}/api/v3/confirmation/{path}");
+
+        client.send(Request::post(url).json(body)).await
+    }
+
     /// Proves who asks: the terminal, the password, and the amount, which a new AES key encrypts, and
     /// that key, which the public key encrypts.
     fn envelope(&self, amount: Money) -> Result<Value> {

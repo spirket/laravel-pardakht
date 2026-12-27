@@ -26,6 +26,7 @@ fn code(bank_code: &str) -> Option<Code> {
         "-3" => Code::GatewayError,
         "-4" => Code::InvalidState,
         "-6" => Code::NotAllowed,
+        "-7" => Code::CallbackMismatch,
         _ => return None,
     })
 }
@@ -93,19 +94,35 @@ impl Gateway for Sepehr {
         if payment.reference.is_empty() {
             return Err(Error::new(Code::InProgress, "", "only the callback has the receipt"));
         }
+        let res = self.act(client, "Advice", payment).await?;
+        payment.took(Money::rial(res.int(["ReturnId"])))?;
+        payment.status = Status::Paid;
+        payment.already_verified = res.text(["Status"]).eq_ignore_ascii_case("duplicate");
+
+        Ok(())
+    }
+
+    /// Works for a terminal that may do it. Calling it again is no error.
+    async fn reverse(&self, client: &Client, payment: &mut Payment) -> Result<()> {
+        self.act(client, "Rollback", payment).await?;
+        payment.status = Status::Reversed;
+
+        Ok(())
+    }
+}
+
+impl Sepehr {
+    async fn act(&self, client: &Client, path: &str, payment: &Payment) -> Result<Response> {
         let body = json!({ "digitalreceipt": payment.reference, "Tid": self.terminal_id });
-        let res = send(client, "Advice", body).await?;
+        let res = send(client, path, body).await?;
         // ReturnId is the amount, or the code of an error.
-        let (status, amount) = (res.text(["Status"]), res.int(["ReturnId"]));
-        if (status != "Ok" && status != "Duplicate") || amount <= 0 {
+        let status = res.text(["Status"]).to_lowercase();
+        if (status != "ok" && status != "duplicate") || res.int(["ReturnId"]) <= 0 {
             let bank_code = res.text(["ReturnId"]);
             return Err(res.failure(code(&bank_code), bank_code, res.text(["Message"])));
         }
-        payment.took(Money::rial(amount))?;
-        payment.status = Status::Paid;
-        payment.already_verified = status == "Duplicate";
 
-        Ok(())
+        Ok(res)
     }
 }
 

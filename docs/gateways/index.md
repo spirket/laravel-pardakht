@@ -2,44 +2,58 @@
 
 The 32 gateways, the variables that each one needs, its limits, and what it can do after a payment.
 
-Every gateway has start and verify. The rest depends on the service:
+Every gateway has start and verify. The rest depends on the service. This is what each of them offers in its own documentation and on its own site, and what the package does with it:
+
+- **✓** is in the package, sometimes with a limit of the gateway.
+- **Only at the gateway** is something that the gateway has and the package doesn't call, because its documentation isn't public, it needs what a payment doesn't have, or we haven't added it yet. Do it in the gateway's panel or with its own API.
+- **—** is something that we didn't find at the gateway.
 
 | | Reverse | Refund | Status | Other |
 | --- | --- | --- | --- | --- |
-| `saman` | 50 minutes | | | |
-| `mellat` | Before settle | | | Settle |
-| `parsian` | ✓ | | | |
-| `sadad` | | | | |
-| `pasargad` | ✓ | | | |
-| `irankish` | | | | |
-| `asanpardakht` | Before settle | | | Settle |
-| `sepehr` | | | | |
-| `zarinpal` | 30 minutes | | ✓ | |
-| `zibal` | | | ✓ | |
-| `jibit` | Some accounts | Whole or part | ✓ | |
-| `vandar` | | Whole or part | ✓ | |
-| `payping` | 30 minutes | | | |
-| `nextpay` | 20 minutes | | | |
-| `aqayepardakht` | | | | |
-| `novinopay` | | | | |
-| `sepal` | | | ✓ | |
-| `paystar` | | | ✓ | |
-| `bitpay` | | | | |
-| `shepa` | | | | |
-| `parspal` | | | | |
-| `irandargah` | | | | |
-| `payfa` | | | | |
-| `sepordeh` | | | | |
-| `digipay` | | Whole or part | | Deliver |
-| `torobpay` | | Whole | ✓ | Settle, update, eligibility |
-| `snapppay` | Before settle | Whole | ✓ | Settle, update, eligibility |
-| `azki` | ✓ | | ✓ | |
-| `tara` | | | | |
-| `bajet` | | | ✓ | |
-| `vibe` | | | | |
-| `etebarino` | | | | |
+| `saman` | ✓ 50 minutes | — | — | — |
+| `mellat` | ✓ Before settle | — | Only at the gateway | ✓ Settle |
+| `parsian` | ✓ | — | — | — |
+| `sadad` | — | Only at the gateway | Only at the gateway | — |
+| `pasargad` | ✓ Before verify | Only at the gateway | ✓ | — |
+| `irankish` | ✓ The same day | — | — | — |
+| `asanpardakht` | ✓ Before settle | — | — | ✓ Settle |
+| `sepehr` | ✓ | — | — | — |
+| `zarinpal` | ✓ 30 minutes | Only at the gateway | ✓ | — |
+| `zibal` | — | ✓ Whole or part | ✓ | — |
+| `jibit` | ✓ Some accounts | ✓ Whole or part | ✓ | ✓ Inquiries, payouts |
+| `vandar` | — | ✓ Whole or part | ✓ | ✓ Inquiries, payouts |
+| `payping` | ✓ 30 minutes | — | ✓ | — |
+| `nextpay` | ✓ 20 minutes | — | — | Only at the gateway: inquiries, payouts |
+| `aqayepardakht` | — | — | Only at the gateway | Only at the gateway: payouts |
+| `novinopay` | — | — | — | — |
+| `sepal` | — | — | ✓ | — |
+| `paystar` | — | — | ✓ | — |
+| `bitpay` | — | — | — | — |
+| `shepa` | — | ✓ Whole or part | — | — |
+| `parspal` | — | — | ✓ | — |
+| `irandargah` | — | Only at the gateway | ✓ | — |
+| `payfa` | — | — | — | — |
+| `sepordeh` | — | — | ✓ 24 hours | — |
+| `digipay` | — | ✓ Whole or part | — | ✓ Deliver |
+| `torobpay` | — | ✓ Whole | ✓ | ✓ Settle, update, eligibility |
+| `snapppay` | ✓ Before settle | ✓ Whole | ✓ | ✓ Settle, update, eligibility |
+| `azki` | ✓ | — | ✓ | — |
+| `tara` | — | — | — | — |
+| `bajet` | — | — | ✓ | — |
+| `vibe` | — | — | — | — |
+| `etebarino` | — | — | — | — |
 
-Anything else fails with `unsupported`, and nothing is sent. PayPing reverses only a payment that started with `isReversible` in the order's `extra`. Vandar refunds only the payments that went through Saman or Behpardakht.
+A call that has no ✓ here fails with `unsupported`, and nothing is sent.
+
+Some of them have conditions:
+
+- **Pasargad** takes a payment back only until verify, which confirms it at once. After that it has a refund, which needs the customer's whole card number, and no payment has that.
+- **IranKish and Sepehr** reverse only for a terminal that may do it. Ask your bank for it. IranKish does it until 23:45 of the same day.
+- **AsanPardakht** reverses until you settle, and settles by itself 3 hours after the payment.
+- **Zibal** refunds from your company's bank account that is connected to it, and needs `ZIBAL_ACCESS_TOKEN` and `ZIBAL_ACCOUNT_ID`. A whole payment goes back at once when its bank still can.
+- **Shepa** refunds from the balance of its refund service, which you ask it to turn on. It can't tell later where a refund is, so `RefundStatus` fails with `unsupported`.
+- **PayPing** explains only the status of a paid payment, and the others come as `unknown_error` with its number. It reverses only a payment that started with `isReversible` in the order's `extra`.
+- **Vandar** refunds only the payments that went through Saman or Behpardakht.
 
 ## Banks
 
@@ -49,9 +63,9 @@ Anything else fails with `unsupported`, and nothing is sent. PayPing reverses on
 | `mellat` | `MELLAT_TERMINAL_ID`, `MELLAT_USERNAME`, `MELLAT_PASSWORD` | | |
 | `parsian` | `PARSIAN_PIN` | | |
 | `sadad` | `SADAD_MERCHANT_ID`, `SADAD_TERMINAL_ID`, `SADAD_KEY` | | |
-| `pasargad` | `PASARGAD_USERNAME`, `PASARGAD_PASSWORD`, `PASARGAD_TERMINAL_NUMBER`, `PASARGAD_URL` (optional) | | |
+| `pasargad` | `PASARGAD_USERNAME`, `PASARGAD_PASSWORD`, `PASARGAD_TERMINAL_NUMBER`, `PASARGAD_URL` (optional) | | 10 minutes |
 | `irankish` | `IRANKISH_TERMINAL_ID`, `IRANKISH_ACCEPTOR_ID`, `IRANKISH_PASSWORD`, `IRANKISH_PUBLIC_KEY` | | |
-| `asanpardakht` | `ASANPARDAKHT_USERNAME`, `ASANPARDAKHT_PASSWORD`, `ASANPARDAKHT_MERCHANT_CONFIG_ID` | | |
+| `asanpardakht` | `ASANPARDAKHT_USERNAME`, `ASANPARDAKHT_PASSWORD`, `ASANPARDAKHT_MERCHANT_CONFIG_ID` | | 30 minutes |
 | `sepehr` | `SEPEHR_TERMINAL_ID` | | |
 
 An empty cell means that we know no limit. An amount outside the limits fails with `amount_out_of_range` before anything is sent.
@@ -76,7 +90,7 @@ Most of the other banks also need the IP of your server, and these are good to k
 | Name | Variables | Amounts (toman) | Verify within |
 | --- | --- | --- | --- |
 | `zarinpal` | `ZARINPAL_MERCHANT_ID`, `ZARINPAL_SANDBOX` | to 100,000,000 | |
-| `zibal` | `ZIBAL_MERCHANT` (`zibal` for tests) | 100 to 400,000,000 | |
+| `zibal` | `ZIBAL_MERCHANT` (`zibal` for tests), and for refunds `ZIBAL_ACCESS_TOKEN`, `ZIBAL_ACCOUNT_ID` | 100 to 400,000,000 | |
 | `jibit` | `JIBIT_API_KEY`, `JIBIT_SECRET_KEY`, and other keys for [inquiries](../inquiries/index.md) and [payouts](../payouts/index.md) | 500 to 200,000,000 | |
 | `vandar` | `VANDAR_API_KEY`, and for refunds, [inquiries](../inquiries/index.md), and [payouts](../payouts/index.md) `VANDAR_BUSINESS`, `VANDAR_REFRESH_TOKEN` | from 100 | 20 minutes |
 | `payping` | `PAYPING_TOKEN` | | 10 minutes |
@@ -86,11 +100,11 @@ Most of the other banks also need the IP of your server, and these are good to k
 | `sepal` | `SEPAL_API_KEY`, `SEPAL_SANDBOX` | from 10,000 | |
 | `paystar` | `PAYSTAR_GATEWAY_ID`, `PAYSTAR_SIGN_KEY` | 10,000 to 50,000,000 | 10 minutes |
 | `bitpay` | `BITPAY_API_KEY` | from 100 | |
-| `shepa` | `SHEPA_API_KEY`, `SHEPA_SANDBOX` | | |
+| `shepa` | `SHEPA_API_KEY`, `SHEPA_SANDBOX` | | 15 minutes |
 | `parspal` | `PARSPAL_API_KEY`, `PARSPAL_SANDBOX` | | |
-| `irandargah` | `IRANDARGAH_MERCHANT_ID`, `IRANDARGAH_SANDBOX` | from 1,000 | |
+| `irandargah` | `IRANDARGAH_TOKEN`, `IRANDARGAH_SANDBOX` | 10,000 to 400,000,000 | |
 | `payfa` | `PAYFA_API_KEY` | | |
-| `sepordeh` | `SEPORDEH_MERCHANT_ID` | | |
+| `sepordeh` | `SEPORDEH_MERCHANT_ID`, `SEPORDEH_SANDBOX` | | |
 
 **Vandar's refresh token** is what refunds, inquiries, and payouts work with, and it needs care:
 
@@ -119,10 +133,10 @@ What each of them wants to know about the order is in [Buy now, pay later](../bn
 
 | | |
 | --- | --- |
-| Its own documentation | Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, PayStar, Digipay, and TorobPay |
-| The code of other open packages that work with it | Mellat, Parsian, Sadad, Pasargad, IranKish, AsanPardakht, Sepehr, BitPay, Shepa, ParsPal, IranDargah, Payfa, Sepordeh, SnappPay, Azki Vam, Tara, Bajet, Vibe, and Etebarino |
+| Its own documentation | Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, PayStar, Shepa, ParsPal, IranDargah, Sepordeh, Pasargad, IranKish, AsanPardakht, Digipay, and TorobPay |
+| The code of other open packages that work with it | Mellat, Parsian, Sadad, Sepehr, BitPay, Payfa, SnappPay, Azki Vam, Tara, Bajet, Vibe, and Etebarino |
 
-The second group gives its documentation only to its merchants. Test these more carefully: a detail may have changed, or a code may be missing and come as `unknown_error`. If you have the documentation or find a difference, please [open an issue](https://github.com/spirket/laravel-pardakht/issues).
+We found no full documentation of the second group: most of them give it only to their merchants. Test these more carefully: a detail may have changed, or a code may be missing and come as `unknown_error`. If you have the documentation or find a difference, please [open an issue](https://github.com/spirket/laravel-pardakht/issues).
 
 **Not here yet:** Lendo and Digify, because we couldn't find enough about their services. IDPay and Pay.ir are left out, because the other packages removed them.
 

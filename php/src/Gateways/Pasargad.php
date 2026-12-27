@@ -4,6 +4,7 @@ namespace Negahi\Pardakht\Gateways;
 
 use Negahi\Pardakht\Callback;
 use Negahi\Pardakht\Code;
+use Negahi\Pardakht\Contracts\ChecksStatus;
 use Negahi\Pardakht\Contracts\Reverses;
 use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
@@ -16,9 +17,9 @@ use Negahi\Pardakht\Status;
 /**
  * Pasargad Electronic Payment (PEP).
  *
- * This follows the packages that work with it.
+ * @see https://github.com/pep-ipg/Dorsa-IPG-pasargad
  */
-final class Pasargad extends Driver implements Reverses
+final class Pasargad extends Driver implements ChecksStatus, Reverses
 {
     public const REQUIRED = ['username', 'password', 'terminal_number'];
 
@@ -28,9 +29,12 @@ final class Pasargad extends Driver implements Reverses
         '401' => Code::InvalidCredentials,
         '500' => Code::GatewayError,
         '13000' => Code::InvalidRequest,
+        '13001' => Code::InvalidCredentials,
         '13002' => Code::InvalidCredentials,
         '13003' => Code::DuplicateOrder,
+        '13004' => Code::InvalidCredentials,
         '13005' => Code::GatewayError,
+        '13008' => Code::InvalidCredentials,
         '13009' => Code::PaymentNotFound,
         '13016' => Code::PaymentNotFound,
         '13018' => Code::PaymentNotFound,
@@ -38,6 +42,7 @@ final class Pasargad extends Driver implements Reverses
         '13022' => Code::NotPaid,
         '13025' => Code::NotPaid,
         '13028' => Code::InvalidCallbackUrl,
+        '13029' => Code::InvalidState, // it was confirmed
         '13030' => Code::NotPaid,
         '13033' => Code::NotPaid, // it was reversed
         '13035' => Code::InvalidState,
@@ -72,7 +77,7 @@ final class Pasargad extends Driver implements Reverses
     ];
 
     // Of a payment that an earlier call confirmed.
-    private const DONE = ['13029', '13046', '13383'];
+    private const DONE = ['13029', '13046'];
 
     public function info(): Info
     {
@@ -113,7 +118,7 @@ final class Pasargad extends Driver implements Reverses
         if ($status === '13022' && $callback === null) {
             throw new PaymentException(Code::InProgress, $status);
         }
-        if (! $payment->alreadyVerified && ! in_array($status, ['0', '13031'], true)) {
+        if (! $payment->alreadyVerified && ! in_array($status, ['0', '13031', '13034'], true)) {
             throw $res->failure(self::CODES, $status, '');
         }
         self::sameAmount($res->int('data', 'amount'), $payment);
@@ -127,9 +132,29 @@ final class Pasargad extends Driver implements Reverses
         $payment->status = Status::Paid;
     }
 
+    public function status(Payment $payment): void
+    {
+        $status = $this->send('payment-inquiry', ['invoiceId' => (string) self::number($payment->id)])->text('data', 'status');
+        $payment->status = match ($status) {
+            '13029', '13046' => Status::Paid,
+            '13034' => Status::Verified,
+            '0', '13022', '13031' => Status::Pending,
+            '13021', '13045' => Status::Canceled,
+            '13025', '13030' => Status::Failed,
+            '13033' => Status::Reversed,
+            default => throw new PaymentException(self::CODES[$status] ?? Code::UnknownError, $status),
+        };
+    }
+
+    /**
+     * Works for a paid payment that verify, which confirms, was not called for.
+     * Pasargad reverses only what its own softer verify had, so that goes first.
+     */
     public function reverse(Payment $payment): void
     {
-        $this->send('reverse-transactions', self::named($payment), '13033');
+        if ($this->send('verify-transactions', self::named($payment), '13033')->text('resultCode') === '0') {
+            $this->send('reverse-transactions', self::named($payment), '13033');
+        }
         $payment->status = Status::Reversed;
     }
 

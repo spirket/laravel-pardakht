@@ -17,15 +17,20 @@ use Negahi\Pardakht\Status;
 /**
  * Asan Pardakht (AP).
  *
- * This follows the packages that work with it.
+ * @see https://asanpardakht.ir/technical-documents
  */
 final class AsanPardakht extends Driver implements Reverses, Settles
 {
     public const REQUIRED = ['username', 'password', 'merchant_config_id'];
 
+    // The codes are HTTP statuses, and each call has its own.
     private const START_CODES = [
         '400' => Code::InvalidRequest,
         '401' => Code::InvalidCredentials,
+        '412' => Code::GatewayError,
+        '449' => Code::GatewayError,
+        '469' => Code::InvalidRequest,
+        '470' => Code::InvalidRequest,
         '471' => Code::NotAllowed,
         '473' => Code::InvalidCredentials,
         '474' => Code::InvalidIp,
@@ -38,36 +43,42 @@ final class AsanPardakht extends Driver implements Reverses, Settles
         '481' => Code::InvalidRequest,
         '482' => Code::InvalidRequest,
         '483' => Code::InvalidRequest,
+        '484' => Code::GatewayError,
         '485' => Code::InvalidRequest,
         '486' => Code::AmountOutOfRange,
         '487' => Code::NotAllowed,
         '488' => Code::InvalidCallbackUrl,
         '489' => Code::DuplicateOrder,
         '490' => Code::MerchantInactive,
+        '491' => Code::InvalidRequest,
         '492' => Code::InvalidRequest,
+        '494' => Code::InvalidRequest,
+        '495' => Code::InvalidRequest,
+        '571' => Code::InvalidMerchant,
+        '577' => Code::MerchantInactive,
     ];
 
     private const RESULT_CODES = [
         '401' => Code::InvalidCredentials,
-        '471' => Code::NotAllowed,
+        '471' => Code::InvalidMerchantOrIp,
         '472' => Code::NotPaid,
-        '473' => Code::InvalidCredentials,
-        '474' => Code::InvalidIp,
+        '571' => Code::GatewayError,
     ];
 
+    // Of Verify, Settlement, Cancel, and Reverse. What 473 to 476 mean is in each
+    // call.
     private const CODES = [
         '400' => Code::InvalidRequest,
         '401' => Code::InvalidCredentials,
         '471' => Code::NotPaid,
         '472' => Code::InvalidState,
         '473' => Code::InvalidState,
-        '474' => Code::NotPaid, // it is going back
+        '474' => Code::InvalidState,
         '475' => Code::InvalidState,
-        '476' => Code::NotPaid,
-        '477' => Code::NotAllowed,
-        '478' => Code::Canceled,
-        '571' => Code::InProgress,
-        '572' => Code::UnknownResult,
+        '476' => Code::InvalidState,
+        '477' => Code::InvalidMerchantOrIp,
+        '478' => Code::InvalidState,
+        '572' => Code::PaymentNotFound,
         '573' => Code::GatewayError,
     ];
 
@@ -111,34 +122,39 @@ final class AsanPardakht extends Driver implements Reverses, Settles
         $payment->trackingCode = $res->text('rrn');
         $payment->card = $res->text('cardNumber');
 
-        $status = $this->act('Verify', $payment, 472, 473, 475);
+        $status = $this->act('Verify', $payment, done: [472, 473, 475], reversed: [474, 476, 478]);
         $payment->status = $status === 473 || $status === 475 ? Status::Paid : Status::Verified;
         $payment->alreadyVerified = $status !== 200;
     }
 
-    /** Calling it again is no error. */
+    /** Works for 3 hours. Calling it again is no error. */
     public function settle(Payment $payment): void
     {
-        $this->act('Settlement', $payment, 473, 475);
+        $this->act('Settlement', $payment, done: [474, 476], reversed: [473, 475]);
         $payment->status = Status::Paid;
     }
 
-    /** Works before the payment is settled. */
+    /** Works before the payment is settled. A verified payment has another call than the others. */
     public function reverse(Payment $payment): void
     {
-        $this->act('Reverse', $payment, 474, 476);
+        if ($this->act('Cancel', $payment, done: [472, 474, 476, 479]) === 472) {
+            $this->act('Reverse', $payment, done: [473, 475]);
+        }
         $payment->status = Status::Reversed;
     }
 
-    /** @param  int  $done  the statuses of what an earlier call did */
-    private function act(string $path, Payment $payment, int ...$done): int
+    /**
+     * @param  list<int>  $done  the statuses of what an earlier call did
+     * @param  list<int>  $reversed  the statuses of a payment that goes back
+     */
+    private function act(string $path, Payment $payment, array $done, array $reversed = []): int
     {
         $res = $this->send('POST', $path, [
             'merchantConfigurationId' => $this->setting('merchant_config_id'),
             'payGateTranId' => (int) $payment->reference,
         ]);
         if (! in_array($res->status, $done, true)) {
-            $this->check($res, self::CODES);
+            $this->check($res, array_fill_keys($reversed, Code::NotPaid) + self::CODES);
         }
 
         return $res->status;
@@ -148,7 +164,7 @@ final class AsanPardakht extends Driver implements Reverses, Settles
     private function check(Response $res, array $codes): void
     {
         if ($res->status !== 200) {
-            throw $res->failure($codes, (string) $res->status, $res->text());
+            throw $res->failure($codes, (string) $res->status, $res->text('message') ?: $res->text());
         }
     }
 

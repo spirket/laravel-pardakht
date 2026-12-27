@@ -84,6 +84,34 @@
         {"url": "https://api.payping.ir/v3/pay/reverse", "http_status": 400, "answer": {"title": "خطا", "status": 400, "paypingTraceId": "t", "metaData": {"code": 135, "errors": [{"message": "late"}]}}}
       ],
       "error": {"code": "refund_expired", "status": "paid", "bank_code": "135"}
+    },
+    {
+      "name": "the status of a paid payment", "operation": "status",
+      "http": [
+        {"method": "GET", "url": "https://api.payping.ir/v3/report/ABC123", "headers": {"Authorization": "Bearer T0KEN"}, "http_status": 200, "answer": {"code": "ABC123", "amount": 250000, "paymentStatus": 25, "reverse": null}}
+      ],
+      "expect": {"status": "paid"}
+    },
+    {
+      "name": "the status of a reversed payment", "operation": "status", "payment": {"status": "paid"},
+      "http": [
+        {"method": "GET", "url": "https://api.payping.ir/v3/report/ABC123", "headers": {"Authorization": "Bearer T0KEN"}, "http_status": 200, "answer": {"code": "ABC123", "amount": 250000, "paymentStatus": 25, "reverse": {"id": 1, "reversedOn": "2026-12-27T10:00:00"}}}
+      ],
+      "expect": {"status": "reversed"}
+    },
+    {
+      "name": "a status that PayPing doesn't explain", "operation": "status",
+      "http": [
+        {"method": "GET", "url": "https://api.payping.ir/v3/report/ABC123", "headers": {"Authorization": "Bearer T0KEN"}, "http_status": 200, "answer": {"code": "ABC123", "amount": 250000, "paymentStatus": 3}}
+      ],
+      "error": {"code": "unknown_error", "status": "pending", "bank_code": "3"}
+    },
+    {
+      "name": "the status of an unknown payment", "operation": "status",
+      "http": [
+        {"method": "GET", "url": "https://api.payping.ir/v3/report/ABC123", "headers": {"Authorization": "Bearer T0KEN"}, "http_status": 404, "answer": {}}
+      ],
+      "error": {"code": "payment_not_found", "status": "pending", "bank_code": "404"}
     }
   ]
 }

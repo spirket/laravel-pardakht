@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.4.0
+
+We read the site and the documentation of each gateway, and added what they offer:
+
+- Refund and its status at Zibal, and refund at Shepa.
+- Reverse at IranKish and Sepehr.
+- Status at Pasargad, PayPing, ParsPal, IranDargah, and Sepordeh.
+- About 60 more bank codes.
+
+The guide's table of gateways now also tells what a gateway has and the package doesn't call.
+
+Fixed:
+
+- **AsanPardakht:** a verified payment is reversed with the bank's `Cancel`, because its `Reverse` works only before verify. Settle no longer takes a payment that was reversed for a settled one, and takes a second settle for done. If you use AsanPardakht, update.
+- **Pasargad:** reverse sends the verify that the bank asks for first. The code `13383` no longer means that a payment was confirmed.
+- **Sepordeh** has its new address, and a sandbox.
+
+Changed, and you must do something:
+
+- **IranDargah** uses the second version of its API. Make a token in its panel, and put it in `IRANDARGAH_TOKEN` in place of `IRANDARGAH_MERCHANT_ID`. In code, the field is `Token` or `token`. A payment that started before the update may fail to verify after it, so update when none is open. A PHP application that published `config/pardakht.php` changes `merchant_id` to `token` there too.
+
 ## 0.3.0
 
 The other services of Vandar and Jibit, in all three languages:

@@ -82,16 +82,60 @@
     {
       "name": "settle again is no error", "operation": "settle", "payment": {"status": "verified", "reference": "9001"},
       "http": [
-        {"url": "https://ipgrest.asanpardakht.ir/v1/Settlement", "sent": {"merchantConfigurationId": "33", "payGateTranId": 9001}, "http_status": 475, "answer": ""}
+        {"url": "https://ipgrest.asanpardakht.ir/v1/Settlement", "sent": {"merchantConfigurationId": "33", "payGateTranId": 9001}, "http_status": 474, "answer": ""}
       ],
       "expect": {"status": "paid"}
     },
     {
-      "name": "reverse", "operation": "reverse", "payment": {"status": "verified", "reference": "9001"},
+      "name": "settle while the bank settles", "operation": "settle", "payment": {"status": "verified", "reference": "9001"},
       "http": [
+        {"url": "https://ipgrest.asanpardakht.ir/v1/Settlement", "sent": {"merchantConfigurationId": "33", "payGateTranId": 9001}, "http_status": 476, "answer": ""}
+      ],
+      "expect": {"status": "paid"}
+    },
+    {
+      "name": "settle a reversed payment", "operation": "settle", "payment": {"status": "verified", "reference": "9001"},
+      "http": [
+        {"url": "https://ipgrest.asanpardakht.ir/v1/Settlement", "sent": {"merchantConfigurationId": "33", "payGateTranId": 9001}, "http_status": 473, "answer": {"code": 473, "message": "reversed", "args": []}}
+      ],
+      "error": {"code": "not_paid", "status": "verified", "bank_code": "473", "bank_message": "reversed"}
+    },
+    {
+      "name": "reverse a verified payment", "operation": "reverse", "payment": {"status": "verified", "reference": "9001"},
+      "http": [
+        {"url": "https://ipgrest.asanpardakht.ir/v1/Cancel", "sent": {"merchantConfigurationId": "33", "payGateTranId": 9001}, "http_status": 200, "answer": ""}
+      ],
+      "expect": {"status": "reversed"}
+    },
+    {
+      "name": "reverse again is no error", "operation": "reverse", "payment": {"status": "verified", "reference": "9001"},
+      "http": [
+        {"url": "https://ipgrest.asanpardakht.ir/v1/Cancel", "sent": {"merchantConfigurationId": "33", "payGateTranId": 9001}, "http_status": 474, "answer": ""}
+      ],
+      "expect": {"status": "reversed"}
+    },
+    {
+      "name": "reverse a payment that was not verified", "operation": "reverse", "payment": {"status": "unknown", "reference": "9001"},
+      "http": [
+        {"url": "https://ipgrest.asanpardakht.ir/v1/Cancel", "sent": {"merchantConfigurationId": "33", "payGateTranId": 9001}, "http_status": 472, "answer": ""},
         {"url": "https://ipgrest.asanpardakht.ir/v1/Reverse", "sent": {"merchantConfigurationId": "33", "payGateTranId": 9001}, "http_status": 200, "answer": ""}
       ],
       "expect": {"status": "reversed"}
+    },
+    {
+      "name": "reverse a settled payment", "operation": "reverse", "payment": {"status": "verified", "reference": "9001"},
+      "http": [
+        {"url": "https://ipgrest.asanpardakht.ir/v1/Cancel", "sent": {"merchantConfigurationId": "33", "payGateTranId": 9001}, "http_status": 473, "answer": ""}
+      ],
+      "error": {"code": "invalid_state", "status": "verified", "bank_code": "473"}
+    },
+    {
+      "name": "verify a payment that goes back", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://ipgrest.asanpardakht.ir/v1/TranResult?merchantConfigurationId=33&localInvoiceId=1001", "answer": {"payGateTranID": "9001", "rrn": "7001", "amount": "250000"}},
+        {"url": "https://ipgrest.asanpardakht.ir/v1/Verify", "sent": {"merchantConfigurationId": "33", "payGateTranId": 9001}, "http_status": 476, "answer": ""}
+      ],
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "476"}
     }
   ]
 }

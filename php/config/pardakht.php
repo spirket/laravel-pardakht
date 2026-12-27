@@ -34,6 +34,9 @@ return [
         'zibal' => [
             'driver' => Gateways\Zibal::class,
             'merchant' => env('ZIBAL_MERCHANT'), // "zibal" is for tests
+            // For refunds, which leave the company's bank account that is connected to Zibal.
+            'access_token' => env('ZIBAL_ACCESS_TOKEN'),
+            'account_id' => env('ZIBAL_ACCOUNT_ID'),
         ],
         'jibit' => [
             'driver' => Gateways\Jibit::class,
@@ -96,7 +99,7 @@ return [
         ],
         'irandargah' => [
             'driver' => Gateways\IranDargah::class,
-            'merchant_id' => env('IRANDARGAH_MERCHANT_ID'),
+            'token' => env('IRANDARGAH_TOKEN'),
             'sandbox' => env('IRANDARGAH_SANDBOX', false),
         ],
         'payfa' => [
@@ -106,6 +109,7 @@ return [
         'sepordeh' => [
             'driver' => Gateways\Sepordeh::class,
             'merchant_id' => env('SEPORDEH_MERCHANT_ID'),
+            'sandbox' => env('SEPORDEH_SANDBOX', false),
         ],
 
         // Banks

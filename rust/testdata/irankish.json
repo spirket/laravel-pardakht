@@ -55,6 +55,27 @@
     {
       "name": "a job without the callback has no receipt", "operation": "verify", "callback": null,
       "error": {"code": "in_progress", "status": "pending"}
+    },
+    {
+      "name": "reverse", "operation": "reverse", "payment": {"status": "paid", "reference": "7001", "meta": {"trace": "12"}},
+      "http": [
+        {"url": "https://ikc.shaparak.ir/api/v3/confirmation/reversePurchase", "sent": {"terminalId": "08001234", "retrievalReferenceNumber": "7001", "systemTraceAuditNumber": "12", "tokenIdentity": "TK1"}, "answer": {"responseCode": "00", "status": true}}
+      ],
+      "expect": {"status": "reversed"}
+    },
+    {
+      "name": "reverse again is no error", "operation": "reverse", "payment": {"status": "paid", "reference": "7001", "meta": {"trace": "12"}},
+      "http": [
+        {"url": "https://ikc.shaparak.ir/api/v3/confirmation/reversePurchase", "answer": {"responseCode": "02", "status": false}}
+      ],
+      "expect": {"status": "reversed"}
+    },
+    {
+      "name": "reverse without permission", "operation": "reverse", "payment": {"status": "paid", "reference": "7001", "meta": {"trace": "12"}},
+      "http": [
+        {"url": "https://ikc.shaparak.ir/api/v3/confirmation/reversePurchase", "answer": {"responseCode": "57", "status": false, "description": "no"}}
+      ],
+      "error": {"code": "not_allowed", "status": "paid", "bank_code": "57", "bank_message": "no"}
     }
   ]
 }

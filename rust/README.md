@@ -56,4 +56,4 @@ Vandar and Jibit also have inquiries, such as `account_of` and `match_person`, a
 
 The feature `store` keeps payments and their events in two tables.
 
-The [guide](https://github.com/spirket/laravel-pardakht#readme) has the gateways, refunds, errors, lost answers, logs, and settings, for Laravel Go and Laravel for PHP too. The tests run on answers written from the documentation of 13 gateways and from other packages' code for the 19 others, and no real merchant account was used, so try your gateway with a small payment first.
+The [guide](https://github.com/spirket/laravel-pardakht#readme) has the gateways, refunds, errors, lost answers, logs, and settings, for Laravel Go and Laravel for PHP too. The tests run on answers written from the documentation of 20 gateways and from other packages' code for the 12 others, and no real merchant account was used, so try your gateway with a small payment first.

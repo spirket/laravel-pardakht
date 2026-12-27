@@ -8,9 +8,7 @@ use crate::{
     Callback, Client, Code, Error, Gateway, Info, Kind, Money, Order, Payment, Request, Response, Result, Status,
 };
 
-/// [ParsPal](https://parspal.com).
-///
-/// This follows the packages that work with it.
+/// [ParsPal](https://developer.parspal.com).
 #[derive(Clone, Default)]
 pub struct ParsPal {
     /// The gateway's name, which its variables start with. Empty is `parspal`.
@@ -102,6 +100,22 @@ impl Gateway for ParsPal {
         payment.status = Status::Paid;
         payment.tracking_code.clone_from(&payment.reference);
         payment.already_verified = status == "VERIFIED";
+
+        Ok(())
+    }
+
+    /// A payment that is not verified is pending, whether the customer paid or not.
+    async fn status(&self, client: &Client, payment: &mut Payment) -> Result<()> {
+        let body = json!({ "payment_id": payment.token, "amount": payment.amount });
+        let res = self.send(client, "inquiry", body).await?;
+        if res.text(["status"]) != "ACCEPTED" {
+            return Err(failed(&res));
+        }
+        payment.status = if res.is_true(["is_verified"]) {
+            Status::Paid
+        } else {
+            Status::Pending
+        };
 
         Ok(())
     }

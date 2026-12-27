@@ -1,6 +1,6 @@
 # Errors of a payment
 
-About 600 codes of the gateways become 32, with the bank's own code and message beside them.
+About 650 codes of the gateways become 32, with the bank's own code and message beside them.
 
 Every action fails in one way:
 

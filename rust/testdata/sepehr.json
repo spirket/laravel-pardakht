@@ -65,6 +65,27 @@
     {
       "name": "a job without the callback has no receipt", "operation": "verify", "callback": null,
       "error": {"code": "in_progress", "status": "pending"}
+    },
+    {
+      "name": "reverse", "operation": "reverse", "payment": {"status": "paid", "reference": "DR1"},
+      "http": [
+        {"url": "https://sepehr.shaparak.ir:8081/V1/PeymentApi/Rollback", "sent": {"digitalreceipt": "DR1", "Tid": "44"}, "answer": {"Status": "Ok", "ReturnId": 250000, "Message": ""}}
+      ],
+      "expect": {"status": "reversed"}
+    },
+    {
+      "name": "reverse again is no error", "operation": "reverse", "payment": {"status": "paid", "reference": "DR1"},
+      "http": [
+        {"url": "https://sepehr.shaparak.ir:8081/V1/PeymentApi/Rollback", "answer": {"Status": "Duplicate", "ReturnId": 250000, "Message": ""}}
+      ],
+      "expect": {"status": "reversed"}
+    },
+    {
+      "name": "reverse without permission", "operation": "reverse", "payment": {"status": "paid", "reference": "DR1"},
+      "http": [
+        {"url": "https://sepehr.shaparak.ir:8081/V1/PeymentApi/Rollback", "answer": {"Status": "NOk", "ReturnId": -6, "Message": ""}}
+      ],
+      "error": {"code": "not_allowed", "status": "paid", "bank_code": "-6"}
     }
   ]
 }

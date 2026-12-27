@@ -4,6 +4,7 @@ namespace Negahi\Pardakht\Gateways;
 
 use Negahi\Pardakht\Callback;
 use Negahi\Pardakht\Code;
+use Negahi\Pardakht\Contracts\ChecksStatus;
 use Negahi\Pardakht\Info;
 use Negahi\Pardakht\Kind;
 use Negahi\Pardakht\Order;
@@ -15,13 +16,11 @@ use Negahi\Pardakht\Status;
 /**
  * Sepordeh.
  *
- * This follows the packages that work with it.
+ * @see https://sepordeh.com/webservice/
  */
-final class Sepordeh extends Driver
+final class Sepordeh extends Driver implements ChecksStatus
 {
     public const REQUIRED = ['merchant_id'];
-
-    private const HOST = 'https://sepordeh.com/merchant/invoices/';
 
     private const CODES = [
         '400' => Code::InvalidRequest,
@@ -50,7 +49,7 @@ final class Sepordeh extends Driver
         if ($res->text('status') !== '200' || $payment->token === '') {
             throw self::failed($res);
         }
-        $payment->redirectUrl = self::HOST."pay/automatic:true/id:$payment->token";
+        $payment->redirectUrl = $this->host()."pay/id:$payment->token";
     }
 
     /**
@@ -86,10 +85,31 @@ final class Sepordeh extends Driver
         $payment->alreadyVerified = $status === '101';
     }
 
+    /** Knows the payments of the last 24 hours. */
+    public function status(Payment $payment): void
+    {
+        $res = $this->send('get', ['id' => $payment->token, 'invoice_id' => $payment->token]);
+        if ($res->text('status') !== '200') {
+            throw self::failed($res);
+        }
+        $status = $res->text('information', 'status_id');
+        $payment->status = match ($status) {
+            '0', '2' => Status::Pending,
+            '1' => Status::Paid,
+            '3' => Status::Reversed,
+            default => throw new PaymentException(Code::UnknownError, $status),
+        };
+    }
+
+    private function host(): string
+    {
+        return 'https://'.(($this->settings['sandbox'] ?? false) ? 'sandbox' : 'api').'.sepordeh.com/merchant/invoices/';
+    }
+
     /** @param  array<string, mixed>  $form */
     private function send(string $path, array $form): Response
     {
-        return $this->client->send(self::HOST.$path, form: $form + ['merchant' => $this->setting('merchant_id')]);
+        return $this->client->send($this->host()."$path/", form: $form + ['merchant' => $this->setting('merchant_id')]);
     }
 
     private static function failed(Response $res): PaymentException

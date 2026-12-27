@@ -5,12 +5,11 @@ use serde_json::json;
 use super::{fields, form, same};
 use crate::provider::{setting, variable};
 use crate::{
-    Body, Callback, Client, Code, Error, Gateway, Info, Kind, Money, Order, Payment, Request, Response, Result, Status,
+    Body, Callback, Client, Code, Error, Gateway, Info, Kind, Money, Order, Payment, Refund, Request, Response, Result,
+    Status,
 };
 
-/// [Shepa](https://shepa.com).
-///
-/// This follows the packages that work with it.
+/// [Shepa](https://shepa.com/doc/rial-gateway/).
 #[derive(Clone, Default)]
 pub struct Shepa {
     /// The gateway's name, which its variables start with. Empty is `shepa`.
@@ -69,14 +68,47 @@ impl Gateway for Shepa {
 
         Ok(())
     }
+
+    /// From the balance of the refund service, which Shepa turns on.
+    async fn refund(&self, client: &Client, payment: &Payment, refund: &mut Refund) -> Result<()> {
+        if payment.reference.is_empty() {
+            let message = "the payment has no reference, so it was not verified";
+            return Err(Error::new(Code::InvalidState, "", message));
+        }
+        let body = json!({ "api": self.api_key, "amount": refund.amount, "transaction_id": payment.reference });
+        let request = Request::post(format!("{}/api/v1/refund-transaction", self.host())).json(body);
+        let res = client.send(request).await?;
+        if !res.is_true(["success"]) {
+            return Err(failed(&res));
+        }
+        refund.status = Status::RefundPending;
+        refund.tracking_code = res.text(["result"]);
+
+        Ok(())
+    }
+
+    /// Shepa has no call for it.
+    async fn refund_status(&self, _: &Client, _: &Payment, _: &mut Refund) -> Result<()> {
+        Err(Error::new(
+            Code::Unsupported,
+            "",
+            "look for the refund in Shepa's panel",
+        ))
+    }
 }
 
-/// Returns what is under `result`. Shepa's errors have no codes.
+/// Returns what is under `result`.
 fn result(res: &Response) -> Result<Body> {
     let result = res.at(["result"]);
     if !result.text(["token"]).is_empty() || !result.text(["refid"]).is_empty() {
         return Ok(result);
     }
+
+    Err(failed(res))
+}
+
+/// Shepa's errors have no codes.
+fn failed(res: &Response) -> Error {
     let mut messages = vec![res.text(["error"]), res.text(["message"])];
     messages.extend(
         [res.list(["error"]), res.list(["errors"])]
@@ -86,7 +118,7 @@ fn result(res: &Response) -> Result<Body> {
     );
     let message = messages.into_iter().find(|message| !message.is_empty());
 
-    Err(res.failure(None, "", message.unwrap_or_default()))
+    res.failure(None, "", message.unwrap_or_default())
 }
 
 impl Shepa {

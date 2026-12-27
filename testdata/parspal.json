@@ -58,6 +58,27 @@
     {
       "name": "a job without the callback has no receipt", "operation": "verify", "callback": null,
       "error": {"code": "in_progress", "status": "pending"}
+    },
+    {
+      "name": "the status of a verified payment", "operation": "status",
+      "http": [
+        {"url": "https://api.parspal.com/v1/payment/inquiry", "headers": {"ApiKey": "key"}, "sent": {"payment_id": "P1", "amount": 250000}, "http_status": 200, "answer": {"status": "ACCEPTED", "is_paymented": true, "is_verified": true}}
+      ],
+      "expect": {"status": "paid"}
+    },
+    {
+      "name": "the status of a payment that waits for verify", "operation": "status",
+      "http": [
+        {"url": "https://api.parspal.com/v1/payment/inquiry", "headers": {"ApiKey": "key"}, "sent": {"payment_id": "P1", "amount": 250000}, "http_status": 200, "answer": {"status": "ACCEPTED", "is_paymented": true, "is_verified": false}}
+      ],
+      "expect": {"status": "pending"}
+    },
+    {
+      "name": "the status of an unknown payment", "operation": "status",
+      "http": [
+        {"url": "https://api.parspal.com/v1/payment/inquiry", "headers": {"ApiKey": "key"}, "sent": {"payment_id": "P1", "amount": 250000}, "http_status": 400, "answer": {"status": "INVALID_DATA"}}
+      ],
+      "error": {"code": "invalid_request", "status": "pending", "bank_code": "INVALID_DATA"}
     }
   ]
 }

@@ -1,20 +1,26 @@
 use async_trait::async_trait;
 use laravel::config::Env;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
-use super::{fields, or, same};
-use crate::provider::setting;
+use super::{fields, joined, or, same, together};
+use crate::provider::{setting, variable};
 use crate::{
-    Callback, Client, Code, Error, Gateway, Info, Kind, Money, Order, Payment, Request, Response, Result, Status,
+    Body, Callback, Client, Code, Error, Gateway, Info, Kind, Money, Order, Payment, Refund, Request, Response, Result,
+    Status,
 };
 
-/// [Zibal](https://help.zibal.ir/ipg). The merchant `zibal` pays with no money.
+/// [Zibal](https://help.zibal.ir/ipg), with the refunds of [its platform](https://help.zibal.ir/platform/).
+/// The merchant `zibal` pays with no money.
 #[derive(Clone, Default)]
 pub struct Zibal {
     /// The gateway's name, which its variables start with. Empty is `zibal`.
     pub name: String,
     /// `ZIBAL_MERCHANT`.
     pub merchant: String,
+    /// `ZIBAL_ACCESS_TOKEN`, one of the panel's API tokens. Refunds need it.
+    pub access_token: String,
+    /// `ZIBAL_ACCOUNT_ID`, the company's bank account that is connected to Zibal and that refunds leave.
+    pub account_id: String,
 }
 
 fn code(bank_code: &str) -> Option<Code> {
@@ -32,6 +38,31 @@ fn code(bank_code: &str) -> Option<Code> {
     })
 }
 
+fn account_code(bank_code: &str) -> Option<Code> {
+    Some(match bank_code {
+        "2" | "3" | "8" => Code::InvalidCredentials,
+        "4" => Code::NotAllowed,
+        "6" => Code::InvalidRequest,
+        "7" => Code::InvalidIp,
+        _ => return None,
+    })
+}
+
+fn refund_code(bank_code: &str) -> Option<Code> {
+    Some(match bank_code {
+        "1" => Code::PaymentNotFound,
+        "2" | "14" => Code::InvalidCredentials,
+        "3" | "4" => Code::DuplicateOrder,
+        "5" | "7" | "8" | "15" | "16" => Code::RefundNotAllowed,
+        "6" => Code::RefundExceedsPayment,
+        "9" | "11" | "29" => Code::InsufficientBalance,
+        "10" | "17" => Code::AmountOutOfRange,
+        "18" | "20" => Code::RefundFailed,
+        "19" | "500" => Code::UnknownResult,
+        _ => return None,
+    })
+}
+
 #[async_trait]
 impl Gateway for Zibal {
     fn info(&self) -> Info {
@@ -45,6 +76,14 @@ impl Gateway for Zibal {
     fn configure(&mut self, env: &Env) -> std::result::Result<(), String> {
         let name = self.info().name;
         setting(&mut self.merchant, env, &name, "MERCHANT");
+        for (field, setting) in [
+            (&mut self.access_token, "ACCESS_TOKEN"),
+            (&mut self.account_id, "ACCOUNT_ID"),
+        ] {
+            if field.is_empty() {
+                *field = env.get(&variable(&name, setting)).unwrap_or_default();
+            }
+        }
 
         Ok(())
     }
@@ -111,6 +150,67 @@ impl Gateway for Zibal {
 
         Ok(())
     }
+
+    /// From the company's bank account that is connected to Zibal. A whole payment is reversed when its
+    /// bank still can, and that is at once.
+    async fn refund(&self, client: &Client, payment: &Payment, refund: &mut Refund) -> Result<()> {
+        let mut body = track_id(payment);
+        body["accountId"] = json!(self.account_id);
+        body["amount"] = json!(refund.amount);
+        body["tryReverse"] = json!(refund.amount == payment.amount);
+        let body = fields(body, &[("description", &refund.reason)], &Map::new());
+        let res = self.account(client, "refund", body, refund_code).await?;
+        refund.status = if res.is_true(["data", "reversed"]) {
+            Status::Refunded
+        } else {
+            Status::RefundPending
+        };
+        refund.tracking_code = ids(&res.list(["data", "split"]));
+
+        Ok(())
+    }
+
+    /// Without a `tracking_code`, because its answer was lost, it takes the refunds of the payment when
+    /// they are of this amount.
+    async fn refund_status(&self, client: &Client, payment: &Payment, refund: &mut Refund) -> Result<()> {
+        let lost = refund.tracking_code.is_empty();
+        let asked = if lost {
+            vec![json!({ "transactionTrackId": track_id(payment)["trackId"] })]
+        } else {
+            let ids = refund.tracking_code.split(',');
+            ids.map(|id| json!({ "refundId": id })).collect()
+        };
+        let mut parts = Vec::new();
+        for which in asked {
+            let res = self.account(client, "refund/inquiry", which, account_code).await?;
+            if res.is_true(["reversed"]) || res.is_true(["data", "reversed"]) {
+                refund.status = Status::Refunded;
+                return Ok(());
+            }
+            parts.extend(res.list(["data"]));
+        }
+        if parts.is_empty() {
+            return Err(Error::new(Code::RefundNotFound, "", ""));
+        }
+        if lost && parts.iter().map(|part| part.int(["amount"])).sum::<i64>() != refund.amount.rials() {
+            let message = "the payment has refunds of another amount";
+            return Err(Error::new(Code::UnknownResult, "", message));
+        }
+        let statuses = parts.iter().map(|part| match part.text(["status"]).as_str() {
+            "0" | "1" => Status::Pending,
+            "2" => Status::Paid,
+            "3" => Status::Failed,
+            _ => Status::Unknown,
+        });
+        refund.status = match together(&statuses.collect::<Vec<_>>())? {
+            Status::Paid => Status::Refunded,
+            Status::Pending => Status::RefundPending,
+            other => other,
+        };
+        refund.tracking_code = ids(&parts);
+
+        Ok(())
+    }
 }
 
 /// Why a payment of this status can't be verified, or `None` when it can.
@@ -126,11 +226,37 @@ fn wrong(status: &str) -> Option<Code> {
     })
 }
 
+fn ids(parts: &[Body]) -> String {
+    joined(parts.iter().map(|part| part.text(["refundId"])))
+}
+
 fn track_id(payment: &Payment) -> Value {
     json!({ "trackId": payment.token.parse::<i64>().unwrap_or(0) })
 }
 
 impl Zibal {
+    async fn account(
+        &self,
+        client: &Client,
+        path: &str,
+        body: Value,
+        code: fn(&str) -> Option<Code>,
+    ) -> Result<Response> {
+        if self.access_token.is_empty() || self.account_id.is_empty() {
+            let message = "this needs Zibal's access_token and account_id";
+            return Err(Error::new(Code::Unsupported, "", message));
+        }
+        let request = Request::post(format!("https://api.zibal.ir/v1/account/{path}"));
+        let res = client.send(request.token(&self.access_token).json(body)).await?;
+        let result = res.text(["result"]);
+        // 1 is a success, and in an error it is a payment that Zibal doesn't know.
+        if res.ok() && result == "1" {
+            return Ok(res);
+        }
+
+        Err(res.failure(code(&result), result, res.text(["message"])))
+    }
+
     async fn inquire(&self, client: &Client, payment: &Payment) -> Result<Response> {
         self.send(client, "inquiry", track_id(payment)).await
     }

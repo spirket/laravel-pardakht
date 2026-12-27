@@ -1,6 +1,6 @@
 // Package irankish takes payments through IranKish.
 //
-// This follows the packages that work with it, which agree on its service.
+// Documentation: https://www.irankish.com/page/download_module
 package irankish
 
 import (
@@ -44,21 +44,61 @@ type Gateway struct {
 func New() *Gateway { return &Gateway{} }
 
 var codes = map[string]pardakht.Code{
-	"02": pardakht.NotPaid, // it was reversed
-	"03": pardakht.InvalidMerchant,
-	"17": pardakht.Canceled,
-	"25": pardakht.PaymentNotFound,
-	"30": pardakht.InvalidRequest,
-	"40": pardakht.Unsupported,
-	"57": pardakht.NotAllowed,
-	"58": pardakht.NotAllowed,
-	"61": pardakht.AmountOutOfRange,
-	"63": pardakht.InvalidCredentials,
-	"64": pardakht.InvalidRequest,
-	"86": pardakht.GatewayError,
-	"94": pardakht.DuplicateOrder,
-	"96": pardakht.GatewayError,
-	"97": pardakht.InvalidCredentials,
+	"02":  pardakht.NotPaid, // it was reversed
+	"03":  pardakht.InvalidMerchant,
+	"05":  pardakht.NotPaid,
+	"12":  pardakht.InvalidRequest,
+	"13":  pardakht.AmountOutOfRange,
+	"14":  pardakht.NotPaid,
+	"17":  pardakht.Canceled,
+	"25":  pardakht.PaymentNotFound,
+	"30":  pardakht.InvalidRequest,
+	"31":  pardakht.NotPaid,
+	"34":  pardakht.NotPaid,
+	"40":  pardakht.Unsupported,
+	"51":  pardakht.NotPaid,
+	"54":  pardakht.NotPaid,
+	"55":  pardakht.NotPaid,
+	"56":  pardakht.NotPaid,
+	"57":  pardakht.NotAllowed,
+	"58":  pardakht.NotAllowed,
+	"61":  pardakht.AmountOutOfRange,
+	"62":  pardakht.NotPaid,
+	"63":  pardakht.InvalidCredentials,
+	"64":  pardakht.InvalidRequest,
+	"65":  pardakht.NotPaid,
+	"75":  pardakht.NotPaid,
+	"78":  pardakht.NotPaid,
+	"79":  pardakht.NotPaid,
+	"80":  pardakht.GatewayError,
+	"84":  pardakht.GatewayError,
+	"86":  pardakht.GatewayError,
+	"90":  pardakht.GatewayError,
+	"91":  pardakht.GatewayError,
+	"92":  pardakht.GatewayError,
+	"94":  pardakht.DuplicateOrder,
+	"96":  pardakht.GatewayError,
+	"97":  pardakht.InvalidCredentials,
+	"901": pardakht.InvalidRequest,
+	"902": pardakht.InvalidRequest,
+	"905": pardakht.InvalidRequest,
+	"906": pardakht.NotPaid,
+	"907": pardakht.InvalidCallbackURL,
+	"909": pardakht.InvalidMerchant,
+	"910": pardakht.InvalidRequest,
+	"911": pardakht.InvalidRequest,
+	"912": pardakht.NotAllowed,
+	"913": pardakht.InvalidRequest,
+	"914": pardakht.InvalidIP,
+	"915": pardakht.InvalidMerchant,
+	"916": pardakht.InvalidMerchant,
+	"918": pardakht.MerchantInactive,
+	"919": pardakht.InvalidRequest,
+	"920": pardakht.PaymentNotFound,
+	"921": pardakht.NotPaid,
+	"922": pardakht.InvalidCredentials,
+	"928": pardakht.AmountOutOfRange,
+	"936": pardakht.InvalidCallbackURL,
 }
 
 // Info returns the name.
@@ -129,12 +169,7 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 	if payment.Reference == "" {
 		return payment, pardakht.Fail(pardakht.InProgress, "", "only the callback has the receipt")
 	}
-	res, err := pardakht.Send(ctx, pardakht.Request{URL: host + "/api/v3/confirmation/purchase", JSON: map[string]any{
-		"terminalId":               g.TerminalID,
-		"retrievalReferenceNumber": payment.Reference,
-		"systemTraceAuditNumber":   payment.Meta["trace"],
-		"tokenIdentity":            payment.Token,
-	}})
+	res, err := g.confirm(ctx, "purchase", payment)
 	if err != nil {
 		return payment, err
 	}
@@ -150,6 +185,32 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 	payment.TrackingCode = payment.Reference
 
 	return payment, nil
+}
+
+// Reverse gives the whole payment back until 23:45 of the same day, for a
+// terminal that may do it. Calling it again is no error.
+func (g *Gateway) Reverse(ctx context.Context, payment pardakht.Payment) (pardakht.Payment, error) {
+	res, err := g.confirm(ctx, "reversePurchase", payment)
+	if err != nil {
+		return payment, err
+	}
+	switch res.Text("responseCode") {
+	case "00", "02", "2":
+		payment.Status = pardakht.StatusReversed
+
+		return payment, nil
+	}
+
+	return payment, fail(res)
+}
+
+func (g *Gateway) confirm(ctx context.Context, path string, payment pardakht.Payment) (pardakht.Response, error) {
+	return pardakht.Send(ctx, pardakht.Request{URL: host + "/api/v3/confirmation/" + path, JSON: map[string]any{
+		"terminalId":               g.TerminalID,
+		"retrievalReferenceNumber": payment.Reference,
+		"systemTraceAuditNumber":   payment.Meta["trace"],
+		"tokenIdentity":            payment.Token,
+	}})
 }
 
 func fail(res pardakht.Response) error {

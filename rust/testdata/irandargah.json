@@ -1,59 +1,94 @@
 {
   "gateway": "irandargah",
-  "env": {"IRANDARGAH_MERCHANT_ID": "m1"},
+  "env": {"IRANDARGAH_TOKEN": "T0KEN"},
   "order": {"id": "1001", "amount": 250000, "callback_url": "https://shop.test/callback", "description": "سفارش ۱۰۰۱", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}},
   "payment": {"id": "1001", "gateway": "irandargah", "status": "pending", "amount": 250000, "token": "A1"},
-  "callback": {"code": "100", "authority": "A1", "orderId": "1001"},
+  "callback": {"status_code": "201", "authority": "A1", "order_id": "1001", "message": "m", "card_pan": "603799******1234"},
   "cases": [
     {
       "name": "start", "operation": "start",
       "http": [
-        {"url": "https://dargaah.com/payment", "sent": {"merchantID": "m1", "amount": "250000", "callbackURL": "https://shop.test/callback", "orderId": "1001", "mobile": "09121234567"}, "answer": {"status": 200, "authority": "A1"}}
+        {"url": "https://ipg.irandargah.com/v2/payments", "headers": {"Authorization": "Bearer T0KEN"}, "sent": {"amount": 250000, "order_id": "1001", "callback_url": "https://shop.test/callback", "action": "GET", "mobile": "09121234567", "description": "سفارش ۱۰۰۱"}, "answer": {"success": true, "data": {"transaction": {"authority": "A1", "gateway_url": "https://ipg.irandargah.com/startpay/A1"}}, "status_code": 200}}
       ],
-      "expect": {"status": "pending", "token": "A1", "redirect_url": "https://dargaah.com/ird/startpay/A1"}
+      "expect": {"status": "pending", "token": "A1", "redirect_url": "https://ipg.irandargah.com/startpay/A1"}
     },
     {
-      "name": "start with a wrong merchant", "operation": "start",
+      "name": "start with an old order ID", "operation": "start",
       "http": [
-        {"url": "https://dargaah.com/payment", "answer": {"status": 403, "message": "no"}}
+        {"url": "https://ipg.irandargah.com/v2/payments", "http_status": 409, "answer": {"success": false, "error": {"message": "dup", "code": -13, "type": "client_error"}, "status_code": 409}}
       ],
-      "error": {"code": "invalid_merchant", "status": "failed", "bank_code": "403", "bank_message": "no"}
+      "error": {"code": "duplicate_order", "status": "failed", "bank_code": "-13", "bank_message": "dup"}
+    },
+    {
+      "name": "start with a wrong token", "operation": "start",
+      "http": [
+        {"url": "https://ipg.irandargah.com/v2/payments", "http_status": 401, "answer": {"status": 401, "message": "no", "code": "INVALID_TOKEN"}}
+      ],
+      "error": {"code": "invalid_credentials", "status": "failed", "bank_code": "INVALID_TOKEN", "bank_message": "no"}
     },
     {
       "name": "verify", "operation": "verify",
       "http": [
-        {"url": "https://dargaah.com/verification", "sent": {"merchantID": "m1", "authority": "A1", "amount": 250000, "orderId": "1001"}, "answer": {"status": 100, "refId": "70", "orderId": "1001", "cardNumber": "603799******1234"}}
+        {"url": "https://ipg.irandargah.com/v2/verifications", "headers": {"Authorization": "Bearer T0KEN"}, "sent": {"authority": "A1", "amount": 250000, "order_id": "1001"}, "answer": {"success": true, "data": {"verification": {"ref_id": "70", "authority": "A1", "amount": 250000}}, "status_code": 200}}
       ],
       "expect": {"status": "paid", "tracking_code": "70", "card": "603799******1234"}
     },
     {
-      "name": "verify again is no error", "operation": "verify",
-      "http": [
-        {"url": "https://dargaah.com/verification", "sent": {"merchantID": "m1", "authority": "A1", "amount": 250000, "orderId": "1001"}, "answer": {"status": 101, "refId": "70"}}
-      ],
-      "expect": {"status": "paid", "already_verified": true}
-    },
-    {
       "name": "verify another amount", "operation": "verify",
       "http": [
-        {"url": "https://dargaah.com/verification", "sent": {"merchantID": "m1", "authority": "A1", "amount": 250000, "orderId": "1001"}, "answer": {"status": -11}}
+        {"url": "https://ipg.irandargah.com/v2/verifications", "answer": {"success": false, "error": {"code": -11, "message": "amount"}, "status_code": 400}}
       ],
-      "error": {"code": "not_paid", "status": "failed", "bank_code": "-11"}
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "-11", "bank_message": "amount"}
+    },
+    {
+      "name": "the gateway took another amount", "operation": "verify",
+      "http": [
+        {"url": "https://ipg.irandargah.com/v2/verifications", "answer": {"success": true, "data": {"verification": {"ref_id": "70", "amount": 25000}}, "status_code": 200}}
+      ],
+      "error": {"code": "amount_mismatch", "status": "unknown"}
     },
     {
       "name": "verify without an answer", "operation": "verify",
       "http": [
-        {"url": "https://dargaah.com/verification", "lost": true}
+        {"url": "https://ipg.irandargah.com/v2/verifications", "lost": true}
       ],
       "error": {"code": "unknown_result", "status": "unknown"}
     },
     {
-      "name": "the customer canceled", "operation": "verify", "callback": {"code": "-1", "authority": "A1"},
+      "name": "the customer canceled", "operation": "verify", "callback": {"status_code": "-1", "authority": "A1", "order_id": "1001", "message": "m", "card_pan": "603799******1234"},
       "error": {"code": "canceled", "status": "canceled", "bank_code": "-1"}
     },
     {
-      "name": "a callback of another payment sends nothing", "operation": "verify", "callback": {"code": "100", "authority": "A2"},
+      "name": "a callback of another payment sends nothing", "operation": "verify", "callback": {"status_code": "201", "authority": "A2", "order_id": "1001", "message": "m", "card_pan": "603799******1234"},
       "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "the status of a paid payment", "operation": "status",
+      "http": [
+        {"method": "GET", "url": "https://ipg.irandargah.com/v2/payments/A1", "answer": {"success": true, "data": {"transaction": {"authority": "A1", "amount": 250000, "status": "completed"}}, "status_code": 200}}
+      ],
+      "expect": {"status": "paid"}
+    },
+    {
+      "name": "the status of a payment that waits", "operation": "status",
+      "http": [
+        {"method": "GET", "url": "https://ipg.irandargah.com/v2/payments/A1", "answer": {"success": false, "data": {"transaction": {"authority": "A1", "amount": 250000, "status": "pending"}}, "status_code": 100}}
+      ],
+      "expect": {"status": "pending"}
+    },
+    {
+      "name": "the status of a payment that ran out of time", "operation": "status",
+      "http": [
+        {"method": "GET", "url": "https://ipg.irandargah.com/v2/payments/A1", "answer": {"success": false, "data": {"transaction": {"authority": "A1", "amount": 250000, "status": "timeout"}}, "status_code": 408}}
+      ],
+      "expect": {"status": "failed"}
+    },
+    {
+      "name": "the status of an unknown payment", "operation": "status",
+      "http": [
+        {"method": "GET", "url": "https://ipg.irandargah.com/v2/payments/A1", "http_status": 404, "answer": {"success": false, "error": {"code": 404, "message": "no"}, "status_code": 404}}
+      ],
+      "error": {"code": "payment_not_found", "status": "pending", "bank_code": "404", "bank_message": "no"}
     }
   ]
 }

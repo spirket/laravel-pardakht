@@ -3,21 +3,19 @@ use laravel::config::Env;
 use serde_json::{Value, json};
 
 use super::{fields, form, same};
-use crate::provider::setting;
+use crate::provider::{setting, variable};
 use crate::{Callback, Client, Code, Error, Gateway, Info, Kind, Order, Payment, Request, Response, Result, Status};
 
-/// [Sepordeh](https://sepordeh.com).
-///
-/// This follows the packages that work with it.
+/// [Sepordeh](https://sepordeh.com/webservice/).
 #[derive(Clone, Default)]
 pub struct Sepordeh {
     /// The gateway's name, which its variables start with. Empty is `sepordeh`.
     pub name: String,
     /// `SEPORDEH_MERCHANT_ID`.
     pub merchant_id: String,
+    /// `SEPORDEH_SANDBOX`, which pays with no money.
+    pub sandbox: bool,
 }
-
-const HOST: &str = "https://sepordeh.com/merchant/invoices/";
 
 fn code(bank_code: &str) -> Option<Code> {
     Some(match bank_code {
@@ -42,6 +40,7 @@ impl Gateway for Sepordeh {
     fn configure(&mut self, env: &Env) -> std::result::Result<(), String> {
         let name = self.info().name;
         setting(&mut self.merchant_id, env, &name, "MERCHANT_ID");
+        self.sandbox = self.sandbox || env.get(&variable(&name, "SANDBOX")).unwrap_or(false);
 
         Ok(())
     }
@@ -58,7 +57,7 @@ impl Gateway for Sepordeh {
         if res.text(["status"]) != "200" || payment.token.is_empty() {
             return Err(failed(&res));
         }
-        payment.redirect_url = format!("{HOST}pay/automatic:true/id:{}", payment.token);
+        payment.redirect_url = format!("{}pay/id:{}", self.host(), payment.token);
 
         Ok(())
     }
@@ -100,6 +99,24 @@ impl Gateway for Sepordeh {
 
         Ok(())
     }
+
+    /// Knows the payments of the last 24 hours.
+    async fn status(&self, client: &Client, payment: &mut Payment) -> Result<()> {
+        let body = json!({ "id": payment.token, "invoice_id": payment.token });
+        let res = self.send(client, "get", body).await?;
+        if res.text(["status"]) != "200" {
+            return Err(failed(&res));
+        }
+        let status = res.text(["information", "status_id"]);
+        payment.status = match status.as_str() {
+            "0" | "2" => Status::Pending,
+            "1" => Status::Paid,
+            "3" => Status::Reversed,
+            _ => return Err(Error::new(Code::UnknownError, status, "")),
+        };
+
+        Ok(())
+    }
 }
 
 fn failed(res: &Response) -> Error {
@@ -109,11 +126,19 @@ fn failed(res: &Response) -> Error {
 }
 
 impl Sepordeh {
+    fn host(&self) -> &'static str {
+        if self.sandbox {
+            "https://sandbox.sepordeh.com/merchant/invoices/"
+        } else {
+            "https://api.sepordeh.com/merchant/invoices/"
+        }
+    }
+
     async fn send(&self, client: &Client, path: &str, mut body: Value) -> Result<Response> {
         body["merchant"] = json!(self.merchant_id);
 
-        client
-            .send(Request::post(format!("{HOST}{path}")).form(form(body)))
-            .await
+        let url = format!("{}{path}/", self.host());
+
+        client.send(Request::post(url).form(form(body))).await
     }
 }

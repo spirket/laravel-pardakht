@@ -2,7 +2,7 @@ use async_trait::async_trait;
 use laravel::config::Env;
 use serde_json::{Value, json};
 
-use super::{fields, or, same};
+use super::{encode, fields, or, same};
 use crate::provider::setting;
 use crate::{
     Body, Callback, Client, Code, Error, Gateway, Info, Kind, Order, Payment, Request, Response, Result, Status,
@@ -16,6 +16,8 @@ pub struct PayPing {
     /// `PAYPING_TOKEN`.
     pub token: String,
 }
+
+const HOST: &str = "https://api.payping.ir/v3/";
 
 fn code(bank_code: &str) -> Option<Code> {
     Some(match bank_code {
@@ -131,6 +133,29 @@ impl Gateway for PayPing {
 
         Ok(())
     }
+
+    /// `PayPing`'s documentation explains only the status of a paid payment.
+    async fn status(&self, client: &Client, payment: &mut Payment) -> Result<()> {
+        let request = Request::get(format!("{HOST}report/{}", encode(&payment.token)));
+        let res = client.send(request.token(&self.token)).await?;
+        if res.status == 404 {
+            return Err(Error::new(Code::PaymentNotFound, "404", ""));
+        }
+        if !res.ok() {
+            return Err(failure(&res));
+        }
+        let status = res.text(["paymentStatus"]);
+        payment.status = if !res.text(["reverse", "reversedOn"]).is_empty() {
+            Status::Reversed
+        } else if status == "25" {
+            Status::Paid
+        } else {
+            let message = "PayPing doesn't explain this status";
+            return Err(Error::new(Code::UnknownError, status, message));
+        };
+
+        Ok(())
+    }
 }
 
 fn reference(payment: &Payment) -> Value {
@@ -149,9 +174,7 @@ fn failure(res: &Response) -> Error {
 
 impl PayPing {
     async fn send(&self, client: &Client, path: &str, body: Value) -> Result<Response> {
-        let request = Request::post(format!("https://api.payping.ir/v3/{path}"))
-            .token(&self.token)
-            .json(body);
+        let request = Request::post(format!("{HOST}{path}")).token(&self.token).json(body);
 
         client.send(request).await
     }
