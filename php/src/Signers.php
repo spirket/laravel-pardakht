@@ -2,16 +2,15 @@
 
 namespace Negahi\Pardakht;
 
-use Illuminate\Contracts\Support\Arrayable;
-use JsonSerializable;
+use Negahi\Pardakht\Contracts\Data;
 
 /**
  * Whose signatures bind a company.
- *
- * @implements Arrayable<string, mixed>
  */
-final class Signers implements Arrayable, JsonSerializable
+final class Signers implements Data
 {
+    use Kept;
+
     /**
      * @param  string  $rule  the text of the registry, such as "two of the board's members"
      * @param  list<Member>  $members  the board
@@ -21,6 +20,15 @@ final class Signers implements Arrayable, JsonSerializable
         public readonly array $members,
     ) {}
 
+    /** @param  array<string, mixed>  $data  what toArray() returned */
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            $data['rule'],
+            array_map(Member::fromArray(...), array_values($data['members'])),
+        );
+    }
+
     /** @return array<string, mixed> */
     public function toArray(): array
     {
@@ -28,11 +36,5 @@ final class Signers implements Arrayable, JsonSerializable
             'rule' => $this->rule,
             'members' => array_map(static fn (Member $member): array => $member->toArray(), $this->members),
         ];
-    }
-
-    /** @return array<string, mixed> */
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }

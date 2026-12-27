@@ -1,5 +1,6 @@
 //! Runs the files of `testdata`, which Go, Rust, and PHP all pass.
 
+use std::fmt::Debug;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, UNIX_EPOCH};
 
@@ -17,6 +18,7 @@ use laravel_pardakht::{
     match_person, payout_status, photos_of, refund, refund_status, reverse, send_payout, settle, signers_of, start,
     status, update, verify,
 };
+use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 
 macro_rules! suites {
@@ -215,7 +217,7 @@ async fn act(case: &Value, suite: &Value, payment: &Payment, callback: Option<Ca
             deliver(payment, delivery).await?;
             json!(payment)
         }
-        "account" => json!(account_of(gateway, &ask("card_or_iban")).await?),
+        "account" => kept(account_of(gateway, &ask("card_or_iban")).await?),
         "match" => {
             let person = Person {
                 national_code: ask("national_code"),
@@ -227,20 +229,28 @@ async fn act(case: &Value, suite: &Value, payment: &Payment, callback: Option<Ca
                 last_name: ask("last_name"),
                 company_id: ask("company_id"),
             };
-            json!(match_person(gateway, person).await?)
+            kept(match_person(gateway, person).await?)
         }
-        "identity" => json!(identity_of(gateway, &ask("national_code"), &ask("birth_date")).await?),
-        "address" => json!(address_of(gateway, &ask("postal_code")).await?),
-        "photos" => json!(photos_of(gateway, &ask("national_code"), &ask("birth_date")).await?),
-        "foreigner" => json!(foreigner_of(gateway, &ask("fida")).await?),
-        "company" => json!(company_of(gateway, &ask("national_id")).await?),
-        "signers" => json!(signers_of(gateway, &ask("national_id")).await?),
+        "identity" => kept(identity_of(gateway, &ask("national_code"), &ask("birth_date")).await?),
+        "address" => kept(address_of(gateway, &ask("postal_code")).await?),
+        "photos" => kept(photos_of(gateway, &ask("national_code"), &ask("birth_date")).await?),
+        "foreigner" => kept(foreigner_of(gateway, &ask("fida")).await?),
+        "company" => kept(company_of(gateway, &ask("national_id")).await?),
+        "signers" => kept(signers_of(gateway, &ask("national_id")).await?),
         "balance" => json!({ "balance": balance_of(gateway).await? }),
         "payout" => json!(send_payout(payout).await?),
         "payout_status" => json!(payout_status(&payout).await?),
         "cancel_payout" => json!(cancel_payout(&payout).await?),
         other => panic!("no operation {other}"),
     })
+}
+
+/// The answer as JSON, from which it must come back the same.
+fn kept<T: Serialize + DeserializeOwned + PartialEq + Debug>(answer: T) -> Value {
+    let json = json!(answer);
+    assert_eq!(serde_json::from_value::<T>(json.clone()).unwrap(), answer);
+
+    json
 }
 
 fn callback(fields: &Value) -> Option<Callback> {

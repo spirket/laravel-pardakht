@@ -2,16 +2,15 @@
 
 namespace Negahi\Pardakht;
 
-use Illuminate\Contracts\Support\Arrayable;
-use JsonSerializable;
+use Negahi\Pardakht\Contracts\Data;
 
 /**
  * Money on its way back to the customer. Save it like a Payment.
- *
- * @implements Arrayable<string, mixed>
  */
-final class Refund implements Arrayable, JsonSerializable
+final class Refund implements Data
 {
+    use Kept;
+
     /** @param  string  $id  the application's own id of the refund; send it again with the same id when its answer was lost */
     public function __construct(
         public string $id,
@@ -43,11 +42,5 @@ final class Refund implements Arrayable, JsonSerializable
             'status' => $this->status->value,
             'tracking_code' => $this->trackingCode,
         ], static fn (mixed $value): bool => $value !== '');
-    }
-
-    /** @return array<string, mixed> */
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }

@@ -2,16 +2,15 @@
 
 namespace Negahi\Pardakht;
 
-use Illuminate\Contracts\Support\Arrayable;
-use JsonSerializable;
+use Negahi\Pardakht\Contracts\Data;
 
 /**
  * A bank account.
- *
- * @implements Arrayable<string, mixed>
  */
-final class Account implements Arrayable, JsonSerializable
+final class Account implements Data
 {
+    use Kept;
+
     /** The bank's part of the IBAN, such as 012. It is the same whatever the gateway is. */
     public readonly string $bankCode;
 
@@ -30,6 +29,18 @@ final class Account implements Arrayable, JsonSerializable
         $this->bankCode = substr($iban, 4, 3);
     }
 
+    /** @param  array<string, mixed>  $data  what toArray() returned */
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            $data['iban'],
+            $data['bank'],
+            $data['number'],
+            $data['owners'],
+            AccountState::tryFrom($data['state'] ?? ''),
+        );
+    }
+
     /** @return array<string, mixed> */
     public function toArray(): array
     {
@@ -41,11 +52,5 @@ final class Account implements Arrayable, JsonSerializable
             'owners' => $this->owners,
             'state' => $this->state?->value,
         ];
-    }
-
-    /** @return array<string, mixed> */
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }

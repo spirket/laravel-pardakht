@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+
+- **PHP:** a model can cast a JSON column to what the package returns, such as `'payment' => Payment::class`, and gives you the same object back. It works for `Payment`, `Refund`, `Payout`, and the answers of all inquiries, which now have `fromArray()` too. A column that you cast to `array` keeps working, and its data needs no change.
+- **PHP:** `Info`, which `gateways()` and `available()` return, has `toArray()`. Its JSON has `min` and `max` as numbers in rials now, as in Go and Rust, and no longer as objects.
+- **Rust:** the answers of the inquiries can be read back from JSON.
+- **Guide:** a box with the `.env` lines of each gateway, and how to save a payment in the database.
+
 ## 0.6.0
 
 - **Zarinpal:** refund of all or a part of a payment, in all three languages, with `ZARINPAL_ACCESS_TOKEN` and `ZARINPAL_TERMINAL_ID`. It follows Zarinpal's own SDKs, and we haven't tried it with a real account.

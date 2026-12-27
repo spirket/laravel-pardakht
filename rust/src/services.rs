@@ -13,7 +13,8 @@ use crate::run::{Ended, Pardakht, report, standard};
 use crate::{Code, Error, Money, Operation, Result, Status};
 
 /// A bank account.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Account {
     /// The IBAN.
     pub iban: String,
@@ -30,7 +31,7 @@ pub struct Account {
 }
 
 /// Whether an account takes money.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 #[allow(missing_docs)]
 pub enum AccountState {
@@ -85,7 +86,8 @@ impl Person {
 }
 
 /// The answer of [`match_person`].
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Matching {
     /// Whether all of it belongs to one person.
     pub matched: bool,
@@ -109,7 +111,8 @@ impl Matching {
 }
 
 /// Who the civil registry has under a national code.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Identity {
     /// The first name.
     pub first_name: String,
@@ -125,7 +128,8 @@ pub struct Identity {
 
 /// The photos of a person as data URLs, such as `data:image/jpeg;base64,...`. One that the registry
 /// doesn't have is empty.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Photos {
     /// Of the national card.
     pub card: String,
@@ -134,7 +138,8 @@ pub struct Photos {
 }
 
 /// Who has a FIDA code, the number of foreigners in Iran.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Foreigner {
     /// The first name.
     pub first_name: String,
@@ -153,7 +158,8 @@ pub struct Foreigner {
 }
 
 /// What the companies' registry has under a national ID.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Company {
     /// The national ID.
     pub national_id: String,
@@ -173,7 +179,8 @@ pub struct Company {
 }
 
 /// Whose signatures bind a company.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Signers {
     /// The text of the registry, such as "two of the board's members".
     pub rule: String,
@@ -182,7 +189,8 @@ pub struct Signers {
 }
 
 /// One of a company's board. The dates are as the gateway writes them.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Member {
     /// The name.
     pub name: String,
@@ -197,7 +205,8 @@ pub struct Member {
 }
 
 /// Where a postal code is.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Address {
     /// The province.
     pub province: String,

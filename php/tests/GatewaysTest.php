@@ -7,6 +7,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
+use Negahi\Pardakht\Contracts\Data;
 use Negahi\Pardakht\Customer;
 use Negahi\Pardakht\Delivery;
 use Negahi\Pardakht\Facades\Pardakht;
@@ -135,6 +136,9 @@ final class GatewaysTest extends TestCase
             $this->assertSame($error->status, $result?->status);
         }
         $this->assertContainsAll($case['expect'] ?? [], $result?->toArray(), 'result');
+        if ($result instanceof Data) {
+            $this->assertSame($result->toArray(), $result::fromArray($result->toArray())->toArray());
+        }
     }
 
     /** @param  array<string, mixed>  $delivery */

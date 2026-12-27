@@ -7,7 +7,7 @@ description: Take payments through Iranian gateways and buy now, pay later servi
 
 - Make amounts with `pardakht.Toman(n)` or `pardakht.Rial(n)` (Go), `Money::toman(n)` or `Money::rial(n)` (Rust and PHP). Never convert by hand.
 - The flow is start, save the payment, redirect, verify in the callback, settle, save again. Call settle after every verify: it does nothing at the gateways that settle by themselves, and Mellat, AsanPardakht, and SnappPay give the money back without it.
-- Save the whole payment as JSON with the order, and also the payment that a failed verify returns (`payment` in Go, `error.payment` in Rust, `$e->payment` in PHP).
+- Save the whole payment as JSON with the order, and also the payment that a failed verify returns (`payment` in Go, `error.payment` in Rust, `$e->payment` in PHP). In a PHP model, cast the column to it: `'payment' => Payment::class`. `Refund`, `Payout`, and the answers of inquiries work the same way, and all have `toArray()` and `fromArray()`.
 - Give verify the saved payment, never an amount or an id from the callback.
 - The callback route needs `GET` and `POST`, no CSRF check, and no login.
 - Use a new order id for each try. Deliver the order once, by the order's own `paid_at`, because the callback can come twice.

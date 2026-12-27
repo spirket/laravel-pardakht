@@ -2,16 +2,15 @@
 
 namespace Negahi\Pardakht;
 
-use Illuminate\Contracts\Support\Arrayable;
-use JsonSerializable;
+use Negahi\Pardakht\Contracts\Data;
 
 /**
  * Who the civil registry has under a national code.
- *
- * @implements Arrayable<string, mixed>
  */
-final class Identity implements Arrayable, JsonSerializable
+final class Identity implements Data
 {
+    use Kept;
+
     /** @param  string  $gender  male, female, or empty */
     public function __construct(
         public readonly string $firstName,
@@ -20,6 +19,18 @@ final class Identity implements Arrayable, JsonSerializable
         public readonly string $gender,
         public readonly bool $alive,
     ) {}
+
+    /** @param  array<string, mixed>  $data  what toArray() returned */
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            $data['first_name'],
+            $data['last_name'],
+            $data['father_name'],
+            $data['gender'],
+            $data['alive'],
+        );
+    }
 
     /** @return array<string, mixed> */
     public function toArray(): array
@@ -31,11 +42,5 @@ final class Identity implements Arrayable, JsonSerializable
             'gender' => $this->gender,
             'alive' => $this->alive,
         ];
-    }
-
-    /** @return array<string, mixed> */
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }

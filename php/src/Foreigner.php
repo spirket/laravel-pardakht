@@ -2,16 +2,15 @@
 
 namespace Negahi\Pardakht;
 
-use Illuminate\Contracts\Support\Arrayable;
-use JsonSerializable;
+use Negahi\Pardakht\Contracts\Data;
 
 /**
  * Who has a FIDA code, the number of foreigners in Iran.
- *
- * @implements Arrayable<string, mixed>
  */
-final class Foreigner implements Arrayable, JsonSerializable
+final class Foreigner implements Data
 {
+    use Kept;
+
     /**
      * @param  string  $birthDate  as the gateway writes it
      * @param  string  $gender  male, female, or empty
@@ -26,6 +25,20 @@ final class Foreigner implements Arrayable, JsonSerializable
         public readonly string $province,
     ) {}
 
+    /** @param  array<string, mixed>  $data  what toArray() returned */
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            $data['first_name'],
+            $data['last_name'],
+            $data['father_name'],
+            $data['birth_date'],
+            $data['gender'],
+            $data['nationality'],
+            $data['province'],
+        );
+    }
+
     /** @return array<string, mixed> */
     public function toArray(): array
     {
@@ -38,11 +51,5 @@ final class Foreigner implements Arrayable, JsonSerializable
             'nationality' => $this->nationality,
             'province' => $this->province,
         ];
-    }
-
-    /** @return array<string, mixed> */
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }

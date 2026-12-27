@@ -2,16 +2,15 @@
 
 namespace Negahi\Pardakht;
 
-use Illuminate\Contracts\Support\Arrayable;
-use JsonSerializable;
+use Negahi\Pardakht\Contracts\Data;
 
 /**
  * What the companies' registry has under a national ID.
- *
- * @implements Arrayable<string, mixed>
  */
-final class Company implements Arrayable, JsonSerializable
+final class Company implements Data
 {
+    use Kept;
+
     /** @param  string  $registerDate  as the gateway writes it */
     public function __construct(
         public readonly string $nationalId,
@@ -22,6 +21,20 @@ final class Company implements Arrayable, JsonSerializable
         public readonly string $postalCode,
         public readonly string $address,
     ) {}
+
+    /** @param  array<string, mixed>  $data  what toArray() returned */
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            $data['national_id'],
+            $data['name'],
+            $data['type'],
+            $data['register_number'],
+            $data['register_date'],
+            $data['postal_code'],
+            $data['address'],
+        );
+    }
 
     /** @return array<string, mixed> */
     public function toArray(): array
@@ -35,11 +48,5 @@ final class Company implements Arrayable, JsonSerializable
             'postal_code' => $this->postalCode,
             'address' => $this->address,
         ];
-    }
-
-    /** @return array<string, mixed> */
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }

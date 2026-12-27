@@ -2,18 +2,17 @@
 
 namespace Negahi\Pardakht;
 
-use Illuminate\Contracts\Support\Arrayable;
-use JsonSerializable;
+use Negahi\Pardakht\Contracts\Data;
 
 /**
  * One payment, whatever its gateway is. Save toArray() when it starts and after
  * each change, for example in a JSON column, and give fromArray() to the next
  * action.
- *
- * @implements Arrayable<string, mixed>
  */
-final class Payment implements Arrayable, JsonSerializable
+final class Payment implements Data
 {
+    use Kept;
+
     /**
      * @param  string  $token  the gateway's name for the payment before it is paid
      * @param  string  $trackingCode  the gateway's number for the paid payment, which the customer gives to support
@@ -94,11 +93,5 @@ final class Payment implements Arrayable, JsonSerializable
             'redirect_fields' => $this->redirectFields,
             'already_verified' => $this->alreadyVerified,
         ], static fn (mixed $value): bool => ! in_array($value, ['', [], false], true));
-    }
-
-    /** @return array<string, mixed> */
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }

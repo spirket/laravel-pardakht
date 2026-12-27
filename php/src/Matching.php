@@ -2,16 +2,15 @@
 
 namespace Negahi\Pardakht;
 
-use Illuminate\Contracts\Support\Arrayable;
-use JsonSerializable;
+use Negahi\Pardakht\Contracts\Data;
 
 /**
  * The answer of match().
- *
- * @implements Arrayable<string, mixed>
  */
-final class Matching implements Arrayable, JsonSerializable
+final class Matching implements Data
 {
+    use Kept;
+
     /** The least similarity of names that match. */
     public const SIMILAR_ENOUGH = 80;
 
@@ -27,6 +26,15 @@ final class Matching implements Arrayable, JsonSerializable
         return new self($similarity >= self::SIMILAR_ENOUGH, $similarity);
     }
 
+    /** @param  array<string, mixed>  $data  what toArray() returned */
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            $data['matched'],
+            $data['similarity'],
+        );
+    }
+
     /** @return array<string, mixed> */
     public function toArray(): array
     {
@@ -34,11 +42,5 @@ final class Matching implements Arrayable, JsonSerializable
             'matched' => $this->matched,
             'similarity' => $this->similarity,
         ];
-    }
-
-    /** @return array<string, mixed> */
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }

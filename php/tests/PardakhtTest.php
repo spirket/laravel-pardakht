@@ -3,6 +3,7 @@
 namespace Negahi\Pardakht\Tests;
 
 use Illuminate\Cache\ArrayStore;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\Request as Incoming;
@@ -11,6 +12,8 @@ use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
+use Negahi\Pardakht\Account;
+use Negahi\Pardakht\AccountState;
 use Negahi\Pardakht\Client;
 use Negahi\Pardakht\Code;
 use Negahi\Pardakht\Customer;
@@ -99,6 +102,34 @@ final class PardakhtTest extends TestCase
         $this->assertSame(Code::UnknownResult, self::fails(fn () => Pardakht::verify(self::started(), self::PAID))->reason);
     }
 
+    public function test_a_model_casts_a_column_to_a_payment(): void
+    {
+        $order = new class extends Model
+        {
+            protected $guarded = [];
+
+            protected $casts = ['payment' => Payment::class, 'account' => Account::class];
+        };
+        $this->assertNull($order->payment);
+
+        $payment = self::started();
+        $order->payment = $payment;
+        $order->account = $account = new Account('IR040620000000203505282003', 'آینده', '0203505282003', ['الناز نوروزی'], AccountState::Active);
+        $read = $order->newInstance()->setRawAttributes($order->getAttributes());
+        $this->assertEquals($payment, $read->payment);
+        $this->assertEquals($account, $read->account);
+
+        $read->syncOriginal();
+        $read->payment->trackingCode = '7';
+        $this->assertTrue($read->isDirty('payment'));
+        $this->assertSame('7', $read->toArray()['payment']['tracking_code']);
+
+        $order->payment = $payment->toArray(); // as an application that cast it to an array did
+        $this->assertEquals($payment, $order->payment);
+        $order->payment = null;
+        $this->assertNull($order->getAttributes()['payment']);
+    }
+
     public function test_available(): void
     {
         $this->gateway('torobpay', 'torobpay', client_id: 'c', client_secret: 's', username: 'u', password: 'p');
@@ -107,6 +138,7 @@ final class PardakhtTest extends TestCase
             '*/eligible*' => Http::response(['successful' => true, 'response' => ['eligible' => true, 'title_message' => '۴ قسط']]),
         ]);
         $both = Pardakht::available(Money::toman(250_000));
+        $this->assertSame(['name', 'title', 'kind', 'min', 'max', 'toman', 'note'], array_keys($both[0]->toArray()));
         $this->assertSame(['zarinpal', 'torobpay'], array_column($both, 'name'));
         $this->assertSame([Kind::PayLater, '۴ قسط'], [$both[1]->kind, $both[1]->note?->title]);
         $this->assertSame(['zarinpal'], array_column(Pardakht::available(Money::toman(5_000)), 'name'));

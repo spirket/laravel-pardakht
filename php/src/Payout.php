@@ -2,17 +2,16 @@
 
 namespace Negahi\Pardakht;
 
-use Illuminate\Contracts\Support\Arrayable;
-use JsonSerializable;
+use Negahi\Pardakht\Contracts\Data;
 
 /**
  * Money from the shop's account to someone's IBAN. Save it before you send it and
  * after each change, like a Payment.
- *
- * @implements Arrayable<string, mixed>
  */
-final class Payout implements Arrayable, JsonSerializable
+final class Payout implements Data
 {
+    use Kept;
+
     /**
      * @param  string  $id  the application's own id of the payout; never use one twice, also not after a payout that failed
      * @param  string  $reason  the gateway's code for what the money is for; Vandar needs one
@@ -64,11 +63,5 @@ final class Payout implements Arrayable, JsonSerializable
             'tracking_code' => $this->trackingCode,
             'reference' => $this->reference,
         ], static fn (mixed $value): bool => $value !== '');
-    }
-
-    /** @return array<string, mixed> */
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }

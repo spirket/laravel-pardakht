@@ -2,16 +2,15 @@
 
 namespace Negahi\Pardakht;
 
-use Illuminate\Contracts\Support\Arrayable;
-use JsonSerializable;
+use Negahi\Pardakht\Contracts\Data;
 
 /**
  * One of a company's board. The dates are as the gateway writes them.
- *
- * @implements Arrayable<string, mixed>
  */
-final class Member implements Arrayable, JsonSerializable
+final class Member implements Data
 {
+    use Kept;
+
     /** @param  string  $nationalCode  empty when the gateway doesn't tell it */
     public function __construct(
         public readonly string $name,
@@ -20,6 +19,18 @@ final class Member implements Arrayable, JsonSerializable
         public readonly string $startDate,
         public readonly string $endDate,
     ) {}
+
+    /** @param  array<string, mixed>  $data  what toArray() returned */
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            $data['name'],
+            $data['national_code'],
+            $data['position'],
+            $data['start_date'],
+            $data['end_date'],
+        );
+    }
 
     /** @return array<string, mixed> */
     public function toArray(): array
@@ -31,11 +42,5 @@ final class Member implements Arrayable, JsonSerializable
             'start_date' => $this->startDate,
             'end_date' => $this->endDate,
         ];
-    }
-
-    /** @return array<string, mixed> */
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
     }
 }
