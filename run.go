@@ -217,7 +217,7 @@ func report(ctx context.Context, op Operation, e *Error, attrs ...any) {
 	if e != nil {
 		attrs = append(attrs, "error", e.Code, "bank_code", e.BankCode, "bank_message", maskText(e.BankMessage))
 		if e.Err != nil {
-			attrs = append(attrs, "cause", e.Err.Error())
+			attrs = append(attrs, "cause", maskText(e.Err.Error()))
 		}
 		message += " failed"
 		switch {
