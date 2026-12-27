@@ -1,0 +1,90 @@
+{
+  "gateway": "nextpay",
+  "env": {"NEXTPAY_API_KEY": "key"},
+  "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"name": "سارا", "mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "nextpay", "status": "pending", "amount": 2500000, "token": "f7c07568-c6d1-4bee-87b1-4a9e5ed2e4c1"},
+  "callback": {"trans_id": "f7c07568-c6d1-4bee-87b1-4a9e5ed2e4c1", "order_id": "1001", "amount": "2500000"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://nextpay.org/nx/gateway/token", "sent": {"api_key": "key", "order_id": "1001", "amount": "2500000", "currency": "IRR", "callback_uri": "https://shop.test/callback", "customer_phone": "09121234567", "payer_name": "سارا", "payer_desc": "کفش"}, "answer": {"code": -1, "trans_id": "f7c07568-c6d1-4bee-87b1-4a9e5ed2e4c1"}}
+      ],
+      "expect": {"token": "f7c07568-c6d1-4bee-87b1-4a9e5ed2e4c1", "redirect_url": "https://nextpay.org/nx/gateway/payment/f7c07568-c6d1-4bee-87b1-4a9e5ed2e4c1"}
+    },
+    {
+      "name": "start with a wrong key", "operation": "start",
+      "http": [
+        {"url": "https://nextpay.org/nx/gateway/token", "answer": {"code": -33}}
+      ],
+      "error": {"code": "invalid_credentials", "status": "failed", "bank_code": "-33"}
+    },
+    {
+      "name": "start with a field that is wrong", "operation": "start",
+      "http": [
+        {"url": "https://nextpay.org/nx/gateway/token", "answer": {"code": -65}}
+      ],
+      "error": {"code": "invalid_request", "status": "failed", "bank_code": "-65"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://nextpay.org/nx/gateway/verify", "sent": {"api_key": "key", "trans_id": "f7c07568-c6d1-4bee-87b1-4a9e5ed2e4c1", "amount": "2500000", "currency": "IRR"}, "answer": {"code": 0, "amount": 2500000, "order_id": "1001", "card_holder": "5022-29**-****-5020", "customer_phone": "09121234567", "Shaparak_Ref_Id": "141005059061", "custom": null}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "141005059061", "card": "5022-29**-****-5020"}
+    },
+    {
+      "name": "the customer canceled", "operation": "verify",
+      "http": [
+        {"url": "https://nextpay.org/nx/gateway/verify", "answer": {"code": -4}}
+      ],
+      "error": {"code": "canceled", "status": "canceled", "bank_code": "-4"}
+    },
+    {
+      "name": "the bank refused", "operation": "verify",
+      "http": [
+        {"url": "https://nextpay.org/nx/gateway/verify", "answer": {"code": -2}}
+      ],
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "-2"}
+    },
+    {
+      "name": "the customer is still at the bank", "operation": "verify", "callback": null,
+      "http": [
+        {"url": "https://nextpay.org/nx/gateway/verify", "answer": {"code": -1}}
+      ],
+      "error": {"code": "in_progress", "status": "pending", "bank_code": "-1"}
+    },
+    {
+      "name": "a callback of another payment", "operation": "verify", "callback": {"trans_id": "x", "order_id": "1001"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "verify again doesn't guess", "operation": "verify", "payment": {"status": "unknown"},
+      "http": [
+        {"url": "https://nextpay.org/nx/gateway/verify", "answer": {"code": -49}}
+      ],
+      "error": {"code": "invalid_state", "status": "unknown", "bank_code": "-49"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://nextpay.org/nx/gateway/verify", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "reverse", "operation": "reverse", "payment": {"status": "paid"},
+      "http": [
+        {"url": "https://nextpay.org/nx/gateway/verify", "sent": {"trans_id": "f7c07568-c6d1-4bee-87b1-4a9e5ed2e4c1", "refund_request": "yes_money_back", "amount": "2500000"}, "answer": {"code": -90}}
+      ],
+      "expect": {"status": "reversed"}
+    },
+    {
+      "name": "reverse without enough money", "operation": "reverse", "payment": {"status": "paid"},
+      "http": [
+        {"url": "https://nextpay.org/nx/gateway/verify", "answer": {"code": -93}}
+      ],
+      "error": {"code": "refund_failed", "status": "paid", "bank_code": "-93"}
+    }
+  ]
+}

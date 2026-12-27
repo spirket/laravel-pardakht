@@ -1,0 +1,77 @@
+{
+  "gateway": "aqayepardakht",
+  "env": {"AQAYEPARDAKHT_PIN": "shop-pin"},
+  "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"name": "سارا", "mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "aqayepardakht", "status": "pending", "amount": 2500000, "token": "7e1ec5f2"},
+  "callback": {"transid": "7e1ec5f2", "cardnumber": "502229******5995", "tracking_number": "123456", "invoice_id": "1001", "bank": "saman", "status": "1"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/create", "sent": {"pin": "shop-pin", "amount": 250000, "callback": "https://shop.test/callback", "callback_method": "GET", "invoice_id": "1001", "mobile": "09121234567", "description": "کفش"}, "answer": {"status": "success", "transid": "7e1ec5f2"}}
+      ],
+      "expect": {"amount": 2500000, "token": "7e1ec5f2", "redirect_url": "https://panel.aqayepardakht.ir/startpay/7e1ec5f2"}
+    },
+    {
+      "name": "start with rials that are no toman sends nothing", "operation": "start", "order": {"id": "1001", "amount": 2500005, "callback_url": "https://shop.test/callback"},
+      "error": {"code": "amount_out_of_range", "status": "failed"}
+    },
+    {
+      "name": "start with a wrong pin", "operation": "start",
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/create", "http_status": 422, "answer": {"status": "error", "code": "-6"}}
+      ],
+      "error": {"code": "invalid_merchant", "status": "failed", "bank_code": "-6"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/verify", "sent": {"pin": "shop-pin", "amount": 250000, "transid": "7e1ec5f2"}, "answer": {"status": "success", "code": "1"}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "123456", "card": "502229******5995"}
+    },
+    {
+      "name": "verify again", "operation": "verify",
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/verify", "http_status": 422, "answer": {"status": "error", "code": "2"}}
+      ],
+      "expect": {"status": "paid", "already_verified": true}
+    },
+    {
+      "name": "a callback that lies", "operation": "verify",
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/verify", "http_status": 422, "answer": {"status": "error", "code": "0"}}
+      ],
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "0"}
+    },
+    {
+      "name": "the customer canceled", "operation": "verify", "callback": {"transid": "7e1ec5f2", "status": "0"},
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "0"}
+    },
+    {
+      "name": "a callback of another payment", "operation": "verify", "callback": {"transid": "x", "status": "1"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "the customer is still at the bank", "operation": "verify", "callback": null,
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/verify", "http_status": 422, "answer": {"status": "error", "code": "0"}}
+      ],
+      "error": {"code": "in_progress", "status": "pending", "bank_code": "0"}
+    },
+    {
+      "name": "the customer never came back but paid", "operation": "verify", "callback": null,
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/verify", "answer": {"status": "success", "code": "1"}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "7e1ec5f2"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://panel.aqayepardakht.ir/api/v2/verify", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    }
+  ]
+}

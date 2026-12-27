@@ -1,0 +1,66 @@
+{
+  "gateway": "novinopay",
+  "env": {"NOVINOPAY_MERCHANT_ID": "test"},
+  "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"name": "سارا", "mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "novinopay", "status": "pending", "amount": 2500000, "token": "aut-1"},
+  "callback": {"Authority": "aut-1", "PaymentStatus": "OK", "InvoiceID": "1001"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://api.novinopay.com/payment/ipg/v2/request", "sent": {"merchant_id": "test", "amount": 2500000, "callback_url": "https://shop.test/callback", "callback_method": "GET", "invoice_id": "1001", "description": "کفش", "name": "سارا", "mobile": "09121234567"}, "answer": {"status": "100", "message": "ok", "data": {"wage": 0, "authority": "aut-1", "trans_id": 55, "payment_url": "https://ipg.novinopay.com/pay/aut-1"}, "errors": []}}
+      ],
+      "expect": {"token": "aut-1", "redirect_url": "https://ipg.novinopay.com/pay/aut-1"}
+    },
+    {
+      "name": "start from an IP that is not set", "operation": "start",
+      "http": [
+        {"url": "https://api.novinopay.com/payment/ipg/v2/request", "answer": {"status": "-102", "message": "ip", "data": null, "errors": []}}
+      ],
+      "error": {"code": "invalid_ip", "status": "failed", "bank_code": "-102", "bank_message": "ip"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://api.novinopay.com/payment/ipg/v2/verification", "sent": {"merchant_id": "test", "amount": 2500000, "authority": "aut-1"}, "answer": {"status": "100", "message": "ok", "data": {"trans_id": 55, "ref_id": "998877", "authority": "aut-1", "card_pan": "502229******5995", "amount": 2500000, "invoice_id": "1001"}, "errors": []}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "998877", "reference": "55", "card": "502229******5995"}
+    },
+    {
+      "name": "verify again", "operation": "verify",
+      "http": [
+        {"url": "https://api.novinopay.com/payment/ipg/v2/verification", "answer": {"status": "101", "message": "ok", "data": {"trans_id": 55, "ref_id": "998877"}}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "998877", "already_verified": true}
+    },
+    {
+      "name": "the customer did not pay", "operation": "verify", "callback": {"Authority": "aut-1", "PaymentStatus": "NOK", "InvoiceID": "1001"},
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "NOK"}
+    },
+    {
+      "name": "a callback of another payment", "operation": "verify", "callback": {"Authority": "x", "PaymentStatus": "OK"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "verify too late", "operation": "verify",
+      "http": [
+        {"url": "https://api.novinopay.com/payment/ipg/v2/verification", "answer": {"status": "-113", "message": "late", "data": null}}
+      ],
+      "error": {"code": "verify_expired", "status": "failed", "bank_code": "-113"}
+    },
+    {
+      "name": "the customer is still at the bank", "operation": "verify", "callback": null,
+      "http": [
+        {"url": "https://api.novinopay.com/payment/ipg/v2/verification", "answer": {"status": "-111", "message": "wait", "data": null}}
+      ],
+      "error": {"code": "in_progress", "status": "pending", "bank_code": "-111"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://api.novinopay.com/payment/ipg/v2/verification", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    }
+  ]
+}

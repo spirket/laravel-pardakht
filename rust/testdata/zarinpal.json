@@ -1,0 +1,113 @@
+{
+  "gateway": "zarinpal",
+  "env": {"ZARINPAL_MERCHANT_ID": "11111111-2222-3333-4444-555555555555"},
+  "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "zarinpal", "status": "pending", "amount": 2500000, "token": "A0000000000000000000000000000wwOGYpd"},
+  "callback": {"Authority": "A0000000000000000000000000000wwOGYpd", "Status": "OK"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [{
+        "url": "https://payment.zarinpal.com/pg/v4/payment/request.json",
+        "sent": {"merchant_id": "11111111-2222-3333-4444-555555555555", "amount": 2500000, "currency": "IRR", "description": "کفش", "callback_url": "https://shop.test/callback", "metadata": {"mobile": "09121234567", "order_id": "1001"}},
+        "answer": {"data": {"code": 100, "message": "Success", "authority": "A0000000000000000000000000000wwOGYpd", "fee_type": "Merchant", "fee": 100}, "errors": []}
+      }],
+      "expect": {"id": "1001", "gateway": "zarinpal", "status": "pending", "amount": 2500000, "token": "A0000000000000000000000000000wwOGYpd", "redirect_url": "https://payment.zarinpal.com/pg/StartPay/A0000000000000000000000000000wwOGYpd"}
+    },
+    {
+      "name": "start from an IP that is not set", "operation": "start",
+      "http": [{"url": "https://payment.zarinpal.com/pg/v4/payment/request.json", "answer": {"data": [], "errors": {"code": -10, "message": "Terminal is not valid, please check merchant_id or ip address.", "validations": []}}}],
+      "error": {"code": "invalid_merchant_or_ip", "bank_code": "-10", "status": "failed"}
+    },
+    {
+      "name": "start without an answer", "operation": "start",
+      "http": [{"url": "https://payment.zarinpal.com/pg/v4/payment/request.json", "lost": true}],
+      "error": {"code": "gateway_unreachable", "status": "failed"}
+    },
+    {
+      "name": "start above the limit sends nothing", "operation": "start",
+      "order": {"id": "1001", "amount": 1000000010, "callback_url": "https://shop.test/callback"},
+      "error": {"code": "amount_out_of_range", "status": "failed"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [{
+        "url": "https://payment.zarinpal.com/pg/v4/payment/verify.json",
+        "sent": {"amount": 2500000, "currency": "IRR", "authority": "A0000000000000000000000000000wwOGYpd"},
+        "answer": {"data": {"code": 100, "message": "Verified", "card_hash": "1EBE3EBEBE35C7EC0F8D6EE4F2F859107A87822CA179BC9528767EA7B5489B69", "card_pan": "502229******5995", "ref_id": 201, "fee_type": "Merchant", "fee": 0}, "errors": []}
+      }],
+      "expect": {"status": "paid", "tracking_code": "201", "card": "502229******5995"}
+    },
+    {
+      "name": "verify again", "operation": "verify",
+      "http": [{"url": "https://payment.zarinpal.com/pg/v4/payment/verify.json", "answer": {"data": {"code": 101, "message": "Verified", "card_pan": "502229******5995", "ref_id": 201}, "errors": []}}],
+      "expect": {"status": "paid", "tracking_code": "201", "already_verified": true}
+    },
+    {
+      "name": "the customer canceled", "operation": "verify",
+      "callback": {"Authority": "A0000000000000000000000000000wwOGYpd", "Status": "NOK"},
+      "error": {"code": "canceled", "bank_code": "NOK", "status": "canceled"}
+    },
+    {
+      "name": "a callback of another payment", "operation": "verify",
+      "callback": {"Authority": "A1", "Status": "OK"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "verify another amount", "operation": "verify",
+      "http": [{"url": "https://payment.zarinpal.com/pg/v4/payment/verify.json", "answer": {"data": [], "errors": {"code": -50, "message": "Session is not valid, amounts values is not the same.", "validations": []}}}],
+      "error": {"code": "amount_mismatch", "bank_code": "-50", "status": "failed"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [{"url": "https://payment.zarinpal.com/pg/v4/payment/verify.json", "lost": true}],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "verify with an error page", "operation": "verify",
+      "http": [{"url": "https://payment.zarinpal.com/pg/v4/payment/verify.json", "http_status": 502, "answer": "<html>Bad Gateway</html>"}],
+      "error": {"code": "gateway_error", "bank_code": "HTTP 502", "status": "unknown"}
+    },
+    {
+      "name": "verify with a code that is not documented", "operation": "verify",
+      "http": [{"url": "https://payment.zarinpal.com/pg/v4/payment/verify.json", "answer": {"data": [], "errors": {"code": -999, "message": "?"}}}],
+      "error": {"code": "unknown_error", "bank_code": "-999", "bank_message": "?", "status": "unknown"}
+    },
+    {
+      "name": "the customer never came back but paid", "operation": "verify", "callback": null,
+      "http": [
+        {"url": "https://payment.zarinpal.com/pg/v4/payment/inquiry.json", "answer": {"data": {"status": "PAID", "code": 100, "message": "Success"}, "errors": []}},
+        {"url": "https://payment.zarinpal.com/pg/v4/payment/verify.json", "answer": {"data": {"code": 100, "ref_id": 202}, "errors": []}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "202"}
+    },
+    {
+      "name": "the customer is still at the bank", "operation": "verify", "callback": null,
+      "http": [{"url": "https://payment.zarinpal.com/pg/v4/payment/inquiry.json", "answer": {"data": {"status": "IN_BANK", "code": 100}, "errors": []}}],
+      "error": {"code": "in_progress", "status": "pending"}
+    },
+    {
+      "name": "the status of a wrong authority", "operation": "status",
+      "http": [{"url": "https://payment.zarinpal.com/pg/v4/payment/inquiry.json", "answer": {"message": "Invalid authority", "errors": {"authority": ["Invalid authority.", "-54"]}}}],
+      "error": {"code": "payment_not_found", "bank_code": "-54", "bank_message": "Invalid authority", "status": "pending"}
+    },
+    {
+      "name": "reverse", "operation": "reverse", "payment": {"status": "paid"},
+      "http": [{"url": "https://payment.zarinpal.com/pg/v4/payment/reverse.json", "sent": {"authority": "A0000000000000000000000000000wwOGYpd"}, "answer": {"data": {"code": 100, "message": "Reversed"}, "errors": []}}],
+      "expect": {"status": "reversed"}
+    },
+    {
+      "name": "reverse too late", "operation": "reverse", "payment": {"status": "paid"},
+      "http": [{"url": "https://payment.zarinpal.com/pg/v4/payment/reverse.json", "answer": {"data": {}, "errors": {"message": "expired", "code": -63, "validations": []}}}],
+      "error": {"code": "refund_expired", "bank_code": "-63", "status": "paid"}
+    },
+    {
+      "name": "refund is not here", "operation": "refund", "payment": {"status": "paid"}, "refund": {"id": "r1", "amount": 1000},
+      "error": {"code": "unsupported", "status": "failed"}
+    },
+    {
+      "name": "settle has nothing to do", "operation": "settle", "payment": {"status": "paid"},
+      "expect": {"status": "paid"}
+    }
+  ]
+}

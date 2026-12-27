@@ -1,0 +1,95 @@
+{
+  "gateway": "sepal",
+  "env": {"SEPAL_API_KEY": "key"},
+  "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"name": "سارا", "mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "sepal", "status": "pending", "amount": 2500000, "token": "8899"},
+  "callback": {"status": "1", "paymentNumber": "8899", "invoiceNumber": "1001", "amount": "2500000"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://payment.sepal.ir/api/v1/payment/request/", "sent": {"apiKey": "key", "amount": 2500000, "callbackUrl": "https://shop.test/callback", "callbackMethod": "get", "invoiceNumber": "1001", "payerName": "سارا", "payerMobile": "09121234567", "description": "کفش"}, "answer": {"status": true, "message": "", "paymentNumber": "8899"}}
+      ],
+      "expect": {"token": "8899", "redirect_url": "https://payment.sepal.ir/api/v1/payment/8899/"}
+    },
+    {
+      "name": "start from an IP that is not set", "operation": "start",
+      "http": [
+        {"url": "https://payment.sepal.ir/api/v1/payment/request/", "http_status": 400, "answer": {"status": false, "message": "مقدار ip معتبر نیست"}}
+      ],
+      "error": {"code": "invalid_ip", "status": "failed", "bank_code": "", "bank_message": "مقدار ip معتبر نیست"}
+    },
+    {
+      "name": "start too often", "operation": "start",
+      "http": [
+        {"url": "https://payment.sepal.ir/api/v1/payment/request/", "http_status": 429, "answer": {"status": false, "message": "slow"}}
+      ],
+      "error": {"code": "too_many_requests", "status": "failed", "bank_code": "HTTP 429"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://payment.sepal.ir/api/v1/payment/verify/", "sent": {"apiKey": "key", "paymentNumber": "8899", "invoiceNumber": "1001"}, "answer": {"status": true, "message": "پرداخت شما با موفقیت انجام شد", "referenceNumber": "445566", "cardNumber": "502229******5995", "amount": 2500000, "alreadyVerified": false}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "445566", "card": "502229******5995"}
+    },
+    {
+      "name": "verify again", "operation": "verify",
+      "http": [
+        {"url": "https://payment.sepal.ir/api/v1/payment/verify/", "answer": {"status": true, "message": "پرداخت شما با موفقیت انجام شد", "referenceNumber": "445566", "cardNumber": "502229******5995", "amount": 2500000, "alreadyVerified": true}}
+      ],
+      "expect": {"status": "paid", "already_verified": true}
+    },
+    {
+      "name": "the gateway took another amount", "operation": "verify",
+      "http": [
+        {"url": "https://payment.sepal.ir/api/v1/payment/verify/", "answer": {"status": true, "message": "پرداخت شما با موفقیت انجام شد", "referenceNumber": "445566", "cardNumber": "502229******5995", "amount": 100000, "alreadyVerified": false}}
+      ],
+      "error": {"code": "amount_mismatch", "status": "unknown"}
+    },
+    {
+      "name": "a callback that lies", "operation": "verify",
+      "http": [
+        {"url": "https://payment.sepal.ir/api/v1/payment/verify/", "http_status": 400, "answer": {"status": false, "message": "متاسفانه پرداخت تایید نشد"}}
+      ],
+      "error": {"code": "not_paid", "status": "failed"}
+    },
+    {
+      "name": "the customer did not pay", "operation": "verify", "callback": {"status": "0", "paymentNumber": "8899"},
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "0"}
+    },
+    {
+      "name": "a callback of another payment", "operation": "verify", "callback": {"status": "1", "paymentNumber": "1"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "the customer is still at the bank", "operation": "verify", "callback": null,
+      "http": [
+        {"url": "https://payment.sepal.ir/api/v1/payment/state/", "sent": {"apiKey": "key", "paymentNumber": "8899"}, "answer": {"status": true, "item": {"paymentNumber": "8899", "state": 12, "stateLabel": "bank"}}}
+      ],
+      "error": {"code": "in_progress", "status": "pending", "bank_code": "12", "bank_message": "bank"}
+    },
+    {
+      "name": "the customer never came back but paid", "operation": "verify", "callback": null,
+      "http": [
+        {"url": "https://payment.sepal.ir/api/v1/payment/state/", "answer": {"status": true, "item": {"state": 13}}},
+        {"url": "https://payment.sepal.ir/api/v1/payment/verify/", "answer": {"status": true, "message": "پرداخت شما با موفقیت انجام شد", "referenceNumber": "445566", "cardNumber": "502229******5995", "amount": 2500000, "alreadyVerified": false}}
+      ],
+      "expect": {"status": "paid"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://payment.sepal.ir/api/v1/payment/verify/", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "the status", "operation": "status",
+      "http": [
+        {"url": "https://payment.sepal.ir/api/v1/payment/state/", "answer": {"status": true, "item": {"state": 4}}}
+      ],
+      "expect": {"status": "canceled"}
+    }
+  ]
+}

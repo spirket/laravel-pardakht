@@ -1,0 +1,136 @@
+{
+  "gateway": "jibit",
+  "env": {"JIBIT_API_KEY": "key", "JIBIT_SECRET_KEY": "s3cret"},
+  "login": {"url": "https://napi.jibit.ir/ppg/v3/tokens", "answer": {"accessToken": "T0KEN", "refreshToken": "R"}},
+  "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "description": "کفش", "customer": {"name": "سارا", "mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "jibit", "status": "pending", "amount": 2500000, "token": "3301"},
+  "callback": {"purchaseId": "3301", "amount": "2500000", "clientReferenceNumber": "1001", "status": "SUCCESSFUL", "pspRRN": "900100", "payerMaskedCardNumber": "502229******5995"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://napi.jibit.ir/ppg/v3/purchases", "headers": {"Authorization": "Bearer T0KEN"}, "sent": {"amount": 2500000, "currency": "IRR", "callbackUrl": "https://shop.test/callback", "clientReferenceNumber": "1001", "payerMobileNumber": "09121234567", "description": "کفش"}, "answer": {"purchaseId": 3301, "purchaseIdStr": "3301", "pspSwitchingUrl": "https://napi.jibit.ir/ppg/v3/purchases/3301/payments"}}
+      ],
+      "expect": {"token": "3301", "redirect_url": "https://napi.jibit.ir/ppg/v3/purchases/3301/payments"}
+    },
+    {
+      "name": "start twice with one id", "operation": "start",
+      "http": [
+        {"url": "https://napi.jibit.ir/ppg/v3/purchases", "http_status": 400, "answer": {"fingerprint": "f", "errors": [{"code": "clientReferenceNumber.duplicated", "message": "m"}]}}
+      ],
+      "error": {"code": "duplicate_order", "status": "failed", "bank_code": "clientReferenceNumber.duplicated", "bank_message": "m"}
+    },
+    {
+      "name": "the login has a wrong key", "operation": "start", "no_login": true,
+      "http": [
+        {"url": "https://napi.jibit.ir/ppg/v3/tokens", "sent": {"apiKey": "key", "secretKey": "s3cret"}, "http_status": 400, "answer": {"fingerprint": "f", "errors": [{"code": "security.bad_credentials", "message": "m"}]}}
+      ],
+      "error": {"code": "invalid_credentials", "status": "failed", "bank_code": "security.bad_credentials"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ppg/v3/purchases?purchaseId=3301", "answer": {"pageNumber": 1, "elements": [{"purchaseId": 3301, "amount": 2500000, "state": "READY_TO_VERIFY", "pspRrn": "900100", "pspMaskedCardNumber": "502229******5995"}]}},
+        {"url": "https://napi.jibit.ir/ppg/v3/purchases/3301/verify", "answer": {"status": "SUCCESSFUL"}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "900100", "card": "502229******5995"}
+    },
+    {
+      "name": "verify again", "operation": "verify", "callback": null,
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ppg/v3/purchases?purchaseId=3301", "answer": {"pageNumber": 1, "elements": [{"purchaseId": 3301, "amount": 2500000, "state": "SUCCESS", "pspRrn": "900100", "pspMaskedCardNumber": "502229******5995"}]}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "900100", "already_verified": true}
+    },
+    {
+      "name": "the bank has not answered yet", "operation": "verify", "callback": {"purchaseId": "3301", "status": "UNKNOWN"},
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ppg/v3/purchases?purchaseId=3301", "answer": {"pageNumber": 1, "elements": [{"purchaseId": 3301, "amount": 2500000, "state": "UNKNOWN", "pspRrn": "900100", "pspMaskedCardNumber": "502229******5995"}]}},
+        {"url": "https://napi.jibit.ir/ppg/v3/purchases/3301/verify", "answer": {"status": "UNKNOWN"}}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown", "bank_code": "UNKNOWN"}
+    },
+    {
+      "name": "the payment is of another amount", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ppg/v3/purchases?purchaseId=3301", "answer": {"pageNumber": 1, "elements": [{"purchaseId": 3301, "amount": 5000, "state": "READY_TO_VERIFY", "pspRrn": "900100", "pspMaskedCardNumber": "502229******5995"}]}}
+      ],
+      "error": {"code": "amount_mismatch", "status": "failed"}
+    },
+    {
+      "name": "the customer canceled", "operation": "verify", "callback": {"purchaseId": "3301", "status": "FAILED", "failReason": "CANCELLED_BY_USER"},
+      "error": {"code": "canceled", "status": "canceled", "bank_code": "CANCELLED_BY_USER"}
+    },
+    {
+      "name": "the customer was late", "operation": "verify", "callback": {"purchaseId": "3301", "status": "FAILED", "failReason": "TRANSACTION_TIMED_OUT"},
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "TRANSACTION_TIMED_OUT"}
+    },
+    {
+      "name": "a callback of another payment", "operation": "verify", "callback": {"purchaseId": "1", "status": "SUCCESSFUL"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "the customer is still at the bank", "operation": "verify", "callback": null,
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ppg/v3/purchases?purchaseId=3301", "answer": {"pageNumber": 1, "elements": [{"purchaseId": 3301, "amount": 2500000, "state": "IN_PROGRESS", "pspRrn": "900100", "pspMaskedCardNumber": "502229******5995"}]}}
+      ],
+      "error": {"code": "in_progress", "status": "pending", "bank_code": "IN_PROGRESS"}
+    },
+    {
+      "name": "no such payment", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ppg/v3/purchases?purchaseId=3301", "answer": {"elements": []}}
+      ],
+      "error": {"code": "payment_not_found", "status": "pending"}
+    },
+    {
+      "name": "reverse", "operation": "reverse", "payment": {"status": "paid"},
+      "http": [
+        {"url": "https://napi.jibit.ir/ppg/v3/purchases/reverse", "sent": {"purchaseId": "3301", "clientReferenceNumber": "1001"}, "answer": {"status": "SUCCESSFUL"}}
+      ],
+      "expect": {"status": "reversed"}
+    },
+    {
+      "name": "reverse is not for this bank", "operation": "reverse", "payment": {"status": "paid"},
+      "http": [
+        {"url": "https://napi.jibit.ir/ppg/v3/purchases/reverse", "answer": {"status": "NOT_REVERSIBLE"}}
+      ],
+      "error": {"code": "refund_not_allowed", "status": "paid", "bank_code": "NOT_REVERSIBLE"}
+    },
+    {
+      "name": "refund", "operation": "refund", "payment": {"status": "paid"}, "refund": {"id": "r1", "amount": 1000000},
+      "http": [
+        {"url": "https://napi.jibit.ir/ppg/v3/purchases/refund", "sent": {"purchaseId": "3301", "amount": 1000000}, "answer": {"refundId": 3301, "batchId": "b", "transferId": "tr-1"}}
+      ],
+      "expect": {"status": "refund_pending", "tracking_code": "tr-1"}
+    },
+    {
+      "name": "refund without an answer", "operation": "refund", "payment": {"status": "paid"}, "refund": {"id": "r1", "amount": 1000000},
+      "http": [
+        {"url": "https://napi.jibit.ir/ppg/v3/purchases/refund", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "the refund arrived", "operation": "refund_status", "payment": {"status": "paid"}, "refund": {"id": "r1", "amount": 1000000, "status": "refund_pending", "tracking_code": "tr-1"},
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ppg/v3/purchases/refunds/3301", "answer": {"transfers": [{"transferID": "tr-0", "amount": 1000000, "state": "FAILED"}, {"transferID": "tr-1", "amount": 1000000, "state": "TRANSFERRED"}]}}
+      ],
+      "expect": {"status": "refunded"}
+    },
+    {
+      "name": "a lost refund that did not arrive", "operation": "refund_status", "payment": {"status": "paid"}, "refund": {"id": "r1", "amount": 1000000, "status": "unknown"},
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ppg/v3/purchases/refunds/3301", "http_status": 404, "answer": {"fingerprint": "f", "errors": [{"code": "transfer.not_found", "message": "m"}]}}
+      ],
+      "error": {"code": "refund_not_found", "status": "failed", "bank_code": "transfer.not_found"}
+    },
+    {
+      "name": "a lost refund that may be another one", "operation": "refund_status", "payment": {"status": "paid"}, "refund": {"id": "r1", "amount": 1000000, "status": "unknown"},
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ppg/v3/purchases/refunds/3301", "answer": {"transfers": [{"transferID": "tr-0", "amount": 1000000, "state": "TRANSFERRED"}]}}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    }
+  ]
+}
