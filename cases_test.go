@@ -21,16 +21,35 @@ import (
 
 	pardakht "github.com/spirket/laravel-pardakht"
 	"github.com/spirket/laravel-pardakht/aqayepardakht"
+	"github.com/spirket/laravel-pardakht/asanpardakht"
+	"github.com/spirket/laravel-pardakht/azki"
+	"github.com/spirket/laravel-pardakht/bajet"
+	"github.com/spirket/laravel-pardakht/bitpay"
 	"github.com/spirket/laravel-pardakht/digipay"
+	"github.com/spirket/laravel-pardakht/etebarino"
+	"github.com/spirket/laravel-pardakht/irandargah"
+	"github.com/spirket/laravel-pardakht/irankish"
 	"github.com/spirket/laravel-pardakht/jibit"
+	"github.com/spirket/laravel-pardakht/mellat"
 	"github.com/spirket/laravel-pardakht/nextpay"
 	"github.com/spirket/laravel-pardakht/novinopay"
+	"github.com/spirket/laravel-pardakht/parsian"
+	"github.com/spirket/laravel-pardakht/parspal"
+	"github.com/spirket/laravel-pardakht/pasargad"
+	"github.com/spirket/laravel-pardakht/payfa"
 	"github.com/spirket/laravel-pardakht/payping"
 	"github.com/spirket/laravel-pardakht/paystar"
+	"github.com/spirket/laravel-pardakht/sadad"
 	"github.com/spirket/laravel-pardakht/saman"
 	"github.com/spirket/laravel-pardakht/sepal"
+	"github.com/spirket/laravel-pardakht/sepehr"
+	"github.com/spirket/laravel-pardakht/sepordeh"
+	"github.com/spirket/laravel-pardakht/shepa"
+	"github.com/spirket/laravel-pardakht/snapppay"
+	"github.com/spirket/laravel-pardakht/tara"
 	"github.com/spirket/laravel-pardakht/torobpay"
 	"github.com/spirket/laravel-pardakht/vandar"
+	"github.com/spirket/laravel-pardakht/vibe"
 	"github.com/spirket/laravel-pardakht/zarinpal"
 	"github.com/spirket/laravel-pardakht/zibal"
 )
@@ -48,6 +67,25 @@ var gateways = map[string]func() pardakht.Gateway{
 	"novinopay":     func() pardakht.Gateway { return novinopay.New() },
 	"saman":         func() pardakht.Gateway { return saman.New() },
 	"sepal":         func() pardakht.Gateway { return sepal.New() },
+	"asanpardakht":  func() pardakht.Gateway { return asanpardakht.New() },
+	"azki":          func() pardakht.Gateway { return azki.New() },
+	"bajet":         func() pardakht.Gateway { return bajet.New() },
+	"bitpay":        func() pardakht.Gateway { return bitpay.New() },
+	"etebarino":     func() pardakht.Gateway { return etebarino.New() },
+	"irandargah":    func() pardakht.Gateway { return irandargah.New() },
+	"irankish":      func() pardakht.Gateway { return irankish.New() },
+	"mellat":        func() pardakht.Gateway { return mellat.New() },
+	"parsian":       func() pardakht.Gateway { return parsian.New() },
+	"parspal":       func() pardakht.Gateway { return parspal.New() },
+	"pasargad":      func() pardakht.Gateway { return pasargad.New() },
+	"payfa":         func() pardakht.Gateway { return payfa.New() },
+	"sadad":         func() pardakht.Gateway { return sadad.New() },
+	"sepehr":        func() pardakht.Gateway { return sepehr.New() },
+	"sepordeh":      func() pardakht.Gateway { return sepordeh.New() },
+	"shepa":         func() pardakht.Gateway { return shepa.New() },
+	"snapppay":      func() pardakht.Gateway { return snapppay.New() },
+	"tara":          func() pardakht.Gateway { return tara.New() },
+	"vibe":          func() pardakht.Gateway { return vibe.New() },
 	"paystar":       func() pardakht.Gateway { return paystar.New() },
 }
 
@@ -86,7 +124,8 @@ type exchange struct {
 	URL        string
 	Headers    map[string]string
 	Sent       object
-	HTTPStatus int `json:"http_status"`
+	SentText   string `json:"sent_text"`
+	HTTPStatus int    `json:"http_status"`
 	Answer     json.RawMessage
 	Answered   map[string]string `json:"answer_headers"`
 	Lost       bool
@@ -157,6 +196,9 @@ func (s suite) run(t *testing.T, i int) {
 			}
 		}
 		contains(t, "sent", next.Sent, body(r))
+		if !strings.Contains(string(r.Body), next.SentText) {
+			t.Errorf("sent %s, expected %s", r.Body, next.SentText)
+		}
 
 		return next.answer()
 	}))

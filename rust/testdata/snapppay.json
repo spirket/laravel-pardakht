@@ -1,0 +1,116 @@
+{
+  "gateway": "snapppay",
+  "env": {"SNAPPPAY_CLIENT_ID": "client", "SNAPPPAY_CLIENT_SECRET": "s3cret", "SNAPPPAY_USERNAME": "user", "SNAPPPAY_PASSWORD": "pass"},
+  "login": {"url": "https://api.snapppay.ir/api/online/v1/oauth/token", "answer": {"access_token": "T0KEN", "token_type": "bearer", "expires_in": 3600}},
+  "order": {"id": "1001", "amount": 2700000, "callback_url": "https://shop.test/callback", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}, "items": [{"id": "p1", "name": "کفش", "category": "پوشاک", "price": 1250000, "count": 2}], "discount": 100000, "shipping": 300000},
+  "payment": {"id": "1001", "gateway": "snapppay", "status": "pending", "amount": 2700000, "token": "PT1"},
+  "callback": {"transactionId": "1001", "state": "OK", "amount": "2700000"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://api.snapppay.ir/api/online/payment/v1/token", "headers": {"Authorization": "Bearer T0KEN"}, "sent": {"amount": 2700000, "discountAmount": 100000, "externalSourceAmount": 0, "paymentMethodTypeDto": "INSTALLMENT", "mobile": "+989121234567", "returnURL": "https://shop.test/callback", "transactionId": "1001", "cartList": [{"cartId": "1001", "totalAmount": 2800000, "taxAmount": 0, "isTaxIncluded": true, "shippingAmount": 300000, "isShipmentIncluded": true, "cartItems": [{"id": "p1", "name": "کفش", "category": "پوشاک", "count": 2, "amount": 1250000, "commissionType": 100}]}]}, "answer": {"successful": true, "response": {"paymentToken": "PT1", "paymentPageUrl": "https://pay.snapppay.ir/PT1"}}}
+      ],
+      "expect": {"status": "pending", "token": "PT1", "redirect_url": "https://pay.snapppay.ir/PT1"}
+    },
+    {
+      "name": "start with a wrong password", "operation": "start", "no_login": true,
+      "http": [
+        {"url": "https://api.snapppay.ir/api/online/v1/oauth/token", "sent": {"grant_type": "password", "scope": "online-merchant", "username": "user", "password": "pass"}, "http_status": 400, "answer": {"error": "invalid_grant", "error_description": "Bad credentials"}}
+      ],
+      "error": {"code": "invalid_credentials", "status": "failed", "bank_code": "invalid_grant", "bank_message": "Bad credentials"}
+    },
+    {
+      "name": "start with an error", "operation": "start",
+      "http": [
+        {"url": "https://api.snapppay.ir/api/online/payment/v1/token", "http_status": 400, "answer": {"successful": false, "errorData": {"errorCode": 1003, "message": "cartList is empty"}}}
+      ],
+      "error": {"code": "unknown_error", "status": "failed", "bank_code": "1003", "bank_message": "cartList is empty"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://api.snapppay.ir/api/online/payment/v1/status?paymentToken=PT1", "answer": {"successful": true, "response": {"status": "PENDING"}}},
+        {"url": "https://api.snapppay.ir/api/online/payment/v1/verify", "sent": {"paymentToken": "PT1"}, "answer": {"successful": true, "response": {"transactionId": "1001"}}}
+      ],
+      "expect": {"status": "verified", "tracking_code": "1001"}
+    },
+    {
+      "name": "verify again is no error", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://api.snapppay.ir/api/online/payment/v1/status?paymentToken=PT1", "answer": {"successful": true, "response": {"status": "SETTLE"}}}
+      ],
+      "expect": {"status": "paid", "already_verified": true}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://api.snapppay.ir/api/online/payment/v1/status?paymentToken=PT1", "answer": {"successful": true, "response": {"status": "PENDING"}}},
+        {"url": "https://api.snapppay.ir/api/online/payment/v1/verify", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "verify what was reversed", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://api.snapppay.ir/api/online/payment/v1/status?paymentToken=PT1", "answer": {"successful": true, "response": {"status": "REVERT"}}}
+      ],
+      "error": {"code": "not_paid", "status": "failed"}
+    },
+    {
+      "name": "the payment failed", "operation": "verify", "callback": {"transactionId": "1001", "state": "FAILED"},
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "FAILED"}
+    },
+    {
+      "name": "a callback of another payment sends nothing", "operation": "verify", "callback": {"transactionId": "1002", "state": "OK"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "settle", "operation": "settle", "payment": {"status": "verified"},
+      "http": [
+        {"url": "https://api.snapppay.ir/api/online/payment/v1/settle", "sent": {"paymentToken": "PT1"}, "answer": {"successful": true, "response": {"transactionId": "1001"}}}
+      ],
+      "expect": {"status": "paid"}
+    },
+    {
+      "name": "settle again is no error", "operation": "settle", "payment": {"status": "verified"},
+      "http": [
+        {"url": "https://api.snapppay.ir/api/online/payment/v1/settle", "http_status": 400, "answer": {"successful": false, "errorData": {"errorCode": 1, "message": "invalid state"}}},
+        {"method": "GET", "url": "https://api.snapppay.ir/api/online/payment/v1/status?paymentToken=PT1", "answer": {"successful": true, "response": {"status": "SETTLE"}}}
+      ],
+      "expect": {"status": "paid"}
+    },
+    {
+      "name": "reverse", "operation": "reverse", "payment": {"status": "verified"},
+      "http": [
+        {"url": "https://api.snapppay.ir/api/online/payment/v1/revert", "sent": {"paymentToken": "PT1"}, "answer": {"successful": true, "response": {"transactionId": "1001"}}}
+      ],
+      "expect": {"status": "reversed"}
+    },
+    {
+      "name": "refund all", "operation": "refund", "payment": {"status": "paid"}, "refund": {"id": "r1", "amount": 2700000},
+      "http": [
+        {"url": "https://api.snapppay.ir/api/online/payment/v1/cancel", "sent": {"paymentToken": "PT1"}, "answer": {"successful": true, "response": {"transactionId": "1001"}}}
+      ],
+      "expect": {"status": "refund_pending"}
+    },
+    {
+      "name": "refund a part sends nothing", "operation": "refund", "payment": {"status": "paid"}, "refund": {"id": "r1", "amount": 700000},
+      "error": {"code": "unsupported", "status": "failed"}
+    },
+    {
+      "name": "the refund is done", "operation": "refund_status", "payment": {"status": "paid"}, "refund": {"id": "r1", "amount": 2700000, "status": "refund_pending"},
+      "http": [
+        {"method": "GET", "url": "https://api.snapppay.ir/api/online/payment/v1/status?paymentToken=PT1", "answer": {"successful": true, "response": {"status": "CANCEL"}}}
+      ],
+      "expect": {"status": "refunded"}
+    },
+    {
+      "name": "update after a part came back", "operation": "update", "payment": {"status": "paid"}, "order": {"id": "1001", "callback_url": "https://shop.test/callback", "amount": 1550000, "items": [{"id": "p1", "name": "کفش", "category": "پوشاک", "price": 1250000, "count": 1}], "shipping": 300000},
+      "http": [
+        {"url": "https://api.snapppay.ir/api/online/payment/v1/update", "sent": {"paymentToken": "PT1", "amount": 1550000}, "answer": {"successful": true, "response": {"transactionId": "1001"}}}
+      ],
+      "expect": {"status": "paid", "amount": 1550000}
+    }
+  ]
+}

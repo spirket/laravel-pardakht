@@ -2,6 +2,7 @@
 
 namespace Negahi\Pardakht\Gateways;
 
+use Illuminate\Support\Carbon;
 use Negahi\Pardakht\Client;
 use Negahi\Pardakht\Code;
 use Negahi\Pardakht\Contracts\Gateway;
@@ -35,6 +36,25 @@ abstract class Driver implements Gateway
     protected static function filled(array $fields): array
     {
         return array_filter($fields, static fn (string $value): bool => $value !== '');
+    }
+
+    /**
+     * An order's ID for a bank that takes only numbers: the ID itself when it is
+     * a number of up to 15 digits, or 15 digits made from it.
+     */
+    protected static function number(string $id): int
+    {
+        if (strlen($id) <= 15 && (string) (int) $id === $id && (int) $id >= 0) {
+            return (int) $id;
+        }
+
+        return 100_000_000_000_000 + (int) hexdec(substr(hash('sha256', $id), 0, 15)) % 900_000_000_000_000;
+    }
+
+    /** The time that the banks write without a zone. Iran has no summer time. */
+    protected static function tehran(string $format): string
+    {
+        return Carbon::now('+03:30')->format($format);
     }
 
     /**

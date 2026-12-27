@@ -6,9 +6,14 @@ namespace Negahi\Pardakht;
 final class Response extends Body
 {
     /** @param  array<string, list<string>>  $headers */
-    public function __construct(public readonly int $status, string $body, private readonly array $headers = [])
-    {
-        parent::__construct(Body::parse($body)->value);
+    public function __construct(
+        public readonly int $status,
+        /** For the gateways that answer with something other than JSON. */
+        public readonly string $raw,
+        private readonly array $headers = [],
+        ?string $json = null,
+    ) {
+        parent::__construct(Body::parse($json ?? $raw)->value);
     }
 
     /** A header, or nothing when the answer doesn't have it. */

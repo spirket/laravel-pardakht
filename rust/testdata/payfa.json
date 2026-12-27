@@ -1,0 +1,55 @@
+{
+  "gateway": "payfa",
+  "env": {"PAYFA_API_KEY": "key"},
+  "order": {"id": "1001", "amount": 250000, "callback_url": "https://shop.test/callback", "description": "سفارش ۱۰۰۱", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "payfa", "status": "pending", "amount": 250000, "token": "P1"},
+  "callback": {"paymentId": "P1"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://payment.payfa.com/v2/api/Transaction/Request", "headers": {"X-API-Key": "key"}, "sent": {"amount": 250000, "callbackUrl": "https://shop.test/callback", "invoiceId": "1001", "mobileNumber": "09121234567"}, "answer": {"paymentId": "P1"}}
+      ],
+      "expect": {"status": "pending", "token": "P1", "redirect_url": "https://payment.payfa.ir/v2/api/Transaction/Pay/P1"}
+    },
+    {
+      "name": "start with a wrong key", "operation": "start",
+      "http": [
+        {"url": "https://payment.payfa.com/v2/api/Transaction/Request", "http_status": 401, "answer": {"title": "no"}}
+      ],
+      "error": {"code": "invalid_credentials", "status": "failed", "bank_code": "401", "bank_message": "no"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://payment.payfa.com/v2/api/Transaction/Verify/P1", "headers": {"X-API-Key": "key"}, "answer": {"transactionId": "T9", "amount": 250000, "cardNumber": "603799******1234"}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "T9", "card": "603799******1234"}
+    },
+    {
+      "name": "verify another amount", "operation": "verify",
+      "http": [
+        {"url": "https://payment.payfa.com/v2/api/Transaction/Verify/P1", "headers": {"X-API-Key": "key"}, "answer": {"transactionId": "T9", "amount": 25000}}
+      ],
+      "error": {"code": "amount_mismatch", "status": "unknown"}
+    },
+    {
+      "name": "verify with an error", "operation": "verify",
+      "http": [
+        {"url": "https://payment.payfa.com/v2/api/Transaction/Verify/P1", "headers": {"X-API-Key": "key"}, "http_status": 400, "answer": {"message": "not paid"}}
+      ],
+      "error": {"code": "unknown_error", "status": "unknown", "bank_code": "400", "bank_message": "not paid"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://payment.payfa.com/v2/api/Transaction/Verify/P1", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "a callback of another payment sends nothing", "operation": "verify", "callback": {"paymentId": "P2"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "gateway": "etebarino",
+  "env": {"ETEBARINO_MERCHANT_CODE": "55", "ETEBARINO_TERMINAL_CODE": "66", "ETEBARINO_USERNAME": "user", "ETEBARINO_PASSWORD": "pass"},
+  "order": {"id": "1001", "amount": 2500000, "callback_url": "https://shop.test/callback", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}, "items": [{"id": "p1", "name": "کفش", "category": "پوشاک", "price": 1250000, "count": 2}], "discount": 0, "shipping": 0},
+  "payment": {"id": "1001", "gateway": "etebarino", "status": "pending", "amount": 2500000, "token": "TK1"},
+  "callback": {"result": "ok", "referenceCode": "RC1", "merchantRefCode": "1001"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://api.etebarino.com/public/merchant/request-payment", "sent": {"merchantCode": "55", "terminalCode": "66", "terminalUser": "user", "terminalPass": "pass", "merchantRefCode": 1001, "returnUrl": "https://shop.test/callback", "paymentItems": [{"productGroup": "پوشاک", "amount": 2500000, "description": "کفش"}]}, "answer": "TK1"}
+      ],
+      "expect": {"status": "pending", "token": "TK1", "redirect_url": "https://panel.etebarino.com/gateway/public/ipg?token=TK1"}
+    },
+    {
+      "name": "start with a discount sends one line", "operation": "start", "order": {"id": "1001", "amount": 2700000, "callback_url": "https://shop.test/callback", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}, "items": [{"id": "p1", "name": "کفش", "category": "پوشاک", "price": 1250000, "count": 2}], "discount": 100000, "shipping": 300000},
+      "http": [
+        {"url": "https://api.etebarino.com/public/merchant/request-payment", "sent": {"paymentItems": [{"productGroup": "پوشاک", "amount": 2700000}]}, "answer": "\"TK1\""}
+      ],
+      "expect": {"token": "TK1"}
+    },
+    {
+      "name": "start with a wrong password", "operation": "start",
+      "http": [
+        {"url": "https://api.etebarino.com/public/merchant/request-payment", "http_status": 401, "answer": {"message": "wrong"}}
+      ],
+      "error": {"code": "invalid_credentials", "status": "failed", "bank_code": "HTTP 401", "bank_message": "wrong"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://api.etebarino.com/public/merchant/verify-payment", "sent": {"merchantRefCode": 1001, "referenceCode": "RC1", "terminalPass": "pass"}, "answer": {}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "RC1"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://api.etebarino.com/public/merchant/verify-payment", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "the customer canceled", "operation": "verify", "callback": {"result": "canceled_by_user", "merchantRefCode": "1001"},
+      "error": {"code": "canceled", "status": "canceled"}
+    },
+    {
+      "name": "a callback of another payment sends nothing", "operation": "verify", "callback": {"result": "ok", "referenceCode": "RC1", "merchantRefCode": "1002"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "a job without the callback has no receipt", "operation": "verify", "callback": null,
+      "error": {"code": "in_progress", "status": "pending"}
+    }
+  ]
+}

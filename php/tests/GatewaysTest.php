@@ -63,6 +63,7 @@ final class GatewaysTest extends TestCase
                 $this->assertTrue($request->hasHeader($name, $value), "no header $name: $value");
             }
             $this->assertContainsAll($next['sent'] ?? [], self::fields($request), 'sent');
+            $this->assertStringContainsString($next['sent_text'] ?? '', $request->body());
             if ($next['lost'] ?? false) {
                 throw new ConnectionException('lost');
             }

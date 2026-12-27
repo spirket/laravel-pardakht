@@ -1,0 +1,99 @@
+{
+  "gateway": "azki",
+  "env": {"AZKI_MERCHANT_ID": "77", "AZKI_KEY": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"},
+  "order": {"id": "1001", "amount": 2700000, "callback_url": "https://shop.test/callback", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}, "items": [{"id": "p1", "name": "کفش", "category": "پوشاک", "price": 1250000, "count": 2}], "discount": 100000, "shipping": 300000},
+  "payment": {"id": "1001", "gateway": "azki", "status": "pending", "amount": 2700000, "token": "T1"},
+  "callback": {"ticket_id": "T1"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://api.azkivam.com/payment/purchase", "headers": {"MerchantId": "77"}, "sent": {"amount": 2700000, "redirect_uri": "https://shop.test/callback", "fallback_uri": "https://shop.test/callback", "provider_id": "1001", "mobile_number": "09121234567", "merchant_id": "77", "items": [{"name": "کفش", "count": 2, "amount": 1250000}]}, "answer": {"rsCode": 0, "result": {"ticket_id": "T1", "payment_uri": "https://pay.azkivam.com/T1"}}}
+      ],
+      "expect": {"status": "pending", "token": "T1", "redirect_url": "https://pay.azkivam.com/T1"}
+    },
+    {
+      "name": "start with a wrong key", "operation": "start",
+      "http": [
+        {"url": "https://api.azkivam.com/payment/purchase", "http_status": 400, "answer": {"rsCode": 18, "message": "invalid signature"}}
+      ],
+      "error": {"code": "invalid_credentials", "status": "failed", "bank_code": "18", "bank_message": "invalid signature"}
+    },
+    {
+      "name": "start for a customer without credit", "operation": "start",
+      "http": [
+        {"url": "https://api.azkivam.com/payment/purchase", "http_status": 400, "answer": {"rsCode": 21, "message": "insufficient credit"}}
+      ],
+      "error": {"code": "customer_not_eligible", "status": "failed", "bank_code": "21"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://api.azkivam.com/payment/status", "sent": {"ticket_id": "T1"}, "answer": {"rsCode": 0, "result": {"ticket_id": "T1", "status": 8}}},
+        {"url": "https://api.azkivam.com/payment/verify", "sent": {"ticket_id": "T1"}, "answer": {"rsCode": 0, "result": {"ticket_id": "T1"}}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "T1"}
+    },
+    {
+      "name": "verify again is no error", "operation": "verify",
+      "http": [
+        {"url": "https://api.azkivam.com/payment/status", "sent": {"ticket_id": "T1"}, "answer": {"rsCode": 0, "result": {"ticket_id": "T1", "status": 2}}}
+      ],
+      "expect": {"status": "paid", "already_verified": true}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://api.azkivam.com/payment/status", "sent": {"ticket_id": "T1"}, "answer": {"rsCode": 0, "result": {"ticket_id": "T1", "status": 8}}},
+        {"url": "https://api.azkivam.com/payment/verify", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "a job verifies before the customer paid", "operation": "verify", "callback": null,
+      "http": [
+        {"url": "https://api.azkivam.com/payment/status", "sent": {"ticket_id": "T1"}, "answer": {"rsCode": 0, "result": {"ticket_id": "T1", "status": 1}}}
+      ],
+      "error": {"code": "in_progress", "status": "pending", "bank_code": "1"}
+    },
+    {
+      "name": "the customer canceled", "operation": "verify",
+      "http": [
+        {"url": "https://api.azkivam.com/payment/status", "sent": {"ticket_id": "T1"}, "answer": {"rsCode": 0, "result": {"ticket_id": "T1", "status": 5}}}
+      ],
+      "error": {"code": "canceled", "status": "canceled", "bank_code": "5"}
+    },
+    {
+      "name": "the ticket expired", "operation": "verify",
+      "http": [
+        {"url": "https://api.azkivam.com/payment/status", "sent": {"ticket_id": "T1"}, "answer": {"rsCode": 0, "result": {"ticket_id": "T1", "status": 7}}}
+      ],
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "7"}
+    },
+    {
+      "name": "a callback of another payment sends nothing", "operation": "verify", "callback": {"ticket_id": "T2"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "reverse", "operation": "reverse", "payment": {"status": "paid"},
+      "http": [
+        {"url": "https://api.azkivam.com/payment/reverse", "sent": {"ticket_id": "T1", "provider_id": "1001"}, "answer": {"rsCode": 0, "result": {"ticket_id": "T1"}}}
+      ],
+      "expect": {"status": "reversed"}
+    },
+    {
+      "name": "reverse again is no error", "operation": "reverse", "payment": {"status": "paid"},
+      "http": [
+        {"url": "https://api.azkivam.com/payment/reverse", "http_status": 400, "answer": {"rsCode": 16}}
+      ],
+      "expect": {"status": "reversed"}
+    },
+    {
+      "name": "status", "operation": "status",
+      "http": [
+        {"url": "https://api.azkivam.com/payment/status", "sent": {"ticket_id": "T1"}, "answer": {"rsCode": 0, "result": {"ticket_id": "T1", "status": 6}}}
+      ],
+      "expect": {"status": "paid"}
+    }
+  ]
+}

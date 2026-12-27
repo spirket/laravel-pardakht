@@ -1,0 +1,112 @@
+{
+  "gateway": "mellat",
+  "env": {"MELLAT_TERMINAL_ID": "1234", "MELLAT_USERNAME": "user", "MELLAT_PASSWORD": "p&ss"},
+  "order": {"id": "1001", "amount": 250000, "callback_url": "https://shop.test/callback", "description": "سفارش ۱۰۰۱", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "mellat", "status": "pending", "amount": 250000, "token": "AF82"},
+  "callback": {"RefId": "AF82", "ResCode": "0", "SaleOrderId": "1001", "SaleReferenceId": "5142", "CardHolderPan": "610433******1234"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "sent_text": "<m:bpPayRequest xmlns:m=\"http://interfaces.core.sw.bps.com/\"><terminalId>1234</terminalId><userName>user</userName><userPassword>p&amp;ss</userPassword><orderId>1001</orderId><amount>250000</amount><localDate>", "answer": "<?xml version=\"1.0\"?><S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><ns2:bpPayRequestResponse xmlns:ns2=\"http://interfaces.core.sw.bps.com/\"><return>0,AF82</return></ns2:bpPayRequestResponse></S:Body></S:Envelope>"}
+      ],
+      "expect": {"status": "pending", "token": "AF82", "redirect_url": "https://bpm.shaparak.ir/pgwchannel/startpay.mellat", "redirect_fields": {"RefId": "AF82", "MobileNo": "09121234567"}}
+    },
+    {
+      "name": "start with an ID that is not a number", "operation": "start", "order": {"id": "01JFZ3K8", "amount": 250000, "callback_url": "https://shop.test/callback", "description": "سفارش ۱۰۰۱", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}},
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "sent_text": "<orderId>160139092778840</orderId>", "answer": "<?xml version=\"1.0\"?><S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><ns2:bpPayRequestResponse xmlns:ns2=\"http://interfaces.core.sw.bps.com/\"><return>0,AF82</return></ns2:bpPayRequestResponse></S:Body></S:Envelope>"}
+      ]
+    },
+    {
+      "name": "start from another IP", "operation": "start",
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "answer": "<?xml version=\"1.0\"?><S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><ns2:bpPayRequestResponse xmlns:ns2=\"http://interfaces.core.sw.bps.com/\"><return>421</return></ns2:bpPayRequestResponse></S:Body></S:Envelope>"}
+      ],
+      "error": {"code": "invalid_ip", "status": "failed", "bank_code": "421"}
+    },
+    {
+      "name": "start with a fault", "operation": "start",
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "http_status": 500, "answer": "<S:Envelope xmlns:S=\"x\"><S:Body><S:Fault><faultcode>S:Server</faultcode><faultstring>down</faultstring></S:Fault></S:Body></S:Envelope>"}
+      ],
+      "error": {"code": "gateway_error", "status": "failed", "bank_code": "", "bank_message": "down"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "sent_text": "<orderId>1001</orderId><saleOrderId>1001</saleOrderId><saleReferenceId>5142</saleReferenceId></m:bpVerifyRequest>", "answer": "<?xml version=\"1.0\"?><S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><ns2:bpVerifyRequestResponse xmlns:ns2=\"http://interfaces.core.sw.bps.com/\"><return>0</return></ns2:bpVerifyRequestResponse></S:Body></S:Envelope>"}
+      ],
+      "expect": {"status": "verified", "tracking_code": "5142", "reference": "5142", "card": "610433******1234"}
+    },
+    {
+      "name": "verify again is no error", "operation": "verify",
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "sent_text": "<orderId>1001</orderId><saleOrderId>1001</saleOrderId><saleReferenceId>5142</saleReferenceId></m:bpVerifyRequest>", "answer": "<?xml version=\"1.0\"?><S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><ns2:bpVerifyRequestResponse xmlns:ns2=\"http://interfaces.core.sw.bps.com/\"><return>43</return></ns2:bpVerifyRequestResponse></S:Body></S:Envelope>"}
+      ],
+      "expect": {"status": "verified", "already_verified": true}
+    },
+    {
+      "name": "verify what was settled", "operation": "verify",
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "sent_text": "<orderId>1001</orderId><saleOrderId>1001</saleOrderId><saleReferenceId>5142</saleReferenceId></m:bpVerifyRequest>", "answer": "<?xml version=\"1.0\"?><S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><ns2:bpVerifyRequestResponse xmlns:ns2=\"http://interfaces.core.sw.bps.com/\"><return>45</return></ns2:bpVerifyRequestResponse></S:Body></S:Envelope>"}
+      ],
+      "expect": {"status": "paid", "already_verified": true}
+    },
+    {
+      "name": "verify what was reversed", "operation": "verify",
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "sent_text": "<orderId>1001</orderId><saleOrderId>1001</saleOrderId><saleReferenceId>5142</saleReferenceId></m:bpVerifyRequest>", "answer": "<?xml version=\"1.0\"?><S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><ns2:bpVerifyRequestResponse xmlns:ns2=\"http://interfaces.core.sw.bps.com/\"><return>48</return></ns2:bpVerifyRequestResponse></S:Body></S:Envelope>"}
+      ],
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "48"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "the customer canceled", "operation": "verify", "callback": {"RefId": "AF82", "ResCode": "17"},
+      "error": {"code": "canceled", "status": "canceled", "bank_code": "17"}
+    },
+    {
+      "name": "the card had no money", "operation": "verify", "callback": {"RefId": "AF82", "ResCode": "12"},
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "12"}
+    },
+    {
+      "name": "a callback of another payment sends nothing", "operation": "verify", "callback": {"RefId": "AF83", "ResCode": "0", "SaleOrderId": "1001", "SaleReferenceId": "5142", "CardHolderPan": "610433******1234"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "a callback of another order", "operation": "verify", "callback": {"RefId": "AF82", "ResCode": "0", "SaleOrderId": "1002", "SaleReferenceId": "5142", "CardHolderPan": "610433******1234"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "a job without the callback has no receipt", "operation": "verify", "callback": null,
+      "error": {"code": "in_progress", "status": "pending"}
+    },
+    {
+      "name": "settle", "operation": "settle", "payment": {"status": "verified", "reference": "5142"},
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "sent_text": "<orderId>1001</orderId><saleOrderId>1001</saleOrderId><saleReferenceId>5142</saleReferenceId></m:bpSettleRequest>", "answer": "<?xml version=\"1.0\"?><S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><ns2:bpSettleRequestResponse xmlns:ns2=\"http://interfaces.core.sw.bps.com/\"><return>0</return></ns2:bpSettleRequestResponse></S:Body></S:Envelope>"}
+      ],
+      "expect": {"status": "paid"}
+    },
+    {
+      "name": "settle again is no error", "operation": "settle", "payment": {"status": "verified", "reference": "5142"},
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "sent_text": "<orderId>1001</orderId><saleOrderId>1001</saleOrderId><saleReferenceId>5142</saleReferenceId></m:bpSettleRequest>", "answer": "<?xml version=\"1.0\"?><S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><ns2:bpSettleRequestResponse xmlns:ns2=\"http://interfaces.core.sw.bps.com/\"><return>45</return></ns2:bpSettleRequestResponse></S:Body></S:Envelope>"}
+      ],
+      "expect": {"status": "paid"}
+    },
+    {
+      "name": "reverse", "operation": "reverse", "payment": {"status": "verified", "reference": "5142"},
+      "http": [
+        {"url": "https://bpm.shaparak.ir/pgwchannel/services/pgw", "sent_text": "<orderId>1001</orderId><saleOrderId>1001</saleOrderId><saleReferenceId>5142</saleReferenceId></m:bpReversalRequest>", "answer": "<?xml version=\"1.0\"?><S:Envelope xmlns:S=\"http://schemas.xmlsoap.org/soap/envelope/\"><S:Body><ns2:bpReversalRequestResponse xmlns:ns2=\"http://interfaces.core.sw.bps.com/\"><return>0</return></ns2:bpReversalRequestResponse></S:Body></S:Envelope>"}
+      ],
+      "expect": {"status": "reversed"}
+    }
+  ]
+}

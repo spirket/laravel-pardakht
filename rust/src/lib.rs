@@ -16,6 +16,7 @@ mod provider;
 mod queries;
 mod redirect;
 mod run;
+mod soap;
 #[cfg(feature = "store")]
 mod store;
 
@@ -32,5 +33,6 @@ pub use provider::{PardakhtConfig, PardakhtServiceProvider, setting};
 pub use queries::{available, gateways, refund_status, status};
 pub use redirect::redirect;
 pub use run::{Operation, OperationFinished};
+pub use soap::Soap;
 #[cfg(feature = "store")]
 pub use store::{StoredEvent, find, history};

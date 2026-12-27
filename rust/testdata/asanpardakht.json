@@ -1,0 +1,97 @@
+{
+  "gateway": "asanpardakht",
+  "env": {"ASANPARDAKHT_USERNAME": "user", "ASANPARDAKHT_PASSWORD": "pass", "ASANPARDAKHT_MERCHANT_CONFIG_ID": "33"},
+  "order": {"id": "1001", "amount": 250000, "callback_url": "https://shop.test/callback", "description": "سفارش ۱۰۰۱", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "asanpardakht", "status": "pending", "amount": 250000, "token": "TK1"},
+  "callback": {},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://ipgrest.asanpardakht.ir/v1/Token", "headers": {"usr": "user", "pwd": "pass"}, "sent": {"serviceTypeId": 1, "merchantConfigurationId": "33", "localInvoiceId": 1001, "amountInRials": 250000, "callbackURL": "https://shop.test/callback", "paymentId": "0"}, "answer": "\"TK1\""}
+      ],
+      "expect": {"status": "pending", "token": "TK1", "redirect_url": "https://asan.shaparak.ir", "redirect_fields": {"RefId": "TK1", "mobileap": "09121234567"}}
+    },
+    {
+      "name": "start from another IP", "operation": "start",
+      "http": [
+        {"url": "https://ipgrest.asanpardakht.ir/v1/Token", "http_status": 474, "answer": "\"1.2.3.4\""}
+      ],
+      "error": {"code": "invalid_ip", "status": "failed", "bank_code": "474", "bank_message": "1.2.3.4"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://ipgrest.asanpardakht.ir/v1/TranResult?merchantConfigurationId=33&localInvoiceId=1001", "headers": {"usr": "user", "pwd": "pass"}, "answer": {"payGateTranID": "9001", "rrn": "7001", "refID": "TK1", "cardNumber": "636214******1234", "amount": "250000"}},
+        {"url": "https://ipgrest.asanpardakht.ir/v1/Verify", "sent": {"merchantConfigurationId": "33", "payGateTranId": 9001}, "http_status": 200, "answer": ""}
+      ],
+      "expect": {"status": "verified", "tracking_code": "7001", "reference": "9001", "card": "636214******1234"}
+    },
+    {
+      "name": "verify again is no error", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://ipgrest.asanpardakht.ir/v1/TranResult?merchantConfigurationId=33&localInvoiceId=1001", "headers": {"usr": "user", "pwd": "pass"}, "answer": {"payGateTranID": "9001", "rrn": "7001", "refID": "TK1", "cardNumber": "636214******1234", "amount": "250000"}},
+        {"url": "https://ipgrest.asanpardakht.ir/v1/Verify", "sent": {"merchantConfigurationId": "33", "payGateTranId": 9001}, "http_status": 472, "answer": ""}
+      ],
+      "expect": {"status": "verified", "already_verified": true}
+    },
+    {
+      "name": "verify what was settled", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://ipgrest.asanpardakht.ir/v1/TranResult?merchantConfigurationId=33&localInvoiceId=1001", "headers": {"usr": "user", "pwd": "pass"}, "answer": {"payGateTranID": "9001", "rrn": "7001", "refID": "TK1", "cardNumber": "636214******1234", "amount": "250000"}},
+        {"url": "https://ipgrest.asanpardakht.ir/v1/Verify", "sent": {"merchantConfigurationId": "33", "payGateTranId": 9001}, "http_status": 473, "answer": ""}
+      ],
+      "expect": {"status": "paid", "already_verified": true}
+    },
+    {
+      "name": "verify another amount sends no verify", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://ipgrest.asanpardakht.ir/v1/TranResult?merchantConfigurationId=33&localInvoiceId=1001", "headers": {"usr": "user", "pwd": "pass"}, "answer": {"payGateTranID": "9001", "rrn": "7001", "refID": "TK1", "cardNumber": "636214******1234", "amount": "25000"}}
+      ],
+      "error": {"code": "amount_mismatch", "status": "failed"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://ipgrest.asanpardakht.ir/v1/TranResult?merchantConfigurationId=33&localInvoiceId=1001", "headers": {"usr": "user", "pwd": "pass"}, "answer": {"payGateTranID": "9001", "rrn": "7001", "refID": "TK1", "cardNumber": "636214******1234", "amount": "250000"}},
+        {"url": "https://ipgrest.asanpardakht.ir/v1/Verify", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "the customer didn't pay", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://ipgrest.asanpardakht.ir/v1/TranResult?merchantConfigurationId=33&localInvoiceId=1001", "http_status": 472, "answer": ""}
+      ],
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "472"}
+    },
+    {
+      "name": "a job verifies before the customer paid", "operation": "verify", "callback": null,
+      "http": [
+        {"method": "GET", "url": "https://ipgrest.asanpardakht.ir/v1/TranResult?merchantConfigurationId=33&localInvoiceId=1001", "http_status": 472, "answer": ""}
+      ],
+      "error": {"code": "in_progress", "status": "pending", "bank_code": "472"}
+    },
+    {
+      "name": "settle", "operation": "settle", "payment": {"status": "verified", "reference": "9001"},
+      "http": [
+        {"url": "https://ipgrest.asanpardakht.ir/v1/Settlement", "sent": {"merchantConfigurationId": "33", "payGateTranId": 9001}, "http_status": 200, "answer": ""}
+      ],
+      "expect": {"status": "paid"}
+    },
+    {
+      "name": "settle again is no error", "operation": "settle", "payment": {"status": "verified", "reference": "9001"},
+      "http": [
+        {"url": "https://ipgrest.asanpardakht.ir/v1/Settlement", "sent": {"merchantConfigurationId": "33", "payGateTranId": 9001}, "http_status": 475, "answer": ""}
+      ],
+      "expect": {"status": "paid"}
+    },
+    {
+      "name": "reverse", "operation": "reverse", "payment": {"status": "verified", "reference": "9001"},
+      "http": [
+        {"url": "https://ipgrest.asanpardakht.ir/v1/Reverse", "sent": {"merchantConfigurationId": "33", "payGateTranId": 9001}, "http_status": 200, "answer": ""}
+      ],
+      "expect": {"status": "reversed"}
+    }
+  ]
+}

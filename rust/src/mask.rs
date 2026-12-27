@@ -7,7 +7,7 @@ use serde_json::Value;
 
 /// The parts of field names whose values never go to a log.
 static SECRET: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)token|password|secret|authorization|api_?key|merchant(?:_?id)?$|terminal_?(?:id|number)|^pin$|^sign$|ticket|address|postal|national|mail|mobile|phone|cell|identity|(?:^|full_?|payer_?)name$|pan$|card_?(?:no|num(?:ber)?)?$")
+    Regex::new(r"(?i)token|pass|secret|authorization|^api$|api_?key|(?:merchant|terminal)$|(?:merchant|terminal|acceptor)_?(?:id|code|number|user)|login_?account|^tid$|^pin$|^sign$|ticket|address|postal|national|mail|mobile|phone|cell|identity|(?:^|full_?|payer_?)name$|pan$|card_?(?:no|num(?:ber)?)?$")
         .expect("the pattern should be valid")
 });
 

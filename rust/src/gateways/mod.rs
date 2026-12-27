@@ -2,34 +2,74 @@
 //! that start with its name.
 
 mod aqayepardakht;
+mod asanpardakht;
+mod azki;
+mod bajet;
+mod bitpay;
 mod digipay;
+mod etebarino;
 mod fake;
+mod irandargah;
+mod irankish;
 mod jibit;
+mod mellat;
 mod nextpay;
 mod novinopay;
+mod parsian;
+mod parspal;
+mod pasargad;
+mod payfa;
 mod payping;
 mod paystar;
+mod sadad;
 mod saman;
 mod sepal;
+mod sepehr;
+mod sepordeh;
+mod shepa;
+mod snapppay;
+mod tara;
 mod torobpay;
 mod vandar;
+mod vibe;
 mod zarinpal;
 mod zibal;
 
+use laravel::time::SignedDuration;
 use serde_json::{Map, Value, json};
+use sha2::{Digest, Sha256};
 
 pub use aqayepardakht::AqayePardakht;
+pub use asanpardakht::AsanPardakht;
+pub use azki::Azki;
+pub use bajet::Bajet;
+pub use bitpay::BitPay;
 pub use digipay::Digipay;
+pub use etebarino::Etebarino;
 pub use fake::Fake;
+pub use irandargah::IranDargah;
+pub use irankish::IranKish;
 pub use jibit::Jibit;
+pub use mellat::Mellat;
 pub use nextpay::NextPay;
 pub use novinopay::NovinoPay;
+pub use parsian::Parsian;
+pub use parspal::ParsPal;
+pub use pasargad::Pasargad;
+pub use payfa::Payfa;
 pub use payping::PayPing;
 pub use paystar::PayStar;
+pub use sadad::Sadad;
 pub use saman::Saman;
 pub use sepal::Sepal;
+pub use sepehr::Sepehr;
+pub use sepordeh::Sepordeh;
+pub use shepa::Shepa;
+pub use snapppay::SnappPay;
+pub use tara::Tara;
 pub use torobpay::TorobPay;
 pub use vandar::Vandar;
+pub use vibe::Vibe;
 pub use zarinpal::Zarinpal;
 pub use zibal::Zibal;
 
@@ -65,6 +105,41 @@ fn form(body: Value) -> Vec<(String, String)> {
 /// The text, or the other one when it is empty.
 fn or(text: String, other: impl FnOnce() -> String) -> String {
     if text.is_empty() { other() } else { text }
+}
+
+/// An order's ID for a bank that takes only numbers: the ID itself when it is a number of up to 15
+/// digits, or 15 digits made from it.
+fn number(id: &str) -> i64 {
+    match id.parse::<i64>() {
+        Ok(number) if id.len() <= 15 && number >= 0 && number.to_string() == id => number,
+        _ => {
+            let hash = Sha256::digest(id);
+            let start = hash.iter().take(8).fold(0_u64, |sum, byte| sum << 8 | u64::from(*byte));
+
+            100_000_000_000_000 + i64::try_from((start >> 4) % 900_000_000_000_000).unwrap_or_default()
+        }
+    }
+}
+
+/// The time that the banks write without a zone. Iran has no summer time.
+fn tehran(format: &str) -> String {
+    (laravel::now() + SignedDuration::from_mins(210))
+        .strftime(format)
+        .to_string()
+}
+
+/// The bytes of hex digits, or nothing for other text.
+fn unhex(text: &str) -> Option<Vec<u8>> {
+    let digits: Option<Vec<_>> = text.chars().map(|digit| digit.to_digit(16)).collect();
+    let bytes = digits?;
+
+    bytes
+        .chunks(2)
+        .map(|pair| match pair {
+            [high, low] => u8::try_from(high << 4 | low).ok(),
+            _ => None,
+        })
+        .collect()
 }
 
 fn encode(text: &str) -> String {

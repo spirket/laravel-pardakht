@@ -7,8 +7,9 @@ use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
 use laravel::http::client::{self, FakeHandler, HttpFake, Request};
 use laravel_pardakht::gateways::{
-    AqayePardakht, Digipay, Jibit, NextPay, NovinoPay, PayPing, PayStar, Saman, Sepal, TorobPay, Vandar, Zarinpal,
-    Zibal,
+    AqayePardakht, AsanPardakht, Azki, Bajet, BitPay, Digipay, Etebarino, IranDargah, IranKish, Jibit, Mellat, NextPay,
+    NovinoPay, ParsPal, Parsian, Pasargad, PayPing, PayStar, Payfa, Sadad, Saman, Sepal, Sepehr, Sepordeh, Shepa,
+    SnappPay, Tara, TorobPay, Vandar, Vibe, Zarinpal, Zibal,
 };
 use laravel_pardakht::{
     Callback, Customer, Delivery, Item, ItemKind, Money, Order, PardakhtServiceProvider, Payment, Refund, Result,
@@ -30,16 +31,35 @@ macro_rules! suites {
 
 suites! {
     aqayepardakht: AqayePardakht,
+    asanpardakht: AsanPardakht,
+    azki: Azki,
+    bajet: Bajet,
+    bitpay: BitPay,
     digipay: Digipay,
+    etebarino: Etebarino,
+    irandargah: IranDargah,
+    irankish: IranKish,
     jibit: Jibit,
+    mellat: Mellat,
     nextpay: NextPay,
     novinopay: NovinoPay,
+    parsian: Parsian,
+    parspal: ParsPal,
+    pasargad: Pasargad,
+    payfa: Payfa,
     payping: PayPing,
     paystar: PayStar,
+    sadad: Sadad,
     saman: Saman,
     sepal: Sepal,
+    sepehr: Sepehr,
+    sepordeh: Sepordeh,
+    shepa: Shepa,
+    snapppay: SnappPay,
+    tara: Tara,
     torobpay: TorobPay,
     vandar: Vandar,
+    vibe: Vibe,
     zarinpal: Zarinpal,
     zibal: Zibal,
 }
@@ -100,6 +120,9 @@ async fn check(suite: &Value, case: &Value) {
             assert_eq!(request.header(name), value.as_str(), "header {name}");
         }
         contains(&expected["sent"], &request.data(), "sent");
+        let text = expected["sent_text"].as_str().unwrap_or_default();
+        let body = String::from_utf8_lossy(request.body());
+        assert!(body.contains(text), "sent {body}, expected {text}");
     }
     if case["cached_login"] == true {
         assert_eq!(logins, 2);

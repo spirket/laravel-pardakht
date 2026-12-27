@@ -10,7 +10,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::time::Duration;
 
-use crate::{Body, Code, Error, Payment, Result, mask};
+use crate::{Body, Code, Error, Payment, Result, Soap, mask};
 
 /// Sends the requests of the gateways, and logs them.
 #[derive(Clone, Debug)]
@@ -29,6 +29,7 @@ pub struct Request {
     token: Option<String>,
     json: Option<Value>,
     form: Vec<(String, String)>,
+    soap: Option<Soap>,
 }
 
 impl Request {
@@ -42,6 +43,7 @@ impl Request {
             token: None,
             json: None,
             form: Vec::new(),
+            soap: None,
         }
     }
 
@@ -64,6 +66,13 @@ impl Request {
     #[must_use]
     pub fn form(mut self, fields: Vec<(String, String)>) -> Self {
         self.form = fields;
+        self
+    }
+
+    /// Adds a call to an older service.
+    #[must_use]
+    pub fn soap(mut self, call: Soap) -> Self {
+        self.soap = Some(call);
         self
     }
 
@@ -96,6 +105,8 @@ pub struct Response {
     pub status: u16,
     /// The headers.
     pub headers: HeaderMap,
+    /// The text, for the gateways that answer with something other than JSON.
+    pub raw: String,
     /// The JSON.
     pub body: Body,
 }
@@ -174,6 +185,13 @@ impl Client {
                 sent = mask::form(request.form.iter().map(|(name, value)| (&**name, &**value)));
             }
             pending = pending.form(request.form);
+        } else if let Some(soap) = &request.soap {
+            if self.log_bodies {
+                sent = mask::form(soap.fields.iter().map(|(name, value)| (*name, &**value)));
+            }
+            pending = pending
+                .header("SOAPAction", soap.action())
+                .body(soap.xml(), "text/xml; charset=UTF-8");
         }
 
         let method = request.method.as_str();
@@ -184,10 +202,15 @@ impl Client {
             Ok(answer) => {
                 let status = answer.status().as_u16();
                 let headers = answer.headers().clone();
-                let body = Body::parse(answer.bytes());
+                let raw = answer.text().into_owned();
+                let body = if request.soap.is_some() {
+                    Soap::leaves(&raw)
+                } else {
+                    Body::parse(answer.bytes())
+                };
                 if self.log_bodies {
                     let received = match &body.0 {
-                        Value::Null => mask::text(&answer.text()),
+                        Value::Null => mask::text(&raw),
                         json => mask::json(json.clone()).to_string(),
                     };
                     tracing::info!(
@@ -203,7 +226,12 @@ impl Client {
                     tracing::info!(method, url, duration_ms, http_status = status, "pardakht: request");
                 }
 
-                Ok(Response { status, headers, body })
+                Ok(Response {
+                    status,
+                    headers,
+                    raw,
+                    body,
+                })
             }
             Err(client::Error::Connection(error)) => {
                 let error = mask::text(&error.to_string());

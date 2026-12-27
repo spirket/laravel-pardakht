@@ -4,8 +4,11 @@ import (
 	"bytes"
 	"cmp"
 	"context"
+	"crypto/sha256"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"net/url"
@@ -23,7 +26,8 @@ type Request struct {
 	URL    string
 	Client *httpclient.Client // with the headers; may be nil
 	JSON   any                // the body, or
-	Form   url.Values         // a form
+	Form   url.Values         // a form, or
+	SOAP   *SOAP              // a call to an older service
 }
 
 // Send sends a gateway's request once, and logs it. No answer is
@@ -47,6 +51,13 @@ func Send(ctx context.Context, request Request) (Response, error) {
 	case request.Form != nil:
 		client = client.Form(request.Form)
 		sent = maskForm(request.Form)
+	case request.SOAP != nil:
+		client = client.Header("SOAPAction", request.SOAP.action()).Body([]byte(request.SOAP.xml()), "text/xml; charset=UTF-8")
+		fields := url.Values{}
+		for _, field := range request.SOAP.Fields {
+			fields.Set(field[0], field[1])
+		}
+		sent = maskForm(fields)
 	}
 
 	method := cmp.Or(request.Method, http.MethodPost)
@@ -63,18 +74,23 @@ func Send(ctx context.Context, request Request) (Response, error) {
 
 		return Response{}, &Error{Code: GatewayUnreachable, Err: err}
 	}
+	data := res.Body
+	if request.SOAP != nil {
+		data = leaves(data)
+	}
 	if p.config.LogBodies {
-		attrs = append(attrs, "received", string(maskJSON(res.Body)))
+		attrs = append(attrs, "received", string(maskJSON(data)))
 	}
 	slog.InfoContext(ctx, "pardakht: request", append(attrs, "http_status", res.Status)...)
 
-	return Response{Status: res.Status, Header: res.Header, Body: Parse(res.Body)}, nil
+	return Response{Status: res.Status, Header: res.Header, Raw: string(res.Body), Body: Parse(data)}, nil
 }
 
 // Response is a gateway's answer.
 type Response struct {
 	Status int
 	Header http.Header
+	Raw    string // for the gateways that answer with something other than JSON
 	Body
 }
 
@@ -227,12 +243,32 @@ func (a Access) Send(ctx context.Context, request Request) (Response, error) {
 	}
 }
 
-// Form returns values as a form, for the fields that are not empty.
-func Form(values map[string]string) url.Values {
+// Number returns an order's ID for a bank that takes only numbers: the ID itself
+// when it is a number of up to 15 digits, or 15 digits made from it.
+func Number(id string) string {
+	if n, err := strconv.ParseUint(id, 10, 64); err == nil && len(id) <= 15 && strconv.FormatUint(n, 10) == id {
+		return id
+	}
+	hash := sha256.Sum256([]byte(id))
+
+	return strconv.FormatUint(100_000_000_000_000+binary.BigEndian.Uint64(hash[:])>>4%900_000_000_000_000, 10)
+}
+
+// Tehran is the time that the banks write without a zone. Iran has no summer time.
+var Tehran = time.FixedZone("Asia/Tehran", 12_600)
+
+// Form returns the values that are not empty as a form, and then the order's
+// Extra.
+func Form(values map[string]string, extra ...map[string]any) url.Values {
 	form := url.Values{}
 	for key, value := range values {
 		if value != "" {
 			form.Set(key, value)
+		}
+	}
+	for _, fields := range extra {
+		for key, value := range fields {
+			form.Set(key, fmt.Sprint(value))
 		}
 	}
 

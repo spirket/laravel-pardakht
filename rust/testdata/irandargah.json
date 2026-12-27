@@ -1,0 +1,59 @@
+{
+  "gateway": "irandargah",
+  "env": {"IRANDARGAH_MERCHANT_ID": "m1"},
+  "order": {"id": "1001", "amount": 250000, "callback_url": "https://shop.test/callback", "description": "سفارش ۱۰۰۱", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "irandargah", "status": "pending", "amount": 250000, "token": "A1"},
+  "callback": {"code": "100", "authority": "A1", "orderId": "1001"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://dargaah.com/payment", "sent": {"merchantID": "m1", "amount": "250000", "callbackURL": "https://shop.test/callback", "orderId": "1001", "mobile": "09121234567"}, "answer": {"status": 200, "authority": "A1"}}
+      ],
+      "expect": {"status": "pending", "token": "A1", "redirect_url": "https://dargaah.com/ird/startpay/A1"}
+    },
+    {
+      "name": "start with a wrong merchant", "operation": "start",
+      "http": [
+        {"url": "https://dargaah.com/payment", "answer": {"status": 403, "message": "no"}}
+      ],
+      "error": {"code": "invalid_merchant", "status": "failed", "bank_code": "403", "bank_message": "no"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://dargaah.com/verification", "sent": {"merchantID": "m1", "authority": "A1", "amount": 250000, "orderId": "1001"}, "answer": {"status": 100, "refId": "70", "orderId": "1001", "cardNumber": "603799******1234"}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "70", "card": "603799******1234"}
+    },
+    {
+      "name": "verify again is no error", "operation": "verify",
+      "http": [
+        {"url": "https://dargaah.com/verification", "sent": {"merchantID": "m1", "authority": "A1", "amount": 250000, "orderId": "1001"}, "answer": {"status": 101, "refId": "70"}}
+      ],
+      "expect": {"status": "paid", "already_verified": true}
+    },
+    {
+      "name": "verify another amount", "operation": "verify",
+      "http": [
+        {"url": "https://dargaah.com/verification", "sent": {"merchantID": "m1", "authority": "A1", "amount": 250000, "orderId": "1001"}, "answer": {"status": -11}}
+      ],
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "-11"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://dargaah.com/verification", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "the customer canceled", "operation": "verify", "callback": {"code": "-1", "authority": "A1"},
+      "error": {"code": "canceled", "status": "canceled", "bank_code": "-1"}
+    },
+    {
+      "name": "a callback of another payment sends nothing", "operation": "verify", "callback": {"code": "100", "authority": "A2"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    }
+  ]
+}

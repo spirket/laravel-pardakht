@@ -1,0 +1,60 @@
+{
+  "gateway": "tara",
+  "env": {"TARA_USERNAME": "user", "TARA_PASSWORD": "pass"},
+  "login": {"url": "https://pay.tara360.ir/pay/api/v2/authenticate", "answer": {"result": "0", "accessToken": "T0KEN"}},
+  "order": {"id": "1001", "amount": 2800000, "callback_url": "https://shop.test/callback", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}, "items": [{"id": "p1", "name": "کفش", "category": "پوشاک", "price": 1250000, "count": 2}], "discount": 0, "shipping": 300000},
+  "payment": {"id": "1001", "gateway": "tara", "status": "pending", "amount": 2800000, "token": "TK1", "meta": {"ip": "UNKNOWN"}},
+  "callback": {"result": "0", "token": "TK1", "orderId": "1001"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://pay.tara360.ir/pay/api/getToken", "headers": {"Authorization": "Bearer T0KEN"}, "sent": {"ip": "UNKNOWN", "amount": 2800000, "mobile": "09121234567", "orderId": "1001", "callBackUrl": "https://shop.test/callback", "vat": 0, "additionalData": "1001", "serviceAmountList": [{"serviceId": "101", "amount": 2800000}], "taraInvoiceItemList": [{"code": "p1", "name": "کفش", "count": 2, "unit": 5, "fee": 1250000, "group": "1", "groupTitle": "پوشاک"}, {"code": "shipping", "count": 1, "fee": 300000}]}, "answer": {"result": "0", "description": "ok", "token": "TK1"}}
+      ],
+      "expect": {"status": "pending", "token": "TK1", "redirect_url": "https://pay.tara360.ir/pay/api/ipgPurchase", "redirect_fields": {"token": "TK1", "username": "user"}, "meta": {"ip": "UNKNOWN"}}
+    },
+    {
+      "name": "start with a wrong password", "operation": "start", "no_login": true,
+      "http": [
+        {"url": "https://pay.tara360.ir/pay/api/v2/authenticate", "http_status": 401, "answer": {"result": "12", "description": "wrong"}}
+      ],
+      "error": {"code": "invalid_credentials", "status": "failed", "bank_code": "12", "bank_message": "wrong"}
+    },
+    {
+      "name": "start with an error", "operation": "start",
+      "http": [
+        {"url": "https://pay.tara360.ir/pay/api/getToken", "answer": {"result": "5", "description": "bad items"}}
+      ],
+      "error": {"code": "unknown_error", "status": "failed", "bank_code": "5", "bank_message": "bad items"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://pay.tara360.ir/pay/api/purchaseVerify", "sent": {"ip": "UNKNOWN", "token": "TK1"}, "answer": {"result": "0", "rrn": "700123", "amount": "2800000"}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "700123"}
+    },
+    {
+      "name": "verify another amount", "operation": "verify",
+      "http": [
+        {"url": "https://pay.tara360.ir/pay/api/purchaseVerify", "answer": {"result": "0", "rrn": "700123", "amount": "280000"}}
+      ],
+      "error": {"code": "amount_mismatch", "status": "unknown"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://pay.tara360.ir/pay/api/purchaseVerify", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "the payment failed", "operation": "verify", "callback": {"result": "7", "token": "TK1"},
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "7"}
+    },
+    {
+      "name": "a callback of another payment sends nothing", "operation": "verify", "callback": {"result": "0", "token": "TK2"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    }
+  ]
+}

@@ -60,10 +60,6 @@ return [
             'driver' => Gateways\NovinoPay::class,
             'merchant_id' => env('NOVINOPAY_MERCHANT_ID'), // "test" is for tests
         ],
-        'saman' => [
-            'driver' => Gateways\Saman::class,
-            'terminal_id' => env('SAMAN_TERMINAL_ID'),
-        ],
         'sepal' => [
             'driver' => Gateways\Sepal::class,
             'api_key' => env('SEPAL_API_KEY'),
@@ -73,6 +69,79 @@ return [
             'driver' => Gateways\PayStar::class,
             'gateway_id' => env('PAYSTAR_GATEWAY_ID'),
             'sign_key' => env('PAYSTAR_SIGN_KEY'),
+        ],
+        'bitpay' => [
+            'driver' => Gateways\BitPay::class,
+            'api_key' => env('BITPAY_API_KEY'),
+        ],
+        'shepa' => [
+            'driver' => Gateways\Shepa::class,
+            'api_key' => env('SHEPA_API_KEY'),
+            'sandbox' => env('SHEPA_SANDBOX', false),
+        ],
+        'parspal' => [
+            'driver' => Gateways\ParsPal::class,
+            'api_key' => env('PARSPAL_API_KEY'),
+            'sandbox' => env('PARSPAL_SANDBOX', false),
+        ],
+        'irandargah' => [
+            'driver' => Gateways\IranDargah::class,
+            'merchant_id' => env('IRANDARGAH_MERCHANT_ID'),
+            'sandbox' => env('IRANDARGAH_SANDBOX', false),
+        ],
+        'payfa' => [
+            'driver' => Gateways\Payfa::class,
+            'api_key' => env('PAYFA_API_KEY'),
+        ],
+        'sepordeh' => [
+            'driver' => Gateways\Sepordeh::class,
+            'merchant_id' => env('SEPORDEH_MERCHANT_ID'),
+        ],
+
+        // Banks
+        'saman' => [
+            'driver' => Gateways\Saman::class,
+            'terminal_id' => env('SAMAN_TERMINAL_ID'),
+        ],
+        'mellat' => [
+            'driver' => Gateways\Mellat::class,
+            'terminal_id' => env('MELLAT_TERMINAL_ID'),
+            'username' => env('MELLAT_USERNAME'),
+            'password' => env('MELLAT_PASSWORD'),
+        ],
+        'parsian' => [
+            'driver' => Gateways\Parsian::class,
+            'pin' => env('PARSIAN_PIN'),
+        ],
+        'sadad' => [
+            'driver' => Gateways\Sadad::class,
+            'merchant_id' => env('SADAD_MERCHANT_ID'),
+            'terminal_id' => env('SADAD_TERMINAL_ID'),
+            'key' => env('SADAD_KEY'),
+        ],
+        'pasargad' => [
+            'driver' => Gateways\Pasargad::class,
+            'username' => env('PASARGAD_USERNAME'),
+            'password' => env('PASARGAD_PASSWORD'),
+            'terminal_number' => env('PASARGAD_TERMINAL_NUMBER'),
+            'url' => env('PASARGAD_URL', 'https://pep.shaparak.ir/dorsa1'),
+        ],
+        'irankish' => [
+            'driver' => Gateways\IranKish::class,
+            'terminal_id' => env('IRANKISH_TERMINAL_ID'),
+            'acceptor_id' => env('IRANKISH_ACCEPTOR_ID'),
+            'password' => env('IRANKISH_PASSWORD'),
+            'public_key' => env('IRANKISH_PUBLIC_KEY'),
+        ],
+        'asanpardakht' => [
+            'driver' => Gateways\AsanPardakht::class,
+            'username' => env('ASANPARDAKHT_USERNAME'),
+            'password' => env('ASANPARDAKHT_PASSWORD'),
+            'merchant_config_id' => env('ASANPARDAKHT_MERCHANT_CONFIG_ID'),
+        ],
+        'sepehr' => [
+            'driver' => Gateways\Sepehr::class,
+            'terminal_id' => env('SEPEHR_TERMINAL_ID'),
         ],
 
         // Buy now, pay later
@@ -91,6 +160,45 @@ return [
             'username' => env('TOROBPAY_USERNAME'),
             'password' => env('TOROBPAY_PASSWORD'),
             'url' => env('TOROBPAY_URL', 'https://cpg.torobpay.com'),
+        ],
+        'snapppay' => [
+            'driver' => Gateways\SnappPay::class,
+            'client_id' => env('SNAPPPAY_CLIENT_ID'),
+            'client_secret' => env('SNAPPPAY_CLIENT_SECRET'),
+            'username' => env('SNAPPPAY_USERNAME'),
+            'password' => env('SNAPPPAY_PASSWORD'),
+            'url' => env('SNAPPPAY_URL', 'https://api.snapppay.ir'),
+        ],
+        'azki' => [
+            'driver' => Gateways\Azki::class,
+            'merchant_id' => env('AZKI_MERCHANT_ID'),
+            'key' => env('AZKI_KEY'),
+            'url' => env('AZKI_URL', 'https://api.azkivam.com'),
+        ],
+        'tara' => [
+            'driver' => Gateways\Tara::class,
+            'username' => env('TARA_USERNAME'),
+            'password' => env('TARA_PASSWORD'),
+            'service_id' => env('TARA_SERVICE_ID', '101'),
+            'url' => env('TARA_URL', 'https://pay.tara360.ir'),
+        ],
+        'bajet' => [
+            'driver' => Gateways\Bajet::class,
+            'username' => env('BAJET_USERNAME'),
+            'password' => env('BAJET_PASSWORD'),
+            'terminal_id' => env('BAJET_TERMINAL_ID'),
+            'url' => env('BAJET_URL', 'https://jetpay.mybajet.ir'),
+        ],
+        'vibe' => [
+            'driver' => Gateways\Vibe::class,
+            'api_key' => env('VIBE_API_KEY'),
+        ],
+        'etebarino' => [
+            'driver' => Gateways\Etebarino::class,
+            'merchant_code' => env('ETEBARINO_MERCHANT_CODE'),
+            'terminal_code' => env('ETEBARINO_TERMINAL_CODE'),
+            'username' => env('ETEBARINO_USERNAME'),
+            'password' => env('ETEBARINO_PASSWORD'),
         ],
 
         // Pays without a bank, for development. It refuses to work in production.

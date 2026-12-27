@@ -1,0 +1,59 @@
+{
+  "gateway": "sepordeh",
+  "env": {"SEPORDEH_MERCHANT_ID": "m1"},
+  "order": {"id": "1001", "amount": 250000, "callback_url": "https://shop.test/callback", "description": "سفارش ۱۰۰۱", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "sepordeh", "status": "pending", "amount": 250000, "token": "77"},
+  "callback": {"authority": "A1", "orderId": "1001"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://sepordeh.com/merchant/invoices/add", "sent": {"merchant": "m1", "amount": "25000", "callback": "https://shop.test/callback", "orderId": "1001", "phone": "09121234567"}, "answer": {"status": 200, "information": {"invoice_id": "77"}}}
+      ],
+      "expect": {"status": "pending", "token": "77", "redirect_url": "https://sepordeh.com/merchant/invoices/pay/automatic:true/id:77"}
+    },
+    {
+      "name": "start with a wrong merchant", "operation": "start",
+      "http": [
+        {"url": "https://sepordeh.com/merchant/invoices/add", "answer": {"status": 401, "message": "no"}}
+      ],
+      "error": {"code": "invalid_credentials", "status": "failed", "bank_code": "401", "bank_message": "no"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://sepordeh.com/merchant/invoices/verify", "sent": {"merchant": "m1", "authority": "A1"}, "answer": {"status": 200, "information": {"invoice_id": "77", "card": "603799******1234"}}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "77", "card": "603799******1234"}
+    },
+    {
+      "name": "verify again is no error", "operation": "verify",
+      "http": [
+        {"url": "https://sepordeh.com/merchant/invoices/verify", "sent": {"merchant": "m1", "authority": "A1"}, "answer": {"status": 101, "information": {"invoice_id": "77"}}}
+      ],
+      "expect": {"status": "paid", "already_verified": true}
+    },
+    {
+      "name": "verify the receipt of another invoice", "operation": "verify",
+      "http": [
+        {"url": "https://sepordeh.com/merchant/invoices/verify", "sent": {"merchant": "m1", "authority": "A1"}, "answer": {"status": 200, "information": {"invoice_id": "78"}}}
+      ],
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://sepordeh.com/merchant/invoices/verify", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "a callback of another payment sends nothing", "operation": "verify", "callback": {"authority": "A1", "orderId": "1002"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "a job without the callback has no receipt", "operation": "verify", "callback": null,
+      "error": {"code": "in_progress", "status": "pending"}
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "gateway": "shepa",
+  "env": {"SHEPA_API_KEY": "key"},
+  "order": {"id": "1001", "amount": 250000, "callback_url": "https://shop.test/callback", "description": "سفارش ۱۰۰۱", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "shepa", "status": "pending", "amount": 250000, "token": "TK1"},
+  "callback": {"status": "success", "token": "TK1"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://merchant.shepa.com/api/v1/token", "sent": {"api": "key", "amount": "250000", "callback": "https://shop.test/callback", "mobile": "09121234567"}, "answer": {"success": true, "result": {"token": "TK1"}}}
+      ],
+      "expect": {"status": "pending", "token": "TK1", "redirect_url": "https://merchant.shepa.com/v1/TK1"}
+    },
+    {
+      "name": "start with a wrong key", "operation": "start",
+      "http": [
+        {"url": "https://merchant.shepa.com/api/v1/token", "http_status": 401, "answer": {"success": false, "error": ["api is wrong"]}}
+      ],
+      "error": {"code": "invalid_credentials", "status": "failed", "bank_code": "HTTP 401", "bank_message": "api is wrong"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://merchant.shepa.com/api/v1/verify", "sent": {"api": "key", "token": "TK1", "amount": 250000}, "answer": {"success": true, "result": {"refid": 70, "transaction_id": 12, "amount": 250000, "card_pan": "603799******1234"}}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "70", "reference": "12", "card": "603799******1234"}
+    },
+    {
+      "name": "verify another amount", "operation": "verify",
+      "http": [
+        {"url": "https://merchant.shepa.com/api/v1/verify", "sent": {"api": "key", "token": "TK1", "amount": 250000}, "answer": {"success": true, "result": {"refid": 70, "amount": 25000}}}
+      ],
+      "error": {"code": "amount_mismatch", "status": "unknown"}
+    },
+    {
+      "name": "verify with an error", "operation": "verify",
+      "http": [
+        {"url": "https://merchant.shepa.com/api/v1/verify", "sent": {"api": "key", "token": "TK1", "amount": 250000}, "answer": {"success": false, "errors": ["not paid"]}}
+      ],
+      "error": {"code": "unknown_error", "status": "unknown", "bank_code": "HTTP 200", "bank_message": "not paid"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://merchant.shepa.com/api/v1/verify", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "the payment failed", "operation": "verify", "callback": {"status": "failed", "token": "TK1"},
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "failed"}
+    },
+    {
+      "name": "a callback of another payment sends nothing", "operation": "verify", "callback": {"status": "success", "token": "TK2"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    }
+  ]
+}

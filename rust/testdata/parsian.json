@@ -1,0 +1,80 @@
+{
+  "gateway": "parsian",
+  "env": {"PARSIAN_PIN": "pin"},
+  "order": {"id": "1001", "amount": 250000, "callback_url": "https://shop.test/callback", "description": "a <book>", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "parsian", "status": "pending", "amount": 250000, "token": "98765"},
+  "callback": {"Token": "98765", "status": "0", "OrderId": "1001", "RRN": "7001"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://pec.shaparak.ir/NewIPGServices/Sale/SaleService.asmx", "headers": {"SOAPAction": "\"https://pec.Shaparak.ir/NewIPGServices/Sale/SaleService/SalePaymentRequest\""}, "sent_text": "<LoginAccount>pin</LoginAccount><Amount>250000</Amount><OrderId>1001</OrderId><CallBackUrl>https://shop.test/callback</CallBackUrl><AdditionalData>a &lt;book&gt;</AdditionalData><Originator>09121234567</Originator></requestData>", "answer": "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><SalePaymentRequestResponse xmlns=\"https://pec.Shaparak.ir/NewIPGServices/Sale/SaleService\"><SalePaymentRequestResult><Token>98765</Token><Status>0</Status><Message>ok</Message></SalePaymentRequestResult></SalePaymentRequestResponse></soap:Body></soap:Envelope>"}
+      ],
+      "expect": {"status": "pending", "token": "98765", "redirect_url": "https://pec.shaparak.ir/NewIPG/?Token=98765"}
+    },
+    {
+      "name": "start with an old order ID", "operation": "start",
+      "http": [
+        {"url": "https://pec.shaparak.ir/NewIPGServices/Sale/SaleService.asmx", "headers": {"SOAPAction": "\"https://pec.Shaparak.ir/NewIPGServices/Sale/SaleService/SalePaymentRequest\""}, "sent_text": "", "answer": "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><SalePaymentRequestResponse xmlns=\"https://pec.Shaparak.ir/NewIPGServices/Sale/SaleService\"><SalePaymentRequestResult><Token>0</Token><Status>-112</Status><Message>تکراری</Message></SalePaymentRequestResult></SalePaymentRequestResponse></soap:Body></soap:Envelope>"}
+      ],
+      "error": {"code": "duplicate_order", "status": "failed", "bank_code": "-112", "bank_message": "تکراری"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://pec.shaparak.ir/NewIPGServices/Confirm/ConfirmService.asmx", "headers": {"SOAPAction": "\"https://pec.Shaparak.ir/NewIPGServices/Confirm/ConfirmService/ConfirmPayment\""}, "sent_text": "<ConfirmPayment xmlns=\"https://pec.Shaparak.ir/NewIPGServices/Confirm/ConfirmService\"><requestData><LoginAccount>pin</LoginAccount><Token>98765</Token></requestData></ConfirmPayment>", "answer": "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><ConfirmPaymentResponse xmlns=\"https://pec.Shaparak.ir/NewIPGServices/Confirm/ConfirmService\"><ConfirmPaymentResult><Status>0</Status><RRN>7001</RRN><CardNumberMasked>622106******1234</CardNumberMasked><Token>98765</Token></ConfirmPaymentResult></ConfirmPaymentResponse></soap:Body></soap:Envelope>"}
+      ],
+      "expect": {"status": "paid", "tracking_code": "7001", "card": "622106******1234"}
+    },
+    {
+      "name": "verify again is no error", "operation": "verify",
+      "http": [
+        {"url": "https://pec.shaparak.ir/NewIPGServices/Confirm/ConfirmService.asmx", "headers": {"SOAPAction": "\"https://pec.Shaparak.ir/NewIPGServices/Confirm/ConfirmService/ConfirmPayment\""}, "sent_text": "<ConfirmPayment xmlns=\"https://pec.Shaparak.ir/NewIPGServices/Confirm/ConfirmService\"><requestData><LoginAccount>pin</LoginAccount><Token>98765</Token></requestData></ConfirmPayment>", "answer": "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><ConfirmPaymentResponse xmlns=\"https://pec.Shaparak.ir/NewIPGServices/Confirm/ConfirmService\"><ConfirmPaymentResult><Status>-1533</Status><RRN>0</RRN><Token>98765</Token></ConfirmPaymentResult></ConfirmPaymentResponse></soap:Body></soap:Envelope>"}
+      ],
+      "expect": {"status": "paid", "already_verified": true}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://pec.shaparak.ir/NewIPGServices/Confirm/ConfirmService.asmx", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "verify too late", "operation": "verify",
+      "http": [
+        {"url": "https://pec.shaparak.ir/NewIPGServices/Confirm/ConfirmService.asmx", "headers": {"SOAPAction": "\"https://pec.Shaparak.ir/NewIPGServices/Confirm/ConfirmService/ConfirmPayment\""}, "sent_text": "<ConfirmPayment xmlns=\"https://pec.Shaparak.ir/NewIPGServices/Confirm/ConfirmService\"><requestData><LoginAccount>pin</LoginAccount><Token>98765</Token></requestData></ConfirmPayment>", "answer": "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><ConfirmPaymentResponse xmlns=\"https://pec.Shaparak.ir/NewIPGServices/Confirm/ConfirmService\"><ConfirmPaymentResult><Status>-130</Status><Message>expired</Message></ConfirmPaymentResult></ConfirmPaymentResponse></soap:Body></soap:Envelope>"}
+      ],
+      "error": {"code": "verify_expired", "status": "failed", "bank_code": "-130"}
+    },
+    {
+      "name": "a job verifies before the customer paid", "operation": "verify", "callback": null,
+      "http": [
+        {"url": "https://pec.shaparak.ir/NewIPGServices/Confirm/ConfirmService.asmx", "headers": {"SOAPAction": "\"https://pec.Shaparak.ir/NewIPGServices/Confirm/ConfirmService/ConfirmPayment\""}, "sent_text": "<ConfirmPayment xmlns=\"https://pec.Shaparak.ir/NewIPGServices/Confirm/ConfirmService\"><requestData><LoginAccount>pin</LoginAccount><Token>98765</Token></requestData></ConfirmPayment>", "answer": "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><ConfirmPaymentResponse xmlns=\"https://pec.Shaparak.ir/NewIPGServices/Confirm/ConfirmService\"><ConfirmPaymentResult><Status>-1531</Status></ConfirmPaymentResult></ConfirmPaymentResponse></soap:Body></soap:Envelope>"}
+      ],
+      "error": {"code": "in_progress", "status": "pending", "bank_code": "-1531"}
+    },
+    {
+      "name": "the customer canceled", "operation": "verify", "callback": {"Token": "98765", "status": "-138"},
+      "error": {"code": "canceled", "status": "canceled", "bank_code": "-138"}
+    },
+    {
+      "name": "a callback of another payment sends nothing", "operation": "verify", "callback": {"Token": "98766", "status": "0"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "reverse", "operation": "reverse", "payment": {"status": "paid"},
+      "http": [
+        {"url": "https://pec.shaparak.ir/NewIPGServices/Reversal/ReversalService.asmx", "headers": {"SOAPAction": "\"https://pec.Shaparak.ir/NewIPGServices/Reversal/ReversalService/ReversalRequest\""}, "sent_text": "<Token>98765</Token>", "answer": "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><ReversalRequestResponse xmlns=\"https://pec.Shaparak.ir/NewIPGServices/Reversal/ReversalService\"><ReversalRequestResult><Status>0</Status><Token>98765</Token></ReversalRequestResult></ReversalRequestResponse></soap:Body></soap:Envelope>"}
+      ],
+      "expect": {"status": "reversed"}
+    },
+    {
+      "name": "reverse too late", "operation": "reverse", "payment": {"status": "paid"},
+      "http": [
+        {"url": "https://pec.shaparak.ir/NewIPGServices/Reversal/ReversalService.asmx", "headers": {"SOAPAction": "\"https://pec.Shaparak.ir/NewIPGServices/Reversal/ReversalService/ReversalRequest\""}, "sent_text": "<Token>98765</Token>", "answer": "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><ReversalRequestResponse xmlns=\"https://pec.Shaparak.ir/NewIPGServices/Reversal/ReversalService\"><ReversalRequestResult><Status>-1549</Status><Token>98765</Token></ReversalRequestResult></ReversalRequestResponse></soap:Body></soap:Envelope>"}
+      ],
+      "error": {"code": "invalid_state", "status": "paid", "bank_code": "-1549"}
+    }
+  ]
+}

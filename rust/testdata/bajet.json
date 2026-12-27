@@ -1,0 +1,75 @@
+{
+  "gateway": "bajet",
+  "env": {"BAJET_USERNAME": "user", "BAJET_PASSWORD": "pass", "BAJET_TERMINAL_ID": "9"},
+  "login": {"url": "https://jetpay.mybajet.ir/api/v1/jetpay/token", "answer": {"success": true, "status": 200, "result": {"token": "T0KEN"}}},
+  "order": {"id": "1001", "amount": 2700000, "callback_url": "https://shop.test/callback", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}, "items": [{"id": "p1", "name": "کفش", "category": "پوشاک", "price": 1250000, "count": 2}], "discount": 100000, "shipping": 300000},
+  "payment": {"id": "1001", "gateway": "bajet", "status": "pending", "amount": 2700000, "token": "R1"},
+  "callback": {},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://jetpay.mybajet.ir/api/v1/jetpay/order", "headers": {"Authorization": "Bearer T0KEN"}, "sent": {"orderId": "1001", "amount": 2700000, "returnUrl": "https://shop.test/callback", "mobile": "09121234567"}, "answer": {"success": true, "status": 200, "result": {"referenceId": "R1", "referUrl": "https://jetpay.mybajet.ir/pay/R1"}}}
+      ],
+      "expect": {"status": "pending", "token": "R1", "redirect_url": "https://jetpay.mybajet.ir/pay/R1"}
+    },
+    {
+      "name": "start with a wrong password", "operation": "start", "no_login": true,
+      "http": [
+        {"url": "https://jetpay.mybajet.ir/api/v1/jetpay/token", "sent": {"username": "user", "password": "pass", "terminalId": "9"}, "http_status": 401, "answer": {"success": false, "status": 401, "result": {"error": {"code": 101, "message": "wrong"}}}}
+      ],
+      "error": {"code": "invalid_credentials", "status": "failed", "bank_code": "101", "bank_message": "wrong"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://jetpay.mybajet.ir/api/v1/jetpay/inquiry", "sent": {"referenceId": "R1"}, "answer": {"success": true, "status": 200, "result": {"referenceId": "R1", "orderId": "1001", "amount": 2700000, "finalStatus": "SUCCESS"}}},
+        {"url": "https://jetpay.mybajet.ir/api/v1/jetpay/verify", "sent": {"referenceId": "R1"}, "answer": {"success": true, "status": 200, "result": {"referenceId": "R1", "orderId": "1001", "creditAmount": 2000000, "cashAmount": 700000}}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "R1"}
+    },
+    {
+      "name": "verify again is no error", "operation": "verify",
+      "http": [
+        {"url": "https://jetpay.mybajet.ir/api/v1/jetpay/inquiry", "sent": {"referenceId": "R1"}, "answer": {"success": true, "status": 200, "result": {"referenceId": "R1", "orderId": "1001", "amount": 2700000, "finalStatus": "VERIFIED"}}}
+      ],
+      "expect": {"status": "paid", "already_verified": true}
+    },
+    {
+      "name": "verify another amount sends no verify", "operation": "verify",
+      "http": [
+        {"url": "https://jetpay.mybajet.ir/api/v1/jetpay/inquiry", "sent": {"referenceId": "R1"}, "answer": {"success": true, "status": 200, "result": {"referenceId": "R1", "orderId": "1001", "amount": 270000, "finalStatus": "SUCCESS"}}}
+      ],
+      "error": {"code": "amount_mismatch", "status": "failed"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://jetpay.mybajet.ir/api/v1/jetpay/inquiry", "sent": {"referenceId": "R1"}, "answer": {"success": true, "status": 200, "result": {"referenceId": "R1", "orderId": "1001", "amount": 2700000, "finalStatus": "SUCCESS"}}},
+        {"url": "https://jetpay.mybajet.ir/api/v1/jetpay/verify", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "a job verifies before the customer paid", "operation": "verify", "callback": null,
+      "http": [
+        {"url": "https://jetpay.mybajet.ir/api/v1/jetpay/inquiry", "sent": {"referenceId": "R1"}, "answer": {"success": true, "status": 200, "result": {"referenceId": "R1", "orderId": "1001", "amount": 2700000, "finalStatus": "PEND"}}}
+      ],
+      "error": {"code": "in_progress", "status": "pending", "bank_code": "PEND"}
+    },
+    {
+      "name": "the payment failed", "operation": "verify",
+      "http": [
+        {"url": "https://jetpay.mybajet.ir/api/v1/jetpay/inquiry", "sent": {"referenceId": "R1"}, "answer": {"success": true, "status": 200, "result": {"referenceId": "R1", "orderId": "1001", "amount": 2700000, "finalStatus": "FAILED"}}}
+      ],
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "FAILED"}
+    },
+    {
+      "name": "status", "operation": "status", "payment": {"status": "paid"},
+      "http": [
+        {"url": "https://jetpay.mybajet.ir/api/v1/jetpay/inquiry", "sent": {"referenceId": "R1"}, "answer": {"success": true, "status": 200, "result": {"referenceId": "R1", "orderId": "1001", "amount": 2700000, "finalStatus": "REFUND"}}}
+      ],
+      "expect": {"status": "refunded"}
+    }
+  ]
+}

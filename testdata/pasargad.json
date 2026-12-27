@@ -1,0 +1,98 @@
+{
+  "gateway": "pasargad",
+  "env": {"PASARGAD_USERNAME": "user", "PASARGAD_PASSWORD": "pass", "PASARGAD_TERMINAL_NUMBER": "88"},
+  "login": {"url": "https://pep.shaparak.ir/dorsa1/token/getToken", "answer": {"resultCode": 0, "token": "T0KEN"}},
+  "order": {"id": "1001", "amount": 250000, "callback_url": "https://shop.test/callback", "description": "سفارش ۱۰۰۱", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "pasargad", "status": "pending", "amount": 250000, "token": "U1"},
+  "callback": {"invoiceId": "1001", "status": "success", "referenceNumber": "1425"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/purchase", "headers": {"Authorization": "Bearer T0KEN"}, "sent": {"invoice": "1001", "amount": 250000, "serviceCode": 8, "serviceType": "PURCHASE", "terminalNumber": "88", "callbackApi": "https://shop.test/callback"}, "answer": {"resultCode": 0, "resultMsg": "Successful", "data": {"urlId": "U1", "url": "https://pep.shaparak.ir/U1"}}}
+      ],
+      "expect": {"status": "pending", "token": "U1", "redirect_url": "https://pep.shaparak.ir/U1"}
+    },
+    {
+      "name": "start with a wrong password", "operation": "start", "no_login": true,
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/token/getToken", "answer": {"resultCode": 401, "resultMsg": "no"}}
+      ],
+      "error": {"code": "invalid_credentials", "status": "failed", "bank_code": "401", "bank_message": "no"}
+    },
+    {
+      "name": "start with an old order ID", "operation": "start",
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/purchase", "answer": {"resultCode": 13003, "resultMsg": "dup"}}
+      ],
+      "error": {"code": "duplicate_order", "status": "failed", "bank_code": "13003", "bank_message": "dup"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/payment-inquiry", "sent": {"invoiceId": "1001"}, "answer": {"resultCode": 0, "resultMsg": "Successful", "data": {"status": 0, "amount": 250000, "referenceNumber": "1425", "trackId": "9", "cardNumber": "502229******1234"}}},
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/confirm-transactions", "sent": {"invoice": "1001", "urlId": "U1"}, "answer": {"resultCode": 0, "resultMsg": "Successful", "data": {"maskedCardNumber": "502229******1234", "referenceNumber": "1425"}}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "1425", "card": "502229******1234"}
+    },
+    {
+      "name": "verify again is no error", "operation": "verify",
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/payment-inquiry", "sent": {"invoiceId": "1001"}, "answer": {"resultCode": 0, "resultMsg": "Successful", "data": {"status": 13029, "amount": 250000, "referenceNumber": "1425", "trackId": "9", "cardNumber": "502229******1234"}}}
+      ],
+      "expect": {"status": "paid", "already_verified": true}
+    },
+    {
+      "name": "verify what another request verified", "operation": "verify",
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/payment-inquiry", "sent": {"invoiceId": "1001"}, "answer": {"resultCode": 0, "resultMsg": "Successful", "data": {"status": 0, "amount": 250000, "referenceNumber": "1425", "trackId": "9", "cardNumber": "502229******1234"}}},
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/confirm-transactions", "answer": {"resultCode": 13046, "resultMsg": "settled"}}
+      ],
+      "expect": {"status": "paid", "already_verified": true}
+    },
+    {
+      "name": "verify another amount sends no confirm", "operation": "verify",
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/payment-inquiry", "sent": {"invoiceId": "1001"}, "answer": {"resultCode": 0, "resultMsg": "Successful", "data": {"status": 0, "amount": 25000, "referenceNumber": "1425", "trackId": "9", "cardNumber": "502229******1234"}}}
+      ],
+      "error": {"code": "amount_mismatch", "status": "failed"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/payment-inquiry", "sent": {"invoiceId": "1001"}, "answer": {"resultCode": 0, "resultMsg": "Successful", "data": {"status": 0, "amount": 250000, "referenceNumber": "1425", "trackId": "9", "cardNumber": "502229******1234"}}},
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/confirm-transactions", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "a job verifies before the customer paid", "operation": "verify", "callback": null,
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/payment-inquiry", "sent": {"invoiceId": "1001"}, "answer": {"resultCode": 0, "resultMsg": "Successful", "data": {"status": 13022, "amount": 250000, "referenceNumber": "1425", "trackId": "9", "cardNumber": "502229******1234"}}}
+      ],
+      "error": {"code": "in_progress", "status": "pending", "bank_code": "13022"}
+    },
+    {
+      "name": "the customer canceled", "operation": "verify", "callback": {"invoiceId": "1001", "status": "cancel"},
+      "error": {"code": "canceled", "status": "canceled", "bank_code": "cancel"}
+    },
+    {
+      "name": "a callback of another payment sends nothing", "operation": "verify", "callback": {"invoiceId": "1002", "status": "success"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "reverse", "operation": "reverse", "payment": {"status": "paid"},
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/reverse-transactions", "sent": {"invoice": "1001", "urlId": "U1"}, "answer": {"resultCode": 0, "resultMsg": "Successful", "data": null}}
+      ],
+      "expect": {"status": "reversed"}
+    },
+    {
+      "name": "reverse again is no error", "operation": "reverse", "payment": {"status": "paid"},
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/reverse-transactions", "answer": {"resultCode": 13033}}
+      ],
+      "expect": {"status": "reversed"}
+    }
+  ]
+}

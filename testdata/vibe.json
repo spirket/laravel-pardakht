@@ -1,0 +1,55 @@
+{
+  "gateway": "vibe",
+  "env": {"VIBE_API_KEY": "key"},
+  "order": {"id": "1001", "amount": 2750000, "callback_url": "https://shop.test/callback", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}, "items": [{"id": "p1", "name": "کفش", "category": "پوشاک", "price": 1250000, "count": 2}], "discount": 0, "shipping": 0, "tax": 250000},
+  "payment": {"id": "1001", "gateway": "vibe", "status": "pending", "amount": 2750000, "token": "1001"},
+  "callback": {"result": "OK", "ref_id": "V9"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://credit.vibe.ir/merchants/api/v1/orders/", "headers": {"X-API-Key": "key"}, "sent": {"order_id": "1001", "cart_amount": 2750000, "callback_url": "https://shop.test/callback", "data": {"goods_amount": 2500000, "tax": 250000, "items": [{"id": "p1", "name": "کفش", "price": 1250000, "quantity": 2, "discount": 0, "category": "پوشاک"}]}}, "answer": {"payment_url": "https://credit.vibe.ir/pay/1"}}
+      ],
+      "expect": {"status": "pending", "token": "1001", "redirect_url": "https://credit.vibe.ir/pay/1"}
+    },
+    {
+      "name": "start with a wrong key", "operation": "start",
+      "http": [
+        {"url": "https://credit.vibe.ir/merchants/api/v1/orders/", "http_status": 401, "answer": {"message": "Unauthorized"}}
+      ],
+      "error": {"code": "invalid_credentials", "status": "failed", "bank_code": "HTTP 401", "bank_message": "Unauthorized"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://credit.vibe.ir/merchants/api/v1/orders/verify", "sent": {"order_id": "1001", "ref_id": "V9"}, "answer": {"status": true, "order_id": "1001", "ref_id": "V9"}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "V9"}
+    },
+    {
+      "name": "verify the order of another payment", "operation": "verify",
+      "http": [
+        {"url": "https://credit.vibe.ir/merchants/api/v1/orders/verify", "answer": {"status": true, "order_id": "1002", "ref_id": "V9"}}
+      ],
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://credit.vibe.ir/merchants/api/v1/orders/verify", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "verify what is not paid", "operation": "verify",
+      "http": [
+        {"url": "https://credit.vibe.ir/merchants/api/v1/orders/verify", "answer": {"status": false, "message": "not paid"}}
+      ],
+      "error": {"code": "unknown_error", "status": "unknown", "bank_code": "HTTP 200", "bank_message": "not paid"}
+    },
+    {
+      "name": "the payment failed", "operation": "verify", "callback": {"result": "NOK", "ref_id": "V9"},
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "NOK"}
+    }
+  ]
+}

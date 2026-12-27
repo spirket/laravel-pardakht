@@ -1,0 +1,183 @@
+use async_trait::async_trait;
+use laravel::config::Env;
+use serde_json::json;
+
+use super::{encode, fields, number, same_amount, tehran};
+use crate::provider::setting;
+use crate::{Callback, Client, Code, Error, Gateway, Info, Kind, Order, Payment, Request, Response, Result, Status};
+
+/// Asan Pardakht (AP).
+///
+/// This follows the packages that work with it.
+#[derive(Clone, Default)]
+pub struct AsanPardakht {
+    /// The gateway's name, which its variables start with. Empty is `asanpardakht`.
+    pub name: String,
+    /// `ASANPARDAKHT_USERNAME`.
+    pub username: String,
+    /// `ASANPARDAKHT_PASSWORD`.
+    pub password: String,
+    /// `ASANPARDAKHT_MERCHANT_CONFIG_ID`.
+    pub merchant_config_id: String,
+}
+
+fn start_code(bank_code: &str) -> Option<Code> {
+    Some(match bank_code {
+        "400" | "475" | "476" | "477" | "478" | "479" | "480" | "481" | "482" | "483" | "485" | "492" => {
+            Code::InvalidRequest
+        }
+        "401" | "473" => Code::InvalidCredentials,
+        "471" | "487" => Code::NotAllowed,
+        "474" => Code::InvalidIp,
+        "486" => Code::AmountOutOfRange,
+        "488" => Code::InvalidCallbackUrl,
+        "489" => Code::DuplicateOrder,
+        "490" => Code::MerchantInactive,
+        _ => return None,
+    })
+}
+
+fn result_code(bank_code: &str) -> Option<Code> {
+    Some(match bank_code {
+        "401" | "473" => Code::InvalidCredentials,
+        "471" => Code::NotAllowed,
+        "472" => Code::NotPaid,
+        "474" => Code::InvalidIp,
+        _ => return None,
+    })
+}
+
+fn code(bank_code: &str) -> Option<Code> {
+    Some(match bank_code {
+        "400" => Code::InvalidRequest,
+        "401" => Code::InvalidCredentials,
+        "471" | "474" | "476" => Code::NotPaid,
+        "472" | "473" | "475" => Code::InvalidState,
+        "477" => Code::NotAllowed,
+        "478" => Code::Canceled,
+        "571" => Code::InProgress,
+        "572" => Code::UnknownResult,
+        "573" => Code::GatewayError,
+        _ => return None,
+    })
+}
+
+#[async_trait]
+impl Gateway for AsanPardakht {
+    fn info(&self) -> Info {
+        Info::new(&self.name, "asanpardakht", "آسان پرداخت", Kind::Bank)
+    }
+
+    fn configure(&mut self, env: &Env) -> std::result::Result<(), String> {
+        let name = self.info().name;
+        setting(&mut self.username, env, &name, "USERNAME");
+        setting(&mut self.password, env, &name, "PASSWORD");
+        setting(&mut self.merchant_config_id, env, &name, "MERCHANT_CONFIG_ID");
+
+        Ok(())
+    }
+
+    async fn start(&self, client: &Client, order: &Order, payment: &mut Payment) -> Result<()> {
+        let body = json!({
+            "serviceTypeId": 1,
+            "merchantConfigurationId": self.merchant_config_id,
+            "localInvoiceId": number(&order.id),
+            "amountInRials": order.amount,
+            "localDate": tehran("%Y%m%d %H%M%S"),
+            "callbackURL": order.callback_url,
+            "additionalData": order.description,
+            "paymentId": "0",
+        });
+        let request = Request::post(url("Token")).json(fields(body, &[], &order.extra));
+        let res = self.send(client, request).await?;
+        check(&res, start_code)?;
+        payment.token = res.text([]);
+        payment.redirect_url = "https://asan.shaparak.ir".to_owned();
+        payment.redirect_fields = [("RefId".to_owned(), payment.token.clone())].into();
+        if !order.customer.mobile.is_empty() {
+            let mobile = order.customer.mobile.clone();
+            payment.redirect_fields.insert("mobileap".to_owned(), mobile);
+        }
+
+        Ok(())
+    }
+
+    /// Asks what the customer paid, and then for the money. The callback tells nothing that the
+    /// gateway doesn't. Without settle after it, the money goes back.
+    async fn verify(&self, client: &Client, payment: &mut Payment, callback: Option<&Callback>) -> Result<()> {
+        let path = format!(
+            "TranResult?merchantConfigurationId={}&localInvoiceId={}",
+            encode(&self.merchant_config_id),
+            number(&payment.id)
+        );
+        let res = self.send(client, Request::get(url(&path))).await?;
+        if res.status == 472 && callback.is_none() {
+            return Err(Error::new(Code::InProgress, "472", res.text([])));
+        }
+        check(&res, result_code)?;
+        same_amount(res.int(["amount"]), payment)?;
+        payment.reference = res.text(["payGateTranID"]);
+        payment.tracking_code = res.text(["rrn"]);
+        payment.card = res.text(["cardNumber"]);
+
+        let status = self.act(client, "Verify", payment, &[472, 473, 475]).await?;
+        payment.status = if status == 473 || status == 475 {
+            Status::Paid
+        } else {
+            Status::Verified
+        };
+        payment.already_verified = status != 200;
+
+        Ok(())
+    }
+
+    /// Calling it again is no error.
+    async fn settle(&self, client: &Client, payment: &mut Payment) -> Result<()> {
+        self.act(client, "Settlement", payment, &[473, 475]).await?;
+        payment.status = Status::Paid;
+
+        Ok(())
+    }
+
+    /// Works before the payment is settled.
+    async fn reverse(&self, client: &Client, payment: &mut Payment) -> Result<()> {
+        self.act(client, "Reverse", payment, &[474, 476]).await?;
+        payment.status = Status::Reversed;
+
+        Ok(())
+    }
+}
+
+fn url(path: &str) -> String {
+    format!("https://ipgrest.asanpardakht.ir/v1/{path}")
+}
+
+/// Asan Pardakht's codes are HTTP statuses, and each call has its own.
+fn check(res: &Response, code: fn(&str) -> Option<Code>) -> Result<()> {
+    if res.status == 200 {
+        return Ok(());
+    }
+    let bank_code = res.status.to_string();
+
+    Err(res.failure(code(&bank_code), bank_code, res.text([])))
+}
+
+impl AsanPardakht {
+    /// `done` has the statuses of what an earlier call did.
+    async fn act(&self, client: &Client, path: &str, payment: &Payment, done: &[u16]) -> Result<u16> {
+        let transaction: i64 = payment.reference.parse().unwrap_or_default();
+        let body = json!({ "merchantConfigurationId": self.merchant_config_id, "payGateTranId": transaction });
+        let res = self.send(client, Request::post(url(path)).json(body)).await?;
+        if !done.contains(&res.status) {
+            check(&res, code)?;
+        }
+
+        Ok(res.status)
+    }
+
+    async fn send(&self, client: &Client, request: Request) -> Result<Response> {
+        client
+            .send(request.header("usr", &self.username).header("pwd", &self.password))
+            .await
+    }
+}

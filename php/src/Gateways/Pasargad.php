@@ -1,0 +1,172 @@
+<?php
+
+namespace Negahi\Pardakht\Gateways;
+
+use Negahi\Pardakht\Callback;
+use Negahi\Pardakht\Code;
+use Negahi\Pardakht\Contracts\Reverses;
+use Negahi\Pardakht\Info;
+use Negahi\Pardakht\Kind;
+use Negahi\Pardakht\Order;
+use Negahi\Pardakht\Payment;
+use Negahi\Pardakht\PaymentException;
+use Negahi\Pardakht\Response;
+use Negahi\Pardakht\Status;
+
+/**
+ * Pasargad Electronic Payment (PEP).
+ *
+ * This follows the packages that work with it.
+ */
+final class Pasargad extends Driver implements Reverses
+{
+    public const REQUIRED = ['username', 'password', 'terminal_number'];
+
+    private const CODES = [
+        '1' => Code::NotPaid,
+        '2' => Code::UnknownResult,
+        '401' => Code::InvalidCredentials,
+        '500' => Code::GatewayError,
+        '13000' => Code::InvalidRequest,
+        '13002' => Code::InvalidCredentials,
+        '13003' => Code::DuplicateOrder,
+        '13005' => Code::GatewayError,
+        '13009' => Code::PaymentNotFound,
+        '13016' => Code::PaymentNotFound,
+        '13018' => Code::PaymentNotFound,
+        '13021' => Code::Canceled,
+        '13022' => Code::NotPaid,
+        '13025' => Code::NotPaid,
+        '13028' => Code::InvalidCallbackUrl,
+        '13030' => Code::NotPaid,
+        '13033' => Code::NotPaid, // it was reversed
+        '13035' => Code::InvalidState,
+        '13045' => Code::Canceled,
+        '13047' => Code::InvalidMerchant,
+        '13049' => Code::InProgress,
+        '13055' => Code::AmountOutOfRange,
+        '13062' => Code::DuplicateOrder,
+        '13068' => Code::AmountOutOfRange,
+        '13075' => Code::VerifyExpired,
+        '13076' => Code::InvalidState,
+        '13082' => Code::NotPaid,
+        '13084' => Code::GatewayError,
+        '13085' => Code::GatewayError,
+        '13091' => Code::GatewayError,
+        '13094' => Code::DuplicateOrder,
+        '13096' => Code::GatewayError,
+        '13099' => Code::InvalidMerchant,
+        '13300' => Code::MerchantInactive,
+        '13301' => Code::InvalidMerchant,
+        '13303' => Code::InvalidCredentials,
+        '13319' => Code::GatewayError,
+        '13329' => Code::GatewayError,
+        '13343' => Code::InvalidMerchant,
+        '13350' => Code::InvalidRequest,
+        '13351' => Code::InvalidRequest,
+        '13352' => Code::InvalidCredentials,
+        '13354' => Code::NotAllowed,
+        '13371' => Code::NotAllowed,
+        '13399' => Code::InvalidMerchant,
+        '13407' => Code::InvalidCredentials,
+    ];
+
+    // Of a payment that an earlier call confirmed.
+    private const DONE = ['13029', '13046', '13383'];
+
+    public function info(): Info
+    {
+        return new Info($this->name, 'پاسارگاد', Kind::Bank);
+    }
+
+    public function start(Order $order, Payment $payment): void
+    {
+        $res = $this->send('purchase', $order->extra + [
+            'invoice' => (string) self::number($order->id),
+            'invoiceDate' => self::tehran('Y/m/d H:i:s'),
+            'amount' => $order->amount->rials,
+            'serviceCode' => 8,
+            'serviceType' => 'PURCHASE',
+            'terminalNumber' => $this->setting('terminal_number'),
+            'callbackApi' => $order->callbackUrl,
+        ]);
+        $payment->token = $res->text('data', 'urlId');
+        $payment->redirectUrl = $res->text('data', 'url');
+    }
+
+    /** Asks what the customer paid, and then for the money. */
+    public function verify(Payment $payment, ?Callback $callback): void
+    {
+        $id = (string) self::number($payment->id);
+        if ($callback !== null) {
+            self::same($callback->get('invoiceId'), $id, 'invoiceId');
+            $status = $callback->get('status');
+            match (strtolower($status)) {
+                'cancel' => throw new PaymentException(Code::Canceled, $status),
+                'failed', 'expire' => throw new PaymentException(Code::NotPaid, $status),
+                default => null,
+            };
+        }
+        $res = $this->send('payment-inquiry', ['invoiceId' => $id]);
+        $status = $res->text('data', 'status');
+        $payment->alreadyVerified = in_array($status, self::DONE, true);
+        if ($status === '13022' && $callback === null) {
+            throw new PaymentException(Code::InProgress, $status);
+        }
+        if (! $payment->alreadyVerified && ! in_array($status, ['0', '13031'], true)) {
+            throw $res->failure(self::CODES, $status, '');
+        }
+        self::sameAmount($res->int('data', 'amount'), $payment);
+        $payment->trackingCode = $res->text('data', 'referenceNumber');
+        $payment->card = $res->text('data', 'cardNumber');
+        if (! $payment->alreadyVerified) {
+            $res = $this->send('confirm-transactions', self::named($payment), ...self::DONE);
+            $payment->alreadyVerified = $res->text('resultCode') !== '0';
+            $payment->card = $res->text('data', 'maskedCardNumber') ?: $payment->card;
+        }
+        $payment->status = Status::Paid;
+    }
+
+    public function reverse(Payment $payment): void
+    {
+        $this->send('reverse-transactions', self::named($payment), '13033');
+        $payment->status = Status::Reversed;
+    }
+
+    /** @return array<string, mixed> */
+    private static function named(Payment $payment): array
+    {
+        return ['invoice' => (string) self::number($payment->id), 'urlId' => $payment->token];
+    }
+
+    /**
+     * @param  array<string, mixed>  $body
+     * @param  string  $done  the codes of what an earlier call did
+     */
+    private function send(string $path, array $body, string ...$done): Response
+    {
+        $url = $this->setting('url');
+        $res = $this->client->sendWithToken([$url, $this->setting('username')], $this->login(...), "$url/api/payment/$path", $body);
+        $code = $res->text('resultCode');
+        if ($code !== '0' && ! in_array($code, $done, true)) {
+            throw $res->failure(self::CODES, $code, $res->text('resultMsg'));
+        }
+
+        return $res;
+    }
+
+    /**
+     * Pasargad doesn't tell how long a token lives, and a 401 brings a new one.
+     *
+     * @return array{string, int}
+     */
+    private function login(): array
+    {
+        $res = $this->client->send($this->setting('url').'/token/getToken', ['username' => $this->setting('username'), 'password' => $this->setting('password')]);
+        if ($res->text('token') === '') {
+            throw $res->failure(self::CODES, $res->text('resultCode'), $res->text('resultMsg'));
+        }
+
+        return [$res->text('token'), 300];
+    }
+}

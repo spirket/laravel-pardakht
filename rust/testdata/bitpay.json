@@ -1,0 +1,66 @@
+{
+  "gateway": "bitpay",
+  "env": {"BITPAY_API_KEY": "key"},
+  "order": {"id": "1001", "amount": 250000, "callback_url": "https://shop.test/callback", "description": "سفارش ۱۰۰۱", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "bitpay", "status": "pending", "amount": 250000, "token": "4567"},
+  "callback": {"id_get": "4567", "trans_id": "89"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://bitpay.ir/payment/gateway-send", "sent": {"api": "key", "amount": "250000", "redirect": "https://shop.test/callback", "factorId": "1001", "name": "مریم احمدی"}, "answer": "4567"}
+      ],
+      "expect": {"status": "pending", "token": "4567", "redirect_url": "https://bitpay.ir/payment/gateway-4567-get"}
+    },
+    {
+      "name": "start with a wrong key", "operation": "start",
+      "http": [
+        {"url": "https://bitpay.ir/payment/gateway-send", "answer": "-1"}
+      ],
+      "error": {"code": "invalid_credentials", "status": "failed", "bank_code": "-1"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://bitpay.ir/payment/gateway-result-second", "sent": {"api": "key", "id_get": "4567", "trans_id": "89", "json": "1"}, "answer": {"status": 1, "amount": "250000", "cardNum": "603799******1234", "factorId": "1001"}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "89", "card": "603799******1234"}
+    },
+    {
+      "name": "verify again is no error", "operation": "verify",
+      "http": [
+        {"url": "https://bitpay.ir/payment/gateway-result-second", "sent": {"api": "key", "id_get": "4567", "trans_id": "89", "json": "1"}, "answer": {"status": 11}}
+      ],
+      "expect": {"status": "paid", "already_verified": true}
+    },
+    {
+      "name": "verify another amount", "operation": "verify",
+      "http": [
+        {"url": "https://bitpay.ir/payment/gateway-result-second", "sent": {"api": "key", "id_get": "4567", "trans_id": "89", "json": "1"}, "answer": {"status": 1, "amount": "25000"}}
+      ],
+      "error": {"code": "amount_mismatch", "status": "unknown"}
+    },
+    {
+      "name": "the payment failed", "operation": "verify",
+      "http": [
+        {"url": "https://bitpay.ir/payment/gateway-result-second", "sent": {"api": "key", "id_get": "4567", "trans_id": "89", "json": "1"}, "answer": {"status": -4}}
+      ],
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "-4"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://bitpay.ir/payment/gateway-result-second", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "a callback of another payment sends nothing", "operation": "verify", "callback": {"id_get": "4568", "trans_id": "89"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "a job without the callback has no receipt", "operation": "verify", "callback": null,
+      "error": {"code": "in_progress", "status": "pending"}
+    }
+  ]
+}

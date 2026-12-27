@@ -1,0 +1,60 @@
+{
+  "gateway": "irankish",
+  "env": {"IRANKISH_TERMINAL_ID": "08001234", "IRANKISH_ACCEPTOR_ID": "992180001234567", "IRANKISH_PASSWORD": "0A1B2C3D4E5F6071", "IRANKISH_PUBLIC_KEY": "-----BEGIN PUBLIC KEY-----\\nMIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDHUR/aTn8NfQgmVG0dAArxdPJG\\nMxXFWaYxORuYNOBmFFyNR2JgaV676iuUIjq+mb0cFDxNuuJd+lPABhqcXlRZTFsd\\nMAmEuriXKfX5BufQkq+T3BW+PSc50BlHCuQVDsGvTXVypl68IMy3vlMylAFrQKsk\\nXunE2JzoKBYgY6ScoQIDAQAB\\n-----END PUBLIC KEY-----\\n"},
+  "order": {"id": "1001", "amount": 250000, "callback_url": "https://shop.test/callback", "description": "سفارش ۱۰۰۱", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "irankish", "status": "pending", "amount": 250000, "token": "TK1"},
+  "callback": {"token": "TK1", "responseCode": "00", "retrievalReferenceNumber": "7001", "systemTraceAuditNumber": "12", "maskedPan": "627412******1234", "amount": "250000"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://ikc.shaparak.ir/api/v3/tokenization/make", "sent": {"request": {"acceptorId": "992180001234567", "terminalId": "08001234", "transactionType": "Purchase", "amount": 250000, "requestId": "1001", "revertUri": "https://shop.test/callback"}}, "answer": {"responseCode": "00", "status": true, "result": {"token": "TK1"}}}
+      ],
+      "expect": {"status": "pending", "token": "TK1", "redirect_url": "https://ikc.shaparak.ir/iuiv3/IPG/Index/", "redirect_fields": {"tokenIdentity": "TK1"}}
+    },
+    {
+      "name": "start with a wrong acceptor", "operation": "start",
+      "http": [
+        {"url": "https://ikc.shaparak.ir/api/v3/tokenization/make", "answer": {"responseCode": "03", "status": false, "description": "no"}}
+      ],
+      "error": {"code": "invalid_merchant", "status": "failed", "bank_code": "03", "bank_message": "no"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://ikc.shaparak.ir/api/v3/confirmation/purchase", "sent": {"terminalId": "08001234", "retrievalReferenceNumber": "7001", "systemTraceAuditNumber": "12", "tokenIdentity": "TK1"}, "answer": {"responseCode": "00", "status": true, "result": {"amount": "250000"}}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "7001", "card": "627412******1234"}
+    },
+    {
+      "name": "verify another amount", "operation": "verify",
+      "http": [
+        {"url": "https://ikc.shaparak.ir/api/v3/confirmation/purchase", "answer": {"responseCode": "00", "status": true, "result": {"amount": "25000"}}}
+      ],
+      "error": {"code": "amount_mismatch", "status": "unknown"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://ikc.shaparak.ir/api/v3/confirmation/purchase", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "the customer canceled", "operation": "verify", "callback": {"token": "TK1", "responseCode": "17"},
+      "error": {"code": "canceled", "status": "canceled", "bank_code": "17"}
+    },
+    {
+      "name": "the card had no money", "operation": "verify", "callback": {"token": "TK1", "responseCode": "51"},
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "51"}
+    },
+    {
+      "name": "a callback of another payment sends nothing", "operation": "verify", "callback": {"token": "TK2", "responseCode": "00", "retrievalReferenceNumber": "7001", "systemTraceAuditNumber": "12", "maskedPan": "627412******1234", "amount": "250000"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    },
+    {
+      "name": "a job without the callback has no receipt", "operation": "verify", "callback": null,
+      "error": {"code": "in_progress", "status": "pending"}
+    }
+  ]
+}

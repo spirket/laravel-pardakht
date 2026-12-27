@@ -30,20 +30,23 @@ final class Client
      * @param  array<string, mixed>|null  $json
      * @param  array<string, mixed>|null  $form
      * @param  array<string, string>  $headers
+     * @param  Soap|null  $soap  a call to an older service
      *
      * @throws PaymentException
      */
-    public function send(string $url, ?array $json = null, ?array $form = null, array $headers = [], string $method = 'POST'): Response
+    public function send(string $url, ?array $json = null, ?array $form = null, array $headers = [], string $method = 'POST', ?Soap $soap = null): Response
     {
         $request = $this->http->acceptJson()->withHeaders($headers)->timeout($this->timeout)->connectTimeout(min(10, $this->timeout))->withoutRedirecting();
         if ($json !== null) {
             $request->withBody(json_encode($json, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 'application/json; charset=UTF-8');
         } elseif ($form !== null) {
             $request->withBody(http_build_query($form), 'application/x-www-form-urlencoded');
+        } elseif ($soap !== null) {
+            $request->withHeaders(['SOAPAction' => $soap->action()])->withBody($soap->xml(), 'text/xml; charset=UTF-8');
         }
 
         $started = hrtime(true);
-        $context = ['method' => $method, 'url' => Mask::url($url)] + ($this->logBodies ? ['sent' => Mask::fields($json ?? $form ?? [])] : []);
+        $context = ['method' => $method, 'url' => Mask::url($url)] + ($this->logBodies ? ['sent' => Mask::fields($json ?? $form ?? $soap->fields ?? [])] : []);
         try {
             $answer = $request->send($method, $url);
         } catch (ConnectionException $e) {
@@ -51,9 +54,10 @@ final class Client
 
             throw new PaymentException(Code::GatewayUnreachable, previous: $e);
         }
-        $this->log('info', 'request', $context + ['duration_ms' => self::since($started), 'http_status' => $answer->status()] + ($this->logBodies ? ['received' => Mask::json($answer->body())] : []));
+        $body = $soap === null ? $answer->body() : Soap::leaves($answer->body());
+        $this->log('info', 'request', $context + ['duration_ms' => self::since($started), 'http_status' => $answer->status()] + ($this->logBodies ? ['received' => Mask::json($body)] : []));
 
-        return new Response($answer->status(), $answer->body(), $answer->headers());
+        return new Response($answer->status(), $answer->body(), $answer->headers(), $body);
     }
 
     /**

@@ -1,0 +1,59 @@
+{
+  "gateway": "sadad",
+  "env": {"SADAD_MERCHANT_ID": "m1", "SADAD_TERMINAL_ID": "t1", "SADAD_KEY": "MDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1u"},
+  "order": {"id": "1001", "amount": 250000, "callback_url": "https://shop.test/callback", "description": "سفارش ۱۰۰۱", "customer": {"name": "مریم احمدی", "mobile": "09121234567"}},
+  "payment": {"id": "1001", "gateway": "sadad", "status": "pending", "amount": 250000, "token": "TK1"},
+  "callback": {"token": "TK1", "OrderId": "1001", "ResCode": "0", "PrimaryAccNo": "603799******1234"},
+  "cases": [
+    {
+      "name": "start", "operation": "start",
+      "http": [
+        {"url": "https://sadad.shaparak.ir/api/v0/Request/PaymentRequest", "sent": {"MerchantId": "m1", "TerminalId": "t1", "Amount": 250000, "OrderId": 1001, "ReturnUrl": "https://shop.test/callback", "UserId": "09121234567", "SignData": "TO7rBxsqfY0DEaqL1J51fA=="}, "answer": {"ResCode": 0, "Token": "TK1", "Description": "ok"}}
+      ],
+      "expect": {"status": "pending", "token": "TK1", "redirect_url": "https://sadad.shaparak.ir/Purchase?Token=TK1"}
+    },
+    {
+      "name": "start from another IP", "operation": "start",
+      "http": [
+        {"url": "https://sadad.shaparak.ir/api/v0/Request/PaymentRequest", "answer": {"ResCode": 1003, "Description": "IP"}}
+      ],
+      "error": {"code": "invalid_ip", "status": "failed", "bank_code": "1003", "bank_message": "IP"}
+    },
+    {
+      "name": "verify", "operation": "verify",
+      "http": [
+        {"url": "https://sadad.shaparak.ir/VPG/api/v0/Advice/Verify", "sent": {"Token": "TK1", "SignData": "BsiqgE3aBhc="}, "answer": {"ResCode": 0, "Amount": 250000, "SystemTraceNo": "12", "RetrivalRefNo": "700", "OrderId": 1001}}
+      ],
+      "expect": {"status": "paid", "tracking_code": "12", "reference": "700", "card": "603799******1234"}
+    },
+    {
+      "name": "verify another amount", "operation": "verify",
+      "http": [
+        {"url": "https://sadad.shaparak.ir/VPG/api/v0/Advice/Verify", "sent": {"Token": "TK1", "SignData": "BsiqgE3aBhc="}, "answer": {"ResCode": 0, "Amount": 25000, "SystemTraceNo": "12"}}
+      ],
+      "error": {"code": "amount_mismatch", "status": "unknown"}
+    },
+    {
+      "name": "verify too late", "operation": "verify",
+      "http": [
+        {"url": "https://sadad.shaparak.ir/VPG/api/v0/Advice/Verify", "sent": {"Token": "TK1", "SignData": "BsiqgE3aBhc="}, "answer": {"ResCode": 101, "Description": "late"}}
+      ],
+      "error": {"code": "verify_expired", "status": "failed", "bank_code": "101"}
+    },
+    {
+      "name": "verify without an answer", "operation": "verify",
+      "http": [
+        {"url": "https://sadad.shaparak.ir/VPG/api/v0/Advice/Verify", "lost": true}
+      ],
+      "error": {"code": "unknown_result", "status": "unknown"}
+    },
+    {
+      "name": "the payment failed", "operation": "verify", "callback": {"token": "TK1", "ResCode": "-1"},
+      "error": {"code": "not_paid", "status": "failed", "bank_code": "-1"}
+    },
+    {
+      "name": "a callback of another payment sends nothing", "operation": "verify", "callback": {"token": "TK2", "ResCode": "0"},
+      "error": {"code": "callback_mismatch", "status": "pending"}
+    }
+  ]
+}
