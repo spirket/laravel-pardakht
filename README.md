@@ -280,46 +280,61 @@ Go and Rust have the same fields in their own style, and PHP has them as `$payme
 
 ## Gateways
 
-Every gateway has start and verify. The rest depends on the service. This is what each of them offers in its own documentation and on its own site, and what the package does with it:
+Every gateway takes a payment (`start`) and confirms it (`verify`). The table shows what else you can do with each one:
 
-- **✓** is in the package, sometimes with a limit of the gateway.
-- **Only at the gateway** is something that the gateway has and the package doesn't call, because its documentation isn't public, it needs what a payment doesn't have, or we haven't added it yet. Do it in the gateway's panel or with its own API.
-- **—** is something that we didn't find at the gateway.
+- **Cancel a payment (`reverse`)** gives the customer all of the money back soon after the payment, for example when the goods are gone.
+- **Give money back (`refund`)** works later too, for all or a part of the money, for example when the customer returns something.
+- **Ask about a payment (`status`)** tells whether it was paid, and changes nothing. Use it when an answer got lost.
 
-| | Reverse | Refund | Status | Other |
+In the table:
+
+- **✓** you can do it with the package. The text beside it is the gateway's limit.
+- **Not in the package** the gateway has it, but you do it in the gateway's panel or with its own API. Its documentation isn't public, it needs what a payment doesn't have, or we haven't added it yet.
+- **—** we didn't find it at the gateway.
+
+| Gateway | Cancel a payment (reverse) | Give money back (refund) | Ask about a payment (status) | More |
 | --- | --- | --- | --- | --- |
-| `saman` | ✓ 50 minutes | — | — | — |
-| `mellat` | ✓ Before settle | Only at the gateway | ✓ | ✓ Settle |
+| `saman` | ✓ Up to 50 minutes | — | — | — |
+| `mellat` | ✓ Before settle | Not in the package | ✓ | ✓ Settle |
 | `parsian` | ✓ | — | — | — |
-| `sadad` | — | Only at the gateway | Only at the gateway | — |
-| `pasargad` | ✓ Before verify | Only at the gateway | ✓ | — |
-| `irankish` | ✓ The same day | — | Only at the gateway | — |
+| `sadad` | — | Not in the package | Not in the package | — |
+| `pasargad` | ✓ Before verify | Not in the package | ✓ | — |
+| `irankish` | ✓ Only the same day | — | Not in the package | — |
 | `asanpardakht` | ✓ Before settle | — | — | ✓ Settle |
 | `sepehr` | ✓ | — | — | — |
-| `zarinpal` | ✓ 30 minutes | ✓ Whole or part | ✓ | — |
-| `zibal` | — | ✓ Whole or part | ✓ | — |
-| `jibit` | ✓ Some accounts | ✓ Whole or part | ✓ | ✓ Inquiries, payouts |
-| `vandar` | — | ✓ Whole or part | ✓ | ✓ Inquiries, payouts |
-| `payping` | ✓ 30 minutes | — | ✓ | — |
-| `nextpay` | ✓ 20 minutes | — | — | ✓ Inquiries, payouts |
+| `zarinpal` | ✓ Up to 30 minutes | ✓ All or a part | ✓ | — |
+| `zibal` | — | ✓ All or a part | ✓ | — |
+| `jibit` | ✓ Only for some accounts | ✓ All or a part | ✓ | ✓ Inquiries, payouts |
+| `vandar` | — | ✓ All or a part | ✓ | ✓ Inquiries, payouts |
+| `payping` | ✓ Up to 30 minutes | — | ✓ | — |
+| `nextpay` | ✓ Up to 20 minutes | — | — | ✓ Inquiries, payouts |
 | `aqayepardakht` | — | — | ✓ | ✓ Payouts |
 | `novinopay` | — | — | — | — |
 | `sepal` | — | — | ✓ | — |
 | `paystar` | — | — | ✓ | — |
 | `bitpay` | — | — | — | — |
-| `shepa` | — | ✓ Whole or part | — | — |
+| `shepa` | — | ✓ All or a part | — | — |
 | `parspal` | — | — | ✓ | — |
-| `irandargah` | — | Only at the gateway | ✓ | — |
+| `irandargah` | — | Not in the package | ✓ | — |
 | `payfa` | — | — | — | — |
-| `sepordeh` | — | — | ✓ 24 hours | — |
-| `digipay` | — | ✓ Whole or part | — | ✓ Deliver |
-| `torobpay` | — | ✓ Whole | ✓ | ✓ Settle, update, eligibility |
-| `snapppay` | ✓ Before settle | ✓ Whole | ✓ | ✓ Settle, update, eligibility |
+| `sepordeh` | — | — | ✓ Up to 24 hours | — |
+| `digipay` | — | ✓ All or a part | — | ✓ Deliver |
+| `torobpay` | — | ✓ Only all of it | ✓ | ✓ Settle, update, eligibility |
+| `snapppay` | ✓ Before settle | ✓ Only all of it | ✓ | ✓ Settle, update, eligibility |
 | `azki` | ✓ | — | ✓ | — |
 | `tara` | — | — | — | — |
 | `bajet` | — | — | ✓ | — |
 | `vibe` | — | — | — | — |
 | `etebarino` | — | — | — | — |
+
+The words under **More** mean:
+
+- **settle** finishes a payment after verify. Without it, the money can go back to the customer.
+- **deliver** tells the service that the customer has the goods.
+- **update** lowers the amount after the purchase, for example when the customer returns one of the items.
+- **eligibility** tells whether the customer can buy this amount in installments.
+- **[inquiries](#inquiries)** tell whose a card, an IBAN, or a mobile number is.
+- **[payouts](#payouts)** send money from your account to an IBAN.
 
 A call that has no ✓ here fails with `unsupported`, and nothing is sent.
 
