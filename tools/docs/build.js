@@ -105,6 +105,7 @@ const languages = {
     lead: "32 gateways and credit services with one kind of payment, one set of errors, and rules for the answers that go wrong.",
     yes: "Yes",
     no: "No",
+    maybe: "Not known",
     only: "Show only gateways with",
     shown: "{n} of {all} gateways",
     start: "Start with the install",
@@ -233,6 +234,7 @@ const languages = {
     lead: "۳۲ درگاه و سرویس اعتباری با یک نوع پرداخت، یک مجموعه خطا، و قاعده برای پاسخ‌هایی که درست نمی‌رسند.",
     yes: "دارد",
     no: "ندارد",
+    maybe: "نامشخص",
     only: "فقط درگاه‌هایی که این را دارند",
     shown: "{n} درگاه از {all}",
     start: "شروع با نصب",
@@ -478,6 +480,8 @@ function ticks(table, text, theirs) {
       const more = cell.replace(/^[✓—]\s*/, "");
       if (cell.startsWith("✓")) return `<td class="yes"${label}><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">${text.yes}</span></span>${more ? `<span class="more">${more}</span>` : ""}</td>`;
       if (cell.startsWith("—") || !cell) return `<td class="no"${label}><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">${text.no}</span></td>`;
+      // A question mark is for a gateway whose full documentation we didn't find: it may have this.
+      if (cell.startsWith("?")) return `<td class="maybe"${label}><span class="tick" aria-hidden="true">?</span><span class="unseen">${text.maybe}</span></td>`;
       return `<td class="some"${label}><span class="more">${cell}</span></td>`;
     });
     return `<tr>${head}${rest.join("")}</tr>`;
@@ -500,10 +504,15 @@ function article(page, text) {
     .replace(/<p>\{\{code (\d+)\}\}<\/p>/g, (_, at) => figure(found[at], text))
     .replace(/<table>[^]*?<\/table>/g, (table) => (table.includes("✓") ? ticks(table, text, tables++ > 0) : `<div class="table names" tabindex="0">${withNames(table, text)}</div>`))
     // Where the text says what a mark of the table means, it shows the mark as the table draws it.
+<<<<<<< HEAD
     .replace(/(^|[\s>])(?:<strong>([✓—])<\/strong>|([✓—])(?=\s(?:means|یعنی)))/gm, (_, before, bold, plain) => {
       const [name, label, path] = (bold ?? plain) === "✓" ? ["yes", text.yes, "m4 10.5 4 4 8-9"] : ["no", text.no, "m5.5 5.5 9 9m0-9-9 9"];
       return `${before}<span class="mark ${name}" role="img" aria-label="${label}"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="${path}"/></svg></span>`;
     });
+=======
+    .replace(/(^|[\s>])<strong>\?<\/strong>/gm, (_, before) => `${before}<span class="mark maybe" aria-label="?">?</span>`)
+    .replace(/(^|[\s>])(?:<strong>([✓—])<\/strong>|([✓—])(?=\s(?:means|یعنی)))/gm, (_, before, bold, plain, mark = bold ?? plain) => `${before}<span class="mark ${mark === "✓" ? "yes" : "no"}" aria-label="${mark}"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="${mark === "✓" ? "m4 10.5 4 4 8-9" : "m5.5 5.5 9 9m0-9-9 9"}"/></svg></span>`);
+>>>>>>> 27201c0 (Guide: a table of marks can say that something isn't known, with a question mark)
   if (/\{\{|\{#/.test(body)) throw new Error(`${page.id} has a mark that wasn't replaced`);
 
   return {
