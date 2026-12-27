@@ -7,7 +7,7 @@ We read the site and the documentation of each gateway, and added what they offe
 - Refund and its status at Zibal, and refund at Shepa.
 - Reverse at IranKish and Sepehr.
 - Status at Pasargad, PayPing, ParsPal, IranDargah, and Sepordeh.
-- About 60 more bank codes.
+- About 100 more bank codes.
 
 The guide's table of gateways now also tells what a gateway has and the package doesn't call.
 
