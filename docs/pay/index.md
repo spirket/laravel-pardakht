@@ -1,0 +1,202 @@
+# Take a payment in Laravel through an Iranian gateway
+
+Start a payment, send the customer to the bank, and verify it when they come back.
+
+Give your orders a JSON column for the payment that can be null, here `payment`:
+
+```go
+Payment *db.JSON[pardakht.Payment] `json:"payment"` // in models.Order
+```
+
+```rust
+pub payment: Option<Json<Payment>>, // in models::Order; Json is laravel::db::Json
+```
+
+```php
+protected $casts = ['payment' => 'array']; // in App\Models\Order
+```
+
+**Start** the payment, save it, and send the customer to the gateway:
+
+```go
+func Pay(r *web.Request) *web.Response {
+	order, err := model.FromRoute[models.Order](r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	back, err := urls.Route(r, "payments.callback", order.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	payment, err := pardakht.Start(r, pardakht.Order{
+		ID:          rand.Text(), // a new one for each try
+		Amount:      pardakht.Toman(250_000),
+		CallbackURL: back,
+	})
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := model.Update(r, &order, db.Values{"payment": payment}); err != nil {
+		return web.Fail(err)
+	}
+
+	return pardakht.Redirect(payment)
+}
+```
+
+```rust
+pub async fn pay(mut order: Order) -> laravel::Result<Response> {
+    let payment = laravel_pardakht::start(laravel_pardakht::Order {
+        id: Uuid::now_v7().to_string(), // a new one for each try
+        amount: Money::toman(250_000),
+        callback_url: route!(callback, order.id)?,
+        ..Default::default()
+    })
+    .await?;
+    update!(order { payment: Some(Json(payment.clone())) }).await?;
+
+    Ok(redirect(&payment))
+}
+```
+
+```php
+use Negahi\Pardakht\Facades\Pardakht;
+use Negahi\Pardakht\Money;
+use Negahi\Pardakht\Order as PaymentOrder;
+
+public function pay(Order $order)
+{
+    $payment = Pardakht::start(new PaymentOrder(
+        id: (string) Str::ulid(), // a new one for each try
+        amount: Money::toman(250_000),
+        callbackUrl: route('payments.callback', $order),
+    ));
+    $order->update(['payment' => $payment->toArray()]);
+
+    return Pardakht::redirect($payment);
+}
+```
+
+When the customer comes back, **verify** the payment that you saved. The money is yours only after it. **Settle** finishes the payment at the services that need it, and does nothing at the others, so call it every time:
+
+```go
+func Callback(r *web.Request) *web.Response {
+	order, err := model.FromRoute[models.Order](r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if order.Payment == nil {
+		return web.Abort(http.StatusNotFound)
+	}
+
+	payment, failed := pardakht.Verify(r, order.Payment.V, pardakht.Callback(r))
+	if failed == nil {
+		payment, failed = pardakht.Settle(r, payment)
+	}
+	if err := model.Update(r, &order, db.Values{"payment": payment}); err != nil {
+		return web.Fail(err)
+	}
+
+	switch {
+	case payment.Paid():
+		return web.Text("پرداخت شد. کد پیگیری: " + payment.TrackingCode)
+	case payment.Status == pardakht.StatusUnknown || pardakht.CodeOf(failed) == pardakht.InProgress:
+		return web.Text("پرداخت شما در حال بررسی است.")
+	default:
+		return web.Text("پرداخت انجام نشد.")
+	}
+}
+```
+
+```rust
+pub async fn callback(mut order: Order, request: Request) -> laravel::Result<String> {
+    let started = order.payment.as_deref().cloned().unwrap_or_default();
+    let mut result = verify(&started, Callback::from(&request)).await;
+    if let Ok(payment) = &result {
+        result = settle(payment).await;
+    }
+    let (payment, code) = match result {
+        Ok(payment) => (payment, None),
+        Err(error) => (error.payment.map_or(started, |payment| *payment), Some(error.code)),
+    };
+    update!(order { payment: Some(Json(payment.clone())) }).await?;
+
+    Ok(if payment.paid() {
+        format!("پرداخت شد. کد پیگیری: {}", payment.tracking_code)
+    } else if payment.status == Status::Unknown || code == Some(Code::InProgress) {
+        "پرداخت شما در حال بررسی است.".to_owned()
+    } else {
+        "پرداخت انجام نشد.".to_owned()
+    })
+}
+```
+
+```php
+public function callback(Request $request, Order $order)
+{
+    abort_if($order->payment === null, 404);
+    $payment = Payment::fromArray($order->payment);
+    $reason = null;
+    try {
+        $payment = Pardakht::verify($payment, $request);
+        $payment = Pardakht::settle($payment);
+    } catch (PaymentException $e) {
+        $payment = $e->payment ?? $payment;
+        $reason = $e->reason;
+    }
+    $order->update(['payment' => $payment->toArray()]);
+
+    return match (true) {
+        $payment->paid() => "پرداخت شد. کد پیگیری: $payment->trackingCode",
+        $payment->status === Status::Unknown, $reason === Code::InProgress => 'پرداخت شما در حال بررسی است.',
+        default => 'پرداخت انجام نشد.',
+    };
+}
+```
+
+Some gateways send the customer back with a `POST` from their own site, so the callback needs both methods and no CSRF check:
+
+```go
+route.Post("/orders/{order}/pay", payments.Pay)
+route.Get("/payments/{order}/callback", payments.Callback).Name("payments.callback")
+route.Post("/payments/{order}/callback", payments.Callback).Without(middleware.ValidateCSRFToken{})
+```
+
+```rust
+route.post("/orders/{order}/pay", payments::pay);
+route
+    .on(&[Method::GET, Method::POST], "/payments/{order}/callback", payments::callback)
+    .without_middleware::<PreventRequestForgery>();
+```
+
+```php
+Route::match(['get', 'post'], '/payments/{order}/callback', [PaymentController::class, 'callback'])->name('payments.callback');
+
+// bootstrap/app.php. In Laravel 10, it is $except in app/Http/Middleware/VerifyCsrfToken.php.
+$middleware->validateCsrfTokens(except: ['payments/*/callback']);
+```
+
+Four things to remember:
+
+- **Don't ask for a login on the callback.** Browsers don't send the session's cookie with a `POST` from another site.
+- **Never take an amount or an id from the callback.** The package compares the callback with the payment that you give it, and refuses the callback of another payment.
+- **Deliver the order once.** Change your order from unpaid to paid in one query that has `where paid_at is null`, and deliver only when it changed a row. The customer can open the callback twice. The payment then has `already_verified`, but only your order knows whether you delivered it.
+- **Use a new id for each try.** Most gateways refuse an id twice.
+
+## What a payment has
+
+| JSON | |
+| --- | --- |
+| `id`, `gateway`, `amount` | Your id, the gateway's name, and the amount in rials |
+| `status` | One of the [statuses](../statuses/index.md) |
+| `token` | The gateway's name for the payment |
+| `tracking_code` | The number to show to the customer |
+| `reference` | The bank's own number, where the gateway tells it |
+| `card` | The card, with its middle digits hidden |
+| `already_verified` | An earlier call verified it |
+| `redirect_url`, `redirect_fields` | Where the customer pays |
+| `meta` | What the gateway needs later |
+
+Go and Rust have the same fields in their own style, and PHP has them as `$payment->trackingCode`. Save the whole payment, because later actions need all of it: as it is in Go and Rust, and with `toArray()` and `Payment::fromArray()` in PHP.
+

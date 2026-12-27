@@ -1,0 +1,23 @@
+# Laravel Pardakht: Iranian payment gateways and BNPL for PHP, Golang, and Rust
+
+Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 5 more Iranian gateways, and buy now, pay later with Digipay and TorobPay, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.
+
+13 gateways and credit services with one kind of payment, one set of errors, and rules for the answers that go wrong.
+
+- [Install Laravel Pardakht in PHP, Go, or Rust](https://spirket.github.io/laravel-pardakht/install/index.md): Add the package to an application in Laravel Go, Laravel Rust, or Laravel for PHP, and list its gateways.
+- [Take a payment in Laravel through an Iranian gateway](https://spirket.github.io/laravel-pardakht/pay/index.md): Start a payment, send the customer to the bank, and verify it when they come back.
+- [Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 10 more](https://spirket.github.io/laravel-pardakht/gateways/index.md): The 13 gateways, the variables that each one needs, its limits, and what it can do after a payment.
+- [Several payment gateways at once](https://spirket.github.io/laravel-pardakht/several/index.md): Use several gateways, or several accounts of one gateway, each under its own name.
+- [A checkout page where the customer chooses the gateway](https://spirket.github.io/laravel-pardakht/checkout/index.md): Show the customer the gateways that can take this order.
+- [Buy now, pay later with Digipay and TorobPay](https://spirket.github.io/laravel-pardakht/bnpl/index.md): A credit service is a gateway that asks for more about the order.
+- [Refund, reverse, and settle a payment](https://spirket.github.io/laravel-pardakht/refunds/index.md): Reverse, refund, settle, deliver, and update, where the gateway has them.
+- [The statuses of a payment](https://spirket.github.io/laravel-pardakht/statuses/index.md): The nine statuses, and what to do at each one.
+- [Errors of a payment](https://spirket.github.io/laravel-pardakht/errors/index.md): About 250 codes of the gateways become 30, with the bank's own code and message beside them.
+- [When the gateway's answer is lost](https://spirket.github.io/laravel-pardakht/lost/index.md): When a verify has no answer the status is unknown, and a job verifies again.
+- [Logs of every request to a gateway](https://spirket.github.io/laravel-pardakht/logs/index.md): Every request and answer, without keys, tokens, or whole card numbers.
+- [Events for payments and refunds](https://spirket.github.io/laravel-pardakht/events/index.md): Listen for each payment that was started, paid, or refunded, and for each failure.
+- [Keep the payments in the database](https://spirket.github.io/laravel-pardakht/stored/index.md): The package's two tables, which are off unless you turn them on.
+- [A fake gateway for development and tests](https://spirket.github.io/laravel-pardakht/tests/index.md): The fake gateway pays without a bank, and fails with a code when you ask it to.
+- [Add your own payment gateway](https://spirket.github.io/laravel-pardakht/custom/index.md): A gateway of your own gets the locks, logs, events, and statuses of the package.
+- [Settings of Laravel Pardakht](https://spirket.github.io/laravel-pardakht/settings/index.md): Every variable of the package and what it is unless you set it.
+- [Before you go live with a gateway](https://spirket.github.io/laravel-pardakht/live/index.md): The tests used no real merchant account, so try your gateway with a small payment first.

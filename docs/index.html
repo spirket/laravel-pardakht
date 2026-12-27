@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-code="rust">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laravel Pardakht: Iranian payment gateways and BNPL for PHP, Golang, and Rust</title>
+  <meta name="description" content="Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 5 more Iranian gateways, and buy now, pay later with Digipay and TorobPay, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.">
+  <meta name="author" content="Morteza Negahi">
+  <link rel="canonical" href="https://spirket.github.io/laravel-pardakht/">
+  <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/">
+  <link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/">
+  <link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="laravel-pardakht">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="fa_IR">
+  <meta property="og:title" content="Laravel Pardakht: Iranian payment gateways and BNPL for PHP, Golang, and Rust">
+  <meta property="og:description" content="Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 5 more Iranian gateways, and buy now, pay later with Digipay and TorobPay, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.">
+  <meta property="og:url" content="https://spirket.github.io/laravel-pardakht/">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-pardakht/index.md">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://spirket.github.io/laravel-pardakht/#site","name":"laravel-pardakht","alternateName":"Laravel Pardakht: Iranian payment gateways and BNPL for PHP, Golang, and Rust","url":"https://spirket.github.io/laravel-pardakht/","inLanguage":"en"},{"@type":"SoftwareSourceCode","@id":"https://spirket.github.io/laravel-pardakht/#package","name":"laravel-pardakht","alternateName":["Laravel Pardakht","Laravel Iranian payment gateway","درگاه پرداخت لاراول"],"description":"Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 5 more Iranian gateways, and buy now, pay later with Digipay and TorobPay, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.","url":"https://spirket.github.io/laravel-pardakht/","codeRepository":"https://github.com/spirket/laravel-pardakht","programmingLanguage":["Rust","Go","PHP"],"license":"https://opensource.org/license/mit","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"}}]}</script>
+  <link rel="icon" href="images/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=aa47ff7b">
+  <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
+  <script src="site.js?v=aa47ff7b" defer></script>
+</head>
+<body class="home" data-home="./">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="bar">
+    <div class="inner">
+      <div class="names"><a class="brand" href="https://spirket.github.io/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 3v10c0 8 3 13 8 15M27 3v10c0 8-3 13-8 15"/><path class="day" d="M13.75 7h4.5v13h-4.5z"/></svg><span>Spirket</span></a><i aria-hidden="true">/</i><a class="name" href="./" dir="ltr">laravel-pardakht</a></div>
+      <nav>
+        <a href="./install/">Guide</a>
+        <a href="https://github.com/spirket/laravel-pardakht">GitHub</a>
+        <spirket-packages lang="en" current="laravel-pardakht"><a href="https://spirket.github.io/packages/">Packages</a></spirket-packages>
+      </nav>
+      <div class="tools">
+        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span></button>
+        <div class="code-in"><span>Code in</span><div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
+        <button type="button" class="theme" aria-label="Switch between light and dark"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
+        <a class="other" href="fa/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a>
+        
+      </div>
+    </div>
+  </header>
+  <main id="content">
+    <section class="hero">
+      <div class="promise">
+        <h1>Iranian payments for Laravel in Rust, Go, and PHP</h1>
+        <p>13 gateways and credit services with one kind of payment, one set of errors, and rules for the answers that go wrong.</p>
+        <a class="button" href="install/">Start with the install<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a>
+      </div>
+      <form class="demo sim" data-words="{&quot;status&quot;:{&quot;paid&quot;:&quot;paid&quot;,&quot;canceled&quot;:&quot;canceled&quot;,&quot;twice&quot;:&quot;paid&quot;,&quot;other&quot;:&quot;callback_mismatch&quot;,&quot;lost&quot;:&quot;unknown&quot;},&quot;says&quot;:{&quot;paid&quot;:&quot;The money is certain.&quot;,&quot;canceled&quot;:&quot;The customer left the bank's page.&quot;,&quot;twice&quot;:&quot;The payment has already_verified, so you know that an earlier call verified it.&quot;,&quot;other&quot;:&quot;The callback doesn't match this payment, so it is refused.&quot;,&quot;lost&quot;:&quot;The money may have moved, so the payment isn't failed.&quot;},&quot;result&quot;:{&quot;paid&quot;:&quot;Deliver the order&quot;,&quot;canceled&quot;:&quot;Offer another try&quot;,&quot;twice&quot;:&quot;Deliver only if your order changed from unpaid to paid just now&quot;,&quot;other&quot;:&quot;Nothing to deliver&quot;,&quot;lost&quot;:&quot;Say neither yes nor no, and verify again from a job&quot;}}">
+        <h2>See what verify answers</h2>
+        <p class="about">The customer paid 250,000 tomans and comes back from the bank.</p>
+        <fieldset>
+          <legend>What happens at the callback?</legend>
+          <div class="titles"><button type="button" data-answer="paid" aria-pressed="false">Paid</button><button type="button" data-answer="canceled" aria-pressed="false">Canceled</button><button type="button" data-answer="twice" aria-pressed="false">Opened twice</button><button type="button" data-answer="other" aria-pressed="false">Another payment's callback</button><button type="button" data-answer="lost" aria-pressed="true">No answer</button></div>
+        </fieldset>
+        <div class="results" aria-live="polite">
+          <ol class="tries">
+            <li data-state="lost"><code dir="ltr">unknown</code><span>The money may have moved, so the payment isn't failed.</span></li>
+          </ol>
+          <p class="outcome" data-state="lost">Say neither yes nor no, and verify again from a job</p>
+        </div>
+        <p class="guess">This box shows the rules. It pays nothing. <a href="statuses/">All the statuses</a></p>
+      </form>
+    </section>
+    <section class="day add">
+      <div>
+        <h2>Add it to your app</h2>
+        <p>One command, and the gateway's key in .env. The fake gateway pays without a bank while you develop.</p>
+        <p class="more"><a href="install/">Start with the install<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a><a href="pay/">Take a payment<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
+      </div>
+      <div class="try">
+        <p>Choose your language. Every example follows it.</p>
+        <div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Laravel Rust</button><button type="button" data-code="go">Laravel Go</button><button type="button" data-code="php">Laravel PHP</button></div>
+        <div class="command" dir="ltr"><code class="go">go get github.com/spirket/laravel-pardakht</code><code class="rust">cargo add laravel-pardakht</code><code class="php">composer require spirket/laravel-pardakht</code><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></div>
+        <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code><span class="hljs-keyword">pub</span> <span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">pay</span>(<span class="hljs-keyword">mut</span> order: Order) <span class="hljs-punctuation">-&gt;</span> laravel::<span class="hljs-type">Result</span>&lt;Response&gt; {
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">payment</span> = laravel_pardakht::<span class="hljs-title function_ invoke__">start</span>(laravel_pardakht::Order {
+        id: Uuid::<span class="hljs-title function_ invoke__">now_v7</span>().<span class="hljs-title function_ invoke__">to_string</span>(), <span class="hljs-comment">// a new one for each try</span>
+        amount: Money::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">250_000</span>),
+        callback_url: route!(callback, order.id)?,
+        ..<span class="hljs-built_in">Default</span>::<span class="hljs-title function_ invoke__">default</span>()
+    })
+    .<span class="hljs-keyword">await</span>?;
+    update!(order { payment: <span class="hljs-title function_ invoke__">Some</span>(<span class="hljs-title function_ invoke__">Json</span>(payment.<span class="hljs-title function_ invoke__">clone</span>())) }).<span class="hljs-keyword">await</span>?;
+
+    <span class="hljs-title function_ invoke__">Ok</span>(<span class="hljs-title function_ invoke__">redirect</span>(&amp;payment))
+}</code></pre><pre class="go" tabindex="0"><code><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">Pay</span><span class="hljs-params">(r *web.Request)</span></span> *web.Response {
+	order, err := model.FromRoute[models.Order](r)
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> web.Fail(err)
+	}
+	back, err := urls.Route(r, <span class="hljs-string">&quot;payments.callback&quot;</span>, order.ID)
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> web.Fail(err)
+	}
+
+	payment, err := pardakht.Start(r, pardakht.Order{
+		ID:          rand.Text(), <span class="hljs-comment">// a new one for each try</span>
+		Amount:      pardakht.Toman(<span class="hljs-number">250_000</span>),
+		CallbackURL: back,
+	})
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> web.Fail(err)
+	}
+	<span class="hljs-keyword">if</span> err := model.Update(r, &amp;order, db.Values{<span class="hljs-string">&quot;payment&quot;</span>: payment}); err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span> web.Fail(err)
+	}
+
+	<span class="hljs-keyword">return</span> pardakht.Redirect(payment)
+}</code></pre><pre class="php" tabindex="0"><code><span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Pardakht</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Money</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Order</span> <span class="hljs-keyword">as</span> <span class="hljs-title">PaymentOrder</span>;
+
+<span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">pay</span>(<span class="hljs-params">Order <span class="hljs-variable">$order</span></span>)
+</span>{
+    <span class="hljs-variable">$payment</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">start</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">PaymentOrder</span>(
+        <span class="hljs-attr">id</span>: (<span class="hljs-keyword">string</span>) <span class="hljs-title class_">Str</span>::<span class="hljs-title function_ invoke__">ulid</span>(), <span class="hljs-comment">// a new one for each try</span>
+        amount: <span class="hljs-title class_">Money</span>::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">250_000</span>),
+        callbackUrl: <span class="hljs-title function_ invoke__">route</span>(<span class="hljs-string">&#x27;payments.callback&#x27;</span>, <span class="hljs-variable">$order</span>),
+    ));
+    <span class="hljs-variable">$order</span>-&gt;<span class="hljs-title function_ invoke__">update</span>([<span class="hljs-string">&#x27;payment&#x27;</span> =&gt; <span class="hljs-variable">$payment</span>-&gt;<span class="hljs-title function_ invoke__">toArray</span>()]);
+
+    <span class="hljs-keyword">return</span> <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">redirect</span>(<span class="hljs-variable">$payment</span>);
+}</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+      </div>
+    </section>
+    <section class="does works">
+      <h2>13 gateways, one kind of payment</h2>
+      <p class="lead">Eleven payment gateways, and two services for buy now, pay later. <a href="gateways/">What each gateway needs and can do<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
+      <ul>
+        <li><span class="initial" aria-hidden="true">S</span><span><strong>Saman</strong><code dir="ltr">saman</code></span></li>
+        <li><span class="initial" aria-hidden="true">Z</span><span><strong>Zarinpal</strong><code dir="ltr">zarinpal</code></span></li>
+        <li><span class="initial" aria-hidden="true">Z</span><span><strong>Zibal</strong><code dir="ltr">zibal</code></span></li>
+        <li><span class="initial" aria-hidden="true">J</span><span><strong>Jibit</strong><code dir="ltr">jibit</code></span></li>
+        <li><span class="initial" aria-hidden="true">V</span><span><strong>Vandar</strong><code dir="ltr">vandar</code></span></li>
+        <li><span class="initial" aria-hidden="true">P</span><span><strong>PayPing</strong><code dir="ltr">payping</code></span></li>
+        <li><span class="initial" aria-hidden="true">N</span><span><strong>NextPay</strong><code dir="ltr">nextpay</code></span></li>
+        <li><span class="initial" aria-hidden="true">A</span><span><strong>Aqaye Pardakht</strong><code dir="ltr">aqayepardakht</code></span></li>
+        <li><span class="initial" aria-hidden="true">N</span><span><strong>NovinoPay</strong><code dir="ltr">novinopay</code></span></li>
+        <li><span class="initial" aria-hidden="true">S</span><span><strong>Sepal</strong><code dir="ltr">sepal</code></span></li>
+        <li><span class="initial" aria-hidden="true">P</span><span><strong>PayStar</strong><code dir="ltr">paystar</code></span></li>
+        <li><span class="initial" aria-hidden="true">D</span><span><strong>Digipay</strong><code dir="ltr">digipay</code><em>Buy now, pay later</em></span></li>
+        <li><span class="initial" aria-hidden="true">T</span><span><strong>TorobPay</strong><code dir="ltr">torobpay</code><em>Buy now, pay later</em></span></li>
+      </ul>
+      <p class="honest">The names belong to their owners. The package works with their public APIs and isn't made with them. It was tested on answers written from their documentation, not with real accounts.</p>
+    </section>
+    <section class="does">
+      <h2>What it does</h2>
+      <ul>
+        <li><a href="pay/"><strong>One kind of payment</strong><span>Every gateway takes the same order and returns the same payment.</span></a></li>
+        <li><a href="errors/"><strong>One set of errors</strong><span>About 250 codes of the gateways become 30 codes and 9 statuses.</span></a></li>
+        <li><a href="several/"><strong>Several gateways at once</strong><span>And several accounts of one gateway, each under its own name.</span></a></li>
+        <li><a href="bnpl/"><strong>Buy now, pay later</strong><span>Digipay and TorobPay are gateways like the others.</span></a></li>
+        <li><a href="lost/"><strong>Rules for lost answers</strong><span>A payment that may have moved money is unknown, never failed.</span></a></li>
+        <li><a href="refunds/"><strong>Refunds and reversals</strong><span>Where the gateway has them, in one way.</span></a></li>
+        <li><a href="logs/"><strong>Full logs</strong><span>Every request, without keys, tokens, or whole card numbers.</span></a></li>
+        <li><a href="custom/"><strong>Your own gateway</strong><span>It gets the locks, logs, events, and statuses of the package.</span></a></li>
+      </ul>
+      <p class="honest">The tests run on answers written from each gateway's documentation. No real merchant account was used, so try your gateway with a small payment before you go live. <a href="live/">Before you go live<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
+    </section>
+    <section class="index" id="guide">
+      <h2>The guide</h2>
+      <div>
+        <div><h3>Get started</h3><ul><li><a href="install/">Install</a></li><li><a href="pay/">Take a payment</a></li><li><a href="gateways/">Gateways</a></li></ul></div>
+        <div><h3>Payments</h3><ul><li><a href="several/">Several gateways at once</a></li><li><a href="checkout/">Checkout page</a></li><li><a href="bnpl/">Buy now, pay later</a></li><li><a href="refunds/">Refunds and other actions</a></li></ul></div>
+        <div><h3>When it goes wrong</h3><ul><li><a href="statuses/">Statuses</a></li><li><a href="errors/">Errors</a></li><li><a href="lost/">Lost answers</a></li><li><a href="logs/">Logs</a></li></ul></div>
+        <div><h3>Reference</h3><ul><li><a href="events/">Events</a></li><li><a href="stored/">Stored payments</a></li><li><a href="tests/">Development and tests</a></li><li><a href="custom/">Your own gateway</a></li><li><a href="settings/">Settings</a></li><li><a href="live/">Before you go live</a></li></ul></div>
+      </div>
+    </section>
+    <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-pardakht">GitHub</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/LICENSE">MIT</a></footer>
+  </main>
+  <p class="unseen" role="status" data-copied="Copied"></p>
+  <dialog class="finder" aria-label="Search the guide" data-nothing="Nothing found.">
+    <form method="dialog"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off"><button aria-label="Esc">Esc</button></form>
+    <ol></ol>
+  </dialog>
+</body>
+</html>

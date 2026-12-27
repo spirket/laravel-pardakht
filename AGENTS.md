@@ -19,6 +19,8 @@ The packages have a light CQRS. An action changes something at a gateway, a quer
 | `mask.*`, `php/src/Mask.php` | What never goes to a log |
 | `store.*`, `php/src/Store.php` | The two tables that are off by default |
 | `testdata/*.json` | The requests, answers, and results of each gateway, which all three packages test. `rust/testdata/` has a copy |
+| `tools/docs/` | `build.js`, which makes the site from `README.md` and `README.fa.md`: each `##` heading is a page |
+| `docs/` | The site on GitHub Pages. Only `style.css`, `site.js`, `fonts/`, and `images/` are written by hand |
 
 ## Adding a gateway
 
@@ -34,6 +36,7 @@ The packages have a light CQRS. An action changes something at a gateway, a quer
 gofmt -l . && go vet ./... && go test -race ./...
 cd rust && cargo fmt --check && cargo clippy --all-targets --all-features -- -D warnings && cargo test --all-features
 composer install && composer test && composer analyse && composer format -- --test
+cd tools/docs && npm install && npm run build
 ```
 
 PostgreSQL and MySQL are tested only when `PARDAKHT_TEST_POSTGRES_URL` and `PARDAKHT_TEST_MYSQL_URL` are set, and `PARDAKHT_TEST_DATABASE_URL` for PHP.
@@ -50,5 +53,6 @@ PostgreSQL and MySQL are tested only when `PARDAKHT_TEST_POSTGRES_URL` and `PARD
 - Keys, tokens, and whole card numbers never go to a log, an error, or the store.
 - Logs, the store, the cache, and listeners can't fail a payment.
 - Tests never use a real account.
-- Write each change of the guide in `README.md` and `README.fa.md`.
+- Write each change of the guide in `README.md` and `README.fa.md`, then build the site. Never edit a page in `docs/`. A new `##` heading needs its name in `order` in `build.js`, with a title and a summary in both languages.
+- `docs/` and `tools/` have a `go.mod` only to keep them out of the module that Go downloads.
 - Don't publish, tag, or change a version. The maintainer does that.

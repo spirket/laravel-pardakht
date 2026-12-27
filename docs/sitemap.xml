@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/install/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/install/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/install/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/install/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/pay/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/pay/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/pay/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/pay/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/gateways/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/gateways/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/gateways/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/gateways/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/several/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/several/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/several/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/several/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/checkout/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/checkout/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/checkout/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/checkout/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/bnpl/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/bnpl/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/bnpl/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/bnpl/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/refunds/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/refunds/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/refunds/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/refunds/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/statuses/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/statuses/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/statuses/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/statuses/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/errors/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/errors/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/errors/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/errors/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/lost/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/lost/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/lost/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/lost/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/logs/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/logs/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/logs/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/logs/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/events/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/events/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/events/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/events/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/stored/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/stored/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/stored/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/stored/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/tests/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/tests/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/tests/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/tests/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/custom/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/custom/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/custom/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/custom/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/settings/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/settings/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/settings/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/settings/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/live/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/live/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/live/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/live/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/install/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/install/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/install/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/install/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/pay/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/pay/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/pay/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/pay/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/gateways/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/gateways/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/gateways/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/gateways/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/several/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/several/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/several/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/several/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/checkout/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/checkout/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/checkout/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/checkout/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/bnpl/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/bnpl/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/bnpl/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/bnpl/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/refunds/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/refunds/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/refunds/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/refunds/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/statuses/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/statuses/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/statuses/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/statuses/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/errors/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/errors/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/errors/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/errors/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/lost/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/lost/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/lost/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/lost/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/logs/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/logs/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/logs/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/logs/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/events/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/events/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/events/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/events/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/stored/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/stored/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/stored/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/stored/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/tests/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/tests/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/tests/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/tests/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/custom/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/custom/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/custom/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/custom/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/settings/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/settings/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/settings/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/settings/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-pardakht/fa/live/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/live/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/live/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/live/"/>
+  </url>
+</urlset>
