@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1
+
+- **Go:** the text of a lost connection is masked in the log too, as in Rust and PHP, so a card or mobile number in the address of a gateway can't be there. The bodies of requests are masked only when `LogBodies` is on, because nothing else needs them.
+
 ## 0.9.0
 
 - **Who must pay:** an order takes a `payer` with a national code, a mobile number, and the cards that may pay, and each gateway gets them in its own fields. The gateway's info has `payer_checks` and `Enforces`, which tell what it really enforces. After verify, the payment has `card_hash` and `payer_matched`: `yes`, `no`, or `unknown`. A gateway that refuses another person's card fails with the new code `payer_mismatch`.

@@ -39,7 +39,7 @@ func Send(ctx context.Context, request Request) (Response, error) {
 		client = httpclient.AcceptJSON()
 	}
 	client = client.Timeout(p.config.Timeout)
-	sent := ""
+	sent := func() string { return "" } // only for the log
 	switch {
 	case request.JSON != nil:
 		data, err := json.Marshal(request.JSON)
@@ -47,30 +47,33 @@ func Send(ctx context.Context, request Request) (Response, error) {
 			return Response{}, err
 		}
 		client = client.Body(data, "application/json; charset=UTF-8")
-		sent = string(maskJSON(data))
+		sent = func() string { return string(maskJSON(data)) }
 	case request.Form != nil:
 		client = client.Form(request.Form)
-		sent = maskForm(request.Form)
+		sent = func() string { return maskForm(request.Form) }
 	case request.SOAP != nil:
 		client = client.Header("SOAPAction", request.SOAP.action()).Body([]byte(request.SOAP.xml()), "text/xml; charset=UTF-8")
-		fields := url.Values{}
-		for _, field := range request.SOAP.Fields {
-			fields.Set(field[0], field[1])
+		sent = func() string {
+			fields := url.Values{}
+			for _, field := range request.SOAP.Fields {
+				fields.Set(field[0], field[1])
+			}
+
+			return maskForm(fields)
 		}
-		sent = maskForm(fields)
 	}
 
 	method := cmp.Or(request.Method, http.MethodPost)
 	res, err := client.Send(ctx, method, request.URL)
 	attrs := []any{"method", method, "url", maskURL(request.URL), "duration_ms", time.Since(started).Milliseconds()}
 	if p.config.LogBodies {
-		attrs = append(attrs, "sent", sent)
+		attrs = append(attrs, "sent", sent())
 	}
 	if err != nil {
 		if _, lost := errors.AsType[*httpclient.ConnectionError](err); !lost {
 			return Response{}, err
 		}
-		slog.WarnContext(ctx, "pardakht: no answer", append(attrs, "error", err)...)
+		slog.WarnContext(ctx, "pardakht: no answer", append(attrs, "error", maskText(err.Error()))...)
 
 		return Response{}, &Error{Code: GatewayUnreachable, Err: err}
 	}
