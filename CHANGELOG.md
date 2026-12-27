@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.1
 
 - **Go:** the text of a lost connection is masked in the log too, as in Rust and PHP, so a card or mobile number in the address of a gateway can't be there. The bodies of requests are masked only when `LogBodies` is on, because nothing else needs them.
 
