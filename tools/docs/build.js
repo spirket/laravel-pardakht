@@ -114,7 +114,7 @@ const languages = {
     add: "Add it to your app",
     addLead: "One command, and the gateway's key in .env. The fake gateway pays without a bank while you develop.",
     second: "Take a payment",
-    with: { title: "13 gateways, one kind of payment", lead: "Eleven payment gateways, and two services for buy now, pay later.", more: "What each gateway needs and can do", note: "The names belong to their owners. The package works with their public APIs and isn't made with them. It was tested on answers written from their documentation, not with real accounts.", credit: "Buy now, pay later" },
+    with: { title: "13 gateways, one kind of payment", lead: "Eleven payment gateways, and two services for buy now, pay later.", more: "What each gateway needs and can do", note: "The names and logos belong to their owners. The package works with their public APIs and isn't made with them. It was tested on answers written from their documentation, not with real accounts.", credit: "Buy now, pay later" },
     does: "What it does",
     features: [
       ["pay", "One kind of payment", "Every gateway takes the same order and returns the same payment."],
@@ -237,7 +237,7 @@ const languages = {
     add: "به برنامه‌تان اضافه کنید",
     addLead: "یک دستور، و کلید درگاه در ‎.env‎. در زمان توسعه درگاه fake بدون بانک پرداخت می‌کند.",
     second: "گرفتن پرداخت",
-    with: { title: "۱۳ درگاه، یک نوع پرداخت", lead: "یازده درگاه پرداخت و دو سرویس خرید اقساطی.", more: "هر درگاه چه لازم دارد و چه می‌کند", note: "اسم‌ها متعلق به صاحبانشان است. پکیج با API عمومی آن‌ها کار می‌کند و با همکاری آن‌ها ساخته نشده است. با پاسخ‌هایی تست شده که از روی مستنداتشان نوشته شده‌اند، نه با حساب واقعی.", credit: "خرید اقساطی" },
+    with: { title: "۱۳ درگاه، یک نوع پرداخت", lead: "یازده درگاه پرداخت و دو سرویس خرید اقساطی.", more: "هر درگاه چه لازم دارد و چه می‌کند", note: "نام‌ها و نشان‌ها متعلق به صاحبانشان است. پکیج با API عمومی آن‌ها کار می‌کند و با همکاری آن‌ها ساخته نشده است. با پاسخ‌هایی تست شده که از روی مستنداتشان نوشته شده‌اند، نه با حساب واقعی.", credit: "خرید اقساطی" },
     does: "چه کار می‌کند",
     features: [
       ["pay", "یک نوع پرداخت", "همه‌ی درگاه‌ها یک نوع سفارش می‌گیرند و یک نوع پرداخت برمی‌گردانند."],
@@ -414,7 +414,7 @@ function ticks(table, text, theirs) {
     const [, id] = cells[0].match(/^<code>([a-z]+)<\/code>$/) ?? [];
     const [, en, fa] = providers.find(([name]) => name === id) ?? [];
     const head = en
-      ? `<th scope="row"><span class="who"><span class="initial" aria-hidden="true">${en[0]}</span><span><strong>${text.dir === "rtl" ? fa : en}</strong><code dir="ltr">${id}</code></span></span></th>`
+      ? `<th scope="row"><span class="who"><img src="${text.dir === "rtl" ? "../../" : "../"}images/providers/${id}.webp" alt="" width="32" height="32" loading="lazy"><span><strong>${text.dir === "rtl" ? fa : en}</strong><code dir="ltr">${id}</code></span></span></th>`
       : `<th scope="row">${cells[0]}</th>`;
     const rest = cells.slice(1).map((cell, at) => {
       const label = ` data-label="${escape(labels[at + 1])}"`;
@@ -656,7 +656,7 @@ function homePage(id, pages) {
       <h2>${text.with.title}</h2>
       <p class="lead">${text.with.lead} <a href="gateways/">${text.with.more}${icons.forward}</a></p>
       <ul>
-        ${providers.map(([name, en, fa]) => `<li><span class="initial" aria-hidden="true">${en[0]}</span><span><strong>${id === "fa" ? fa : en}</strong><code dir="ltr">${name}</code>${credit.includes(name) ? `<em>${text.with.credit}</em>` : ""}</span></li>`).join("\n        ")}
+        ${providers.map(([name, en, fa]) => `<li><img src="images/providers/${name}.webp" width="44" height="44" alt="" loading="lazy"><span><strong>${id === "fa" ? fa : en}</strong><code dir="ltr">${name}</code>${credit.includes(name) ? `<em>${text.with.credit}</em>` : ""}</span></li>`).join("\n        ")}
       </ul>
       <p class="honest">${text.with.note}</p>
     </section>
