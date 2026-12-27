@@ -119,6 +119,10 @@
 );</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <ul>
 <li><strong>ترب‌پی</strong> کالاها و همه‌ی مشخصات مشتری به‌جز ایمیل را می‌خواهد. بعد از تأیید، وضعیت <code dir="ltr">verified</code> است و تسویه آن را <code dir="ltr">paid</code> می‌کند. ترب‌پی بعد از ۱۰ دقیقه خودش تسویه می‌کند.</li>
+<li><strong>اسنپ‌پی</strong> کالاها و شماره‌ی موبایل را می‌خواهد. بعد از تأیید وضعیت <code dir="ltr">verified</code> است و تسویه آن را <code dir="ltr">paid</code> می‌کند. لغو (reverse) قبل از تسویه کار می‌کند و برگشت پول (refund) بعد از آن. برای برگشت بخشی از پول، کالاهای باقی‌مانده را با update بفرستید. شناسه‌ی سفارش باید ۵ تا ۱۰ رقم باشد یا یک حرف داشته باشد.</li>
+<li><strong>ازکی‌وام</strong> و <strong>تارا</strong> کالاها و شماره‌ی موبایل را می‌خواهند. تارا آی‌پی مشتری را هم می‌خواهد که در <code dir="ltr">extra</code> سفارش با اسم <code dir="ltr">ip</code> می‌رود.</li>
+<li><strong>وایب</strong> و <strong>اعتبارینو</strong> کالاها را می‌خواهند. در اعتبارینو، <code dir="ltr">category</code> هر کالا همان گروه کالایی است که به فروشگاه شما داده است.</li>
+<li><strong>باجت</strong> می‌تواند <code dir="ltr">nationalId</code> مشتری و <code dir="ltr">basketItems</code> را در <code dir="ltr">extra</code> بگیرد.</li>
 <li><strong>دیجی‌پی</strong> فقط شماره‌ی موبایل را می‌خواهد، و برای خرید اقساطی کالاها را هم. وقتی کالا به مشتری رسید deliver را صدا بزنید، چون خرید اعتباری به آن نیاز دارد. خریدی که تا ۳ دقیقه تأیید نشود به مشتری برمی‌گردد.</li>
 <li>هر کالا می‌تواند <code dir="ltr">kind</code> داشته باشد: بادوام، مصرفی، خدمات یا نیمه‌بادوام. دیجی‌پی از آن استفاده می‌کند.</li>
 </ul>

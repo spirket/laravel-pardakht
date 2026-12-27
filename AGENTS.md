@@ -24,7 +24,7 @@ The packages have a light CQRS. An action changes something at a gateway, a quer
 
 ## Adding a gateway
 
-1. Read its own documentation. Another package's code is not documentation. If it isn't public, stop.
+1. Read its own documentation. If it isn't public, take the facts from other open packages that work with it, and only what they agree on. Write your own code, say in the gateway's comment that it follows them, and add it to the second row of "Where each gateway comes from".
 2. Write its cases in `testdata/<name>.json`: start, verify, verify again, a customer who canceled, a callback of another payment, another amount, a lost answer, no callback, and each other operation. Copy the file to `rust/testdata/`.
 3. Write the gateway in the three languages. `nextpay` is a short example, `jibit` has access tokens and refunds, and `torobpay` has a credit service.
 4. Add it to `cases_test.go`, `rust/tests/gateways.rs`, `rust/src/gateways/mod.rs`, and `php/config/pardakht.php`.
@@ -45,7 +45,7 @@ PostgreSQL and MySQL are tested only when `PARDAKHT_TEST_POSTGRES_URL` and `PARD
 
 - Keep it light: no command bus, no handler classes, and no layer that has only one caller and adds nothing.
 - Change Go, Rust, and PHP together, with a case in `testdata`.
-- The gateway's documentation decides what a code means. A code that isn't there is `unknown_error`, never a guess.
+- The gateway's documentation, or the packages that work with it, decide what a code means. A code that isn't there is `unknown_error`, never a guess.
 - When it isn't certain that the money didn't move, the status is `unknown`, never `failed`.
 - When a second verify is an error at the gateway, ask for the status first. The same goes for a verify without a callback, when the gateway says not paid while the customer is still at the bank.
 - Compare the callback's id with the payment's, and the amount wherever the gateway tells it.

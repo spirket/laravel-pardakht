@@ -119,6 +119,10 @@
 );</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <ul>
 <li><strong>TorobPay</strong> needs the items and everything about the customer except the email. Verify gives <code dir="ltr">verified</code>, and settle makes it <code dir="ltr">paid</code>. TorobPay settles by itself after 10 minutes.</li>
+<li><strong>SnappPay</strong> needs the items and the mobile number. Verify gives <code dir="ltr">verified</code>, and settle makes it <code dir="ltr">paid</code>. Reverse works before settle, and refund after it. To give back a part, send the items that are left with update. The order&#39;s id must have 5 to 10 digits, or a letter in it.</li>
+<li><strong>Azki Vam</strong> and <strong>Tara</strong> need the items and the mobile number. Tara also asks for the customer&#39;s IP, which goes in the order&#39;s <code dir="ltr">extra</code> as <code dir="ltr">ip</code>.</li>
+<li><strong>Vibe</strong> and <strong>Etebarino</strong> need the items. In Etebarino, an item&#39;s <code dir="ltr">category</code> is the product group that it gave your shop.</li>
+<li><strong>Bajet</strong> can take the customer&#39;s <code dir="ltr">nationalId</code> and the <code dir="ltr">basketItems</code> in <code dir="ltr">extra</code>.</li>
 <li><strong>Digipay</strong> needs only the mobile number, and the items for buy now, pay later. Call deliver when the customer gets the goods, because credit purchases need it. A purchase that isn&#39;t verified within 3 minutes goes back to the customer.</li>
 <li>An item can have a <code dir="ltr">kind</code>: durable, consumable, service, or semi-durable. Digipay uses it.</li>
 </ul>

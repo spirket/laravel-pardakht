@@ -22,7 +22,7 @@ const version = require("crypto")
 // The pages, in the order of the "##" headings of both guides, without "Contents" and "License".
 const order = ["install", "pay", "gateways", "several", "checkout", "bnpl", "refunds", "statuses", "errors", "lost", "logs", "events", "stored", "tests", "custom", "settings", "live"];
 // The parts of a page that "On this page" lists, in the order of its "###" headings.
-const parts = { pay: ["payment"] };
+const parts = { pay: ["payment"], gateways: ["sources"] };
 const guides = { en: "README.md", fa: "README.fa.md" };
 // The gateways of the first page: the name in the settings, in English, and in Persian. The last two are credit services.
 const providers = [["saman", "Saman", "سامان"], ["zarinpal", "Zarinpal", "زرین‌پال"], ["zibal", "Zibal", "زیبال"], ["jibit", "Jibit", "جیبیت"], ["vandar", "Vandar", "وندار"], ["payping", "PayPing", "پی‌پینگ"], ["nextpay", "NextPay", "نکست‌پی"], ["aqayepardakht", "Aqaye Pardakht", "آقای پرداخت"], ["novinopay", "NovinoPay", "نوینو"], ["sepal", "Sepal", "سپال"], ["paystar", "PayStar", "پی‌استار"], ["digipay", "Digipay", "دیجی‌پی"], ["torobpay", "TorobPay", "ترب‌پی"]];

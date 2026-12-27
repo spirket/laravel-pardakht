@@ -61,7 +61,7 @@
       <h1>صفحه‌ی انتخاب درگاه برای مشتری</h1>
       <p class="lead">درگاه‌هایی را که می‌توانند این سفارش را بگیرند به مشتری نشان دهید.</p>
       <div class="text">
-<p><code dir="ltr">Available</code> درگاه‌هایی را برمی‌گرداند که این مبلغ را می‌پذیرند، تا مشتری انتخاب کند. درگاه‌هایی با محدوده‌ی دیگر را کنار می‌گذارد، از ترب‌پی می‌پرسد که این مبلغ را قبول می‌کند یا نه، و برای پاسخ بیشتر از ۵ ثانیه صبر نمی‌کند:</p>
+<p><code dir="ltr">Available</code> درگاه‌هایی را برمی‌گرداند که این مبلغ را می‌پذیرند، تا مشتری انتخاب کند. درگاه‌هایی با محدوده‌ی دیگر را کنار می‌گذارد، از ترب‌پی و اسنپ‌پی می‌پرسد که این مبلغ را قبول می‌کنند یا نه، و برای پاسخ بیشتر از ۵ ثانیه صبر نمی‌کند:</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">for</span> <span class="hljs-variable">gateway</span> <span class="hljs-keyword">in</span> laravel_pardakht::<span class="hljs-title function_ invoke__">available</span>(Money::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">250_000</span>)).<span class="hljs-keyword">await</span>? {
     <span class="hljs-keyword">let</span> <span class="hljs-variable">note</span> = gateway.note.<span class="hljs-title function_ invoke__">map</span>(|note| note.title).<span class="hljs-title function_ invoke__">unwrap_or_default</span>();
     <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;{} {} {:?} {note}&quot;</span>, gateway.name, gateway.title, gateway.kind);

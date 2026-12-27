@@ -45,5 +45,5 @@ try {
 | `refund_not_allowed`، `refund_expired`، `refund_exceeds_payment`، `refund_not_found`، `refund_failed` | **برگشت پول** |
 | `gateway_error`، `gateway_unreachable`، `unknown_result`، `unknown_error` | **درگاه.** بعد از `gateway_unreachable` چیزی عوض نشده است. بعد از بقیه شاید شده باشد |
 
-کدی که در مستندات درگاه نباشد `unknown_error` است، همراه کد و پیام بانک. پکیج هیچ‌وقت حدس نمی‌زند.
+کدی که نمی‌شناسیم `unknown_error` است، همراه کد و پیام بانک. پکیج هیچ‌وقت حدس نمی‌زند.
 

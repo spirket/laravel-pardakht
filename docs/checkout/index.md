@@ -2,7 +2,7 @@
 
 Show the customer the gateways that can take this order.
 
-`Available` returns the gateways that take an amount, for the customer to choose from. It leaves out those with other limits, asks TorobPay whether it takes the amount, and doesn't wait more than 5 seconds for an answer:
+`Available` returns the gateways that take an amount, for the customer to choose from. It leaves out those with other limits, asks TorobPay and SnappPay whether they take the amount, and doesn't wait more than 5 seconds for an answer:
 
 ```go
 for _, gateway := range pardakht.Available(r, pardakht.Toman(250_000)) {

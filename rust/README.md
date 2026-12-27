@@ -1,6 +1,6 @@
 # laravel-pardakht
 
-Iranian payments for [Laravel Rust](https://github.com/laravel/rust-framework) through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, and PayStar, and buy now, pay later with Digipay and TorobPay. Every gateway takes the same order, returns the same payment, and fails with the same codes.
+Iranian payments for [Laravel Rust](https://github.com/laravel/rust-framework) through 24 gateways, such as Mellat, Saman, Sadad, Parsian, Pasargad, Zarinpal, Zibal, Jibit, and Vandar, and buy now, pay later with 8 services, such as SnappPay, Digipay, TorobPay, Azki Vam, and Tara. Every gateway takes the same order, returns the same payment, and fails with the same codes.
 
 Add the gateways to the application's providers, and their settings to `.env`:
 
@@ -54,4 +54,4 @@ println!("{}", payment.tracking_code);
 
 The feature `store` keeps payments and their events in two tables.
 
-The [guide](https://github.com/spirket/laravel-pardakht#readme) has the gateways, refunds, errors, lost answers, logs, and settings, for Laravel Go and Laravel for PHP too. The tests run on answers written from each gateway's documentation, and no real merchant account was used, so try your gateway with a small payment first.
+The [guide](https://github.com/spirket/laravel-pardakht#readme) has the gateways, refunds, errors, lost answers, logs, and settings, for Laravel Go and Laravel for PHP too. The tests run on answers written from the documentation of 13 gateways and from other packages' code for the 19 others, and no real merchant account was used, so try your gateway with a small payment first.

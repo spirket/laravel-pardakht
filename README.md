@@ -1,9 +1,9 @@
 # Laravel Pardakht: Iranian payments and BNPL for PHP, Golang, and Rust
 
-Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, and PayStar, and buy now, pay later with Digipay and TorobPay, for [Laravel Go](https://github.com/laravel/go-framework), [Laravel Rust](https://github.com/laravel/rust-framework), and [Laravel for PHP](https://github.com/laravel/framework), versions 10 to 13. [راهنمای فارسی](README.fa.md)
+Payments through 24 gateways, such as Mellat, Saman, Sadad, Parsian, Pasargad, Zarinpal, Zibal, Jibit, and Vandar, and buy now, pay later with 8 services, such as SnappPay, Digipay, TorobPay, Azki Vam, and Tara, for [Laravel Go](https://github.com/laravel/go-framework), [Laravel Rust](https://github.com/laravel/rust-framework), and [Laravel for PHP](https://github.com/laravel/framework), versions 10 to 13. [راهنمای فارسی](README.fa.md)
 
 - **One output.** Every gateway takes the same order and returns the same payment.
-- **One set of errors.** About 250 codes of the gateways become 30 codes and 9 statuses. Zibal's `115` and PayPing's `166` are both `invalid_ip`, and you still get the bank's own code and message.
+- **One set of errors.** About 500 codes of the gateways become 30 codes and 9 statuses. Zibal's `115` and PayPing's `166` are both `invalid_ip`, and you still get the bank's own code and message.
 - **Several gateways at once**, and several accounts of one gateway, each under its own name.
 - **Safe with money.** A second callback, two callbacks at once, a callback of another payment, a wrong amount, and a lost answer all have their own rules and tests.
 - **Rials and tomans can't be mixed up**, because an amount is always `rial(...)` or `toman(...)`.
@@ -11,7 +11,7 @@ Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye 
 - **No table needed.** Keep the payment with your order, or turn on the package's two tables.
 - **The same behavior in all three languages**, tested on the same requests and answers.
 
-The tests run on answers written from each gateway's documentation. No real merchant account was used, so [try your gateway](#before-you-go-live) with a small payment before you go live.
+The tests run on answers written from the documentation of 13 gateways, and from other packages' code for [the 19 others](#where-each-gateway-comes-from). No real merchant account was used, so [try your gateway](#before-you-go-live) with a small payment before you go live.
 
 ## Contents
 
@@ -272,6 +272,13 @@ Go and Rust have the same fields in their own style, and PHP has them as `$payme
 | Name | Variables | Amounts (toman) | Verify within |
 | --- | --- | --- | --- |
 | `saman` | `SAMAN_TERMINAL_ID` | | 30 minutes |
+| `mellat` | `MELLAT_TERMINAL_ID`, `MELLAT_USERNAME`, `MELLAT_PASSWORD` | | |
+| `parsian` | `PARSIAN_PIN` | | |
+| `sadad` | `SADAD_MERCHANT_ID`, `SADAD_TERMINAL_ID`, `SADAD_KEY` | | |
+| `pasargad` | `PASARGAD_USERNAME`, `PASARGAD_PASSWORD`, `PASARGAD_TERMINAL_NUMBER`, `PASARGAD_URL` (optional) | | |
+| `irankish` | `IRANKISH_TERMINAL_ID`, `IRANKISH_ACCEPTOR_ID`, `IRANKISH_PASSWORD`, `IRANKISH_PUBLIC_KEY` | | |
+| `asanpardakht` | `ASANPARDAKHT_USERNAME`, `ASANPARDAKHT_PASSWORD`, `ASANPARDAKHT_MERCHANT_CONFIG_ID` | | |
+| `sepehr` | `SEPEHR_TERMINAL_ID` | | |
 | `zarinpal` | `ZARINPAL_MERCHANT_ID`, `ZARINPAL_SANDBOX` | to 100,000,000 | |
 | `zibal` | `ZIBAL_MERCHANT` (`zibal` for tests) | 100 to 400,000,000 | |
 | `jibit` | `JIBIT_API_KEY`, `JIBIT_SECRET_KEY` | 500 to 200,000,000 | |
@@ -282,16 +289,35 @@ Go and Rust have the same fields in their own style, and PHP has them as `$payme
 | `novinopay` | `NOVINOPAY_MERCHANT_ID` (`test` for tests) | 2,000 to 400,000,000 | 10 minutes |
 | `sepal` | `SEPAL_API_KEY`, `SEPAL_SANDBOX` | from 10,000 | |
 | `paystar` | `PAYSTAR_GATEWAY_ID`, `PAYSTAR_SIGN_KEY` | 10,000 to 50,000,000 | 10 minutes |
+| `bitpay` | `BITPAY_API_KEY` | from 100 | |
+| `shepa` | `SHEPA_API_KEY`, `SHEPA_SANDBOX` | | |
+| `parspal` | `PARSPAL_API_KEY`, `PARSPAL_SANDBOX` | | |
+| `irandargah` | `IRANDARGAH_MERCHANT_ID`, `IRANDARGAH_SANDBOX` | from 1,000 | |
+| `payfa` | `PAYFA_API_KEY` | | |
+| `sepordeh` | `SEPORDEH_MERCHANT_ID` | | |
 | `digipay` | `DIGIPAY_CLIENT_ID`, `DIGIPAY_CLIENT_SECRET`, `DIGIPAY_USERNAME`, `DIGIPAY_PASSWORD`, `DIGIPAY_URL` (optional) | | 3 minutes |
 | `torobpay` | `TOROBPAY_CLIENT_ID`, `TOROBPAY_CLIENT_SECRET`, `TOROBPAY_USERNAME`, `TOROBPAY_PASSWORD`, `TOROBPAY_URL` (optional) | 20,000 to 100,000,000 | 10 minutes |
+| `snapppay` | `SNAPPPAY_CLIENT_ID`, `SNAPPPAY_CLIENT_SECRET`, `SNAPPPAY_USERNAME`, `SNAPPPAY_PASSWORD`, `SNAPPPAY_URL` (optional) | | |
+| `azki` | `AZKI_MERCHANT_ID`, `AZKI_KEY`, `AZKI_URL` (optional) | | |
+| `tara` | `TARA_USERNAME`, `TARA_PASSWORD`, `TARA_SERVICE_ID` (optional), `TARA_URL` (optional) | | |
+| `bajet` | `BAJET_USERNAME`, `BAJET_PASSWORD`, `BAJET_TERMINAL_ID`, `BAJET_URL` (optional) | | |
+| `vibe` | `VIBE_API_KEY` | | |
+| `etebarino` | `ETEBARINO_MERCHANT_CODE`, `ETEBARINO_TERMINAL_CODE`, `ETEBARINO_USERNAME`, `ETEBARINO_PASSWORD` | | |
 
-An empty cell means that the documentation doesn't tell. An amount outside the limits fails with `amount_out_of_range` before anything is sent.
+An empty cell means that we know no limit. An amount outside the limits fails with `amount_out_of_range` before anything is sent.
 
 Every gateway has start and verify. The rest depends on the service:
 
 | | Reverse | Refund | Status | Other |
 | --- | --- | --- | --- | --- |
 | `saman` | 50 minutes | | | |
+| `mellat` | Before settle | | | Settle |
+| `parsian` | ✓ | | | |
+| `sadad` | | | | |
+| `pasargad` | ✓ | | | |
+| `irankish` | | | | |
+| `asanpardakht` | Before settle | | | Settle |
+| `sepehr` | | | | |
 | `zarinpal` | 30 minutes | | ✓ | |
 | `zibal` | | | ✓ | |
 | `jibit` | Some accounts | Whole or part | ✓ | |
@@ -302,8 +328,20 @@ Every gateway has start and verify. The rest depends on the service:
 | `novinopay` | | | | |
 | `sepal` | | | ✓ | |
 | `paystar` | | | ✓ | |
+| `bitpay` | | | | |
+| `shepa` | | | | |
+| `parspal` | | | | |
+| `irandargah` | | | | |
+| `payfa` | | | | |
+| `sepordeh` | | | | |
 | `digipay` | | Whole or part | | Deliver |
 | `torobpay` | | Whole | ✓ | Settle, update, eligibility |
+| `snapppay` | Before settle | Whole | ✓ | Settle, update, eligibility |
+| `azki` | ✓ | | ✓ | |
+| `tara` | | | | |
+| `bajet` | | | ✓ | |
+| `vibe` | | | | |
+| `etebarino` | | | | |
 
 Anything else fails with `unsupported`, and nothing is sent. PayPing reverses only a payment that started with `isReversible` in the order's `extra`.
 
@@ -315,7 +353,23 @@ Saman needs three things to know:
 
 A terminal that has BluPay needs no setting: the payment goes to the address that Saman answers.
 
-**Not here yet:** SnappPay, Azki Vam, Tara, Lendo, Behpardakht (Mellat), Sadad (Melli), Parsian, Pasargad, IranKish, AsanPardakht, and Sepehr. We add a gateway only from its own documentation, and theirs isn't public or we couldn't open it. If you have it, please [open an issue](https://github.com/spirket/laravel-pardakht/issues).
+Most of the other banks also need the IP of your server, and these are good to know:
+
+- **Mellat and AsanPardakht** give `verified` after verify, and give the money back when nobody settles. Call settle every time, as in the example.
+- **Bank order numbers.** Mellat, Parsian, Sadad, Pasargad, IranKish, AsanPardakht, Sepehr, BitPay, and Etebarino take only numbers. The package sends your id when it is a number of up to 15 digits, and otherwise makes 15 digits from it, always the same ones. `pardakht.Number(id)` in Go tells them.
+- **IranKish** gives a public key. Put the PEM on one line in `.env`, in quotes and with `\n` for the ends of its lines.
+- **Sepehr** listens on port 8081, so your server's firewall must let it out.
+
+### Where each gateway comes from
+
+| | |
+| --- | --- |
+| Its own documentation | Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, PayStar, Digipay, and TorobPay |
+| The code of other open packages that work with it | Mellat, Parsian, Sadad, Pasargad, IranKish, AsanPardakht, Sepehr, BitPay, Shepa, ParsPal, IranDargah, Payfa, Sepordeh, SnappPay, Azki Vam, Tara, Bajet, Vibe, and Etebarino |
+
+The second group gives its documentation only to its merchants. Test these more carefully: a detail may have changed, or a code may be missing and come as `unknown_error`. If you have the documentation or find a difference, please [open an issue](https://github.com/spirket/laravel-pardakht/issues).
+
+**Not here yet:** Lendo and Digify, because we couldn't find enough about their services. IDPay and Pay.ir are left out, because the other packages removed them.
 
 ## Several gateways at once
 
@@ -375,7 +429,7 @@ Fallback is only for the start, when no money has moved. The payment's `gateway`
 
 ## Checkout page
 
-`Available` returns the gateways that take an amount, for the customer to choose from. It leaves out those with other limits, asks TorobPay whether it takes the amount, and doesn't wait more than 5 seconds for an answer:
+`Available` returns the gateways that take an amount, for the customer to choose from. It leaves out those with other limits, asks TorobPay and SnappPay whether they take the amount, and doesn't wait more than 5 seconds for an answer:
 
 ```go
 for _, gateway := range pardakht.Available(r, pardakht.Toman(250_000)) {
@@ -470,6 +524,10 @@ new PaymentOrder(
 ```
 
 - **TorobPay** needs the items and everything about the customer except the email. Verify gives `verified`, and settle makes it `paid`. TorobPay settles by itself after 10 minutes.
+- **SnappPay** needs the items and the mobile number. Verify gives `verified`, and settle makes it `paid`. Reverse works before settle, and refund after it. To give back a part, send the items that are left with update. The order's id must have 5 to 10 digits, or a letter in it.
+- **Azki Vam** and **Tara** need the items and the mobile number. Tara also asks for the customer's IP, which goes in the order's `extra` as `ip`.
+- **Vibe** and **Etebarino** need the items. In Etebarino, an item's `category` is the product group that it gave your shop.
+- **Bajet** can take the customer's `nationalId` and the `basketItems` in `extra`.
 - **Digipay** needs only the mobile number, and the items for buy now, pay later. Call deliver when the customer gets the goods, because credit purchases need it. A purchase that isn't verified within 3 minutes goes back to the customer.
 - An item can have a `kind`: durable, consumable, service, or semi-durable. Digipay uses it.
 
@@ -590,7 +648,7 @@ try {
 | `refund_not_allowed`, `refund_expired`, `refund_exceeds_payment`, `refund_not_found`, `refund_failed` | **The refund** |
 | `gateway_error`, `gateway_unreachable`, `unknown_result`, `unknown_error` | **The gateway.** Nothing changed after `gateway_unreachable`. After the others it may have |
 
-A code that isn't in the gateway's documentation is `unknown_error`, with the bank's code and message, and never a guess.
+A code that we don't know is `unknown_error`, with the bank's code and message, and never a guess.
 
 ## Lost answers
 
@@ -613,7 +671,7 @@ $payment = Pardakht::verify(Payment::fromArray($order->payment), null);
 
 It is safe to repeat. Where a second verify is an error at the gateway, the package asks for the status first. Stop after an hour or so, and let a person look at what is still `unknown`. A payment whose customer never came back is `in_progress` until its time ends.
 
-Without a callback, PayPing, PayStar, and Digipay can't verify, because only the callback has the number that they need. Save the payment that a failed verify returns, as in the example above, and the job can finish it.
+Without a callback, Saman, Mellat, IranKish, Sepehr, PayPing, PayStar, BitPay, ParsPal, Sepordeh, Digipay, and Etebarino can't verify, because only the callback has the number that they need. Save the payment that a failed verify returns, as in the example above, and the job can finish it.
 
 ## Logs
 

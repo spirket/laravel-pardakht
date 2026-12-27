@@ -43,5 +43,5 @@ try {
 | `refund_not_allowed`, `refund_expired`, `refund_exceeds_payment`, `refund_not_found`, `refund_failed` | **The refund** |
 | `gateway_error`, `gateway_unreachable`, `unknown_result`, `unknown_error` | **The gateway.** Nothing changed after `gateway_unreachable`. After the others it may have |
 
-A code that isn't in the gateway's documentation is `unknown_error`, with the bank's code and message, and never a guess.
+A code that we don't know is `unknown_error`, with the bank's code and message, and never a guess.
 
