@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://spirket.github.io/laravel-pardakht/#site","name":"laravel-pardakht","alternateName":"Laravel Pardakht: Iranian payment gateways and BNPL for PHP, Golang, and Rust","url":"https://spirket.github.io/laravel-pardakht/","inLanguage":"en"},{"@type":"SoftwareSourceCode","@id":"https://spirket.github.io/laravel-pardakht/#package","name":"laravel-pardakht","alternateName":["Laravel Pardakht","Laravel Iranian payment gateway","درگاه پرداخت لاراول"],"description":"Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 18 more Iranian gateways, and buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more services, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.","url":"https://spirket.github.io/laravel-pardakht/","codeRepository":"https://github.com/spirket/laravel-pardakht","programmingLanguage":["Rust","Go","PHP"],"license":"https://opensource.org/license/mit","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"}}]}</script>
   <link rel="icon" href="images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=586eecd1">
+  <link rel="stylesheet" href="style.css?v=7c9f0ef6">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="site.js?v=586eecd1" defer></script>
+  <script src="site.js?v=7c9f0ef6" defer></script>
 </head>
 <body class="home" data-home="./">
   <a class="skip" href="#content">Skip to content</a>
@@ -39,7 +39,7 @@
         <spirket-packages lang="en" current="laravel-pardakht"><a href="https://spirket.github.io/packages/">Packages</a></spirket-packages>
       </nav>
       <div class="tools">
-        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span></button>
+        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span><kbd aria-hidden="true">/</kbd></button>
         <div class="code-in"><span>Code in</span><div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
         <button type="button" class="theme" aria-label="Switch between light and dark"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
         <a class="other" href="fa/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a>
@@ -51,10 +51,10 @@
     <section class="hero">
       <div class="promise">
         <h1>Iranian payments for Laravel in Rust, Go, and PHP</h1>
-        <p>32 gateways and credit services with one kind of payment, one set of errors, and rules for the answers that go wrong.</p>
+        <p>32 gateways and credit services with one kind of payment, one set of errors, and clear rules for answers that never arrive.</p>
         <a class="button" href="install/">Start with the install<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a>
       </div>
-      <form class="demo sim" data-words="{&quot;status&quot;:{&quot;paid&quot;:&quot;paid&quot;,&quot;canceled&quot;:&quot;canceled&quot;,&quot;twice&quot;:&quot;paid&quot;,&quot;other&quot;:&quot;callback_mismatch&quot;,&quot;lost&quot;:&quot;unknown&quot;},&quot;says&quot;:{&quot;paid&quot;:&quot;The money is certain.&quot;,&quot;canceled&quot;:&quot;The customer left the bank's page.&quot;,&quot;twice&quot;:&quot;The payment has already_verified, so you know that an earlier call verified it.&quot;,&quot;other&quot;:&quot;The callback doesn't match this payment, so it is refused.&quot;,&quot;lost&quot;:&quot;The money may have moved, so the payment isn't failed.&quot;},&quot;result&quot;:{&quot;paid&quot;:&quot;Deliver the order&quot;,&quot;canceled&quot;:&quot;Offer another try&quot;,&quot;twice&quot;:&quot;Deliver only if your order changed from unpaid to paid just now&quot;,&quot;other&quot;:&quot;Nothing to deliver&quot;,&quot;lost&quot;:&quot;Say neither yes nor no, and verify again from a job&quot;}}">
+      <form class="demo sim" data-words="{&quot;status&quot;:{&quot;paid&quot;:&quot;paid&quot;,&quot;canceled&quot;:&quot;canceled&quot;,&quot;twice&quot;:&quot;paid&quot;,&quot;other&quot;:&quot;callback_mismatch&quot;,&quot;lost&quot;:&quot;unknown&quot;},&quot;says&quot;:{&quot;paid&quot;:&quot;The money is yours.&quot;,&quot;canceled&quot;:&quot;The customer left the bank's page.&quot;,&quot;twice&quot;:&quot;The payment has already_verified, so you know that an earlier call verified it.&quot;,&quot;other&quot;:&quot;The callback doesn't match this payment, so it is refused.&quot;,&quot;lost&quot;:&quot;The money may have moved, so the payment isn't failed.&quot;},&quot;result&quot;:{&quot;paid&quot;:&quot;Deliver the order&quot;,&quot;canceled&quot;:&quot;Offer another try&quot;,&quot;twice&quot;:&quot;Deliver only if your order changed from unpaid to paid just now&quot;,&quot;other&quot;:&quot;Nothing to deliver&quot;,&quot;lost&quot;:&quot;Tell the customer that you are checking, and verify again from a job&quot;}}">
         <h2>See what verify answers</h2>
         <p class="about">The customer paid 250,000 tomans and comes back from the bank.</p>
         <fieldset>
@@ -65,7 +65,7 @@
           <ol class="tries">
             <li data-state="lost"><code dir="ltr">unknown</code><span>The money may have moved, so the payment isn't failed.</span></li>
           </ol>
-          <p class="outcome" data-state="lost">Say neither yes nor no, and verify again from a job</p>
+          <p class="outcome" data-state="lost">Tell the customer that you are checking, and verify again from a job</p>
         </div>
         <p class="guess">This box shows the rules. It pays nothing. <a href="statuses/">All the statuses</a></p>
       </form>
@@ -80,7 +80,7 @@
         <p>Choose your language. Every example follows it.</p>
         <div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Laravel Rust</button><button type="button" data-code="go">Laravel Go</button><button type="button" data-code="php">Laravel PHP</button></div>
         <div class="command" dir="ltr"><code class="go">go get github.com/spirket/laravel-pardakht</code><code class="rust">cargo add laravel-pardakht</code><code class="php">composer require spirket/laravel-pardakht</code><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></div>
-        <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code><span class="hljs-keyword">pub</span> <span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">pay</span>(<span class="hljs-keyword">mut</span> order: Order) <span class="hljs-punctuation">-&gt;</span> laravel::<span class="hljs-type">Result</span>&lt;Response&gt; {
+        <figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code><span class="hljs-keyword">pub</span> <span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">pay</span>(<span class="hljs-keyword">mut</span> order: Order) <span class="hljs-punctuation">-&gt;</span> laravel::<span class="hljs-type">Result</span>&lt;Response&gt; {
     <span class="hljs-keyword">let</span> <span class="hljs-variable">payment</span> = laravel_pardakht::<span class="hljs-title function_ invoke__">start</span>(laravel_pardakht::Order {
         id: Uuid::<span class="hljs-title function_ invoke__">now_v7</span>().<span class="hljs-title function_ invoke__">to_string</span>(), <span class="hljs-comment">// a new one for each try</span>
         amount: Money::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">250_000</span>),
@@ -133,7 +133,7 @@
     </section>
     <section class="does works">
       <h2>32 gateways, one kind of payment</h2>
-      <p class="lead">24 payment gateways, and 8 services for buy now, pay later. <a href="gateways/">What each gateway needs and can do<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
+      <p class="lead">24 payment gateways, and 8 services for buy now, pay later. <a href="gateways/">Settings and features of each gateway<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
       <ul>
         <li><img src="images/providers/saman.webp" alt="" width="44" height="44" loading="lazy"><span><strong>Saman</strong><code dir="ltr">saman</code></span></li>
         <li><img src="images/providers/zarinpal.webp" alt="" width="44" height="44" loading="lazy"><span><strong>Zarinpal</strong><code dir="ltr">zarinpal</code></span></li>
@@ -171,28 +171,28 @@
       <p class="honest">The names and logos belong to their owners. The package works with their public APIs and isn't made with them.</p>
     </section>
     <section class="does">
-      <h2>What it does</h2>
+      <h2>Features</h2>
       <ul>
         <li><a href="pay/"><strong>One kind of payment</strong><span>Every gateway takes the same order and returns the same payment.</span></a></li>
         <li><a href="errors/"><strong>One set of errors</strong><span>About 650 codes of the gateways become 33 codes and 9 statuses.</span></a></li>
         <li><a href="several/"><strong>Several gateways at once</strong><span>And several accounts of one gateway, with a priority and a limit for each.</span></a></li>
-        <li><a href="payer/"><strong>Who paid</strong><span>Verify tells whether the money came from the payer's own card, where the gateway can prove it.</span></a></li>
+        <li><a href="payer/"><strong>Payer checks</strong><span>Verify tells whether the money came from the payer's own card, where the gateway can check it.</span></a></li>
         <li><a href="bnpl/"><strong>Buy now, pay later</strong><span>The 8 credit services are gateways like the others.</span></a></li>
-        <li><a href="lost/"><strong>Rules for lost answers</strong><span>A payment that may have moved money is unknown, never failed.</span></a></li>
+        <li><a href="lost/"><strong>Lost answers</strong><span>A payment that may have moved money is unknown, never failed.</span></a></li>
         <li><a href="refunds/"><strong>Refunds and reversals</strong><span>Where the gateway has them, in one way.</span></a></li>
-        <li><a href="logs/"><strong>Full logs</strong><span>Every request, without keys, tokens, or whole card numbers.</span></a></li>
-        <li><a href="custom/"><strong>Your own gateway</strong><span>It gets the locks, logs, events, and statuses of the package.</span></a></li>
+        <li><a href="logs/"><strong>Complete logs</strong><span>Every request, without keys, tokens, or whole card numbers.</span></a></li>
+        <li><a href="custom/"><strong>Custom gateways</strong><span>They get the locks, logs, events, and statuses of the package.</span></a></li>
       </ul>
-      <p class="honest">Start each new gateway with a small payment, and look at it in the gateway's panel. <a href="live/">Before you go live<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
+      <p class="honest">Start each new gateway with a small payment, and look at it in the gateway's panel. <a href="live/">Going to production<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
     </section>
     <section class="index" id="guide">
       <h2>The guide</h2>
       <div>
-        <div><h3>Get started</h3><ul><li><a href="install/">Install</a></li><li><a href="pay/">Take a payment</a></li><li><a href="gateways/">Gateways</a></li></ul></div>
-        <div><h3>Payments</h3><ul><li><a href="several/">Several gateways at once</a></li><li><a href="checkout/">Checkout page</a></li><li><a href="payer/">Who must pay</a></li><li><a href="bnpl/">Buy now, pay later</a></li><li><a href="refunds/">Refunds and other actions</a></li></ul></div>
+        <div><h3>Get started</h3><ul><li><a href="install/">Installation</a></li><li><a href="pay/">Taking a payment</a></li><li><a href="gateways/">Gateways</a></li></ul></div>
+        <div><h3>Payments</h3><ul><li><a href="several/">Multiple gateways</a></li><li><a href="checkout/">Checkout page</a></li><li><a href="payer/">Checking the payer</a></li><li><a href="bnpl/">Buy now, pay later</a></li><li><a href="refunds/">Refunds and other actions</a></li></ul></div>
         <div><h3>Other services</h3><ul><li><a href="inquiries/">Inquiries</a></li><li><a href="payouts/">Payouts</a></li></ul></div>
-        <div><h3>When it goes wrong</h3><ul><li><a href="statuses/">Statuses</a></li><li><a href="errors/">Errors</a></li><li><a href="lost/">Lost answers</a></li><li><a href="logs/">Logs</a></li></ul></div>
-        <div><h3>Reference</h3><ul><li><a href="events/">Events</a></li><li><a href="stored/">Stored payments</a></li><li><a href="tests/">Development and tests</a></li><li><a href="custom/">Your own gateway</a></li><li><a href="settings/">Settings</a></li><li><a href="live/">Before you go live</a></li></ul></div>
+        <div><h3>When it goes wrong</h3><ul><li><a href="statuses/">Payment statuses</a></li><li><a href="errors/">Error handling</a></li><li><a href="lost/">Lost answers</a></li><li><a href="logs/">Logging</a></li></ul></div>
+        <div><h3>Reference</h3><ul><li><a href="events/">Events</a></li><li><a href="stored/">Stored payments</a></li><li><a href="tests/">Testing</a></li><li><a href="custom/">Custom gateways</a></li><li><a href="settings/">Configuration</a></li><li><a href="live/">Going to production</a></li><li><a href="upgrade/">Upgrading</a></li></ul></div>
       </div>
     </section>
     <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-pardakht">GitHub</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/LICENSE">MIT</a></footer>

@@ -1,8 +1,8 @@
-# Make sure who paid: national code, mobile number, and allowed cards
+# Check who paid: national code, mobile number, and allowed cards
 
-Give the order a payer, see which gateway enforces it, and learn from verify whether they are who paid.
+Find out whether the money came from the customer's own card, at the gateways that can check it.
 
-A wallet, an exchange, or a lender must know that the money came from the customer's own account. Give the order a `payer`, and fill in what you know of them: the national code, the mobile number, or the cards that may pay:
+A wallet, an exchange, or a lender must know that the money came from the customer's own account. To check this, give the order a `payer` with what you know about the customer: the national code, the mobile number, or the cards that may pay:
 
 ```go
 payment, err := pardakht.Start(ctx, pardakht.Order{
@@ -29,6 +29,10 @@ let payment = start(laravel_pardakht::Order {
 ```
 
 ```php
+use Negahi\Pardakht\Facades\Pardakht;
+use Negahi\Pardakht\Payer;
+use Negahi\Pardakht\PaymentOrder;
+
 $payment = Pardakht::start(new PaymentOrder(
     // ...
     payer: new Payer(
@@ -39,33 +43,31 @@ $payment = Pardakht::start(new PaymentOrder(
 ));
 ```
 
-Each gateway gets this in its own fields. The buyer's `customer` is something else: gateways only fill their page with it.
+The `customer` of an order is different. A gateway uses it only to fill its page.
 
-## What each gateway enforces
+## Checks of each gateway
 
-| Gateway | National code | Mobile | Cards | Card's hash |
+| Gateway | National code | Mobile | Cards | Card hash |
 | --- | --- | --- | --- | --- |
-| `zibal` | ✓ | ✓ | ✓ Any number | — |
-| `vandar` | ✓ With mobile | — | ✓ Up to 10 | ✓ |
+| `zibal` | ✓ | ✓ | ✓ Any number of cards | — |
+| `vandar` | ✓ With mobile | — | ✓ Up to 10 cards | ✓ |
 | `jibit` | With a setting | — | With a setting | Only a yes |
-| `pasargad` | With a setting | With a setting | ✓ Only one | ✓ |
+| `pasargad` | With a setting | With a setting | ✓ One card | ✓ |
 | `irankish` | With a setting | — | — | — |
-| `zarinpal` | — | — | ✓ Only one | ✓ |
-| `nextpay` | — | — | ✓ Only one | — |
-| `aqayepardakht` | — | — | ✓ Only one | — |
-| `novinopay` | — | — | ✓ Only one | — |
+| `zarinpal` | — | — | ✓ One card | ✓ |
+| `nextpay` | — | — | ✓ One card | — |
+| `aqayepardakht` | — | — | ✓ One card | — |
+| `novinopay` | — | — | ✓ One card | — |
 | `payping` | — | — | — | Only a yes |
 | `saman` | — | — | — | Only a yes |
 
-The gateways that aren't here have none of this. A gateway that takes only one card isn't told when you allow more, and then verify compares the card itself.
+The gateways that aren't in this table check nothing. If a gateway takes only one card and you allow more, the package compares the card itself when you verify.
 
-**The card's hash** is the SHA-256 of its number, with which verify compares the allowed cards. **Only a yes** means that an allowed card is certain when the hash is the same, but another hash proves nothing, because the gateway doesn't explain how it makes it.
+- **Card hash** is the SHA-256 of the card number, which the package compares with the allowed cards. **Only a yes** means that an equal hash proves the card, but a different hash proves nothing, because the gateway doesn't document how it makes the hash.
+- **With mobile** means that Vandar checks the national code only if you also give the mobile number.
+- **With a setting** means that the gateway checks this only after it turns the check on for your account. Ask the gateway first. Then set `JIBIT_PAYER_CHECKS`, `PASARGAD_PAYER_CHECKS`, or `IRANKISH_PAYER_CHECKS`, such as `national_code,cards`.
 
-**With mobile** means that Vandar checks the national code only when the mobile number is there too.
-
-**With a setting** means that the gateway checks it only after it turned that on for your account. Ask for it first, and then write it in `JIBIT_PAYER_CHECKS`, `PASARGAD_PAYER_CHECKS`, or `IRANKISH_PAYER_CHECKS`, such as `national_code,cards`. Without the setting, the package doesn't say that the gateway enforces it.
-
-Ask before you show the gateways, and leave out those that can't make sure of your payer:
+To show only the gateways that can check your payer, ask each one what it enforces:
 
 ```go
 for _, gateway := range pardakht.Available(ctx, amount) {
@@ -91,7 +93,9 @@ foreach (Pardakht::available($amount) as $gateway) {
 }
 ```
 
-## What verify tells
+## Reading the result
+
+After you verify the payment, `payer_matched` has the result:
 
 ```go
 payment, err := pardakht.Verify(ctx, payment, pardakht.Callback(r))
@@ -122,14 +126,16 @@ match ($payment->payerMatched) {
 };
 ```
 
-| `payer_matched` | |
+| `payer_matched` | Meaning |
 | --- | --- |
-| `yes` | The gateway made sure of the payer, or the hash of the card is one of the allowed ones |
+| `yes` | The gateway checked the payer, or the hash of the card is one of the allowed ones |
 | `no` | Another card paid |
-| `unknown` | The gateway enforces nothing of it, and the hidden card doesn't speak against it |
+| `unknown` | The gateway checks nothing of the payer, and the visible digits of the card don't rule them out |
 
-- **A payment with `no` is still paid.** The money is with you. Don't deliver, and give it back with `reverse` or `refund`.
-- **`yes` is about what is in `payer.enforced`.** With `card` or `cards` there, only the card was compared, and not the national code.
-- A gateway that finds another person's card before it takes the money fails with `payer_mismatch`, and the payment is `failed`.
-- The payment never keeps the national code or a whole card. It has the SHA-256 of the allowed cards with their first and last digits, and from these two someone can find the number. So keep the payment's column private, and never send the whole payment to a browser.
+> [!WARNING]
+> A payment with `no` is still paid, and you have the money. Don't deliver the order. Return the money with `reverse` or `refund`.
+
+- `yes` covers only what is in `payer.enforced`. If it has only `card` or `cards`, the national code wasn't checked.
+- If a gateway detects another person's card before it takes the money, you get `payer_mismatch`, and the payment is `failed`.
+- The payment never keeps the national code or a whole card number. It keeps the SHA-256 of the allowed cards with their first and last digits, from which the number can be calculated. Never send the whole payment to a browser.
 

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>When the gateway's answer is lost | Laravel Pardakht</title>
-  <meta name="description" content="When a verify has no answer the status is unknown, and a job verifies again.">
+  <title>Handle a lost answer from a gateway | Laravel Pardakht</title>
+  <meta name="description" content="Verify a payment again from a job when the gateway's answer didn't arrive.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-pardakht/lost/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/lost/">
@@ -15,18 +15,18 @@
   <meta property="og:site_name" content="laravel-pardakht">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
-  <meta property="og:title" content="When the gateway's answer is lost | Laravel Pardakht">
-  <meta property="og:description" content="When a verify has no answer the status is unknown, and a job verifies again.">
+  <meta property="og:title" content="Handle a lost answer from a gateway | Laravel Pardakht">
+  <meta property="og:description" content="Verify a payment again from a job when the gateway's answer didn't arrive.">
   <meta property="og:url" content="https://spirket.github.io/laravel-pardakht/lost/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-pardakht/lost/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"When the gateway's answer is lost","description":"When a verify has no answer the status is unknown, and a job verifies again.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/lost/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"When the gateway's answer is lost","item":"https://spirket.github.io/laravel-pardakht/lost/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Handle a lost answer from a gateway","description":"Verify a payment again from a job when the gateway's answer didn't arrive.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/lost/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Handle a lost answer from a gateway","item":"https://spirket.github.io/laravel-pardakht/lost/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=586eecd1">
+  <link rel="stylesheet" href="../style.css?v=7c9f0ef6">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=586eecd1" defer></script>
+  <script src="../site.js?v=7c9f0ef6" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -39,7 +39,7 @@
         <spirket-packages lang="en" current="laravel-pardakht"><a href="https://spirket.github.io/packages/">Packages</a></spirket-packages>
       </nav>
       <div class="tools">
-        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span></button>
+        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span><kbd aria-hidden="true">/</kbd></button>
         <div class="code-in"><span>Code in</span><div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
         <button type="button" class="theme" aria-label="Switch between light and dark"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
         <a class="other" href="../fa/lost/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a>
@@ -51,29 +51,30 @@
     <aside id="menu">
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/lost/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
-        <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../pay/">Take a payment</a></li><li><a href="../gateways/">Gateways</a></li></ul>
-        <strong>Payments</strong><ul><li><a href="../several/">Several gateways at once</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../payer/">Who must pay</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
+        <strong>Get started</strong><ul><li><a href="../install/">Installation</a></li><li><a href="../pay/">Taking a payment</a></li><li><a href="../gateways/">Gateways</a></li></ul>
+        <strong>Payments</strong><ul><li><a href="../several/">Multiple gateways</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../payer/">Checking the payer</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
         <strong>Other services</strong><ul><li><a href="../inquiries/">Inquiries</a></li><li><a href="../payouts/">Payouts</a></li></ul>
-        <strong>When it goes wrong</strong><ul><li><a href="../statuses/">Statuses</a></li><li><a href="../errors/">Errors</a></li><li><a href="../lost/" aria-current="page">Lost answers</a></li><li><a href="../logs/">Logs</a></li></ul>
-        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Development and tests</a></li><li><a href="../custom/">Your own gateway</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/">Before you go live</a></li></ul>
+        <strong>When it goes wrong</strong><ul><li><a href="../statuses/">Payment statuses</a></li><li><a href="../errors/">Error handling</a></li><li><a href="../lost/" aria-current="page">Lost answers</a></li><li><a href="../logs/">Logging</a></li></ul>
+        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Testing</a></li><li><a href="../custom/">Custom gateways</a></li><li><a href="../settings/">Configuration</a></li><li><a href="../live/">Going to production</a></li><li><a href="../upgrade/">Upgrading</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-pardakht</a><i aria-hidden="true">/</i><span>When it goes wrong</span></p>
-      <h1>When the gateway's answer is lost</h1>
-      <p class="lead">When a verify has no answer the status is unknown, and a job verifies again.</p>
+      <h1>Handle a lost answer from a gateway</h1>
+      <p class="lead">Verify a payment again from a job when the gateway's answer didn't arrive.</p>
       
       <div class="text">
-<p>When a verify has no answer, the money may have moved. The status is then <code dir="ltr">unknown</code>, not <code dir="ltr">failed</code>. Run a job every few minutes that verifies again the payments that are <code dir="ltr">pending</code> or <code dir="ltr">unknown</code>:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-comment">// Every few minutes, for the payments that are pending or unknown:</span>
+<p>If verify gets no answer, the money may have moved. The status is then <code dir="ltr">unknown</code> and not <code dir="ltr">failed</code>. Run a job every few minutes that verifies the <code dir="ltr">pending</code> and <code dir="ltr">unknown</code> payments again:</p>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-comment">// Every few minutes, for the payments that are pending or unknown:</span>
 <span class="hljs-keyword">let</span> <span class="hljs-variable">result</span> = <span class="hljs-title function_ invoke__">verify</span>(&amp;payment, <span class="hljs-literal">None</span>).<span class="hljs-keyword">await</span>;</code></pre><pre class="go" tabindex="0"><code dir="ltr"><span class="hljs-comment">// Every few minutes, for the payments that are pending or unknown:</span>
 payment, err := pardakht.Verify(ctx, order.Payment.V, <span class="hljs-literal">nil</span>)</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-comment">// Every few minutes, for the payments that are pending or unknown:</span>
 <span class="hljs-variable">$payment</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">verify</span>(<span class="hljs-variable">$order</span>-&gt;payment, <span class="hljs-literal">null</span>);</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>It is safe to repeat. Where a second verify is an error at the gateway, the package asks for the status first. Stop after an hour or so, and let a person look at what is still <code dir="ltr">unknown</code>. A payment whose customer never came back is <code dir="ltr">in_progress</code> until its time ends.</p>
-<p>Without a callback, Saman, Mellat, IranKish, Sepehr, PayPing, PayStar, BitPay, ParsPal, Sepordeh, Digipay, and Etebarino can&#39;t verify, because only the callback has the number that they need. Save the payment that a failed verify returns, as in the example above, and the job can finish it. At IranKish, asking for the status brings that number too.</p>
+<p>You may repeat this safely. Where a second verify is an error at the gateway, the package asks for the status first. Stop after about an hour, and let a person check the payments that are still <code dir="ltr">unknown</code>. A payment whose customer never came back gives <code dir="ltr">in_progress</code> until its time ends.</p>
+<p>Some gateways can&#39;t verify a payment without the callback, because only the callback has the number that they need: Saman, Mellat, IranKish, Sepehr, PayPing, PayStar, BitPay, ParsPal, Sepordeh, Digipay, and Etebarino. For these gateways, save the payment that a failed verify returns, as in <a href="../pay/#callback">Verifying the payment</a>. The job can then finish it. At IranKish, the status also returns this number.</p>
 
       </div>
-      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../errors/"><span>Previous</span><strong>Errors</strong></a><a class="next" href="../logs/"><span>Next</span><strong>Logs</strong></a></nav>
+      <p class="help"><a href="https://github.com/spirket/laravel-pardakht/edit/main/README.md">Edit this page</a><a href="https://github.com/spirket/laravel-pardakht/issues/new?title=Docs%3A%20lost">Report a problem</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/CHANGELOG.md">Changelog</a></p>
+      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../errors/"><span>Previous</span><strong>Error handling</strong></a><a class="next" href="../logs/"><span>Next</span><strong>Logging</strong></a></nav>
       <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-pardakht">GitHub</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/LICENSE">MIT</a></footer>
     </main>
     <div class="side">

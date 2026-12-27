@@ -1,32 +1,32 @@
-# گرفتن پرداخت در لاراول با درگاه ایرانی
+# دریافت پرداخت در لاراول با درگاه ایرانی
 
-پرداخت را شروع کنید، مشتری را به بانک بفرستید و وقتی برگشت آن را تأیید کنید.
+پرداخت را شروع کنید، مشتری را به درگاه بفرستید و پس از بازگشت او پرداخت را تایید کنید.
 
-هر پرداخت دو درخواست دارد: یکی آن را شروع می‌کند و مشتری را به درگاه می‌فرستد، و دیگری وقتی مشتری برگشت آن را تأیید می‌کند.
+هر پرداخت از دو درخواست تشکیل می‌شود. درخواست اول پرداخت را شروع می‌کند و مشتری را به درگاه می‌فرستد. درخواست دوم callback است: مشتری از درگاه برمی‌گردد و شما پرداخت را تایید می‌کنید.
 
-## نگه داشتن پرداخت کنار سفارش
+## آماده کردن سفارش
 
-برای سفارش‌هایتان یک ستون JSON برای پرداخت بگذارید که بتواند null باشد؛ اینجا اسمش `payment` است:
+یک ستون JSON که می‌تواند `null` باشد به جدول سفارش‌ها اضافه کنید و آن را به نوع پرداخت cast کنید. نام این ستون در این راهنما `payment` است:
 
 
 ```go
-Payment *db.JSON[pardakht.Payment] `json:"payment"` // in models.Order
+Payment *db.JSON[pardakht.Payment] `json:"payment"` // در models.Order
 ```
 
 ```rust
-pub payment: Option<Json<Payment>>, // in models::Order; Json is laravel::db::Json
+pub payment: Option<Json<Payment>>, // در models::Order؛ نوع Json همان laravel::db::Json است
 ```
 
 ```php
 use Negahi\Pardakht\Payment;
 
-protected $casts = ['payment' => Payment::class]; // in App\Models\Order
+protected $casts = ['payment' => Payment::class]; // در App\Models\Order
 ```
 
 
-## شروع
+## شروع پرداخت
 
-پرداخت را شروع کنید، ذخیره کنید و مشتری را به درگاه بفرستید:
+پرداخت را شروع کنید، آن را در سفارش ذخیره کنید و مشتری را به درگاه بفرستید:
 
 
 ```go
@@ -41,7 +41,7 @@ func Pay(r *web.Request) *web.Response {
 	}
 
 	payment, err := pardakht.Start(r, pardakht.Order{
-		ID:          rand.Text(), // a new one for each try
+		ID:          rand.Text(), // برای هر تلاش یک شناسه‌ی جدید
 		Amount:      pardakht.Toman(250_000),
 		CallbackURL: back,
 	})
@@ -59,7 +59,7 @@ func Pay(r *web.Request) *web.Response {
 ```rust
 pub async fn pay(mut order: Order) -> laravel::Result<Response> {
     let payment = laravel_pardakht::start(laravel_pardakht::Order {
-        id: Uuid::now_v7().to_string(), // a new one for each try
+        id: Uuid::now_v7().to_string(), // برای هر تلاش یک شناسه‌ی جدید
         amount: Money::toman(250_000),
         callback_url: route!(callback, order.id)?,
         ..Default::default()
@@ -79,7 +79,7 @@ use Negahi\Pardakht\Order as PaymentOrder;
 public function pay(Order $order)
 {
     $payment = Pardakht::start(new PaymentOrder(
-        id: (string) Str::ulid(), // a new one for each try
+        id: (string) Str::ulid(), // برای هر تلاش یک شناسه‌ی جدید
         amount: Money::toman(250_000),
         callbackUrl: route('payments.callback', $order),
     ));
@@ -90,9 +90,12 @@ public function pay(Order $order)
 ```
 
 
-## تأیید در callback
+> [!NOTE]
+> برای هر تلاش یک `id` جدید بسازید. بیشتر درگاه‌ها شناسه‌ی تکراری را رد می‌کنند.
 
-وقتی مشتری برگشت، پرداختی را که ذخیره کرده بودید تأیید (verify) کنید. پول فقط بعد از تأیید مال شماست. تسویه (settle) پرداخت را در سرویس‌هایی که لازم دارند نهایی می‌کند و در بقیه کاری نمی‌کند، پس همیشه صدایش بزنید:
+## تایید پرداخت
+
+وقتی مشتری برمی‌گردد، همان پرداختی را که ذخیره کرده‌اید تایید کنید. تا زمانی که پرداخت را تایید نکنید، پول به شما نمی‌رسد. پس از تایید، پرداخت را تسویه کنید. بعضی درگاه‌ها بدون این مرحله پرداخت را تمام نمی‌کنند و در بقیه اثری ندارد، بنابراین همیشه آن را فراخوانی کنید:
 
 
 ```go
@@ -148,6 +151,12 @@ pub async fn callback(mut order: Order, request: Request) -> laravel::Result<Str
 ```
 
 ```php
+use Illuminate\Http\Request;
+use Negahi\Pardakht\Code;
+use Negahi\Pardakht\Facades\Pardakht;
+use Negahi\Pardakht\PaymentException;
+use Negahi\Pardakht\Status;
+
 public function callback(Request $request, Order $order)
 {
     abort_if($order->payment === null, 404);
@@ -171,9 +180,14 @@ public function callback(Request $request, Order $order)
 ```
 
 
-## آدرس‌ها
+> [!WARNING]
+> هیچ‌وقت مبلغ یا شناسه را از callback نخوانید. پکیج callback را با پرداختی که ذخیره کرده‌اید مقایسه می‌کند و callback یک پرداخت دیگر را رد می‌کند.
 
-بعضی درگاه‌ها مشتری را با `POST` از سایت خودشان برمی‌گردانند. پس آدرس callback باید هر دو متد را بپذیرد و بررسی CSRF نداشته باشد:
+مشتری می‌تواند callback را دو بار باز کند. در این حالت پرداخت `already_verified` دارد، اما فقط برنامه‌ی شما می‌داند که سفارش تحویل شده است یا نه. برای اینکه سفارش فقط یک بار تحویل شود، آن را با یک کوئری که شرط `where paid_at is null` دارد پرداخت‌شده کنید و فقط در صورتی تحویل دهید که این کوئری یک ردیف را تغییر داده باشد.
+
+## ثبت مسیرها
+
+بعضی درگاه‌ها مشتری را با درخواست `POST` از سایت خودشان برمی‌گردانند. مسیر callback باید هر دو متد `GET` و `POST` را بپذیرد و از بررسی CSRF معاف باشد:
 
 
 ```go
@@ -192,14 +206,17 @@ route
 ```php
 Route::match(['get', 'post'], '/payments/{order}/callback', [PaymentController::class, 'callback'])->name('payments.callback');
 
-// bootstrap/app.php. In Laravel 10, it is $except in app/Http/Middleware/VerifyCsrfToken.php.
+// فایل bootstrap/app.php. در لاراول 10، متغیر $except در app/Http/Middleware/VerifyCsrfToken.php است.
 $middleware->validateCsrfTokens(except: ['payments/*/callback']);
 ```
 
 
-## فرستادن مشتری از SPA
+> [!WARNING]
+> مسیر callback را پشت لاگین قرار ندهید. مرورگر در درخواست `POST` از یک سایت دیگر، کوکی session را ارسال نمی‌کند.
 
-`redirect_url` و `redirect_fields` بخشی از API پایدار پکیج‌اند و مرورگر به چیز دیگری نیاز ندارد. `Redirect`، `redirect` و `Pardakht::redirect()` فقط کمکی برای صفحه‌هایی هستند که سرور می‌سازد. برای Vue، React یا اپلیکیشن موبایل، در پاسخ شروع پرداخت همین دو را بفرستید:
+## انتقال به درگاه از SPA
+
+در Vue، React یا اپلیکیشن موبایل، `redirect_url` و `redirect_fields` را به کلاینت برگردانید. هر دو بخشی از API پایدار پکیج هستند:
 
 
 ```go
@@ -224,7 +241,7 @@ return response()->json([
 ```
 
 
-اگر فیلدی باشد، مرورگر باید آن‌ها را با یک فرم POST کند. اگر نباشد، فقط آدرس را باز می‌کند:
+اگر پرداخت فیلد داشته باشد، مرورگر باید آن‌ها را با یک فرم POST کند. در غیر این صورت فقط آدرس را باز می‌کند:
 
 
 ```js
@@ -244,69 +261,64 @@ function goToGateway({ redirect_url, redirect_fields }) {
 ```
 
 
-- فرم را از خود صفحه بفرستید، نه با `fetch`، چون مشتری باید به آنجا برود.
-- همه‌ی مقدارهای `redirect_fields` متن هستند و اسم‌ها نباید عوض شوند.
-- فقط همین دو را به مرورگر بفرستید، نه کل پرداخت را.
-- callback همچنان یک آدرس از سرور شماست. بعد از تأیید، مشتری را از آنجا به یک صفحه‌ی SPA بفرستید.
+- فرم را از خود صفحه ارسال کنید، نه با `fetch`، چون مشتری باید به صفحه‌ی درگاه برود.
+- همه‌ی مقدارهای `redirect_fields` رشته هستند. نام آن‌ها را تغییر ندهید.
+- فقط همین دو مقدار را به مرورگر برگردانید، نه کل پرداخت را.
+- callback همچنان یک مسیر روی سرور شماست. پس از تایید پرداخت، مشتری را از آنجا به یک صفحه‌ی SPA بفرستید.
 
-## چهار نکته‌ی مهم
+## فیلدهای پرداخت
 
-- **روی callback لاگین نخواهید.** مرورگر با `POST` از یک سایت دیگر، کوکی session را نمی‌فرستد.
-- **مبلغ یا شناسه را هیچ‌وقت از callback نگیرید.** پکیج callback را با پرداختی که به آن می‌دهید مقایسه می‌کند و callback یک پرداخت دیگر را رد می‌کند.
-- **سفارش را فقط یک بار تحویل دهید.** سفارش را با یک کوئری که شرط `where paid_at is null` دارد پرداخت‌شده کنید و فقط وقتی تحویل دهید که یک ردیف عوض شده باشد. مشتری می‌تواند callback را دو بار باز کند. در این حالت پرداخت `already_verified` دارد، ولی فقط سفارش شما می‌داند که تحویل شده است یا نه.
-- **برای هر تلاش یک شناسه‌ی جدید بسازید.** بیشتر درگاه‌ها شناسه‌ی تکراری را رد می‌کنند.
+پرداخت به صورت JSON این فیلدها را دارد:
 
-## یک پرداخت چه چیزهایی دارد
-
-| JSON | |
+| فیلد | توضیح |
 | --- | --- |
-| `id`، `gateway`، `amount` | شناسه‌ی شما، اسم درگاه و مبلغ به ریال |
+| `id`، `gateway`، `amount` | شناسه‌ی شما، نام درگاه و مبلغ به ریال |
 | `status` | یکی از [وضعیت‌ها](../statuses/index.md) |
-| `token` | اسم پرداخت نزد درگاه |
-| `tracking_code` | کد پیگیری که به مشتری نشان می‌دهید |
-| `reference` | شماره‌ی خود بانک، اگر درگاه آن را بگوید |
-| `card` | شماره‌ی کارت، با رقم‌های وسطِ پنهان |
-| `card_hash` | هش SHA-256 شماره‌ی کارت، اگر درگاه آن را بگوید |
-| `payer_matched` | `yes`، `no` یا `unknown`، برای سفارشی که [پرداخت‌کننده](../payer/index.md) دارد |
-| `payer` | چیزی که تأیید، پرداخت‌کننده را با آن مقایسه می‌کند |
-| `already_verified` | قبلاً یک بار تأیید شده است |
+| `token` | شناسه‌ی پرداخت نزد درگاه |
+| `tracking_code` | کد پیگیری برای نمایش به مشتری |
+| `reference` | شماره‌ی مرجع بانک، اگر درگاه آن را برگرداند |
+| `card` | شماره‌ی کارت، بدون رقم‌های میانی |
+| `card_hash` | مقدار SHA-256 شماره‌ی کارت، اگر درگاه آن را برگرداند |
+| `payer_matched` | `yes`، `no` یا `unknown`، اگر سفارش [پرداخت‌کننده](../payer/index.md) داشته باشد |
+| `payer` | بررسی‌های درگاه و هش‌هایی که هنگام تایید مقایسه می‌شوند |
+| `already_verified` | اگر پرداخت قبلاً یک بار تایید شده باشد، true است |
 | `redirect_url`، `redirect_fields` | جایی که مشتری پرداخت می‌کند |
-| `meta` | چیزهایی که درگاه بعداً لازم دارد |
+| `meta` | داده‌هایی که درگاه بعداً لازم دارد |
 
-Go و Rust همین فیلدها را به سبک خودشان دارند و در PHP به شکل `$payment->trackingCode` هستند.
+Go و Rust همین فیلدها را با سبک نام‌گذاری خودشان دارند. در PHP این فیلدها property هستند، مانند `$payment->trackingCode`.
 
-## ذخیره در دیتابیس
+## ذخیره‌ی پرداخت و نتیجه‌های دیگر
 
-خروجی پکیج همیشه یک شیء با نوع مشخص است، نه یک آرایه‌ی بی‌نام‌ونشان، و برای همه‌ی درگاه‌ها یکی است: پرداخت، برگشت پول، واریز و جواب هر استعلام. همه‌ی این‌ها در یک ستون JSON ذخیره می‌شوند و به همان شکل برمی‌گردند:
+خروجی پکیج همیشه یک شیء با نوع مشخص است: پرداخت، استرداد، واریز و پاسخ هر استعلام. هر کدام را می‌توانید در یک ستون JSON ذخیره کنید و دوباره به شکل همان شیء بخوانید:
 
 
 ```go
-Payment *db.JSON[pardakht.Payment] `json:"payment"` // a JSON column that can be null
+Payment *db.JSON[pardakht.Payment] `json:"payment"` // یک ستون JSON که می‌تواند null باشد
 Refund  *db.JSON[pardakht.Refund]  `json:"refund"`
-Account *db.JSON[pardakht.Account] `json:"account"` // the answer of an inquiry
+Account *db.JSON[pardakht.Account] `json:"account"` // پاسخ یک استعلام
 ```
 
 ```rust
-pub payment: Option<Json<Payment>>, // a JSON column that can be null
+pub payment: Option<Json<Payment>>, // یک ستون JSON که می‌تواند null باشد
 pub refund: Option<Json<Refund>>,
-pub account: Option<Json<Account>>, // the answer of an inquiry
+pub account: Option<Json<Account>>, // پاسخ یک استعلام
 ```
 
 ```php
 protected $casts = [
-    'payment' => Payment::class, // a JSON column that can be null
+    'payment' => Payment::class, // یک ستون JSON که می‌تواند null باشد
     'refund' => Refund::class,
-    'account' => Account::class, // the answer of an inquiry
+    'account' => Account::class, // پاسخ یک استعلام
 ];
 
 $order->update(['payment' => $payment]);
-$order->payment->trackingCode; // it is a Payment again
+$order->payment->trackingCode; // دوباره یک Payment است
 
-// Without a model, or for an API:
+// بدون مدل، یا برای یک API:
 $array = $payment->toArray();
 $payment = Payment::fromArray($array);
 ```
 
 
-کل پرداخت را ذخیره کنید، چون کارهای بعدی به همه‌ی آن نیاز دارند. اگر می‌خواهید با بخشی از آن جست‌وجو کنید، مثلاً کد پیگیری، آن را در یک ستون جدا هم نگه دارید، یا بگذارید پکیج [پرداخت‌ها را ذخیره کند](../stored/index.md).
+کل پرداخت را ذخیره کنید، چون عملیات بعدی مانند استرداد به همه‌ی آن نیاز دارند. برای جست‌وجو بر اساس یک فیلد، مانند کد پیگیری، آن را در یک ستون جداگانه هم نگه دارید یا ذخیره‌ی پرداخت‌ها را [به خود پکیج بسپارید](../stored/index.md).
 

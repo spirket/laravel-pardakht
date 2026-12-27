@@ -1,0 +1,17 @@
+# Upgrade Laravel Pardakht
+
+The changes that your application needs for each new version.
+
+The [changelog](https://github.com/spirket/laravel-pardakht/blob/main/CHANGELOG.md) has every change. These versions need a change in your application:
+
+## Upgrading to 0.9
+
+- **Stored payments:** if you use `PARDAKHT_STORE=true`, [publish the migration](../stored/#publish). Keep the name of the file, so that a database that already has the tables doesn't create them again.
+- **Default gateway:** without `PARDAKHT_GATEWAY`, an order that names no gateway now goes to the first gateway that takes its amount.
+- **Go:** the interface of a gateway with payouts is now named `PayoutSender`. `Payer` is the person who pays.
+- **Custom gateways:** read the mobile number from `order.Mobile()` in Go, or `order.mobile()` in Rust and PHP. It includes the mobile number of the payer.
+
+## Upgrading to 0.4
+
+- **IranDargah:** create a token in its panel, and set `IRANDARGAH_TOKEN` in place of `IRANDARGAH_MERCHANT_ID`. In code, the field is `Token` or `token`. In PHP, if you published `config/pardakht.php`, rename `merchant_id` to `token` there. Upgrade when no payment is open, because a payment that started before may fail to verify.
+

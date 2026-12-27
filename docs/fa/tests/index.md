@@ -1,26 +1,55 @@
-# درگاه fake برای توسعه و تست
+# تست پرداخت با درگاه fake
 
-درگاه fake بدون بانک پرداخت می‌کند و هر وقت بخواهید با یک کد خطا می‌دهد.
+هنگام توسعه بدون بانک پرداخت بگیرید و در تست، پرداخت را ناموفق کنید.
 
-درگاه `fake` بدون بانک پرداخت می‌کند. مشتری مستقیم برمی‌گردد و پرداخت `paid` می‌شود، و اگر سفارش پرداخت‌کننده داشته باشد به اسم او. در محیط production کار نمی‌کند.
+درگاه `fake` پرداخت را بدون بانک انجام می‌دهد. مشتری بلافاصله برمی‌گردد و پرداخت انجام شده است. اگر سفارش `payer` داشته باشد، پرداخت‌کننده همان شخص است. این درگاه در محیط production کار نمی‌کند.
 
-
-| | |
-| --- | --- |
-| **Go** | `fake.New()`, `github.com/spirket/laravel-pardakht/fake` |
-| **Rust** | `gateways::Fake::default()` |
-| **PHP** | `PARDAKHT_FAKE=true` |
+## استفاده از درگاه fake
 
 
-برای دیدن رفتار برنامه با خطا، یک کد به آن بدهید تا هر تأیید با همان کد شکست بخورد:
+```go
+import (
+	pardakht "github.com/spirket/laravel-pardakht"
+	"github.com/spirket/laravel-pardakht/fake"
+)
+
+pardakht.New(fake.New())
+```
+
+```rust
+use laravel_pardakht::{PardakhtServiceProvider, gateways::Fake};
+
+PardakhtServiceProvider::new().gateway(Fake::default())
+```
+
+```sh
+# .env
+PARDAKHT_FAKE=true
+```
 
 
-| | |
-| --- | --- |
-| **Go** | `&fake.Gateway{Fails: pardakht.UnknownResult}` |
-| **Rust** | `Fake { fails: Some(Code::UnknownResult), ..Default::default() }` |
-| **PHP** | `config(['pardakht.gateways.fake.fails' => Code::UnknownResult])` |
+## شبیه‌سازی خطا
+
+برای آزمایش رفتار برنامه هنگام خطا، یک کد خطا به درگاه fake بدهید. هر تایید با همان کد ناموفق می‌شود:
 
 
-درخواست‌ها از HTTP client خود لاراول می‌روند، پس fake آن هم کار می‌کند.
+```go
+pardakht.New(&fake.Gateway{Fails: pardakht.UnknownResult})
+```
+
+```rust
+use laravel_pardakht::Code;
+
+PardakhtServiceProvider::new()
+    .gateway(Fake { fails: Some(Code::UnknownResult), ..Default::default() })
+```
+
+```php
+use Negahi\Pardakht\Code;
+
+config(['pardakht.gateways.fake.fails' => Code::UnknownResult]);
+```
+
+
+پکیج درخواست‌ها را با HTTP client لاراول ارسال می‌کند، بنابراین از fakeهای خود آن هم می‌توانید استفاده کنید.
 

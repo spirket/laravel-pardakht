@@ -1,8 +1,8 @@
-# Logs of every request to a gateway
+# Payment logs
 
-Every request and answer, without keys, tokens, or whole card numbers.
+Every request, answer, and callback in the log, without keys, tokens, or whole card numbers.
 
-Every callback, request, and operation is one line, with the fields apart:
+Every callback, request, and operation is one line in the log, with separate fields:
 
 ```text
 INFO  pardakht: callback       payment_id=01JG... gateway=digipay operation=verify callback={trackingCode: 772001, type: 13}
@@ -10,8 +10,8 @@ INFO  pardakht: request        method=POST url=https://api.mydigipay.com/.../pur
 ERROR pardakht: verify failed  payment_id=01JG... gateway=digipay amount=2500000 status=unknown error=unknown_result bank_code=9011
 ```
 
-- `unknown` is an error, a problem with your account or request is a warning, and a customer who didn't pay is only information.
-- `PARDAKHT_LOG_BODIES=true` adds what is sent and received.
+- An `unknown` result is logged as an error, a problem with your account or your request as a warning, and a customer who didn't pay as information.
+- To add the content of requests and answers, set `PARDAKHT_LOG_BODIES=true`.
 - Keys, tokens, passwords, addresses, and names are never in the log. Cards and mobile numbers keep only their first and last digits.
-- In PHP, `PARDAKHT_LOG_CHANNEL` sends the lines to a channel of their own.
+- In PHP, you may send these lines to a separate channel with `PARDAKHT_LOG_CHANNEL`.
 

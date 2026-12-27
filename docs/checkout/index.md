@@ -1,8 +1,8 @@
-# A checkout page where the customer chooses the gateway
+# Build a checkout page with a choice of gateways
 
-Show the customer the gateways that can take this order.
+Show the customer the gateways that can take the amount of the order.
 
-`Available` returns the gateways that take an amount, for the customer to choose from. It leaves out those with other limits, asks TorobPay and SnappPay whether they take the amount, and doesn't wait more than 5 seconds for an answer:
+To let the customer choose a gateway, call `Available` with the amount. It returns the gateways that can take this amount:
 
 ```go
 for _, gateway := range pardakht.Available(r, pardakht.Toman(250_000)) {
@@ -24,5 +24,7 @@ foreach (Pardakht::available(Money::toman(250_000)) as $gateway) {
 }
 ```
 
-`Gateways`, `gateways`, and `Pardakht::gateways()` return all of them without asking anyone. Of several [accounts](../several/#accounts) at one gateway, `Available` returns only the first that takes the amount.
+It leaves out the gateways whose limits don't fit, and asks TorobPay and SnappPay whether they accept the amount. It waits at most 5 seconds for their answers. If you have several [accounts](../several/#accounts) at one gateway, it returns only the first one that takes the amount.
+
+To list every gateway without a request, use `Gateways`, `gateways`, or `Pardakht::gateways()`.
 

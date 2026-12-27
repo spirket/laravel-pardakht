@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 29 more | Laravel Pardakht</title>
-  <meta name="description" content="The 32 gateways, the variables that each one needs, its limits, and what it can do after a payment.">
+  <meta name="description" content="The 32 supported gateways, what each one can do, its limits, and the variables that it needs.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-pardakht/gateways/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/gateways/">
@@ -16,17 +16,17 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
   <meta property="og:title" content="Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 29 more | Laravel Pardakht">
-  <meta property="og:description" content="The 32 gateways, the variables that each one needs, its limits, and what it can do after a payment.">
+  <meta property="og:description" content="The 32 supported gateways, what each one can do, its limits, and the variables that it needs.">
   <meta property="og:url" content="https://spirket.github.io/laravel-pardakht/gateways/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-pardakht/gateways/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 29 more","description":"The 32 gateways, the variables that each one needs, its limits, and what it can do after a payment.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/gateways/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 29 more","item":"https://spirket.github.io/laravel-pardakht/gateways/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 29 more","description":"The 32 supported gateways, what each one can do, its limits, and the variables that it needs.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/gateways/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 29 more","item":"https://spirket.github.io/laravel-pardakht/gateways/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=586eecd1">
+  <link rel="stylesheet" href="../style.css?v=7c9f0ef6">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=586eecd1" defer></script>
+  <script src="../site.js?v=7c9f0ef6" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -39,7 +39,7 @@
         <spirket-packages lang="en" current="laravel-pardakht"><a href="https://spirket.github.io/packages/">Packages</a></spirket-packages>
       </nav>
       <div class="tools">
-        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span></button>
+        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span><kbd aria-hidden="true">/</kbd></button>
         <div class="code-in"><span>Code in</span><div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
         <button type="button" class="theme" aria-label="Switch between light and dark"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
         <a class="other" href="../fa/gateways/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a>
@@ -51,163 +51,162 @@
     <aside id="menu">
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/gateways/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
-        <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../pay/">Take a payment</a></li><li><a href="../gateways/" aria-current="page">Gateways</a></li></ul>
-        <strong>Payments</strong><ul><li><a href="../several/">Several gateways at once</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../payer/">Who must pay</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
+        <strong>Get started</strong><ul><li><a href="../install/">Installation</a></li><li><a href="../pay/">Taking a payment</a></li><li><a href="../gateways/" aria-current="page">Gateways</a></li></ul>
+        <strong>Payments</strong><ul><li><a href="../several/">Multiple gateways</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../payer/">Checking the payer</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
         <strong>Other services</strong><ul><li><a href="../inquiries/">Inquiries</a></li><li><a href="../payouts/">Payouts</a></li></ul>
-        <strong>When it goes wrong</strong><ul><li><a href="../statuses/">Statuses</a></li><li><a href="../errors/">Errors</a></li><li><a href="../lost/">Lost answers</a></li><li><a href="../logs/">Logs</a></li></ul>
-        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Development and tests</a></li><li><a href="../custom/">Your own gateway</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/">Before you go live</a></li></ul>
+        <strong>When it goes wrong</strong><ul><li><a href="../statuses/">Payment statuses</a></li><li><a href="../errors/">Error handling</a></li><li><a href="../lost/">Lost answers</a></li><li><a href="../logs/">Logging</a></li></ul>
+        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Testing</a></li><li><a href="../custom/">Custom gateways</a></li><li><a href="../settings/">Configuration</a></li><li><a href="../live/">Going to production</a></li><li><a href="../upgrade/">Upgrading</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-pardakht</a><i aria-hidden="true">/</i><span>Get started</span></p>
       <h1>Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 29 more</h1>
-      <p class="lead">The 32 gateways, the variables that each one needs, its limits, and what it can do after a payment.</p>
-      <details class="jump"><summary>On this page</summary><ul><li><a href="#banks">Banks</a></li><li><a href="#facilitators">Facilitators</a></li><li><a href="#credit">Credit services</a></li><li><a href="#sources">Where each gateway comes from</a></li></ul></details>
+      <p class="lead">The 32 supported gateways, what each one can do, its limits, and the variables that it needs.</p>
+      <details class="jump"><summary>On this page</summary><ul><li><a href="#features">Supported features</a></li><li><a href="#conditions">Conditions of each gateway</a></li><li><a href="#banks">Banks</a></li><li><a href="#facilitators">Payment facilitators</a></li><li><a href="#credit">Credit services</a></li><li><a href="#sources">Sources</a></li></ul></details>
       <div class="text">
-<p>Every gateway takes a payment (<code dir="ltr">start</code>) and confirms it (<code dir="ltr">verify</code>). The table shows what else you can do with each one:</p>
-<ul>
-<li><strong>Cancel a payment (<code dir="ltr">reverse</code>)</strong> gives the customer all of the money back soon after the payment, for example when the goods are gone.</li>
-<li><strong>Give money back (<code dir="ltr">refund</code>)</strong> works later too, for all or a part of the money, for example when the customer returns something.</li>
-<li><strong>Ask about a payment (<code dir="ltr">status</code>)</strong> tells whether it was paid, and changes nothing. Use it when an answer got lost.</li>
-</ul>
-<p>In the table:</p>
-<ul>
-<li><span class="mark yes" role="img" aria-label="Yes"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg></span> you can do it with the package. The text beside it is the gateway&#39;s limit.</li>
-<li><strong>Not in the package</strong> the gateway has it, but you do it in the gateway&#39;s panel or with its own API. Its documentation isn&#39;t public, it needs what a payment doesn&#39;t have, or we haven&#39;t added it yet.</li>
-<li><span class="mark no" role="img" aria-label="No"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span> the gateway&#39;s own documentation doesn&#39;t have it.</li>
-<li><span class="mark maybe" role="img" aria-label="Not known">?</span> we didn&#39;t find the gateway&#39;s full documentation, so it may have this. Ask the gateway.</li>
-</ul>
+<h2 id="features"><a href="#features">Supported features</a></h2>
+<p>Every gateway can start and verify a payment. This table shows what else you can do with each one:</p>
 <div class="ticks" data-only="Show only gateways with" data-shown="{n} of {all} gateways"><div class="table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Gateway</th>
-<th>Cancel a payment</th>
-<th>Give money back</th>
-<th>Ask about a payment</th>
+<th>Reverse</th>
+<th>Refund</th>
+<th>Status</th>
 <th>More</th>
 </tr>
 </thead>
 <tbody><tr class="group"><th scope="colgroup" colspan="5">Banks</th></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/saman.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Saman</strong><code dir="ltr">saman</code></span></span></th><td class="yes" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Up to 50 minutes</span></td><td class="no" data-label="Give money back"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/mellat.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Mellat</strong><code dir="ltr">mellat</code></span></span></th><td class="yes" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Before settle, up to 3 hours</span></td><td class="yes" data-label="Give money back"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">All or a part, after settle</span></td><td class="yes" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="yes" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Settle</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/parsian.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Parsian</strong><code dir="ltr">parsian</code></span></span></th><td class="yes" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="some" data-label="Give money back"><span class="more">Not in the package</span></td><td class="maybe" data-label="Ask about a payment"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="More"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/sadad.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sadad</strong><code dir="ltr">sadad</code></span></span></th><td class="maybe" data-label="Cancel a payment"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="some" data-label="Give money back"><span class="more">Not in the package</span></td><td class="maybe" data-label="Ask about a payment"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="More"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td></tr>
-<tr><th scope="row"><span class="who"><span class="letter" aria-hidden="true">P</span><span><strong>Pasargad</strong><code dir="ltr">pasargad</code></span></span></th><td class="yes" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Before verify</span></td><td class="some" data-label="Give money back"><span class="more">Not in the package</span></td><td class="yes" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/irankish.webp" alt="" width="32" height="32" loading="lazy"><span><strong>IranKish</strong><code dir="ltr">irankish</code></span></span></th><td class="yes" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Only the same day</span></td><td class="no" data-label="Give money back"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
-<tr><th scope="row"><span class="who"><span class="letter" aria-hidden="true">A</span><span><strong>AsanPardakht</strong><code dir="ltr">asanpardakht</code></span></span></th><td class="yes" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Before settle</span></td><td class="no" data-label="Give money back"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Settle</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/sepehr.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sepehr</strong><code dir="ltr">sepehr</code></span></span></th><td class="yes" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="maybe" data-label="Give money back"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Ask about a payment"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="More"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/saman.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Saman</strong><code dir="ltr">saman</code></span></span></th><td class="yes" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Up to 50 minutes</span></td><td class="no" data-label="Refund"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/mellat.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Mellat</strong><code dir="ltr">mellat</code></span></span></th><td class="yes" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Before settle, up to 3 hours</span></td><td class="yes" data-label="Refund"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Full or partial, after settle</span></td><td class="yes" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="yes" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Settle</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/parsian.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Parsian</strong><code dir="ltr">parsian</code></span></span></th><td class="yes" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="some" data-label="Refund"><span class="more">Not in the package</span></td><td class="maybe" data-label="Status"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="More"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/sadad.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sadad</strong><code dir="ltr">sadad</code></span></span></th><td class="maybe" data-label="Reverse"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="some" data-label="Refund"><span class="more">Not in the package</span></td><td class="maybe" data-label="Status"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="More"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td></tr>
+<tr><th scope="row"><span class="who"><span class="letter" aria-hidden="true">P</span><span><strong>Pasargad</strong><code dir="ltr">pasargad</code></span></span></th><td class="yes" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Before verify</span></td><td class="some" data-label="Refund"><span class="more">Not in the package</span></td><td class="yes" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/irankish.webp" alt="" width="32" height="32" loading="lazy"><span><strong>IranKish</strong><code dir="ltr">irankish</code></span></span></th><td class="yes" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Same day only</span></td><td class="no" data-label="Refund"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
+<tr><th scope="row"><span class="who"><span class="letter" aria-hidden="true">A</span><span><strong>AsanPardakht</strong><code dir="ltr">asanpardakht</code></span></span></th><td class="yes" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Before settle</span></td><td class="no" data-label="Refund"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Settle</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/sepehr.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sepehr</strong><code dir="ltr">sepehr</code></span></span></th><td class="yes" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="maybe" data-label="Refund"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Status"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="More"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td></tr>
 <tr class="group"><th scope="colgroup" colspan="5">Facilitators</th></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/zarinpal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Zarinpal</strong><code dir="ltr">zarinpal</code></span></span></th><td class="yes" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Up to 30 minutes</span></td><td class="yes" data-label="Give money back"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">All or a part</span></td><td class="yes" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/zibal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Zibal</strong><code dir="ltr">zibal</code></span></span></th><td class="no" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Give money back"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">All or a part</span></td><td class="yes" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/jibit.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Jibit</strong><code dir="ltr">jibit</code></span></span></th><td class="yes" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Only for some accounts</span></td><td class="yes" data-label="Give money back"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">All or a part</span></td><td class="yes" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="yes" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Inquiries, payouts</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/vandar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Vandar</strong><code dir="ltr">vandar</code></span></span></th><td class="no" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Give money back"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">All or a part</span></td><td class="yes" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="yes" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Inquiries, payouts</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/payping.webp" alt="" width="32" height="32" loading="lazy"><span><strong>PayPing</strong><code dir="ltr">payping</code></span></span></th><td class="yes" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Up to 30 minutes</span></td><td class="no" data-label="Give money back"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/nextpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>NextPay</strong><code dir="ltr">nextpay</code></span></span></th><td class="yes" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Up to 20 minutes</span></td><td class="no" data-label="Give money back"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Inquiries, payouts</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/aqayepardakht.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Aqaye Pardakht</strong><code dir="ltr">aqayepardakht</code></span></span></th><td class="no" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="Give money back"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="yes" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Payouts</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/novinopay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>NovinoPay</strong><code dir="ltr">novinopay</code></span></span></th><td class="no" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="Give money back"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/sepal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sepal</strong><code dir="ltr">sepal</code></span></span></th><td class="no" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="Give money back"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/paystar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>PayStar</strong><code dir="ltr">paystar</code></span></span></th><td class="no" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="Give money back"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/bitpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>BitPay</strong><code dir="ltr">bitpay</code></span></span></th><td class="maybe" data-label="Cancel a payment"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Give money back"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Ask about a payment"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="More"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/shepa.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Shepa</strong><code dir="ltr">shepa</code></span></span></th><td class="no" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Give money back"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">All or a part</span></td><td class="no" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/parspal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>ParsPal</strong><code dir="ltr">parspal</code></span></span></th><td class="no" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="Give money back"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/irandargah.webp" alt="" width="32" height="32" loading="lazy"><span><strong>IranDargah</strong><code dir="ltr">irandargah</code></span></span></th><td class="no" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="some" data-label="Give money back"><span class="more">Not in the package</span></td><td class="yes" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
-<tr><th scope="row"><span class="who"><span class="letter" aria-hidden="true">P</span><span><strong>Payfa</strong><code dir="ltr">payfa</code></span></span></th><td class="maybe" data-label="Cancel a payment"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Give money back"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Ask about a payment"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="More"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/sepordeh.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sepordeh</strong><code dir="ltr">sepordeh</code></span></span></th><td class="no" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="Give money back"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Up to 24 hours</span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/zarinpal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Zarinpal</strong><code dir="ltr">zarinpal</code></span></span></th><td class="yes" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Up to 30 minutes</span></td><td class="yes" data-label="Refund"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Full or partial</span></td><td class="yes" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/zibal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Zibal</strong><code dir="ltr">zibal</code></span></span></th><td class="no" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Refund"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Full or partial</span></td><td class="yes" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/jibit.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Jibit</strong><code dir="ltr">jibit</code></span></span></th><td class="yes" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Some accounts only</span></td><td class="yes" data-label="Refund"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Full or partial</span></td><td class="yes" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="yes" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Inquiries, payouts</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/vandar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Vandar</strong><code dir="ltr">vandar</code></span></span></th><td class="no" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Refund"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Full or partial</span></td><td class="yes" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="yes" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Inquiries, payouts</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/payping.webp" alt="" width="32" height="32" loading="lazy"><span><strong>PayPing</strong><code dir="ltr">payping</code></span></span></th><td class="yes" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Up to 30 minutes</span></td><td class="no" data-label="Refund"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/nextpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>NextPay</strong><code dir="ltr">nextpay</code></span></span></th><td class="yes" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Up to 20 minutes</span></td><td class="no" data-label="Refund"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Inquiries, payouts</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/aqayepardakht.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Aqaye Pardakht</strong><code dir="ltr">aqayepardakht</code></span></span></th><td class="no" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="Refund"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="yes" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Payouts</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/novinopay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>NovinoPay</strong><code dir="ltr">novinopay</code></span></span></th><td class="no" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="Refund"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/sepal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sepal</strong><code dir="ltr">sepal</code></span></span></th><td class="no" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="Refund"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/paystar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>PayStar</strong><code dir="ltr">paystar</code></span></span></th><td class="no" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="Refund"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/bitpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>BitPay</strong><code dir="ltr">bitpay</code></span></span></th><td class="maybe" data-label="Reverse"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Refund"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Status"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="More"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/shepa.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Shepa</strong><code dir="ltr">shepa</code></span></span></th><td class="no" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Refund"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Full or partial</span></td><td class="no" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/parspal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>ParsPal</strong><code dir="ltr">parspal</code></span></span></th><td class="no" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="Refund"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/irandargah.webp" alt="" width="32" height="32" loading="lazy"><span><strong>IranDargah</strong><code dir="ltr">irandargah</code></span></span></th><td class="no" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="some" data-label="Refund"><span class="more">Not in the package</span></td><td class="yes" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
+<tr><th scope="row"><span class="who"><span class="letter" aria-hidden="true">P</span><span><strong>Payfa</strong><code dir="ltr">payfa</code></span></span></th><td class="maybe" data-label="Reverse"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Refund"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Status"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="More"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/sepordeh.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sepordeh</strong><code dir="ltr">sepordeh</code></span></span></th><td class="no" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="no" data-label="Refund"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Up to 24 hours</span></td><td class="no" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td></tr>
 <tr class="group"><th scope="colgroup" colspan="5">Buy now, pay later <span class="badge">BNPL</span></th></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/digipay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Digipay</strong><code dir="ltr">digipay</code></span></span></th><td class="no" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Give money back"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">All or a part</span></td><td class="no" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Deliver</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/torobpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>TorobPay</strong><code dir="ltr">torobpay</code></span></span></th><td class="no" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Give money back"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Only all of it</span></td><td class="yes" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="yes" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Settle, update, eligibility</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/snapppay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>SnappPay</strong><code dir="ltr">snapppay</code></span></span></th><td class="yes" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Before settle</span></td><td class="yes" data-label="Give money back"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Only all of it</span></td><td class="yes" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="yes" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Settle, update, eligibility</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/azki.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Azki Vam</strong><code dir="ltr">azki</code></span></span></th><td class="yes" data-label="Cancel a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="maybe" data-label="Give money back"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="yes" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="maybe" data-label="More"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/tara.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Tara</strong><code dir="ltr">tara</code></span></span></th><td class="maybe" data-label="Cancel a payment"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Give money back"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Ask about a payment"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="More"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/bajet.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Bajet</strong><code dir="ltr">bajet</code></span></span></th><td class="maybe" data-label="Cancel a payment"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Give money back"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="yes" data-label="Ask about a payment"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="maybe" data-label="More"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td></tr>
-<tr><th scope="row"><span class="who"><img src="../images/providers/vibe.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Vibe</strong><code dir="ltr">vibe</code></span></span></th><td class="maybe" data-label="Cancel a payment"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Give money back"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Ask about a payment"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="More"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td></tr>
-<tr><th scope="row"><span class="who"><span class="letter" aria-hidden="true">E</span><span><strong>Etebarino</strong><code dir="ltr">etebarino</code></span></span></th><td class="maybe" data-label="Cancel a payment"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Give money back"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Ask about a payment"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="More"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/digipay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Digipay</strong><code dir="ltr">digipay</code></span></span></th><td class="no" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Refund"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Full or partial</span></td><td class="no" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Deliver</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/torobpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>TorobPay</strong><code dir="ltr">torobpay</code></span></span></th><td class="no" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span><span class="unseen">No</span></td><td class="yes" data-label="Refund"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Full only</span></td><td class="yes" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="yes" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Settle, update, eligibility</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/snapppay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>SnappPay</strong><code dir="ltr">snapppay</code></span></span></th><td class="yes" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Before settle</span></td><td class="yes" data-label="Refund"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Full only</span></td><td class="yes" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="yes" data-label="More"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span><span class="more">Settle, update, eligibility</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/azki.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Azki Vam</strong><code dir="ltr">azki</code></span></span></th><td class="yes" data-label="Reverse"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="maybe" data-label="Refund"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="yes" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="maybe" data-label="More"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/tara.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Tara</strong><code dir="ltr">tara</code></span></span></th><td class="maybe" data-label="Reverse"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Refund"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Status"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="More"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/bajet.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Bajet</strong><code dir="ltr">bajet</code></span></span></th><td class="maybe" data-label="Reverse"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Refund"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="yes" data-label="Status"><span class="tick"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg><span class="unseen">Yes</span></span></td><td class="maybe" data-label="More"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td></tr>
+<tr><th scope="row"><span class="who"><img src="../images/providers/vibe.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Vibe</strong><code dir="ltr">vibe</code></span></span></th><td class="maybe" data-label="Reverse"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Refund"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Status"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="More"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td></tr>
+<tr><th scope="row"><span class="who"><span class="letter" aria-hidden="true">E</span><span><strong>Etebarino</strong><code dir="ltr">etebarino</code></span></span></th><td class="maybe" data-label="Reverse"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Refund"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="Status"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td><td class="maybe" data-label="More"><span class="tick" aria-hidden="true">?</span><span class="unseen">Not known</span></td></tr>
 </tbody></table></div></div>
-<p>The words under <strong>More</strong> mean:</p>
 <ul>
-<li><strong>settle</strong> finishes a payment after verify. Without it, the money can go back to the customer.</li>
-<li><strong>deliver</strong> tells the service that the customer has the goods.</li>
-<li><strong>update</strong> lowers the amount after the purchase, for example when the customer returns one of the items.</li>
-<li><strong>eligibility</strong> tells whether the customer can buy this amount in installments.</li>
-<li><strong><a href="../inquiries/">inquiries</a></strong> tell whose a card, an IBAN, or a mobile number is.</li>
-<li><strong><a href="../payouts/">payouts</a></strong> send money from your account to an IBAN.</li>
+<li><span class="mark yes" role="img" aria-label="Yes"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg></span> means that the package supports it. The text beside it is the gateway&#39;s limit.</li>
+<li><strong>Not in the package</strong> means that the gateway has this feature, but you must use its panel or its own API.</li>
+<li><span class="mark no" role="img" aria-label="No"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></span> means that the gateway&#39;s documentation doesn&#39;t have this feature.</li>
+<li><span class="mark maybe" role="img" aria-label="Not known">?</span> means that the gateway&#39;s full documentation isn&#39;t public, so ask the gateway.</li>
 </ul>
-<p>A call that has no ✓ here fails with <code dir="ltr">unsupported</code>, and nothing is sent.</p>
-<p>Some of them have conditions:</p>
+<p>The columns are these actions:</p>
 <ul>
-<li><strong>Pasargad</strong> takes a payment back only until verify, which confirms it at once. After that it has a refund, which needs the customer&#39;s whole card number, and no payment has that.</li>
-<li><strong>Mellat</strong> refunds only a payment that you settled, from the credit that your shop has there; without enough of it, the error is <code dir="ltr">insufficient_balance</code>. It may be off for your terminal, so ask Behpardakht for it. A payment can have several refunds, up to its amount. The id of a refund must not be the id of an order too. Mellat finds a refund only by the number of its answer: when that answer was lost the refund stays <code dir="ltr">unknown</code>, and a person must look in Mellat&#39;s panel before anyone sends it again. <code dir="ltr">RefundStatus</code> follows an older guide of the bank, from 2010.</li>
-<li><strong>Sadad and Parsian</strong> have a refund, as a separate service with its own account. For Sadad, the two open packages that call it use different addresses and signatures, and for Parsian there is only one package. We don&#39;t guess with money, so these wait for their documentation.</li>
-<li><strong>IranKish</strong> also finds a payment whose customer never came back. When its status is <code dir="ltr">pending</code>, the customer paid and you didn&#39;t verify: call verify with the payment that the status returned, without a callback. A payment that nobody paid is an error, such as <code dir="ltr">in_progress</code>.</li>
-<li><strong>IranKish and Sepehr</strong> reverse only for a terminal that may do it. Ask your bank for it. IranKish does it until 23:45 of the same day.</li>
-<li><strong>AsanPardakht</strong> reverses until you settle, and settles by itself 3 hours after the payment.</li>
-<li><strong>Zarinpal</strong> needs <code dir="ltr">ZARINPAL_ACCESS_TOKEN</code> and <code dir="ltr">ZARINPAL_TERMINAL_ID</code> for a refund, and its sandbox has none. It follows Zarinpal&#39;s own SDKs, because its documentation has no page about refunds now. It can&#39;t tell later where a refund is, so <code dir="ltr">RefundStatus</code> fails with <code dir="ltr">unsupported</code>. If a refund is <code dir="ltr">unknown</code>, look in Zarinpal&#39;s panel before you send it again.</li>
-<li><strong>Zibal</strong> refunds from your company&#39;s bank account that is connected to it, and needs <code dir="ltr">ZIBAL_ACCESS_TOKEN</code> and <code dir="ltr">ZIBAL_ACCOUNT_ID</code>. A whole payment goes back at once when its bank still can.</li>
-<li><strong>Shepa</strong> refunds from the balance of its refund service, which you ask it to turn on. It can&#39;t tell later where a refund is, so <code dir="ltr">RefundStatus</code> fails with <code dir="ltr">unsupported</code>.</li>
-<li><strong>IranDargah</strong> has a refund, but its documentation gives only the address and not the fields.</li>
-<li><strong>PayPing</strong> explains only the status of a paid payment, and the others come as <code dir="ltr">unknown_error</code> with its number. It reverses only a payment that started with <code dir="ltr">isReversible</code> in the order&#39;s <code dir="ltr">extra</code>.</li>
-<li><strong>Vandar</strong> refunds only the payments that went through Saman or Behpardakht.</li>
-<li><strong>Aqaye Pardakht</strong> needs <code dir="ltr">AQAYEPARDAKHT_ACCOUNT</code> and <code dir="ltr">AQAYEPARDAKHT_CODE</code> for the status. It tells only that the customer paid, and not whether you verified, so the payment stays <code dir="ltr">pending</code> until you verify it. A payment that isn&#39;t paid is the error <code dir="ltr">in_progress</code>.</li>
+<li><strong>Reverse</strong> cancels a whole payment soon after it, for example when the goods are out of stock.</li>
+<li><strong>Refund</strong> returns all or a part of the money later, for example when the customer returns an item.</li>
+<li><strong>Status</strong> asks whether a payment was paid, and changes nothing.</li>
+<li><strong>Settle</strong> finishes a payment after you verify it. Without it, the money can go back to the customer.</li>
+<li><strong>Deliver</strong> tells a credit service that the customer has the goods.</li>
+<li><strong>Update</strong> lowers the amount of a credit purchase after a return.</li>
+<li><strong>Eligibility</strong> asks whether the customer can buy this amount in installments.</li>
+<li><strong><a href="../inquiries/">Inquiries</a></strong> check who owns a card, an IBAN, or a mobile number, and <strong><a href="../payouts/">payouts</a></strong> send money to an IBAN.</li>
 </ul>
+<p>An action without ✓ fails with <code dir="ltr">unsupported</code>, and nothing is sent.</p>
+<h2 id="conditions"><a href="#conditions">Conditions of each gateway</a></h2>
+<ul>
+<li><strong>Pasargad</strong> can reverse a payment only before you verify it. After that it needs the customer&#39;s whole card number for a refund, which no payment has.</li>
+<li><strong>Mellat</strong> refunds only a settled payment, from your shop&#39;s credit there. Without enough credit, you get <code dir="ltr">insufficient_balance</code>. Ask Behpardakht to turn refunds on for your terminal. A payment can have several refunds, up to its amount. The ID of a refund must be different from the ID of every order.</li>
+<li><strong>Sadad and Parsian</strong> offer refunds as a separate service whose documentation isn&#39;t public, so the package doesn&#39;t call it.</li>
+<li><strong>IranKish</strong> can find a payment whose customer never came back. If its status is <code dir="ltr">pending</code>, the customer paid and you must verify it: call verify with the payment that the status returned, without a callback. A payment that nobody paid gives an error, such as <code dir="ltr">in_progress</code>.</li>
+<li><strong>IranKish and Sepehr</strong> reverse a payment only if your bank has allowed it for your terminal. IranKish does it until 23:45 of the same day.</li>
+<li><strong>AsanPardakht</strong> can reverse a payment until you settle it. It settles by itself 3 hours after the payment.</li>
+<li><strong>Zarinpal</strong> needs <code dir="ltr">ZARINPAL_ACCESS_TOKEN</code> and <code dir="ltr">ZARINPAL_TERMINAL_ID</code> for a refund, and has no refunds in its sandbox. It can&#39;t report the status of a refund, so <code dir="ltr">RefundStatus</code> fails with <code dir="ltr">unsupported</code>.</li>
+<li><strong>Zibal</strong> refunds from the company bank account that is connected to it, and needs <code dir="ltr">ZIBAL_ACCESS_TOKEN</code> and <code dir="ltr">ZIBAL_ACCOUNT_ID</code>. If the bank still allows it, a whole payment is returned at once.</li>
+<li><strong>Shepa</strong> refunds from the balance of its refund service, which you must ask it to turn on. It can&#39;t report the status of a refund, so <code dir="ltr">RefundStatus</code> fails with <code dir="ltr">unsupported</code>.</li>
+<li><strong>IranDargah</strong> has refunds, but doesn&#39;t document the fields of the request.</li>
+<li><strong>PayPing</strong> documents only the status of a paid payment. The others give <code dir="ltr">unknown_error</code> with its number. It reverses only a payment that you started with <code dir="ltr">isReversible</code> in the order&#39;s <code dir="ltr">extra</code>.</li>
+<li><strong>Vandar</strong> refunds from your wallet there, and only the payments that went through Saman or Behpardakht.</li>
+<li><strong>Aqaye Pardakht</strong> needs <code dir="ltr">AQAYEPARDAKHT_ACCOUNT</code> and <code dir="ltr">AQAYEPARDAKHT_CODE</code> for the status. It reports that the customer paid, but not whether you verified the payment, so the payment stays <code dir="ltr">pending</code> until you verify it. An unpaid payment gives <code dir="ltr">in_progress</code>.</li>
+</ul>
+<div class="callout warning" role="note"><strong>Warning</strong><p>Mellat, Zarinpal, and Vandar can&#39;t find a refund whose answer was lost, and the refund stays <code dir="ltr">unknown</code>. Check the gateway&#39;s panel before you send it again, or the customer may get the money twice.</p>
+</div>
 <h2 id="banks"><a href="#banks">Banks</a></h2>
 <div class="table names" tabindex="0"><table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Amounts (toman)</th>
+<th>Gateway</th>
+<th>Amount (toman)</th>
 <th>Verify within</th>
 </tr>
 </thead>
 <tbody><tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/saman.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Saman</strong><code dir="ltr">saman</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Gateway"><span class="who"><img src="../images/providers/saman.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Saman</strong><code dir="ltr">saman</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within">30 minutes</td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/mellat.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Mellat</strong><code dir="ltr">mellat</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Gateway"><span class="who"><img src="../images/providers/mellat.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Mellat</strong><code dir="ltr">mellat</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within"></td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/parsian.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Parsian</strong><code dir="ltr">parsian</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Gateway"><span class="who"><img src="../images/providers/parsian.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Parsian</strong><code dir="ltr">parsian</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within"></td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/sadad.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sadad</strong><code dir="ltr">sadad</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Gateway"><span class="who"><img src="../images/providers/sadad.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sadad</strong><code dir="ltr">sadad</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within"></td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><span class="letter" aria-hidden="true">P</span><span><strong>Pasargad</strong><code dir="ltr">pasargad</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Gateway"><span class="who"><span class="letter" aria-hidden="true">P</span><span><strong>Pasargad</strong><code dir="ltr">pasargad</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within">10 minutes</td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/irankish.webp" alt="" width="32" height="32" loading="lazy"><span><strong>IranKish</strong><code dir="ltr">irankish</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Gateway"><span class="who"><img src="../images/providers/irankish.webp" alt="" width="32" height="32" loading="lazy"><span><strong>IranKish</strong><code dir="ltr">irankish</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within"></td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><span class="letter" aria-hidden="true">A</span><span><strong>AsanPardakht</strong><code dir="ltr">asanpardakht</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Gateway"><span class="who"><span class="letter" aria-hidden="true">A</span><span><strong>AsanPardakht</strong><code dir="ltr">asanpardakht</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within">30 minutes</td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/sepehr.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sepehr</strong><code dir="ltr">sepehr</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Gateway"><span class="who"><img src="../images/providers/sepehr.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sepehr</strong><code dir="ltr">sepehr</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within"></td>
 </tr>
 </tbody></table></div>
-<p>An empty cell means that we know no limit. An amount outside the limits fails with <code dir="ltr">amount_out_of_range</code> before anything is sent.</p>
+<p>An empty cell means that the gateway documents no limit. An amount outside the limits fails with <code dir="ltr">amount_out_of_range</code> before anything is sent.</p>
 <p>Copy the lines of your gateway to <code dir="ltr">.env</code>:</p>
 <div class="envs"><div class="env"><p><span class="who"><img src="../images/providers/saman.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Saman</strong><code dir="ltr">saman</code></span></span></p><figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr">SAMAN_TERMINAL_ID=</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure></div>
 <div class="env"><p><span class="who"><img src="../images/providers/mellat.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Mellat</strong><code dir="ltr">mellat</code></span></span></p><figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr"><span class="hljs-attr">MELLAT_TERMINAL_ID</span>=
@@ -238,123 +237,124 @@ PASARGAD_TERMINAL_NUMBER=
 ASANPARDAKHT_MERCHANT_CONFIG_ID=</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure></div>
 <div class="env"><p><span class="who"><img src="../images/providers/sepehr.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sepehr</strong><code dir="ltr">sepehr</code></span></span></p><figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr">SEPEHR_TERMINAL_ID=</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure></div>
 </div>
-<p>Saman needs three things to know:</p>
+<p><strong>Saman</strong> has these requirements:</p>
 <ul>
-<li>Give Saman the IP of your server, or no payment starts.</li>
-<li>The customer goes there with a form that the browser posts, so use the package&#39;s redirect, or <a href="../pay/#spa">send the form yourself</a>. The payment page opens only when the browser tells which site it came from, so don&#39;t send <code dir="ltr">Referrer-Policy: no-referrer</code>.</li>
-<li>Saman knows a payment by the receipt in the callback. When the customer never comes back there is no receipt, so verify fails with <code dir="ltr">in_progress</code>, and Saman gives the money back after 30 minutes. The package refuses a receipt that came for another payment in the last day. It keeps this in the cache, so use one that all your servers share.</li>
+<li>Register your server&#39;s IP address with Saman. Otherwise, no payment starts.</li>
+<li>The browser must post a form to Saman, so use the package&#39;s redirect or <a href="../pay/#spa">submit the form yourself</a>. Saman checks which site the customer came from, so don&#39;t send the <code dir="ltr">Referrer-Policy: no-referrer</code> header.</li>
+<li>Saman identifies a payment by the receipt in the callback. If the customer never comes back, verify fails with <code dir="ltr">in_progress</code>, and Saman returns the money after 30 minutes.</li>
+<li>To refuse a receipt that was used for another payment, the package keeps each receipt in the cache for a day. Use a cache that all your servers share.</li>
+<li>A terminal with BluPay needs no other setting.</li>
 </ul>
-<p>A terminal that has BluPay needs no setting: the payment goes to the address that Saman answers.</p>
-<p>Most of the other banks also need the IP of your server, and these are good to know:</p>
+<p>Most of the other banks also need your server&#39;s IP address. In addition:</p>
 <ul>
-<li><strong>Mellat and AsanPardakht</strong> give <code dir="ltr">verified</code> after verify, and give the money back when nobody settles. Call settle every time, as in the example.</li>
-<li><strong>Bank order numbers.</strong> Mellat, Parsian, Sadad, Pasargad, IranKish, AsanPardakht, Sepehr, BitPay, and Etebarino take only numbers. The package sends your id when it is a number of up to 15 digits, and otherwise makes 15 digits from it, always the same ones. <code dir="ltr">pardakht.Number(id)</code> in Go tells them.</li>
-<li><strong>IranKish</strong> gives a public key. Put the PEM on one line in <code dir="ltr">.env</code>, in quotes and with <code dir="ltr">\n</code> for the ends of its lines.</li>
-<li><strong>Sepehr</strong> listens on port 8081, so your server&#39;s firewall must let it out.</li>
+<li><strong>Mellat and AsanPardakht</strong> return <code dir="ltr">verified</code> after verify, and return the money to the customer if you don&#39;t settle. Call settle every time, as in the example.</li>
+<li><strong>Mellat, Parsian, Sadad, Pasargad, IranKish, AsanPardakht, Sepehr, BitPay, and Etebarino</strong> accept only a number as the order ID. If your ID is a number of up to 15 digits, the package sends it as it is. Otherwise, it makes a 15-digit number from your ID, and the result is always the same. In Go, <code dir="ltr">pardakht.Number(id)</code> returns this number.</li>
+<li><strong>IranKish</strong> gives you a public key. Write the PEM on one line in <code dir="ltr">.env</code>, in quotes, with <code dir="ltr">\n</code> at the end of each line.</li>
+<li><strong>Sepehr</strong> uses port 8081, so your firewall must allow outgoing connections to it.</li>
 </ul>
-<h2 id="facilitators"><a href="#facilitators">Facilitators</a></h2>
+<h2 id="facilitators"><a href="#facilitators">Payment facilitators</a></h2>
 <div class="table names" tabindex="0"><table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Amounts (toman)</th>
+<th>Gateway</th>
+<th>Amount (toman)</th>
 <th>Verify within</th>
 </tr>
 </thead>
 <tbody><tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/zarinpal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Zarinpal</strong><code dir="ltr">zarinpal</code></span></span></th>
-<td data-label="Amounts (toman)">to 100,000,000</td>
+Gateway"><span class="who"><img src="../images/providers/zarinpal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Zarinpal</strong><code dir="ltr">zarinpal</code></span></span></th>
+<td data-label="Amount (toman)">Up to 100,000,000</td>
 <td data-label="Verify within"></td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/zibal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Zibal</strong><code dir="ltr">zibal</code></span></span></th>
-<td data-label="Amounts (toman)">100 to 400,000,000</td>
+Gateway"><span class="who"><img src="../images/providers/zibal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Zibal</strong><code dir="ltr">zibal</code></span></span></th>
+<td data-label="Amount (toman)">100 to 400,000,000</td>
 <td data-label="Verify within"></td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/jibit.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Jibit</strong><code dir="ltr">jibit</code></span></span></th>
-<td data-label="Amounts (toman)">500 to 200,000,000</td>
+Gateway"><span class="who"><img src="../images/providers/jibit.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Jibit</strong><code dir="ltr">jibit</code></span></span></th>
+<td data-label="Amount (toman)">500 to 200,000,000</td>
 <td data-label="Verify within"></td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/vandar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Vandar</strong><code dir="ltr">vandar</code></span></span></th>
-<td data-label="Amounts (toman)">from 100</td>
+Gateway"><span class="who"><img src="../images/providers/vandar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Vandar</strong><code dir="ltr">vandar</code></span></span></th>
+<td data-label="Amount (toman)">From 100</td>
 <td data-label="Verify within">20 minutes</td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/payping.webp" alt="" width="32" height="32" loading="lazy"><span><strong>PayPing</strong><code dir="ltr">payping</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Gateway"><span class="who"><img src="../images/providers/payping.webp" alt="" width="32" height="32" loading="lazy"><span><strong>PayPing</strong><code dir="ltr">payping</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within">10 minutes</td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/nextpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>NextPay</strong><code dir="ltr">nextpay</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Gateway"><span class="who"><img src="../images/providers/nextpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>NextPay</strong><code dir="ltr">nextpay</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within">10 minutes</td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/aqayepardakht.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Aqaye Pardakht</strong><code dir="ltr">aqayepardakht</code></span></span></th>
-<td data-label="Amounts (toman)">1,000 to 400,000,000</td>
+Gateway"><span class="who"><img src="../images/providers/aqayepardakht.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Aqaye Pardakht</strong><code dir="ltr">aqayepardakht</code></span></span></th>
+<td data-label="Amount (toman)">1,000 to 400,000,000</td>
 <td data-label="Verify within"></td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/novinopay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>NovinoPay</strong><code dir="ltr">novinopay</code></span></span></th>
-<td data-label="Amounts (toman)">2,000 to 400,000,000</td>
+Gateway"><span class="who"><img src="../images/providers/novinopay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>NovinoPay</strong><code dir="ltr">novinopay</code></span></span></th>
+<td data-label="Amount (toman)">2,000 to 400,000,000</td>
 <td data-label="Verify within">10 minutes</td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/sepal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sepal</strong><code dir="ltr">sepal</code></span></span></th>
-<td data-label="Amounts (toman)">from 10,000</td>
+Gateway"><span class="who"><img src="../images/providers/sepal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sepal</strong><code dir="ltr">sepal</code></span></span></th>
+<td data-label="Amount (toman)">From 10,000</td>
 <td data-label="Verify within"></td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/paystar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>PayStar</strong><code dir="ltr">paystar</code></span></span></th>
-<td data-label="Amounts (toman)">10,000 to 50,000,000</td>
+Gateway"><span class="who"><img src="../images/providers/paystar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>PayStar</strong><code dir="ltr">paystar</code></span></span></th>
+<td data-label="Amount (toman)">10,000 to 50,000,000</td>
 <td data-label="Verify within">10 minutes</td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/bitpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>BitPay</strong><code dir="ltr">bitpay</code></span></span></th>
-<td data-label="Amounts (toman)">from 100</td>
+Gateway"><span class="who"><img src="../images/providers/bitpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>BitPay</strong><code dir="ltr">bitpay</code></span></span></th>
+<td data-label="Amount (toman)">From 100</td>
 <td data-label="Verify within"></td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/shepa.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Shepa</strong><code dir="ltr">shepa</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Gateway"><span class="who"><img src="../images/providers/shepa.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Shepa</strong><code dir="ltr">shepa</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within">15 minutes</td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/parspal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>ParsPal</strong><code dir="ltr">parspal</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Gateway"><span class="who"><img src="../images/providers/parspal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>ParsPal</strong><code dir="ltr">parspal</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within"></td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/irandargah.webp" alt="" width="32" height="32" loading="lazy"><span><strong>IranDargah</strong><code dir="ltr">irandargah</code></span></span></th>
-<td data-label="Amounts (toman)">10,000 to 400,000,000</td>
+Gateway"><span class="who"><img src="../images/providers/irandargah.webp" alt="" width="32" height="32" loading="lazy"><span><strong>IranDargah</strong><code dir="ltr">irandargah</code></span></span></th>
+<td data-label="Amount (toman)">10,000 to 400,000,000</td>
 <td data-label="Verify within"></td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><span class="letter" aria-hidden="true">P</span><span><strong>Payfa</strong><code dir="ltr">payfa</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Gateway"><span class="who"><span class="letter" aria-hidden="true">P</span><span><strong>Payfa</strong><code dir="ltr">payfa</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within"></td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/sepordeh.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sepordeh</strong><code dir="ltr">sepordeh</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Gateway"><span class="who"><img src="../images/providers/sepordeh.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Sepordeh</strong><code dir="ltr">sepordeh</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within"></td>
 </tr>
 </tbody></table></div>
@@ -440,72 +440,71 @@ PAYSTAR_SIGN_KEY=</code></pre><button type="button" class="copy" aria-label="Cop
 <span class="hljs-comment"># For tests</span>
 <span class="hljs-comment"># SEPORDEH_SANDBOX=true</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure></div>
 </div>
-<p><strong>Vandar&#39;s refresh token</strong> is what refunds, inquiries, and payouts work with, and it needs care:</p>
+<p><strong>Vandar&#39;s refresh token</strong> is needed for refunds, inquiries, and payouts:</p>
 <ul>
-<li>Take the first one from Vandar&#39;s panel. Vandar replaces it at each use, so after the first time the newest one is only in the cache. Use a cache that keeps its data and that all your servers share, such as Redis.</li>
-<li>It ends after 10 days without a use. Ask for the <a href="../payouts/">balance</a> once a day from the scheduler, and it never does.</li>
-<li>If the cache is lost, put a new token from the panel in <code dir="ltr">.env</code>.</li>
+<li>Copy the first token from Vandar&#39;s panel to <code dir="ltr">.env</code>. Vandar replaces the token each time it is used, and the package keeps the newest one in the cache. Use a persistent cache that all your servers share, such as Redis.</li>
+<li>The token expires after 10 days without use. To keep it, ask for the <a href="../payouts/#status">balance</a> once a day from the scheduler.</li>
+<li>If you lose the cache, copy a new token from the panel to <code dir="ltr">.env</code>.</li>
 </ul>
-<p>A refund at Vandar leaves your wallet, and its answer can&#39;t be asked again when it is lost. The refund is then <code dir="ltr">unknown</code>, and a person must look in Vandar&#39;s panel before anyone sends it again.</p>
 <h2 id="credit"><a href="#credit">Credit services</a></h2>
 <div class="table names" tabindex="0"><table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Amounts (toman)</th>
+<th>Service</th>
+<th>Amount (toman)</th>
 <th>Verify within</th>
 </tr>
 </thead>
 <tbody><tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/digipay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Digipay</strong><code dir="ltr">digipay</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Service"><span class="who"><img src="../images/providers/digipay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Digipay</strong><code dir="ltr">digipay</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within">3 minutes</td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/torobpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>TorobPay</strong><code dir="ltr">torobpay</code></span></span></th>
-<td data-label="Amounts (toman)">20,000 to 100,000,000</td>
+Service"><span class="who"><img src="../images/providers/torobpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>TorobPay</strong><code dir="ltr">torobpay</code></span></span></th>
+<td data-label="Amount (toman)">20,000 to 100,000,000</td>
 <td data-label="Verify within">10 minutes</td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/snapppay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>SnappPay</strong><code dir="ltr">snapppay</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Service"><span class="who"><img src="../images/providers/snapppay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>SnappPay</strong><code dir="ltr">snapppay</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within"></td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/azki.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Azki Vam</strong><code dir="ltr">azki</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Service"><span class="who"><img src="../images/providers/azki.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Azki Vam</strong><code dir="ltr">azki</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within"></td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/tara.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Tara</strong><code dir="ltr">tara</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Service"><span class="who"><img src="../images/providers/tara.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Tara</strong><code dir="ltr">tara</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within"></td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/bajet.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Bajet</strong><code dir="ltr">bajet</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Service"><span class="who"><img src="../images/providers/bajet.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Bajet</strong><code dir="ltr">bajet</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within"></td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><img src="../images/providers/vibe.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Vibe</strong><code dir="ltr">vibe</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Service"><span class="who"><img src="../images/providers/vibe.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Vibe</strong><code dir="ltr">vibe</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within"></td>
 </tr>
 <tr><th scope="row" data-label="
 
-Name"><span class="who"><span class="letter" aria-hidden="true">E</span><span><strong>Etebarino</strong><code dir="ltr">etebarino</code></span></span></th>
-<td data-label="Amounts (toman)"></td>
+Service"><span class="who"><span class="letter" aria-hidden="true">E</span><span><strong>Etebarino</strong><code dir="ltr">etebarino</code></span></span></th>
+<td data-label="Amount (toman)"></td>
 <td data-label="Verify within"></td>
 </tr>
 </tbody></table></div>
-<p>Copy the lines of your gateway to <code dir="ltr">.env</code>:</p>
+<p>Copy the lines of your service to <code dir="ltr">.env</code>:</p>
 <div class="envs"><div class="env"><p><span class="who"><img src="../images/providers/digipay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Digipay</strong><code dir="ltr">digipay</code></span></span></p><figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr"><span class="hljs-attr">DIGIPAY_CLIENT_ID</span>=
 <span class="hljs-attr">DIGIPAY_CLIENT_SECRET</span>=
 <span class="hljs-attr">DIGIPAY_USERNAME</span>=
@@ -550,36 +549,39 @@ BAJET_TERMINAL_ID=
 <span class="hljs-attr">ETEBARINO_USERNAME</span>=
 ETEBARINO_PASSWORD=</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure></div>
 </div>
-<p>What each of them wants to know about the order is in <a href="../bnpl/">Buy now, pay later</a>.</p>
-<h2 id="sources"><a href="#sources">Where each gateway comes from</a></h2>
+<p>These services need more information about the order. See <a href="../bnpl/">Buy now, pay later</a>.</p>
+<h2 id="sources"><a href="#sources">Sources</a></h2>
+<p>Each gateway in this package follows one of these sources:</p>
 <div class="table names" tabindex="0"><table>
 <thead>
 <tr>
-<th></th>
-<th></th>
+<th>Source</th>
+<th>Gateways</th>
 </tr>
 </thead>
 <tbody><tr><td data-label="
 
-">Its own documentation</td>
-<td data-label="">Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, PayStar, Shepa, ParsPal, IranDargah, Sepordeh, Pasargad, IranKish, AsanPardakht, Digipay, TorobPay, and Mellat</td>
+Source">The gateway&#39;s own documentation</td>
+<td data-label="Gateways">Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, NextPay, Aqaye Pardakht, NovinoPay, Sepal, PayStar, Shepa, ParsPal, IranDargah, Sepordeh, Pasargad, IranKish, AsanPardakht, Digipay, TorobPay, and Mellat</td>
 </tr>
 <tr><td data-label="
 
-">The code of other open packages that work with it</td>
-<td data-label="">Parsian, Sadad, Sepehr, BitPay, Payfa, SnappPay, Azki Vam, Tara, Bajet, Vibe, and Etebarino</td>
+Source">The code of other open packages that work with it</td>
+<td data-label="Gateways">Parsian, Sadad, Sepehr, BitPay, Payfa, SnappPay, Azki Vam, Tara, Bajet, Vibe, and Etebarino</td>
 </tr>
 </tbody></table></div>
-<p>Mellat follows the guide of Behpardakht itself, version 1.29 from 2023, which another open project keeps. The status of a payment at IranKish follows three open packages, which agree. We found no full documentation of the second group: most of them give it only to their merchants. A code that they don&#39;t have comes as <code dir="ltr">unknown_error</code>. If you have the documentation or find a difference, please <a href="https://github.com/spirket/laravel-pardakht/issues">open an issue</a>.</p>
-<p>IDPay and Pay.ir are left out, because the other packages removed them.</p>
+<p>Mellat follows version 1.29 of Behpardakht&#39;s own guide, from 2023, and its <code dir="ltr">RefundStatus</code> follows an older guide from 2010. The payment status of IranKish and the refund of Zarinpal follow open packages and SDKs, because the public documentation doesn&#39;t have them.</p>
+<p>The gateways in the second row give their full documentation only to merchants. If one of them returns a code that the package doesn&#39;t know, you get <code dir="ltr">unknown_error</code>. If you have the documentation or find a difference, please <a href="https://github.com/spirket/laravel-pardakht/issues">open an issue</a>.</p>
+<p>IDPay and Pay.ir aren&#39;t supported.</p>
 
       </div>
-      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../pay/"><span>Previous</span><strong>Take a payment</strong></a><a class="next" href="../several/"><span>Next</span><strong>Several gateways at once</strong></a></nav>
+      <p class="help"><a href="https://github.com/spirket/laravel-pardakht/edit/main/README.md">Edit this page</a><a href="https://github.com/spirket/laravel-pardakht/issues/new?title=Docs%3A%20gateways">Report a problem</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/CHANGELOG.md">Changelog</a></p>
+      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../pay/"><span>Previous</span><strong>Taking a payment</strong></a><a class="next" href="../several/"><span>Next</span><strong>Multiple gateways</strong></a></nav>
       <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-pardakht">GitHub</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/LICENSE">MIT</a></footer>
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>Copy as Markdown</span></button>
-      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#banks">Banks</a></li><li><a href="#facilitators">Facilitators</a></li><li><a href="#credit">Credit services</a></li><li><a href="#sources">Where each gateway comes from</a></li></ul></nav>
+      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#features">Supported features</a></li><li><a href="#conditions">Conditions of each gateway</a></li><li><a href="#banks">Banks</a></li><li><a href="#facilitators">Payment facilitators</a></li><li><a href="#credit">Credit services</a></li><li><a href="#sources">Sources</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="Copied"></p>

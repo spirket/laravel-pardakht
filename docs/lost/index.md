@@ -1,8 +1,8 @@
-# When the gateway's answer is lost
+# Handle a lost answer from a gateway
 
-When a verify has no answer the status is unknown, and a job verifies again.
+Verify a payment again from a job when the gateway's answer didn't arrive.
 
-When a verify has no answer, the money may have moved. The status is then `unknown`, not `failed`. Run a job every few minutes that verifies again the payments that are `pending` or `unknown`:
+If verify gets no answer, the money may have moved. The status is then `unknown` and not `failed`. Run a job every few minutes that verifies the `pending` and `unknown` payments again:
 
 ```go
 // Every few minutes, for the payments that are pending or unknown:
@@ -19,7 +19,7 @@ let result = verify(&payment, None).await;
 $payment = Pardakht::verify($order->payment, null);
 ```
 
-It is safe to repeat. Where a second verify is an error at the gateway, the package asks for the status first. Stop after an hour or so, and let a person look at what is still `unknown`. A payment whose customer never came back is `in_progress` until its time ends.
+You may repeat this safely. Where a second verify is an error at the gateway, the package asks for the status first. Stop after about an hour, and let a person check the payments that are still `unknown`. A payment whose customer never came back gives `in_progress` until its time ends.
 
-Without a callback, Saman, Mellat, IranKish, Sepehr, PayPing, PayStar, BitPay, ParsPal, Sepordeh, Digipay, and Etebarino can't verify, because only the callback has the number that they need. Save the payment that a failed verify returns, as in the example above, and the job can finish it. At IranKish, asking for the status brings that number too.
+Some gateways can't verify a payment without the callback, because only the callback has the number that they need: Saman, Mellat, IranKish, Sepehr, PayPing, PayStar, BitPay, ParsPal, Sepordeh, Digipay, and Etebarino. For these gateways, save the payment that a failed verify returns, as in [Verifying the payment](../pay/#callback). The job can then finish it. At IranKish, the status also returns this number.
 

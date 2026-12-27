@@ -1,10 +1,12 @@
-# Add your own payment gateway
+# Add a custom payment gateway
 
-A gateway of your own gets the locks, logs, events, and statuses of the package.
+Add a gateway that the package doesn't have, with the same locks, logs, events, and statuses.
 
-A gateway needs `info`, `start`, and `verify`. It only talks to its bank. The locks, logs, events, and statuses come from the package.
+If the package doesn't have your gateway, you may add it. The package gives it the same locks, logs, events, and statuses.
 
-## Write it
+## Writing the gateway
+
+A gateway has three methods. `info` describes it, `start` begins a payment, and `verify` confirms it:
 
 ```go
 type MyBank struct{ Terminal string }
@@ -130,13 +132,17 @@ final class MyBank extends Driver
 }
 ```
 
-## Turn it on
+## Registering the gateway
 
-Add it to the list in Go and Rust. In PHP, add an entry to `gateways` in `config/pardakht.php` with its class as `driver`. The gateway is active when the settings in `REQUIRED` have values.
+In Go and Rust, add the gateway to the list in your application. In PHP, add an entry to `gateways` in `config/pardakht.php`, with your class as its `driver`. The gateway is active when the settings in `REQUIRED` have values.
 
-For [accounts from your database](../several/#accounts), add it to the map of `drivers.All()` in Go, and with `.driver("mybank", |name| MyBank { name, ..Default::default() })` in Rust, where `info` must return that name. In PHP, the account's `driver` is the class.
+For [accounts from your database](../several/#accounts):
 
-## Give it more
+- In Go, add it to the map of `drivers.All()`.
+- In Rust, call `.driver("mybank", |name| MyBank { name, ..Default::default() })`. Its `info` must return that name.
+- In PHP, use your class as the account's `driver`.
 
-For a refund, reverse, status, inquiry, or payout, Go and PHP have an interface for each, and Rust has a method on the same trait. A bank that needs a posted form fills `redirect_fields`, and `redirect` makes the page. A gateway that checks the [payer](../payer/index.md) tells it in the `payer_checks` of its `info`.
+## Supporting more actions
+
+For refunds, reversals, statuses, inquiries, and payouts, implement the matching interface in Go and PHP, or the matching method of the trait in Rust. If your bank needs a posted form, fill `redirect_fields`, and `redirect` builds the page. If your gateway checks the [payer](../payer/index.md), list the checks in the `payer_checks` of its `info`.
 

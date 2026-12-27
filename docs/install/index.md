@@ -1,14 +1,22 @@
 # Install Laravel Pardakht in PHP, Go, or Rust
 
-Add the package to an application in Laravel Go, Laravel Rust, or Laravel for PHP, and list its gateways.
+Add the package to an application in Laravel for PHP, Laravel Go, or Laravel Rust, and register its gateways.
 
-| | |
-| --- | --- |
-| **Go** | `go get github.com/spirket/laravel-pardakht` |
-| **Rust** | `cargo add laravel-pardakht` |
-| **PHP** | `composer require spirket/laravel-pardakht` |
+Install the package in your application:
 
-In Go and Rust, list the gateways that the application uses:
+```sh
+go get github.com/spirket/laravel-pardakht
+```
+
+```sh
+cargo add laravel-pardakht
+```
+
+```sh
+composer require spirket/laravel-pardakht
+```
+
+In Go and Rust, register the package with the gateways that your application uses. In PHP, Laravel discovers the package, and a gateway is active when its settings are in `.env`:
 
 ```go
 import (
@@ -36,7 +44,7 @@ Application::configure().with_providers(|providers| {
 })
 ```
 
-In PHP there is nothing to list: a gateway is active when its settings are in `.env`.
+Then add the settings of each gateway to `.env`. The variables of every gateway are in [Gateways](../gateways/index.md):
 
 ```ini
 ZARINPAL_MERCHANT_ID=your-merchant-id
@@ -48,5 +56,5 @@ TOROBPAY_USERNAME=...
 TOROBPAY_PASSWORD=...
 ```
 
-In Go and Rust the application doesn't start when a listed gateway misses a setting. In PHP, a gateway without any of its settings is off, and one with only some of them is an error.
+If a gateway that you registered misses a setting, the application doesn't start in Go and Rust. In PHP, a gateway without settings is off, and a gateway with only some of its settings gives an error.
 

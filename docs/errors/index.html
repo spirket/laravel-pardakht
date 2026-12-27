@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Errors of a payment | Laravel Pardakht</title>
-  <meta name="description" content="About 650 codes of the gateways become 33, with the bank's own code and message beside them.">
+  <title>Handle payment errors in Laravel | Laravel Pardakht</title>
+  <meta name="description" content="The type of every error, the 33 codes of the package, and the gateway's own code beside them.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-pardakht/errors/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/errors/">
@@ -15,18 +15,18 @@
   <meta property="og:site_name" content="laravel-pardakht">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
-  <meta property="og:title" content="Errors of a payment | Laravel Pardakht">
-  <meta property="og:description" content="About 650 codes of the gateways become 33, with the bank's own code and message beside them.">
+  <meta property="og:title" content="Handle payment errors in Laravel | Laravel Pardakht">
+  <meta property="og:description" content="The type of every error, the 33 codes of the package, and the gateway's own code beside them.">
   <meta property="og:url" content="https://spirket.github.io/laravel-pardakht/errors/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-pardakht/errors/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Errors of a payment","description":"About 650 codes of the gateways become 33, with the bank's own code and message beside them.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/errors/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Errors of a payment","item":"https://spirket.github.io/laravel-pardakht/errors/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Handle payment errors in Laravel","description":"The type of every error, the 33 codes of the package, and the gateway's own code beside them.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/errors/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Handle payment errors in Laravel","item":"https://spirket.github.io/laravel-pardakht/errors/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=586eecd1">
+  <link rel="stylesheet" href="../style.css?v=7c9f0ef6">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=586eecd1" defer></script>
+  <script src="../site.js?v=7c9f0ef6" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -39,7 +39,7 @@
         <spirket-packages lang="en" current="laravel-pardakht"><a href="https://spirket.github.io/packages/">Packages</a></spirket-packages>
       </nav>
       <div class="tools">
-        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span></button>
+        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span><kbd aria-hidden="true">/</kbd></button>
         <div class="code-in"><span>Code in</span><div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
         <button type="button" class="theme" aria-label="Switch between light and dark"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
         <a class="other" href="../fa/errors/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a>
@@ -51,21 +51,21 @@
     <aside id="menu">
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/errors/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
-        <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../pay/">Take a payment</a></li><li><a href="../gateways/">Gateways</a></li></ul>
-        <strong>Payments</strong><ul><li><a href="../several/">Several gateways at once</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../payer/">Who must pay</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
+        <strong>Get started</strong><ul><li><a href="../install/">Installation</a></li><li><a href="../pay/">Taking a payment</a></li><li><a href="../gateways/">Gateways</a></li></ul>
+        <strong>Payments</strong><ul><li><a href="../several/">Multiple gateways</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../payer/">Checking the payer</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
         <strong>Other services</strong><ul><li><a href="../inquiries/">Inquiries</a></li><li><a href="../payouts/">Payouts</a></li></ul>
-        <strong>When it goes wrong</strong><ul><li><a href="../statuses/">Statuses</a></li><li><a href="../errors/" aria-current="page">Errors</a></li><li><a href="../lost/">Lost answers</a></li><li><a href="../logs/">Logs</a></li></ul>
-        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Development and tests</a></li><li><a href="../custom/">Your own gateway</a></li><li><a href="../settings/">Settings</a></li><li><a href="../live/">Before you go live</a></li></ul>
+        <strong>When it goes wrong</strong><ul><li><a href="../statuses/">Payment statuses</a></li><li><a href="../errors/" aria-current="page">Error handling</a></li><li><a href="../lost/">Lost answers</a></li><li><a href="../logs/">Logging</a></li></ul>
+        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Testing</a></li><li><a href="../custom/">Custom gateways</a></li><li><a href="../settings/">Configuration</a></li><li><a href="../live/">Going to production</a></li><li><a href="../upgrade/">Upgrading</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-pardakht</a><i aria-hidden="true">/</i><span>When it goes wrong</span></p>
-      <h1>Errors of a payment</h1>
-      <p class="lead">About 650 codes of the gateways become 33, with the bank's own code and message beside them.</p>
+      <h1>Handle payment errors in Laravel</h1>
+      <p class="lead">The type of every error, the 33 codes of the package, and the gateway's own code beside them.</p>
       
       <div class="text">
-<p>Every action fails in one way:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-variable">Err</span>(error) = <span class="hljs-title function_ invoke__">verify</span>(&amp;payment, callback).<span class="hljs-keyword">await</span> {
+<p>Every action gives the same type of error, with a code of the package and the gateway&#39;s own code:</p>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-variable">Err</span>(error) = <span class="hljs-title function_ invoke__">verify</span>(&amp;payment, callback).<span class="hljs-keyword">await</span> {
     error.code; <span class="hljs-comment">// Code::InvalidIp</span>
     error.status; <span class="hljs-comment">// where the payment stands now; error.payment has all of it</span>
     error.bank_code; <span class="hljs-comment">// &quot;-62&quot;, the gateway&#x27;s own code</span>
@@ -76,7 +76,10 @@
 	failed.Status      <span class="hljs-comment">// where the payment stands now; payment.Status is the same</span>
 	failed.BankCode    <span class="hljs-comment">// &quot;-62&quot;, the gateway&#x27;s own code</span>
 	failed.BankMessage <span class="hljs-comment">// the gateway&#x27;s own words</span>
-}</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">try</span> {
+}</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Pardakht</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">PaymentException</span>;
+
+<span class="hljs-keyword">try</span> {
     <span class="hljs-variable">$payment</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">verify</span>(<span class="hljs-variable">$payment</span>, <span class="hljs-variable">$request</span>);
 } <span class="hljs-keyword">catch</span> (PaymentException <span class="hljs-variable">$e</span>) {
     <span class="hljs-variable">$e</span>-&gt;reason;      <span class="hljs-comment">// Code::InvalidIp</span>
@@ -84,53 +87,55 @@
     <span class="hljs-variable">$e</span>-&gt;bankCode;    <span class="hljs-comment">// &quot;-62&quot;, the gateway&#x27;s own code</span>
     <span class="hljs-variable">$e</span>-&gt;bankMessage; <span class="hljs-comment">// the gateway&#x27;s own words</span>
 }</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<h2 id="codes"><a href="#codes">Error codes</a></h2>
 <div class="table names" tabindex="0"><table>
 <thead>
 <tr>
-<th>Code</th>
-<th></th>
+<th>Codes</th>
+<th>Cause</th>
 </tr>
 </thead>
 <tbody><tr><td data-label="
 
-Code"><code dir="ltr">invalid_ip</code>, <code dir="ltr">invalid_merchant</code>, <code dir="ltr">invalid_merchant_or_ip</code>, <code dir="ltr">invalid_credentials</code>, <code dir="ltr">merchant_inactive</code>, <code dir="ltr">not_allowed</code>, <code dir="ltr">invalid_callback_url</code></td>
-<td data-label=""><strong>Your account or settings.</strong> Someone has to fix them</td>
+Codes"><code dir="ltr">invalid_ip</code>, <code dir="ltr">invalid_merchant</code>, <code dir="ltr">invalid_merchant_or_ip</code>, <code dir="ltr">invalid_credentials</code>, <code dir="ltr">merchant_inactive</code>, <code dir="ltr">not_allowed</code>, <code dir="ltr">invalid_callback_url</code></td>
+<td data-label="Cause"><strong>Your account or settings.</strong> A person must fix them</td>
 </tr>
 <tr><td data-label="
 
-Code"><code dir="ltr">invalid_request</code>, <code dir="ltr">amount_out_of_range</code>, <code dir="ltr">duplicate_order</code>, <code dir="ltr">too_many_requests</code>, <code dir="ltr">unsupported</code></td>
-<td data-label=""><strong>The request.</strong> Nothing was charged</td>
+Codes"><code dir="ltr">invalid_request</code>, <code dir="ltr">amount_out_of_range</code>, <code dir="ltr">duplicate_order</code>, <code dir="ltr">too_many_requests</code>, <code dir="ltr">unsupported</code></td>
+<td data-label="Cause"><strong>The request.</strong> No money was taken</td>
 </tr>
 <tr><td data-label="
 
-Code"><code dir="ltr">canceled</code>, <code dir="ltr">not_paid</code>, <code dir="ltr">payer_mismatch</code>, <code dir="ltr">customer_not_eligible</code></td>
-<td data-label=""><strong>The customer</strong> didn&#39;t pay, paid with a card that isn&#39;t the <a href="../payer/">payer&#39;s</a>, or the credit service refused them</td>
+Codes"><code dir="ltr">canceled</code>, <code dir="ltr">not_paid</code>, <code dir="ltr">payer_mismatch</code>, <code dir="ltr">customer_not_eligible</code></td>
+<td data-label="Cause"><strong>The customer.</strong> They didn&#39;t pay, paid with a card that isn&#39;t the <a href="../payer/">payer&#39;s</a>, or the credit service refused them</td>
 </tr>
 <tr><td data-label="
 
-Code"><code dir="ltr">payment_not_found</code>, <code dir="ltr">callback_mismatch</code>, <code dir="ltr">amount_mismatch</code>, <code dir="ltr">verify_expired</code>, <code dir="ltr">invalid_state</code>, <code dir="ltr">in_progress</code></td>
-<td data-label=""><strong>The payment</strong> can&#39;t do this, or can&#39;t do it now. After <code dir="ltr">verify_expired</code> the money goes back to the customer</td>
+Codes"><code dir="ltr">payment_not_found</code>, <code dir="ltr">callback_mismatch</code>, <code dir="ltr">amount_mismatch</code>, <code dir="ltr">verify_expired</code>, <code dir="ltr">invalid_state</code>, <code dir="ltr">in_progress</code></td>
+<td data-label="Cause"><strong>The payment.</strong> It isn&#39;t in a state that allows this action. After <code dir="ltr">verify_expired</code> the money goes back to the customer</td>
 </tr>
 <tr><td data-label="
 
-Code"><code dir="ltr">refund_not_allowed</code>, <code dir="ltr">refund_expired</code>, <code dir="ltr">refund_exceeds_payment</code>, <code dir="ltr">refund_not_found</code>, <code dir="ltr">refund_failed</code></td>
-<td data-label=""><strong>The refund</strong></td>
+Codes"><code dir="ltr">refund_not_allowed</code>, <code dir="ltr">refund_expired</code>, <code dir="ltr">refund_exceeds_payment</code>, <code dir="ltr">refund_not_found</code>, <code dir="ltr">refund_failed</code></td>
+<td data-label="Cause"><strong>The refund.</strong> The gateway refused it or can&#39;t find it</td>
 </tr>
 <tr><td data-label="
 
-Code"><code dir="ltr">not_found</code>, <code dir="ltr">insufficient_balance</code></td>
-<td data-label=""><strong>An inquiry or a payout.</strong> The company has nothing under this number, or your account there doesn&#39;t have the money</td>
+Codes"><code dir="ltr">not_found</code>, <code dir="ltr">insufficient_balance</code></td>
+<td data-label="Cause"><strong>An inquiry or a payout.</strong> The provider has no record of this number, or your account there is short of money</td>
 </tr>
 <tr><td data-label="
 
-Code"><code dir="ltr">gateway_error</code>, <code dir="ltr">gateway_unreachable</code>, <code dir="ltr">unknown_result</code>, <code dir="ltr">unknown_error</code></td>
-<td data-label=""><strong>The gateway.</strong> Nothing changed after <code dir="ltr">gateway_unreachable</code>. After the others it may have</td>
+Codes"><code dir="ltr">gateway_error</code>, <code dir="ltr">gateway_unreachable</code>, <code dir="ltr">unknown_result</code>, <code dir="ltr">unknown_error</code></td>
+<td data-label="Cause"><strong>The gateway.</strong> After <code dir="ltr">gateway_unreachable</code> nothing has changed. After the others, the payment may have changed</td>
 </tr>
 </tbody></table></div>
-<p>A code that we don&#39;t know is <code dir="ltr">unknown_error</code>, with the bank&#39;s code and message, and never a guess.</p>
+<p>If the package doesn&#39;t know a code, you get <code dir="ltr">unknown_error</code> with the gateway&#39;s own code and message.</p>
 
       </div>
-      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../statuses/"><span>Previous</span><strong>Statuses</strong></a><a class="next" href="../lost/"><span>Next</span><strong>Lost answers</strong></a></nav>
+      <p class="help"><a href="https://github.com/spirket/laravel-pardakht/edit/main/README.md">Edit this page</a><a href="https://github.com/spirket/laravel-pardakht/issues/new?title=Docs%3A%20errors">Report a problem</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/CHANGELOG.md">Changelog</a></p>
+      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../statuses/"><span>Previous</span><strong>Payment statuses</strong></a><a class="next" href="../lost/"><span>Next</span><strong>Lost answers</strong></a></nav>
       <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-pardakht">GitHub</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/LICENSE">MIT</a></footer>
     </main>
     <div class="side">

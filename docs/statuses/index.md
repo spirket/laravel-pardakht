@@ -1,18 +1,20 @@
-# The statuses of a payment
+# Payment statuses
 
-The nine statuses, and what to do at each one.
+The nine statuses of a payment, and what to do for each one.
 
-| | | What to do |
+A payment has one of these statuses:
+
+| Status | Meaning | What to do |
 | --- | --- | --- |
-| `pending` | The customer hasn't come back | Wait, or verify from a job |
-| `verified` | The money is certain, and settle is left | Settle |
-| `paid` | Done | Deliver the order |
-| `canceled` | The customer left | Offer another try |
-| `failed` | Not paid | Offer another try |
-| `unknown` | The answer was lost | Say neither yes nor no, and [verify again](../lost/index.md) |
-| `reversed` | Undone | |
-| `refund_pending` | The gateway took the refund | Ask for its status later |
-| `refunded` | The money went back | |
+| `pending` | The customer hasn't come back yet | Wait, or verify from a job |
+| `verified` | The payment is verified, but not settled | Settle it |
+| `paid` | The payment is complete | Deliver the order |
+| `canceled` | The customer canceled | Offer another try |
+| `failed` | The customer didn't pay | Offer another try |
+| `unknown` | The gateway's answer was lost | Tell the customer that you are checking, and [verify again](../lost/index.md) |
+| `reversed` | The payment was reversed | Nothing |
+| `refund_pending` | The gateway accepted the refund | Ask for the refund's status later |
+| `refunded` | The money went back to the customer | Nothing |
 
-`payment.Paid()`, `payment.paid()`, and `$payment->paid()` are true for `verified` and `paid`.
+To check whether the money arrived, call `payment.Paid()`, `payment.paid()`, or `$payment->paid()`. It is true for `verified` and `paid`.
 

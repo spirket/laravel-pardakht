@@ -1,8 +1,8 @@
-# Errors of a payment
+# Handle payment errors in Laravel
 
-About 650 codes of the gateways become 33, with the bank's own code and message beside them.
+The type of every error, the 33 codes of the package, and the gateway's own code beside them.
 
-Every action fails in one way:
+Every action gives the same type of error, with a code of the package and the gateway's own code:
 
 ```go
 payment, err := pardakht.Verify(ctx, payment, callback)
@@ -24,6 +24,9 @@ if let Err(error) = verify(&payment, callback).await {
 ```
 
 ```php
+use Negahi\Pardakht\Facades\Pardakht;
+use Negahi\Pardakht\PaymentException;
+
 try {
     $payment = Pardakht::verify($payment, $request);
 } catch (PaymentException $e) {
@@ -34,15 +37,17 @@ try {
 }
 ```
 
-| Code | |
-| --- | --- |
-| `invalid_ip`, `invalid_merchant`, `invalid_merchant_or_ip`, `invalid_credentials`, `merchant_inactive`, `not_allowed`, `invalid_callback_url` | **Your account or settings.** Someone has to fix them |
-| `invalid_request`, `amount_out_of_range`, `duplicate_order`, `too_many_requests`, `unsupported` | **The request.** Nothing was charged |
-| `canceled`, `not_paid`, `payer_mismatch`, `customer_not_eligible` | **The customer** didn't pay, paid with a card that isn't the [payer's](../payer/index.md), or the credit service refused them |
-| `payment_not_found`, `callback_mismatch`, `amount_mismatch`, `verify_expired`, `invalid_state`, `in_progress` | **The payment** can't do this, or can't do it now. After `verify_expired` the money goes back to the customer |
-| `refund_not_allowed`, `refund_expired`, `refund_exceeds_payment`, `refund_not_found`, `refund_failed` | **The refund** |
-| `not_found`, `insufficient_balance` | **An inquiry or a payout.** The company has nothing under this number, or your account there doesn't have the money |
-| `gateway_error`, `gateway_unreachable`, `unknown_result`, `unknown_error` | **The gateway.** Nothing changed after `gateway_unreachable`. After the others it may have |
+## Error codes
 
-A code that we don't know is `unknown_error`, with the bank's code and message, and never a guess.
+| Codes | Cause |
+| --- | --- |
+| `invalid_ip`, `invalid_merchant`, `invalid_merchant_or_ip`, `invalid_credentials`, `merchant_inactive`, `not_allowed`, `invalid_callback_url` | **Your account or settings.** A person must fix them |
+| `invalid_request`, `amount_out_of_range`, `duplicate_order`, `too_many_requests`, `unsupported` | **The request.** No money was taken |
+| `canceled`, `not_paid`, `payer_mismatch`, `customer_not_eligible` | **The customer.** They didn't pay, paid with a card that isn't the [payer's](../payer/index.md), or the credit service refused them |
+| `payment_not_found`, `callback_mismatch`, `amount_mismatch`, `verify_expired`, `invalid_state`, `in_progress` | **The payment.** It isn't in a state that allows this action. After `verify_expired` the money goes back to the customer |
+| `refund_not_allowed`, `refund_expired`, `refund_exceeds_payment`, `refund_not_found`, `refund_failed` | **The refund.** The gateway refused it or can't find it |
+| `not_found`, `insufficient_balance` | **An inquiry or a payout.** The provider has no record of this number, or your account there is short of money |
+| `gateway_error`, `gateway_unreachable`, `unknown_result`, `unknown_error` | **The gateway.** After `gateway_unreachable` nothing has changed. After the others, the payment may have changed |
+
+If the package doesn't know a code, you get `unknown_error` with the gateway's own code and message.
 

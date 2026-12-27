@@ -1,20 +1,40 @@
-# ذخیره‌ی پرداخت‌ها در پایگاه داده
+# ذخیره‌ی پرداخت‌ها در دیتابیس
 
-دو جدول پکیج، که تا خودتان روشن نکنید خاموش‌اند.
+پرداخت‌ها و ایونت‌های آن‌ها را برای پشتیبانی و گزارش در دو جدول نگه دارید.
 
-با `PARDAKHT_STORE=true` پکیج هر پرداخت را در `pardakht_payments` و هر عملیات را با کد بانک در `pardakht_events` نگه می‌دارد. در Rust این feature را هم اضافه کنید: `cargo add laravel-pardakht --features store`.
+پکیج می‌تواند هر پرداخت را در جدول `pardakht_payments` و هر عملیات را همراه کد بانک در جدول `pardakht_events` نگه دارد. از این جدول‌ها برای پشتیبانی و گزارش استفاده کنید. کد شما همچنان با پرداختی کار می‌کند که در سفارش ذخیره شده است.
 
-پکیج هیچ‌وقت خودش جدولی نمی‌سازد. migration آن را به برنامه‌ی خودتان کپی کنید، که آنجا می‌توانید تغییرش هم بدهید، و `migrate` را اجرا کنید:
+## ساختن جدول‌ها
 
-
-| | |
-| --- | --- |
-| **Go** | `laravel pardakht:publish migrations` |
-| **Rust** | `laravel pardakht:publish migrations` |
-| **PHP** | `php artisan vendor:publish --tag=pardakht-migrations` |
+مایگریشن را در برنامه‌ی خود منتشر کنید، در صورت نیاز آن را تغییر دهید و `migrate` را اجرا کنید:
 
 
-در Go خطی را که دستور نشان می‌دهد به `All` در `database/migrations/migrations.go` اضافه کنید. در Rust برنامه را دوباره build کنید. فایلی که از قبل باشد عوض نمی‌شود.
+```sh
+laravel pardakht:publish migrations
+```
+
+```sh
+laravel pardakht:publish migrations
+```
+
+```sh
+php artisan vendor:publish --tag=pardakht-migrations
+```
+
+
+در Go، خطی را که دستور نمایش می‌دهد به `All` در `database/migrations/migrations.go` اضافه کنید. در Rust، برنامه را دوباره build کنید. فایلی که از قبل وجود داشته باشد تغییر نمی‌کند.
+
+سپس `PARDAKHT_STORE=true` را تنظیم کنید. در Rust این feature را هم فعال کنید:
+
+
+```sh
+cargo add laravel-pardakht --features store
+```
+
+
+## خواندن سابقه‌ی یک پرداخت
+
+پرداخت ذخیره‌شده و ایونت‌های آن را به ترتیب می‌توانید بخوانید:
 
 
 ```go
@@ -32,6 +52,4 @@ $payment = Pardakht::find($id);
 $events = Pardakht::history($id);
 ```
 
-
-این برای پشتیبانی و گزارش است و اجباری نیست. رویدادها به ترتیب می‌گویند چه بر سر یک پرداخت آمده است.
 

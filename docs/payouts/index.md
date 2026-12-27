@@ -1,10 +1,10 @@
-# Send money to an IBAN with Vandar, Jibit, NextPay, and Aqaye Pardakht
+# Payouts to an IBAN with Vandar, Jibit, NextPay, and Aqaye Pardakht
 
-Send money to an IBAN once, follow it, and know what to do when the answer is lost.
+Send money to an IBAN once, follow it, and handle a lost answer safely.
 
-A payout sends money from your account at Vandar, Jibit, or NextPay to any IBAN, for example to a seller. Aqaye Pardakht sends it only to the IBANs that you registered in its panel.
+A payout sends money from your account at Vandar, Jibit, or NextPay to any IBAN, for example to a seller. Aqaye Pardakht sends money only to the IBANs that you registered in its panel.
 
-## Turn it on
+## Configuring payouts
 
 ```ini
 VANDAR_BUSINESS=your-business-name
@@ -21,9 +21,11 @@ AQAYEPARDAKHT_ACCOUNT=...
 AQAYEPARDAKHT_CODE=...
 ```
 
-Read about [Vandar's refresh token](../gateways/#facilitators) before you use it. Jibit may ask for the IP of your server for larger amounts. Without `JIBIT_PAYOUT_IBAN` the balance is `unsupported`. Aqaye Pardakht needs `AQAYEPARDAKHT_PIN` too.
+- **Vandar:** first read about its [refresh token](../gateways/#facilitators).
+- **Jibit** may need your server's IP address for larger amounts. Without `JIBIT_PAYOUT_IBAN`, the balance is `unsupported`.
+- **Aqaye Pardakht** also needs `AQAYEPARDAKHT_PIN`.
 
-## Send money
+## Sending a payout
 
 ```go
 payout, err := pardakht.SendPayout(ctx, pardakht.Payout{
@@ -50,6 +52,12 @@ let result = send_payout(Payout {
 ```
 
 ```php
+use Illuminate\Support\Str;
+use Negahi\Pardakht\Facades\Pardakht;
+use Negahi\Pardakht\Money;
+use Negahi\Pardakht\PaymentException;
+use Negahi\Pardakht\Payout;
+
 try {
     $payout = Pardakht::sendPayout(new Payout(
         id: (string) Str::ulid(), // a new one for each payout, also after one that failed
@@ -64,16 +72,16 @@ try {
 // Save it: a JSON column with the cast Payout::class keeps it.
 ```
 
-Each company wants something of its own:
+Each provider has its own rules:
 
-- **Vandar** requires the `reason`, one of the central bank's codes, such as `GDDS`, and the amount must be whole tomans.
-- **Jibit** takes one of its own names as the `reason`, and it can be empty.
-- **NextPay** requires the name of the account's owner, as `name` in the payout's `extra`. The id can have only English letters, digits, `-`, and `_`. The fee leaves your balance, so the whole amount arrives.
-- **Aqaye Pardakht** takes whole tomans, from 5,000.
+- **Vandar** requires a `reason`, which is one of the central bank's codes, such as `GDDS`. The amount must be in whole tomans.
+- **Jibit** accepts one of its own names as the `reason`. It may be empty.
+- **NextPay** requires the name of the account's owner, as `name` in the payout's `extra`. The ID may have only English letters, digits, `-`, and `_`. The fee is taken from your balance, so the whole amount arrives.
+- **Aqaye Pardakht** accepts whole tomans, from 5,000.
 
-## Ask where it is
+## Checking a payout
 
-Banks move the money in cycles, so a payout stays `pending` for a while. Ask from a job:
+Banks move the money in cycles, so a payout stays `pending` for some time. Check it from a job:
 
 ```go
 payout, err = pardakht.PayoutStatus(ctx, payout)
@@ -93,22 +101,23 @@ $payout = Pardakht::cancelPayout($payout); // only at Vandar, before the bank st
 $balance = Pardakht::balanceOf('vandar');
 ```
 
-| | |
+| Status | Meaning |
 | --- | --- |
-| `pending` | On its way |
-| `paid` | It arrived. A bank can still send it back, for example from a closed account, and then it becomes `failed` |
-| `canceled` | You took it back |
-| `failed` | It didn't leave, or it came back |
-| `unknown` | The answer was lost, or only a part arrived |
+| `pending` | The money is on its way |
+| `paid` | The money arrived. The bank can still send it back, for example from a closed account, and the payout then becomes `failed` |
+| `canceled` | You canceled the payout |
+| `failed` | The money wasn't sent, or it came back |
+| `unknown` | The answer was lost, or only a part of it arrived |
 
-Two of them tell less:
+- **NextPay** documents only the status of a payout that arrived. Before that, you get `unknown_result` with its own word in `bank_code`, and the payout keeps its status. If this lasts more than a day or two, check its panel.
+- **Aqaye Pardakht** doesn't store your ID, so it can't find a payout whose answer was lost.
 
-- **NextPay** explains only the status of a payout that arrived. Until then the status call is the error `unknown_result`, with NextPay's own word in `bank_code`, and the payout keeps the status that it had. Look in NextPay's panel when it stays so for more than a day or two.
-- **Aqaye Pardakht** doesn't take your id. When the answer of a payout is lost, nobody can ask for it, and a person must look in its panel before anyone sends it again.
+## Handling a lost answer
 
-## When the answer is lost
+> [!WARNING]
+> After `unknown`, don't send the money again. Wait some minutes and check the status first.
 
-After `unknown`, never send the money again first. Wait some minutes and ask for the status. When that says `failed` or `canceled`, send a payout with a new id. When it stays `unknown`, a person must look in the company's panel.
+If the status is `failed` or `canceled`, send a payout with a new ID. If it stays `unknown`, or if the provider is Aqaye Pardakht, check the provider's panel.
 
-A payout with a `tracking_code`, or one that isn't `pending`, is never sent twice: it fails with `invalid_state`. Payouts aren't in the package's tables, so save them yourself. Each operation of a payout dispatches its own event: `PayoutEvent` in Go, and `PayoutFinished` in Rust and PHP.
+The package never sends the same payout twice. If a payout has a `tracking_code`, or isn't `pending`, you get `invalid_state`. The package doesn't store payouts in its tables, so save them yourself. Each operation dispatches an event: `PayoutEvent` in Go, and `PayoutFinished` in Rust and PHP.
 
