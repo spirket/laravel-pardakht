@@ -1,4 +1,4 @@
-# Buy now, pay later with Digipay and TorobPay
+# Buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more
 
 A credit service is a gateway that asks for more about the order.
 

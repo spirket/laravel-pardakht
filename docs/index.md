@@ -1,15 +1,15 @@
 # Laravel Pardakht: Iranian payment gateways and BNPL for PHP, Golang, and Rust
 
-Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 5 more Iranian gateways, and buy now, pay later with Digipay and TorobPay, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.
+Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 18 more Iranian gateways, and buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more services, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.
 
-13 gateways and credit services with one kind of payment, one set of errors, and rules for the answers that go wrong.
+32 gateways and credit services with one kind of payment, one set of errors, and rules for the answers that go wrong.
 
 - [Install Laravel Pardakht in PHP, Go, or Rust](https://spirket.github.io/laravel-pardakht/install/index.md): Add the package to an application in Laravel Go, Laravel Rust, or Laravel for PHP, and list its gateways.
 - [Take a payment in Laravel through an Iranian gateway](https://spirket.github.io/laravel-pardakht/pay/index.md): Start a payment, send the customer to the bank, and verify it when they come back.
-- [Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 10 more](https://spirket.github.io/laravel-pardakht/gateways/index.md): The 13 gateways, the variables that each one needs, its limits, and what it can do after a payment.
+- [Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 10 more](https://spirket.github.io/laravel-pardakht/gateways/index.md): The 32 gateways, the variables that each one needs, its limits, and what it can do after a payment.
 - [Several payment gateways at once](https://spirket.github.io/laravel-pardakht/several/index.md): Use several gateways, or several accounts of one gateway, each under its own name.
 - [A checkout page where the customer chooses the gateway](https://spirket.github.io/laravel-pardakht/checkout/index.md): Show the customer the gateways that can take this order.
-- [Buy now, pay later with Digipay and TorobPay](https://spirket.github.io/laravel-pardakht/bnpl/index.md): A credit service is a gateway that asks for more about the order.
+- [Buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more](https://spirket.github.io/laravel-pardakht/bnpl/index.md): A credit service is a gateway that asks for more about the order.
 - [Refund, reverse, and settle a payment](https://spirket.github.io/laravel-pardakht/refunds/index.md): Reverse, refund, settle, deliver, and update, where the gateway has them.
 - [The statuses of a payment](https://spirket.github.io/laravel-pardakht/statuses/index.md): The nine statuses, and what to do at each one.
 - [Errors of a payment](https://spirket.github.io/laravel-pardakht/errors/index.md): About 250 codes of the gateways become 30, with the bank's own code and message beside them.

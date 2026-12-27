@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Laravel Pardakht: Iranian payment gateways and BNPL for PHP, Golang, and Rust</title>
-  <meta name="description" content="Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 5 more Iranian gateways, and buy now, pay later with Digipay and TorobPay, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.">
+  <meta name="description" content="Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 18 more Iranian gateways, and buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more services, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-pardakht/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/">
@@ -16,17 +16,17 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
   <meta property="og:title" content="Laravel Pardakht: Iranian payment gateways and BNPL for PHP, Golang, and Rust">
-  <meta property="og:description" content="Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 5 more Iranian gateways, and buy now, pay later with Digipay and TorobPay, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.">
+  <meta property="og:description" content="Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 18 more Iranian gateways, and buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more services, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.">
   <meta property="og:url" content="https://spirket.github.io/laravel-pardakht/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-pardakht/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://spirket.github.io/laravel-pardakht/#site","name":"laravel-pardakht","alternateName":"Laravel Pardakht: Iranian payment gateways and BNPL for PHP, Golang, and Rust","url":"https://spirket.github.io/laravel-pardakht/","inLanguage":"en"},{"@type":"SoftwareSourceCode","@id":"https://spirket.github.io/laravel-pardakht/#package","name":"laravel-pardakht","alternateName":["Laravel Pardakht","Laravel Iranian payment gateway","درگاه پرداخت لاراول"],"description":"Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 5 more Iranian gateways, and buy now, pay later with Digipay and TorobPay, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.","url":"https://spirket.github.io/laravel-pardakht/","codeRepository":"https://github.com/spirket/laravel-pardakht","programmingLanguage":["Rust","Go","PHP"],"license":"https://opensource.org/license/mit","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://spirket.github.io/laravel-pardakht/#site","name":"laravel-pardakht","alternateName":"Laravel Pardakht: Iranian payment gateways and BNPL for PHP, Golang, and Rust","url":"https://spirket.github.io/laravel-pardakht/","inLanguage":"en"},{"@type":"SoftwareSourceCode","@id":"https://spirket.github.io/laravel-pardakht/#package","name":"laravel-pardakht","alternateName":["Laravel Pardakht","Laravel Iranian payment gateway","درگاه پرداخت لاراول"],"description":"Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 18 more Iranian gateways, and buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more services, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.","url":"https://spirket.github.io/laravel-pardakht/","codeRepository":"https://github.com/spirket/laravel-pardakht","programmingLanguage":["Rust","Go","PHP"],"license":"https://opensource.org/license/mit","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"}}]}</script>
   <link rel="icon" href="images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=8bb1d4b9">
+  <link rel="stylesheet" href="style.css?v=61a03a7a">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="site.js?v=8bb1d4b9" defer></script>
+  <script src="site.js?v=61a03a7a" defer></script>
 </head>
 <body class="home" data-home="./">
   <a class="skip" href="#content">Skip to content</a>
@@ -51,7 +51,7 @@
     <section class="hero">
       <div class="promise">
         <h1>Iranian payments for Laravel in Rust, Go, and PHP</h1>
-        <p>13 gateways and credit services with one kind of payment, one set of errors, and rules for the answers that go wrong.</p>
+        <p>32 gateways and credit services with one kind of payment, one set of errors, and rules for the answers that go wrong.</p>
         <a class="button" href="install/">Start with the install<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a>
       </div>
       <form class="demo sim" data-words="{&quot;status&quot;:{&quot;paid&quot;:&quot;paid&quot;,&quot;canceled&quot;:&quot;canceled&quot;,&quot;twice&quot;:&quot;paid&quot;,&quot;other&quot;:&quot;callback_mismatch&quot;,&quot;lost&quot;:&quot;unknown&quot;},&quot;says&quot;:{&quot;paid&quot;:&quot;The money is certain.&quot;,&quot;canceled&quot;:&quot;The customer left the bank's page.&quot;,&quot;twice&quot;:&quot;The payment has already_verified, so you know that an earlier call verified it.&quot;,&quot;other&quot;:&quot;The callback doesn't match this payment, so it is refused.&quot;,&quot;lost&quot;:&quot;The money may have moved, so the payment isn't failed.&quot;},&quot;result&quot;:{&quot;paid&quot;:&quot;Deliver the order&quot;,&quot;canceled&quot;:&quot;Offer another try&quot;,&quot;twice&quot;:&quot;Deliver only if your order changed from unpaid to paid just now&quot;,&quot;other&quot;:&quot;Nothing to deliver&quot;,&quot;lost&quot;:&quot;Say neither yes nor no, and verify again from a job&quot;}}">
@@ -132,24 +132,43 @@
       </div>
     </section>
     <section class="does works">
-      <h2>13 gateways, one kind of payment</h2>
-      <p class="lead">Eleven payment gateways, and two services for buy now, pay later. <a href="gateways/">What each gateway needs and can do<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
+      <h2>32 gateways, one kind of payment</h2>
+      <p class="lead">24 payment gateways, and 8 services for buy now, pay later. <a href="gateways/">What each gateway needs and can do<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
       <ul>
-        <li><img src="images/providers/saman.webp" width="44" height="44" alt="" loading="lazy"><span><strong>Saman</strong><code dir="ltr">saman</code></span></li>
-        <li><img src="images/providers/zarinpal.webp" width="44" height="44" alt="" loading="lazy"><span><strong>Zarinpal</strong><code dir="ltr">zarinpal</code></span></li>
-        <li><img src="images/providers/zibal.webp" width="44" height="44" alt="" loading="lazy"><span><strong>Zibal</strong><code dir="ltr">zibal</code></span></li>
-        <li><img src="images/providers/jibit.webp" width="44" height="44" alt="" loading="lazy"><span><strong>Jibit</strong><code dir="ltr">jibit</code></span></li>
-        <li><img src="images/providers/vandar.webp" width="44" height="44" alt="" loading="lazy"><span><strong>Vandar</strong><code dir="ltr">vandar</code></span></li>
-        <li><img src="images/providers/payping.webp" width="44" height="44" alt="" loading="lazy"><span><strong>PayPing</strong><code dir="ltr">payping</code></span></li>
-        <li><img src="images/providers/nextpay.webp" width="44" height="44" alt="" loading="lazy"><span><strong>NextPay</strong><code dir="ltr">nextpay</code></span></li>
-        <li><img src="images/providers/aqayepardakht.webp" width="44" height="44" alt="" loading="lazy"><span><strong>Aqaye Pardakht</strong><code dir="ltr">aqayepardakht</code></span></li>
-        <li><img src="images/providers/novinopay.webp" width="44" height="44" alt="" loading="lazy"><span><strong>NovinoPay</strong><code dir="ltr">novinopay</code></span></li>
-        <li><img src="images/providers/sepal.webp" width="44" height="44" alt="" loading="lazy"><span><strong>Sepal</strong><code dir="ltr">sepal</code></span></li>
-        <li><img src="images/providers/paystar.webp" width="44" height="44" alt="" loading="lazy"><span><strong>PayStar</strong><code dir="ltr">paystar</code></span></li>
-        <li><img src="images/providers/digipay.webp" width="44" height="44" alt="" loading="lazy"><span><strong>Digipay</strong><code dir="ltr">digipay</code><em>Buy now, pay later</em></span></li>
-        <li><img src="images/providers/torobpay.webp" width="44" height="44" alt="" loading="lazy"><span><strong>TorobPay</strong><code dir="ltr">torobpay</code><em>Buy now, pay later</em></span></li>
+        <li><img src="images/providers/saman.webp" alt="" width="44" height="44" loading="lazy"><span><strong>Saman</strong><code dir="ltr">saman</code></span></li>
+        <li><img src="images/providers/zarinpal.webp" alt="" width="44" height="44" loading="lazy"><span><strong>Zarinpal</strong><code dir="ltr">zarinpal</code></span></li>
+        <li><img src="images/providers/zibal.webp" alt="" width="44" height="44" loading="lazy"><span><strong>Zibal</strong><code dir="ltr">zibal</code></span></li>
+        <li><img src="images/providers/jibit.webp" alt="" width="44" height="44" loading="lazy"><span><strong>Jibit</strong><code dir="ltr">jibit</code></span></li>
+        <li><img src="images/providers/vandar.webp" alt="" width="44" height="44" loading="lazy"><span><strong>Vandar</strong><code dir="ltr">vandar</code></span></li>
+        <li><img src="images/providers/payping.webp" alt="" width="44" height="44" loading="lazy"><span><strong>PayPing</strong><code dir="ltr">payping</code></span></li>
+        <li><img src="images/providers/nextpay.webp" alt="" width="44" height="44" loading="lazy"><span><strong>NextPay</strong><code dir="ltr">nextpay</code></span></li>
+        <li><img src="images/providers/aqayepardakht.webp" alt="" width="44" height="44" loading="lazy"><span><strong>Aqaye Pardakht</strong><code dir="ltr">aqayepardakht</code></span></li>
+        <li><img src="images/providers/novinopay.webp" alt="" width="44" height="44" loading="lazy"><span><strong>NovinoPay</strong><code dir="ltr">novinopay</code></span></li>
+        <li><img src="images/providers/sepal.webp" alt="" width="44" height="44" loading="lazy"><span><strong>Sepal</strong><code dir="ltr">sepal</code></span></li>
+        <li><img src="images/providers/paystar.webp" alt="" width="44" height="44" loading="lazy"><span><strong>PayStar</strong><code dir="ltr">paystar</code></span></li>
+        <li><span class="letter" aria-hidden="true">M</span><span><strong>Mellat</strong><code dir="ltr">mellat</code></span></li>
+        <li><span class="letter" aria-hidden="true">P</span><span><strong>Parsian</strong><code dir="ltr">parsian</code></span></li>
+        <li><span class="letter" aria-hidden="true">S</span><span><strong>Sadad</strong><code dir="ltr">sadad</code></span></li>
+        <li><span class="letter" aria-hidden="true">P</span><span><strong>Pasargad</strong><code dir="ltr">pasargad</code></span></li>
+        <li><span class="letter" aria-hidden="true">I</span><span><strong>IranKish</strong><code dir="ltr">irankish</code></span></li>
+        <li><span class="letter" aria-hidden="true">A</span><span><strong>AsanPardakht</strong><code dir="ltr">asanpardakht</code></span></li>
+        <li><span class="letter" aria-hidden="true">S</span><span><strong>Sepehr</strong><code dir="ltr">sepehr</code></span></li>
+        <li><span class="letter" aria-hidden="true">B</span><span><strong>BitPay</strong><code dir="ltr">bitpay</code></span></li>
+        <li><span class="letter" aria-hidden="true">S</span><span><strong>Shepa</strong><code dir="ltr">shepa</code></span></li>
+        <li><span class="letter" aria-hidden="true">P</span><span><strong>ParsPal</strong><code dir="ltr">parspal</code></span></li>
+        <li><span class="letter" aria-hidden="true">I</span><span><strong>IranDargah</strong><code dir="ltr">irandargah</code></span></li>
+        <li><span class="letter" aria-hidden="true">P</span><span><strong>Payfa</strong><code dir="ltr">payfa</code></span></li>
+        <li><span class="letter" aria-hidden="true">S</span><span><strong>Sepordeh</strong><code dir="ltr">sepordeh</code></span></li>
+        <li><img src="images/providers/digipay.webp" alt="" width="44" height="44" loading="lazy"><span><strong>Digipay</strong><code dir="ltr">digipay</code><em>Buy now, pay later</em></span></li>
+        <li><img src="images/providers/torobpay.webp" alt="" width="44" height="44" loading="lazy"><span><strong>TorobPay</strong><code dir="ltr">torobpay</code><em>Buy now, pay later</em></span></li>
+        <li><span class="letter" aria-hidden="true">S</span><span><strong>SnappPay</strong><code dir="ltr">snapppay</code><em>Buy now, pay later</em></span></li>
+        <li><span class="letter" aria-hidden="true">A</span><span><strong>Azki Vam</strong><code dir="ltr">azki</code><em>Buy now, pay later</em></span></li>
+        <li><span class="letter" aria-hidden="true">T</span><span><strong>Tara</strong><code dir="ltr">tara</code><em>Buy now, pay later</em></span></li>
+        <li><span class="letter" aria-hidden="true">B</span><span><strong>Bajet</strong><code dir="ltr">bajet</code><em>Buy now, pay later</em></span></li>
+        <li><span class="letter" aria-hidden="true">V</span><span><strong>Vibe</strong><code dir="ltr">vibe</code><em>Buy now, pay later</em></span></li>
+        <li><span class="letter" aria-hidden="true">E</span><span><strong>Etebarino</strong><code dir="ltr">etebarino</code><em>Buy now, pay later</em></span></li>
       </ul>
-      <p class="honest">The names and logos belong to their owners. The package works with their public APIs and isn't made with them. It was tested on answers written from their documentation, not with real accounts.</p>
+      <p class="honest">The names and logos belong to their owners. The package works with their public APIs and isn't made with them. It was tested on answers written from the documentation of 13 of them and, for the other 19, from the code of other open packages. It was not tested with real accounts.</p>
     </section>
     <section class="does">
       <h2>What it does</h2>
@@ -157,7 +176,7 @@
         <li><a href="pay/"><strong>One kind of payment</strong><span>Every gateway takes the same order and returns the same payment.</span></a></li>
         <li><a href="errors/"><strong>One set of errors</strong><span>About 250 codes of the gateways become 30 codes and 9 statuses.</span></a></li>
         <li><a href="several/"><strong>Several gateways at once</strong><span>And several accounts of one gateway, each under its own name.</span></a></li>
-        <li><a href="bnpl/"><strong>Buy now, pay later</strong><span>Digipay and TorobPay are gateways like the others.</span></a></li>
+        <li><a href="bnpl/"><strong>Buy now, pay later</strong><span>The 8 credit services are gateways like the others.</span></a></li>
         <li><a href="lost/"><strong>Rules for lost answers</strong><span>A payment that may have moved money is unknown, never failed.</span></a></li>
         <li><a href="refunds/"><strong>Refunds and reversals</strong><span>Where the gateway has them, in one way.</span></a></li>
         <li><a href="logs/"><strong>Full logs</strong><span>Every request, without keys, tokens, or whole card numbers.</span></a></li>

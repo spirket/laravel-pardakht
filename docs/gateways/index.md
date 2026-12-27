@@ -1,6 +1,6 @@
 # Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 10 more
 
-The 13 gateways, the variables that each one needs, its limits, and what it can do after a payment.
+The 32 gateways, the variables that each one needs, its limits, and what it can do after a payment.
 
 | Name | Variables | Amounts (toman) | Verify within |
 | --- | --- | --- | --- |

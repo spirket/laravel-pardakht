@@ -24,8 +24,17 @@ const order = ["install", "pay", "gateways", "several", "checkout", "bnpl", "ref
 // The parts of a page that "On this page" lists, in the order of its "###" headings.
 const parts = { pay: ["payment"], gateways: ["sources"] };
 const guides = { en: "README.md", fa: "README.fa.md" };
-// The gateways of the first page: the name in the settings, in English, and in Persian. The last two are credit services.
-const providers = [["saman", "Saman", "سامان"], ["zarinpal", "Zarinpal", "زرین‌پال"], ["zibal", "Zibal", "زیبال"], ["jibit", "Jibit", "جیبیت"], ["vandar", "Vandar", "وندار"], ["payping", "PayPing", "پی‌پینگ"], ["nextpay", "NextPay", "نکست‌پی"], ["aqayepardakht", "Aqaye Pardakht", "آقای پرداخت"], ["novinopay", "NovinoPay", "نوینو"], ["sepal", "Sepal", "سپال"], ["paystar", "PayStar", "پی‌استار"], ["digipay", "Digipay", "دیجی‌پی"], ["torobpay", "TorobPay", "ترب‌پی"]];
+// The gateways of the first page and of the tables: the name in the settings, in English, and in Persian.
+const providers = [["saman", "Saman", "سامان"], ["zarinpal", "Zarinpal", "زرین‌پال"], ["zibal", "Zibal", "زیبال"], ["jibit", "Jibit", "جیبیت"], ["vandar", "Vandar", "وندار"], ["payping", "PayPing", "پی‌پینگ"], ["nextpay", "NextPay", "نکست‌پی"], ["aqayepardakht", "Aqaye Pardakht", "آقای پرداخت"], ["novinopay", "NovinoPay", "نوینو"], ["sepal", "Sepal", "سپال"], ["paystar", "PayStar", "پی‌استار"], ["mellat", "Mellat", "به‌پرداخت ملت"], ["parsian", "Parsian", "پارسیان"], ["sadad", "Sadad", "سداد ملی"], ["pasargad", "Pasargad", "پاسارگاد"], ["irankish", "IranKish", "ایران‌کیش"], ["asanpardakht", "AsanPardakht", "آسان‌پرداخت"], ["sepehr", "Sepehr", "سپهر"], ["bitpay", "BitPay", "بیت‌پی"], ["shepa", "Shepa", "شپا"], ["parspal", "ParsPal", "پارس‌پال"], ["irandargah", "IranDargah", "ایران درگاه"], ["payfa", "Payfa", "پی‌فا"], ["sepordeh", "Sepordeh", "سپرده"], ["digipay", "Digipay", "دیجی‌پی"], ["torobpay", "TorobPay", "ترب‌پی"], ["snapppay", "SnappPay", "اسنپ‌پی"], ["azki", "Azki Vam", "ازکی‌وام"], ["tara", "Tara", "تارا"], ["bajet", "Bajet", "باجت"], ["vibe", "Vibe", "وایب"], ["etebarino", "Etebarino", "اعتبارینو"]];
+// The credit services among them.
+const credit = ["digipay", "torobpay", "snapppay", "azki", "tara", "bajet", "vibe", "etebarino"];
+
+// logo is a gateway's logo, or the first letter of its name while the site has no logo of it.
+function logo(name, label, from, size) {
+  return fs.existsSync(path.join(docs, "images", "providers", `${name}.webp`))
+    ? `<img src="${from}images/providers/${name}.webp" alt="" width="${size}" height="${size}" loading="lazy">`
+    : `<span class="letter" aria-hidden="true">${escape([...label][0])}</span>`;
+}
 const commands = { go: "go get github.com/spirket/laravel-pardakht", rust: "cargo add laravel-pardakht", php: "composer require spirket/laravel-pardakht" };
 
 const languages = {
@@ -35,14 +44,14 @@ const languages = {
     other: { lang: "fa", label: "فارسی" },
     title: "Laravel Pardakht: Iranian payment gateways and BNPL for PHP, Golang, and Rust",
     description:
-      "Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 5 more Iranian gateways, and buy now, pay later with Digipay and TorobPay, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.",
+      "Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 18 more Iranian gateways, and buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more services, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.",
     titles: {
       install: "Install Laravel Pardakht in PHP, Go, or Rust",
       pay: "Take a payment in Laravel through an Iranian gateway",
       gateways: "Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 10 more",
       several: "Several payment gateways at once",
       checkout: "A checkout page where the customer chooses the gateway",
-      bnpl: "Buy now, pay later with Digipay and TorobPay",
+      bnpl: "Buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more",
       refunds: "Refund, reverse, and settle a payment",
       statuses: "The statuses of a payment",
       errors: "Errors of a payment",
@@ -58,7 +67,7 @@ const languages = {
     summaries: {
       install: "Add the package to an application in Laravel Go, Laravel Rust, or Laravel for PHP, and list its gateways.",
       pay: "Start a payment, send the customer to the bank, and verify it when they come back.",
-      gateways: "The 13 gateways, the variables that each one needs, its limits, and what it can do after a payment.",
+      gateways: "The 32 gateways, the variables that each one needs, its limits, and what it can do after a payment.",
       several: "Use several gateways, or several accounts of one gateway, each under its own name.",
       checkout: "Show the customer the gateways that can take this order.",
       bnpl: "A credit service is a gateway that asks for more about the order.",
@@ -81,7 +90,7 @@ const languages = {
       Reference: ["events", "stored", "tests", "custom", "settings", "live"],
     },
     headline: "Iranian payments for Laravel in Rust, Go, and PHP",
-    lead: "13 gateways and credit services with one kind of payment, one set of errors, and rules for the answers that go wrong.",
+    lead: "32 gateways and credit services with one kind of payment, one set of errors, and rules for the answers that go wrong.",
     yes: "Yes",
     no: "No",
     only: "Show only gateways with",
@@ -114,13 +123,13 @@ const languages = {
     add: "Add it to your app",
     addLead: "One command, and the gateway's key in .env. The fake gateway pays without a bank while you develop.",
     second: "Take a payment",
-    with: { title: "13 gateways, one kind of payment", lead: "Eleven payment gateways, and two services for buy now, pay later.", more: "What each gateway needs and can do", note: "The names and logos belong to their owners. The package works with their public APIs and isn't made with them. It was tested on answers written from their documentation, not with real accounts.", credit: "Buy now, pay later" },
+    with: { title: "32 gateways, one kind of payment", lead: "24 payment gateways, and 8 services for buy now, pay later.", more: "What each gateway needs and can do", note: "The names and logos belong to their owners. The package works with their public APIs and isn't made with them. It was tested on answers written from the documentation of 13 of them and, for the other 19, from the code of other open packages. It was not tested with real accounts.", credit: "Buy now, pay later" },
     does: "What it does",
     features: [
       ["pay", "One kind of payment", "Every gateway takes the same order and returns the same payment."],
       ["errors", "One set of errors", "About 250 codes of the gateways become 30 codes and 9 statuses."],
       ["several", "Several gateways at once", "And several accounts of one gateway, each under its own name."],
-      ["bnpl", "Buy now, pay later", "Digipay and TorobPay are gateways like the others."],
+      ["bnpl", "Buy now, pay later", "The 8 credit services are gateways like the others."],
       ["lost", "Rules for lost answers", "A payment that may have moved money is unknown, never failed."],
       ["refunds", "Refunds and reversals", "Where the gateway has them, in one way."],
       ["logs", "Full logs", "Every request, without keys, tokens, or whole card numbers."],
@@ -158,14 +167,14 @@ const languages = {
     other: { lang: "en", label: "English" },
     title: "درگاه پرداخت برای لاراول: پکیج Laravel Pardakht برای PHP، Go و Rust",
     description:
-      "پرداخت از طریق سامان، زرین‌پال، زیبال، جیبیت، وندار، پی‌پینگ و ۵ درگاه ایرانی دیگر، و خرید اقساطی با دیجی‌پی و ترب‌پی، برای Laravel PHP، Laravel Go و Laravel Rust.",
+      "پرداخت از طریق سامان، زرین‌پال، زیبال، جیبیت، وندار، پی‌پینگ و ۱۸ درگاه ایرانی دیگر، و خرید اقساطی با دیجی‌پی، ترب‌پی، اسنپ‌پی و ۵ سرویس دیگر، برای Laravel PHP، Laravel Go و Laravel Rust.",
     titles: {
       install: "نصب Laravel Pardakht در PHP، Go یا Rust",
       pay: "گرفتن پرداخت در لاراول با درگاه ایرانی",
       gateways: "درگاه‌های پرداخت ایرانی برای لاراول: سامان، زرین‌پال، زیبال و ۱۰ درگاه دیگر",
       several: "چند درگاه پرداخت هم‌زمان",
       checkout: "صفحه‌ی انتخاب درگاه برای مشتری",
-      bnpl: "خرید اقساطی با دیجی‌پی و ترب‌پی",
+      bnpl: "خرید اقساطی با دیجی‌پی، ترب‌پی، اسنپ‌پی و ۵ سرویس دیگر",
       refunds: "برگشت پول، لغو و تسویه‌ی پرداخت",
       statuses: "وضعیت‌های پرداخت",
       errors: "خطاهای پرداخت",
@@ -181,7 +190,7 @@ const languages = {
     summaries: {
       install: "پکیج را به برنامه‌ای در Laravel Go، Laravel Rust یا Laravel برای PHP اضافه کنید و درگاه‌هایش را فهرست کنید.",
       pay: "پرداخت را شروع کنید، مشتری را به بانک بفرستید و وقتی برگشت آن را تأیید کنید.",
-      gateways: "۱۳ درگاه، متغیرهایی که هر کدام لازم دارد، محدودیت‌هایش و کارهایی که بعد از پرداخت می‌تواند بکند.",
+      gateways: "۳۲ درگاه، متغیرهایی که هر کدام لازم دارد، محدودیت‌هایش و کارهایی که بعد از پرداخت می‌تواند بکند.",
       several: "چند درگاه، یا چند حساب از یک درگاه، هر کدام با اسم خودش.",
       checkout: "درگاه‌هایی را که می‌توانند این سفارش را بگیرند به مشتری نشان دهید.",
       bnpl: "سرویس اعتباری هم یک درگاه است که فقط اطلاعات بیشتری از سفارش می‌خواهد.",
@@ -204,7 +213,7 @@ const languages = {
       مرجع: ["events", "stored", "tests", "custom", "settings", "live"],
     },
     headline: "درگاه پرداخت برای لاراول در Rust، Go و PHP",
-    lead: "۱۳ درگاه و سرویس اعتباری با یک نوع پرداخت، یک مجموعه خطا، و قاعده برای پاسخ‌هایی که درست نمی‌رسند.",
+    lead: "۳۲ درگاه و سرویس اعتباری با یک نوع پرداخت، یک مجموعه خطا، و قاعده برای پاسخ‌هایی که درست نمی‌رسند.",
     yes: "دارد",
     no: "ندارد",
     only: "فقط درگاه‌هایی که این را دارند",
@@ -237,13 +246,13 @@ const languages = {
     add: "به برنامه‌تان اضافه کنید",
     addLead: "یک دستور، و کلید درگاه در ‎.env‎. در زمان توسعه درگاه fake بدون بانک پرداخت می‌کند.",
     second: "گرفتن پرداخت",
-    with: { title: "۱۳ درگاه، یک نوع پرداخت", lead: "یازده درگاه پرداخت و دو سرویس خرید اقساطی.", more: "هر درگاه چه لازم دارد و چه می‌کند", note: "نام‌ها و نشان‌ها متعلق به صاحبانشان است. پکیج با API عمومی آن‌ها کار می‌کند و با همکاری آن‌ها ساخته نشده است. با پاسخ‌هایی تست شده که از روی مستنداتشان نوشته شده‌اند، نه با حساب واقعی.", credit: "خرید اقساطی" },
+    with: { title: "۳۲ درگاه، یک نوع پرداخت", lead: "۲۴ درگاه پرداخت و ۸ سرویس خرید اقساطی.", more: "هر درگاه چه لازم دارد و چه می‌کند", note: "نام‌ها و نشان‌ها متعلق به صاحبانشان است. پکیج با API عمومی آن‌ها کار می‌کند و با همکاری آن‌ها ساخته نشده است. با پاسخ‌هایی تست شده که برای ۱۳ درگاه از روی مستندات خودشان و برای ۱۹ درگاه دیگر از روی کد پکیج‌های متن‌باز دیگر نوشته شده‌اند. با حساب واقعی تست نشده است.", credit: "خرید اقساطی" },
     does: "چه کار می‌کند",
     features: [
       ["pay", "یک نوع پرداخت", "همه‌ی درگاه‌ها یک نوع سفارش می‌گیرند و یک نوع پرداخت برمی‌گردانند."],
       ["errors", "یک مجموعه خطا", "حدود ۲۵۰ کد درگاه‌ها به ۳۰ کد و ۹ وضعیت تبدیل می‌شوند."],
       ["several", "چند درگاه هم‌زمان", "و چند حساب از یک درگاه، هر کدام با اسم خودش."],
-      ["bnpl", "خرید اقساطی", "دیجی‌پی و ترب‌پی هم درگاه‌هایی مثل بقیه‌اند."],
+      ["bnpl", "خرید اقساطی", "۸ سرویس اعتباری هم درگاه‌هایی مثل بقیه‌اند."],
       ["lost", "قاعده برای پاسخ گم‌شده", "پرداختی که شاید پولش جابه‌جا شده unknown است، نه failed."],
       ["refunds", "برگشت پول و لغو", "هر جا که درگاه آن را دارد، به یک روش."],
       ["logs", "لاگ کامل", "همه‌ی درخواست‌ها، بدون کلید، توکن و شماره‌ی کامل کارت."],
@@ -414,7 +423,7 @@ function ticks(table, text, theirs) {
     const [, id] = cells[0].match(/^<code>([a-z]+)<\/code>$/) ?? [];
     const [, en, fa] = providers.find(([name]) => name === id) ?? [];
     const head = en
-      ? `<th scope="row"><span class="who"><img src="${text.dir === "rtl" ? "../../" : "../"}images/providers/${id}.webp" alt="" width="32" height="32" loading="lazy"><span><strong>${text.dir === "rtl" ? fa : en}</strong><code dir="ltr">${id}</code></span></span></th>`
+      ? `<th scope="row"><span class="who">${logo(id, text.dir === "rtl" ? fa : en, text.dir === "rtl" ? "../../" : "../", 32)}<span><strong>${text.dir === "rtl" ? fa : en}</strong><code dir="ltr">${id}</code></span></span></th>`
       : `<th scope="row">${cells[0]}</th>`;
     const rest = cells.slice(1).map((cell, at) => {
       const label = ` data-label="${escape(labels[at + 1])}"`;
@@ -619,7 +628,6 @@ function homePage(id, pages) {
     .map(([answer, label]) => `<button type="button" data-answer="${answer}" aria-pressed="${answer === first}">${label}</button>`)
     .join("");
   const words = escape(JSON.stringify({ status: sim.status, says: sim.says, result: sim.result }));
-  const credit = ["digipay", "torobpay"];
 
   return layout(id, {
     title: text.title,
@@ -665,7 +673,7 @@ function homePage(id, pages) {
       <h2>${text.with.title}</h2>
       <p class="lead">${text.with.lead} <a href="gateways/">${text.with.more}${icons.forward}</a></p>
       <ul>
-        ${providers.map(([name, en, fa]) => `<li><img src="${id === "fa" ? "../" : ""}images/providers/${name}.webp" width="44" height="44" alt="" loading="lazy"><span><strong>${id === "fa" ? fa : en}</strong><code dir="ltr">${name}</code>${credit.includes(name) ? `<em>${text.with.credit}</em>` : ""}</span></li>`).join("\n        ")}
+        ${providers.map(([name, en, fa]) => `<li>${logo(name, id === "fa" ? fa : en, id === "fa" ? "../" : "", 44)}<span><strong>${id === "fa" ? fa : en}</strong><code dir="ltr">${name}</code>${credit.includes(name) ? `<em>${text.with.credit}</em>` : ""}</span></li>`).join("\n        ")}
       </ul>
       <p class="honest">${text.with.note}</p>
     </section>

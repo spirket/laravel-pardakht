@@ -1,15 +1,15 @@
 # laravel-pardakht
 
-> Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 5 more Iranian gateways, and buy now, pay later with Digipay and TorobPay, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.
+> Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 18 more Iranian gateways, and buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more services, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.
 
 ## The guide
 
 - [Install Laravel Pardakht in PHP, Go, or Rust](https://spirket.github.io/laravel-pardakht/install/index.md): Add the package to an application in Laravel Go, Laravel Rust, or Laravel for PHP, and list its gateways.
 - [Take a payment in Laravel through an Iranian gateway](https://spirket.github.io/laravel-pardakht/pay/index.md): Start a payment, send the customer to the bank, and verify it when they come back.
-- [Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 10 more](https://spirket.github.io/laravel-pardakht/gateways/index.md): The 13 gateways, the variables that each one needs, its limits, and what it can do after a payment.
+- [Iranian payment gateways for Laravel: Saman, Zarinpal, Zibal, and 10 more](https://spirket.github.io/laravel-pardakht/gateways/index.md): The 32 gateways, the variables that each one needs, its limits, and what it can do after a payment.
 - [Several payment gateways at once](https://spirket.github.io/laravel-pardakht/several/index.md): Use several gateways, or several accounts of one gateway, each under its own name.
 - [A checkout page where the customer chooses the gateway](https://spirket.github.io/laravel-pardakht/checkout/index.md): Show the customer the gateways that can take this order.
-- [Buy now, pay later with Digipay and TorobPay](https://spirket.github.io/laravel-pardakht/bnpl/index.md): A credit service is a gateway that asks for more about the order.
+- [Buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more](https://spirket.github.io/laravel-pardakht/bnpl/index.md): A credit service is a gateway that asks for more about the order.
 - [Refund, reverse, and settle a payment](https://spirket.github.io/laravel-pardakht/refunds/index.md): Reverse, refund, settle, deliver, and update, where the gateway has them.
 - [The statuses of a payment](https://spirket.github.io/laravel-pardakht/statuses/index.md): The nine statuses, and what to do at each one.
 - [Errors of a payment](https://spirket.github.io/laravel-pardakht/errors/index.md): About 250 codes of the gateways become 30, with the bank's own code and message beside them.
@@ -26,10 +26,10 @@
 
 - [نصب Laravel Pardakht در PHP، Go یا Rust](https://spirket.github.io/laravel-pardakht/fa/install/index.md): پکیج را به برنامه‌ای در Laravel Go، Laravel Rust یا Laravel برای PHP اضافه کنید و درگاه‌هایش را فهرست کنید.
 - [گرفتن پرداخت در لاراول با درگاه ایرانی](https://spirket.github.io/laravel-pardakht/fa/pay/index.md): پرداخت را شروع کنید، مشتری را به بانک بفرستید و وقتی برگشت آن را تأیید کنید.
-- [درگاه‌های پرداخت ایرانی برای لاراول: سامان، زرین‌پال، زیبال و ۱۰ درگاه دیگر](https://spirket.github.io/laravel-pardakht/fa/gateways/index.md): ۱۳ درگاه، متغیرهایی که هر کدام لازم دارد، محدودیت‌هایش و کارهایی که بعد از پرداخت می‌تواند بکند.
+- [درگاه‌های پرداخت ایرانی برای لاراول: سامان، زرین‌پال، زیبال و ۱۰ درگاه دیگر](https://spirket.github.io/laravel-pardakht/fa/gateways/index.md): ۳۲ درگاه، متغیرهایی که هر کدام لازم دارد، محدودیت‌هایش و کارهایی که بعد از پرداخت می‌تواند بکند.
 - [چند درگاه پرداخت هم‌زمان](https://spirket.github.io/laravel-pardakht/fa/several/index.md): چند درگاه، یا چند حساب از یک درگاه، هر کدام با اسم خودش.
 - [صفحه‌ی انتخاب درگاه برای مشتری](https://spirket.github.io/laravel-pardakht/fa/checkout/index.md): درگاه‌هایی را که می‌توانند این سفارش را بگیرند به مشتری نشان دهید.
-- [خرید اقساطی با دیجی‌پی و ترب‌پی](https://spirket.github.io/laravel-pardakht/fa/bnpl/index.md): سرویس اعتباری هم یک درگاه است که فقط اطلاعات بیشتری از سفارش می‌خواهد.
+- [خرید اقساطی با دیجی‌پی، ترب‌پی، اسنپ‌پی و ۵ سرویس دیگر](https://spirket.github.io/laravel-pardakht/fa/bnpl/index.md): سرویس اعتباری هم یک درگاه است که فقط اطلاعات بیشتری از سفارش می‌خواهد.
 - [برگشت پول، لغو و تسویه‌ی پرداخت](https://spirket.github.io/laravel-pardakht/fa/refunds/index.md): لغو، برگشت پول، تسویه، تحویل و به‌روزرسانی، هر جا که درگاه آن را دارد.
 - [وضعیت‌های پرداخت](https://spirket.github.io/laravel-pardakht/fa/statuses/index.md): نُه وضعیت، و اینکه در هر کدام چه کار کنید.
 - [خطاهای پرداخت](https://spirket.github.io/laravel-pardakht/fa/errors/index.md): حدود ۲۵۰ کد درگاه‌ها به ۳۰ کد تبدیل می‌شوند، و کد و پیام خود بانک هم کنارشان هست.
