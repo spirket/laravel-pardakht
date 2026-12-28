@@ -66,7 +66,7 @@ final class Pardakht
                         throw new PaymentException(Code::AmountOutOfRange);
                     }
                     $gateway->start($order, $payment);
-                    if ($payment->token === '' || $payment->redirectUrl === '') {
+                    if ($payment->token === '') {
                         throw new PaymentException(Code::UnknownError, '', "the gateway's answer has no payment");
                     }
                     $payment->payer = $order->payer->kept($info);

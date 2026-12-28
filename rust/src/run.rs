@@ -327,7 +327,7 @@ impl Pardakht {
                 order.gateway.clone_from(&info.name);
                 order.payer = order.payer.clean().unwrap_or_default();
                 gateway.start(client, &order, payment).await?;
-                if payment.token.is_empty() || payment.redirect_url.is_empty() {
+                if payment.token.is_empty() {
                     let message = "the gateway's answer has no payment";
                     return Err(Error::new(Code::UnknownError, "", message));
                 }

@@ -80,6 +80,22 @@ func TestFallbackOnlyWhenThePaymentCannotStart(t *testing.T) {
 	}
 }
 
+// inPlace is a gateway whose payment the application shows in its own page, as
+// laravel-card-to-card does.
+type inPlace struct{ *fake.Gateway }
+
+func (inPlace) Start(_ context.Context, order pardakht.Order) (pardakht.Payment, error) {
+	return pardakht.Payment{Token: "t-" + order.ID}, nil
+}
+
+func TestAGatewayWithoutAnAddress(t *testing.T) {
+	client := newApp(t, pardakht.New(inPlace{fake.New()}))
+	payment, err := pardakht.Start(client.Context(), order("1"))
+	if err != nil || payment.Token != "t-1" || payment.RedirectURL != "" {
+		t.Errorf("got %+v, %v", payment, err)
+	}
+}
+
 func TestAvailable(t *testing.T) {
 	client := newApp(t, pardakht.New(zarinpal.New(), torobpay.New()))
 	httpclienttest.New(client).
