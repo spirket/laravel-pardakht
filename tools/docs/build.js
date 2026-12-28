@@ -35,7 +35,7 @@ const parts = {
   stored: ["publish", "history", "open", "prune"],
   tests: ["use", "failures"],
   custom: ["write", "setup", "more"],
-  upgrade: ["to-nine", "to-four"],
+  upgrade: ["to-nine-two", "to-nine", "to-four"],
 };
 const guides = { en: "README.md", fa: "README.fa.md" };
 // The gateways of the first page and of the tables: the name in the settings, in English, and in Persian.

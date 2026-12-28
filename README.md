@@ -2055,6 +2055,12 @@ If a gateway returns something that its documentation doesn't have, please [open
 
 The [changelog](https://github.com/spirket/laravel-pardakht/blob/main/CHANGELOG.md) has every change. These versions need a change in your application:
 
+### Upgrading to 0.9.2
+
+- **Stored payments:** if you use `PARDAKHT_STORE=true`, [publish the migrations](#creating-the-tables) again and run them. A new one adds two indexes, and the file that you have stays as it is. On PostgreSQL with millions of payments, run it at a quiet hour, because it blocks writes to the tables until it ends.
+- **Refunds:** give each refund of a payment its own ID. A second refund with the same ID isn't sent, and gets the answer of the first. After `unknown`, ask for the status of the refund.
+- **Payouts:** a payout that another request is sending is `in_progress` and keeps its status. It was `failed` before.
+
 ### Upgrading to 0.9
 
 - **Stored payments:** if you use `PARDAKHT_STORE=true`, [publish the migration](#creating-the-tables). Keep the name of the file, so that a database that already has the tables doesn't create them again.

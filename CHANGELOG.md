@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.2
 
 - **Refunds and payouts are sent once:** when two requests sent a refund with the same ID, or a job ran again after a lost answer, the money could go back twice, because most gateways don't get your ID. Now the second one gets the answer of the first. If that answer was lost, it gets `unknown_result`, and nothing is sent until `RefundStatus` says that the refund failed or didn't arrive. The same ID with another amount is `duplicate_order`. The same is true for payouts.
 - **Answers that aren't answers:** a web page with the status 200, such as a page for maintenance, was taken as a success in some operations of Jibit, PayPing, Vandar, AsanPardakht, and Etebarino. It is `unknown` now. A start without a token or an address of the gateway fails with `unknown_error`, and no longer sends the customer nowhere.
