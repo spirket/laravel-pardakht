@@ -47,6 +47,9 @@ trait VandarServices
                 $parts[] = $part->text('gateway_transaction_id');
             }
         }
+        if ($parts === []) {
+            throw new PaymentException(Code::UnknownResult, '', 'the answer has no refund');
+        }
         $refund->status = Status::RefundPending;
         $refund->trackingCode = implode(',', $parts);
     }

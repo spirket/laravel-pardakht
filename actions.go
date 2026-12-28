@@ -42,6 +42,9 @@ func Start(ctx context.Context, order Order) (Payment, error) {
 			if err != nil {
 				return err
 			}
+			if started.Token == "" || started.RedirectURL == "" {
+				return Fail(UnknownError, "", "the gateway's answer has no payment")
+			}
 			started.ID, started.Gateway, started.Status, started.Amount = payment.ID, payment.Gateway, payment.Status, payment.Amount
 			started.Payer = order.Payer.expected(info)
 			payment = started
@@ -156,11 +159,19 @@ func Reverse(ctx context.Context, payment Payment) (Payment, error) {
 
 // RefundPayment gives back all or a part of a payment. A refund takes time at
 // most gateways: it stays [StatusRefundPending] until [RefundStatus] says
-// otherwise. When the answer is lost, ask RefundStatus before you send the
-// same refund again.
+// otherwise.
+//
+// A refund is sent only once, and its ID says which one it is: a repeat gets the
+// answer of the first. When that answer was lost, it is [StatusUnknown], and the
+// refund goes again only after RefundStatus said [StatusFailed]. The package
+// compares each refund with the payment's amount, but not the sum of several, so
+// the application keeps that sum. Save the refund before you send it, too.
 func RefundPayment(ctx context.Context, payment Payment, refund Refund) (Refund, error) {
-	if refund.Status == "" {
+	switch refund.Status {
+	case "":
 		refund.Status = StatusPending
+	case StatusRefundPending, StatusRefunded:
+		return refund, nil
 	}
 	err := run(ctx, OpRefund, &payment, &refund, func(ctx context.Context, gateway Refunder) error {
 		switch {
@@ -169,10 +180,15 @@ func RefundPayment(ctx context.Context, payment Payment, refund Refund) (Refund,
 		case refund.Amount.rials > payment.Amount.rials:
 			return Fail(RefundExceedsPayment, "", "")
 		}
-		sent, err := gateway.Refund(ctx, payment, refund)
-		refund = sent
 
-		return err
+		return once(ctx, refundKey(payment, refund), &refund,
+			func() (remembered[Refund], bool) { return from(ctx).storedRefund(ctx, payment, refund) },
+			func(sent Refund) bool { return sent.Amount == refund.Amount },
+			func() (err error) {
+				refund, err = gateway.Refund(ctx, payment, refund)
+
+				return err
+			})
 	})
 
 	return refund, err

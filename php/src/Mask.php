@@ -25,15 +25,17 @@ final class Mask
 
     /**
      * @param  array<array-key, mixed>  $fields
+     * @param  string  $of  the name of the field that has these, which is the name of each item of a list
      * @return array<array-key, mixed>
      */
-    public static function fields(array $fields): array
+    public static function fields(array $fields, string $of = ''): array
     {
         if (isset($fields['account'], $fields['code'])) {
             $fields['code'] = '***'; // the secret of Aqaye Pardakht
         }
-        foreach ($fields as $name => $value) {
-            $fields[$name] = is_array($value) ? self::fields($value) : self::field((string) $name, $value);
+        foreach ($fields as $key => $value) {
+            $name = is_int($key) ? $of : $key;
+            $fields[$key] = is_array($value) ? self::fields($value, $name) : self::field($name, $value);
         }
 
         return $fields;

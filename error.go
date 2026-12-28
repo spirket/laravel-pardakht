@@ -141,7 +141,7 @@ func (e *Error) payoutStatus(now Status) Status {
 	switch {
 	case e.uncertain() && e.Operation != OpPayoutStatus, e.Operation == OpPayout && e.Code == DuplicateOrder:
 		return StatusUnknown
-	case e.Operation == OpPayout, e.Operation == OpPayoutStatus && e.Code == NotFound:
+	case e.Operation == OpPayout && e.Code != InProgress, e.Operation == OpPayoutStatus && e.Code == NotFound:
 		return StatusFailed
 	}
 

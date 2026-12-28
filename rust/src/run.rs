@@ -14,7 +14,7 @@ use crate::accounts::{Accounts, Among, Driver, Opened};
 use crate::client::{key, millis, quietly};
 use crate::{
     Callback, Client, Code, Delivery, Eligibility, Error, Kind, Order, PayerMatch, Payment, Refund, Result, Status,
-    mask, payer,
+    mask, once, payer,
 };
 
 /// What was asked of a gateway, as logs and events name it.
@@ -267,21 +267,38 @@ impl Pardakht {
             return self.work(one, command, subject).await; // it has not started
         }
         let name = key(&["lock", &payment.gateway, &payment.token]);
-        let timeout = self.client.timeout;
-        let lock = quietly("no lock", cache::lock(&name, ExactDuration::from(*timeout * 6)));
-        let mut held = false;
-        if let Some(lock) = &lock {
-            match lock.block(timeout).await {
-                Ok(()) => held = true,
-                Err(error) if error.is::<LockTimeout>() => return Err(Error::caused(Code::InProgress, error)),
-                // Gateways refuse most repeats themselves, so a cache that is down must not keep a
-                // paid order from its money.
-                Err(error) => tracing::error!(%error, "pardakht: no lock"),
-            }
+
+        locked(&self.client, &name, self.work(one, command, subject)).await
+    }
+
+    /// Sends a refund, or gives a repeat the answer of the first.
+    async fn refund(&self, one: &Opened, payment: &Payment, refund: &mut Refund) -> Result<()> {
+        let key = once::refund_key(payment, refund);
+        #[allow(unused_mut)]
+        let mut before = once::recall::<Refund>(&key).await;
+        #[cfg(feature = "store")]
+        if before.is_none() && self.store {
+            before = quietly("no events", crate::store::sent(payment, refund).await).flatten();
         }
-        let result = self.work(one, command, subject).await;
-        if let (true, Some(lock)) = (held, &lock) {
-            quietly("not unlocked", lock.release().await);
+        if let Some(before) = before {
+            let same = before.sent.amount == refund.amount;
+            return before.repeat(same, refund);
+        }
+        once::remember(&key, refund, false).await;
+        let result = one.gateway()?.refund(&self.client, payment, refund).await;
+        once::ended(&key, refund, &result).await;
+
+        result
+    }
+
+    /// Asks where a refund stands. One that didn't happen may be sent again.
+    async fn refund_status(&self, one: &Opened, payment: &Payment, refund: &mut Refund) -> Result<()> {
+        let key = once::refund_key(payment, refund);
+        let result = one.gateway()?.refund_status(&self.client, payment, refund).await;
+        match &result {
+            Ok(()) if refund.status != Status::Failed => once::remember(&key, refund, true).await,
+            Err(error) if error.code != Code::RefundNotFound => {}
+            _ => once::forget(&key).await,
         }
 
         result
@@ -310,6 +327,10 @@ impl Pardakht {
                 order.gateway.clone_from(&info.name);
                 order.payer = order.payer.clean().unwrap_or_default();
                 gateway.start(client, &order, payment).await?;
+                if payment.token.is_empty() || payment.redirect_url.is_empty() {
+                    let message = "the gateway's answer has no payment";
+                    return Err(Error::new(Code::UnknownError, "", message));
+                }
                 payment.payer = order.payer.expected(info);
                 Ok(())
             }
@@ -330,7 +351,7 @@ impl Pardakht {
                 if refund.amount > payment.amount {
                     return Err(Error::new(Code::RefundExceedsPayment, "", ""));
                 }
-                gateway.refund(client, payment, refund).await
+                self.refund(one, payment, refund).await
             }
             Command::Deliver(delivery) => gateway.deliver(client, payment, &delivery).await,
             Command::Update(order) => {
@@ -341,7 +362,7 @@ impl Pardakht {
                 Ok(())
             }
             Command::Status => gateway.status(client, payment).await,
-            Command::RefundStatus => gateway.refund_status(client, payment, refund).await,
+            Command::RefundStatus => self.refund_status(one, payment, refund).await,
             Command::Eligible => {
                 *eligibility = gateway.eligible(client, payment.amount).await?;
                 Ok(())
@@ -398,6 +419,28 @@ impl Pardakht {
         }
         quietly("a listener failed", event.dispatch().await);
     }
+}
+
+/// Runs work while no other request changes the payment or the payout.
+pub async fn locked(client: &Client, name: &str, work: impl Future<Output = Result<()>>) -> Result<()> {
+    let timeout = client.timeout;
+    let lock = quietly("no lock", cache::lock(name, ExactDuration::from(*timeout * 6)));
+    let mut held = false;
+    if let Some(lock) = &lock {
+        match lock.block(timeout).await {
+            Ok(()) => held = true,
+            Err(error) if error.is::<LockTimeout>() => return Err(Error::caused(Code::InProgress, error)),
+            // Gateways refuse most repeats themselves, so a cache that is down must not keep a paid
+            // order from its money.
+            Err(error) => tracing::error!(%error, "pardakht: no lock"),
+        }
+    }
+    let result = work.await;
+    if let (true, Some(lock)) = (held, &lock) {
+        quietly("not unlocked", lock.release().await);
+    }
+
+    result
 }
 
 /// What a log line tells of an operation that ended.

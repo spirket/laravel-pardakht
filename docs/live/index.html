@@ -69,7 +69,7 @@
 <li>Pay a small amount with a real card, and find the payment in the gateway&#39;s panel.</li>
 <li>Cancel a payment, and open the callback of a paid one twice.</li>
 <li>Register your server&#39;s IP address and your domain in the gateway&#39;s panel.</li>
-<li>If you have several servers, use a cache that they share, such as Redis. The package keeps its locks and access tokens there.</li>
+<li>If you have several servers, use a cache that they share, such as Redis. The package keeps its locks, access tokens, and sent refunds there, so don&#39;t clear it while you have open refunds. Laravel&#39;s <code dir="ltr">database</code> cache in PHP never deletes an expired row that nothing reads again. With it, delete the rows of <code dir="ltr">cache</code> whose <code dir="ltr">expiration</code> has passed once a day.</li>
 <li>Run the <a href="../lost/">job</a> for <code dir="ltr">pending</code> and <code dir="ltr">unknown</code> payments.</li>
 </ol>
 <p>If a gateway returns something that its documentation doesn&#39;t have, please <a href="https://github.com/spirket/laravel-pardakht/issues">open an issue</a> with the line from the log.</p>

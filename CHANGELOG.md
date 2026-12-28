@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.9.2
+
+- **Refunds and payouts are sent once:** when two requests sent a refund with the same ID, or a job ran again after a lost answer, the money could go back twice, because most gateways don't get your ID. Now the second one gets the answer of the first. If that answer was lost, it gets `unknown_result`, and nothing is sent until `RefundStatus` says that the refund failed or didn't arrive. The same ID with another amount is `duplicate_order`. The same is true for payouts.
+- **Answers that aren't answers:** a web page with the status 200, such as a page for maintenance, was taken as a success in some operations of Jibit, PayPing, Vandar, AsanPardakht, and Etebarino. It is `unknown` now. A start without a token or an address of the gateway fails with `unknown_error`, and no longer sends the customer nowhere.
+- **Stored payments don't go back:** a slow answer or a second start with the same ID could put `pending` over a payment that was `paid`, or empty its token.
+- **The store can't break your transaction:** on PostgreSQL, a row that couldn't be stored made the transaction of your application fail. A tracking code of more than 255 characters is cut, and the event is stored even when the payment can't be.
+- **Large tables:** new indexes for the payments that wait for a verify, and for deleting old events. With a million payments, the first query took from 0.2 to 0.7 seconds, and takes less than a millisecond with the index.
+- **PHP:** the log also hides the secrets in lists, such as several cards in one field.
+- **Guide:** how to [find the open payments](https://github.com/spirket/laravel-pardakht#finding-open-payments) and [delete old events](https://github.com/spirket/laravel-pardakht#deleting-old-events), the sum of several refunds, and a cache for each tenant.
+
+When you upgrade:
+
+- With `PARDAKHT_STORE=true`, publish the migrations again and run `migrate`. The file that you have isn't changed, and the new one adds the indexes. In Go, add its line to `All`. If your tables have millions of rows, run it at a quiet hour, because PostgreSQL blocks writes until an index is ready. The package also works without it.
+- If your code sends several refunds of one payment with the same ID, give each its own ID.
+- After `unknown`, ask for the status of a refund. Sending it again with the same ID doesn't reach the gateway any more.
+- A payout that another request is sending is `in_progress` and keeps its status. It was `failed` before.
+
 ## 0.9.1
 
 - **Go:** the text of a lost connection is masked in the log too, as in Rust and PHP, so a card or mobile number in the address of a gateway can't be there. The bodies of requests are masked only when `LogBodies` is on, because nothing else needs them.

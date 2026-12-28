@@ -136,6 +136,42 @@
         {"url": "https://ipgrest.asanpardakht.ir/v1/Verify", "sent": {"merchantConfigurationId": "33", "payGateTranId": 9001}, "http_status": 476, "answer": ""}
       ],
       "error": {"code": "not_paid", "status": "failed", "bank_code": "476"}
+    },
+    {
+      "name": "start whose answer has no token", "operation": "start",
+      "http": [
+        {"url": "https://ipgrest.asanpardakht.ir/v1/Token", "answer": {}}
+      ],
+      "error": {"code": "unknown_error", "status": "failed"}
+    },
+    {
+      "name": "verify with a page that is not the gateway's answer", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://ipgrest.asanpardakht.ir/v1/TranResult?merchantConfigurationId=33&localInvoiceId=1001", "answer": "<html><body>در حال به‌روزرسانی</body></html>"}
+      ],
+      "error": {"code": "unknown_error", "status": "unknown"}
+    },
+    {
+      "name": "verify when the result has no amount", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://ipgrest.asanpardakht.ir/v1/TranResult?merchantConfigurationId=33&localInvoiceId=1001", "answer": {}}
+      ],
+      "error": {"code": "unknown_error", "status": "unknown"}
+    },
+    {
+      "name": "verify whose second answer is a page", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://ipgrest.asanpardakht.ir/v1/TranResult?merchantConfigurationId=33&localInvoiceId=1001", "answer": {"payGateTranID": "9001", "rrn": "7001", "refID": "TK1", "cardNumber": "636214******1234", "amount": "250000"}},
+        {"url": "https://ipgrest.asanpardakht.ir/v1/Verify", "answer": "<html><body>در حال به‌روزرسانی</body></html>"}
+      ],
+      "error": {"code": "unknown_error", "status": "unknown"}
+    },
+    {
+      "name": "settle with a page that is not the gateway's answer", "operation": "settle", "payment": {"status": "verified", "reference": "9001"},
+      "http": [
+        {"url": "https://ipgrest.asanpardakht.ir/v1/Settlement", "answer": "<html><body>در حال به‌روزرسانی</body></html>"}
+      ],
+      "error": {"code": "unknown_error", "status": "unknown"}
     }
   ]
 }

@@ -35,7 +35,7 @@ final class SigningTest extends TestCase
     {
         $key = '000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f';
         $this->gateway('azki', 'azki', merchant_id: '77', key: $key);
-        Http::fake(['*' => Http::response(['rsCode' => 0, 'result' => ['ticket_id' => 'T']])]);
+        Http::fake(['*' => Http::response(['rsCode' => 0, 'result' => ['ticket_id' => 'T', 'payment_uri' => 'https://azki.test']])]);
 
         Pardakht::start(new Order('1001', Money::rial(250_000), 'https://shop.test/callback'));
 

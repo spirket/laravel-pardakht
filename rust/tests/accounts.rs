@@ -273,6 +273,9 @@ async fn the_migration_is_only_published() {
     let published = std::fs::read_to_string(&path).unwrap();
     assert!(published.contains("pardakht_payments"));
 
+    let indexes = base.join("database/migrations/2026_12_27_000000_add_indexes_to_pardakht_tables.rs");
+    assert!(indexes.exists());
+
     std::fs::write(&path, "mine").unwrap();
     app.command("pardakht:publish migrations").await.assert_successful();
     assert_eq!(std::fs::read_to_string(&path).unwrap(), "mine");

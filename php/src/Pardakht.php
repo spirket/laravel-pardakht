@@ -66,6 +66,9 @@ final class Pardakht
                         throw new PaymentException(Code::AmountOutOfRange);
                     }
                     $gateway->start($order, $payment);
+                    if ($payment->token === '' || $payment->redirectUrl === '') {
+                        throw new PaymentException(Code::UnknownError, '', "the gateway's answer has no payment");
+                    }
                     $payment->payer = $order->payer->kept($info);
                 }, $gateways);
 
@@ -199,23 +202,36 @@ final class Pardakht
 
     /**
      * Gives back all or a part of a payment. A refund takes time at most
-     * gateways: it stays RefundPending until refundStatus() says otherwise. When
-     * the answer is lost, ask refundStatus() before you send the same refund
-     * again.
+     * gateways: it stays RefundPending until refundStatus() says otherwise.
+     *
+     * A refund is sent only once, and its id says which one it is: a repeat gets
+     * the answer of the first. When that answer was lost, it is Unknown, and the
+     * refund goes again only after refundStatus() said Failed. The package compares
+     * each refund with the payment's amount, but not the sum of several, so the
+     * application keeps that sum. Save the refund before you send it, too.
      *
      * @throws PaymentException
      */
     public function refund(Payment $payment, Refund $refund): Refund
     {
-        $refund = clone $refund;
-        $this->runner->run(Operation::Refund, Refunds::class, clone $payment, $refund, static function (Refunds $gateway) use ($payment, $refund): void {
+        [$payment, $refund] = [clone $payment, clone $refund];
+        if (in_array($refund->status, [Status::RefundPending, Status::Refunded], true)) {
+            return $refund;
+        }
+        $this->runner->run(Operation::Refund, Refunds::class, $payment, $refund, function (Refunds $gateway) use ($payment, $refund): void {
             if ($refund->id === '' || $refund->amount->rials <= 0) {
                 throw new PaymentException(Code::InvalidRequest, '', 'the refund needs an id and an amount');
             }
             if ($refund->amount->rials > $payment->amount->rials) {
                 throw new PaymentException(Code::RefundExceedsPayment);
             }
-            $gateway->refund($payment, $refund);
+            $this->runner->once(
+                self::refundKey($payment, $refund),
+                $payment,
+                $refund,
+                static fn (Refund|Payout $sent): bool => $sent->amount->equals($refund->amount),
+                static fn () => $gateway->refund($payment, $refund),
+            );
         });
 
         return $refund;
@@ -324,8 +340,20 @@ final class Pardakht
      */
     public function refundStatus(Payment $payment, Refund $refund): Refund
     {
-        $refund = clone $refund;
-        $this->runner->run(Operation::RefundStatus, Refunds::class, clone $payment, $refund, static fn (Refunds $gateway) => $gateway->refundStatus($payment, $refund));
+        [$payment, $refund] = [clone $payment, clone $refund];
+        $this->runner->run(Operation::RefundStatus, Refunds::class, $payment, $refund, function (Refunds $gateway) use ($payment, $refund): void {
+            $key = self::refundKey($payment, $refund);
+            try {
+                $gateway->refundStatus($payment, $refund);
+            } catch (PaymentException $e) {
+                if ($e->reason === Code::RefundNotFound) {
+                    $this->runner->unremember($key); // it may go again
+                }
+
+                throw $e;
+            }
+            $refund->status === Status::Failed ? $this->runner->unremember($key) : $this->runner->remember($key, $refund, true);
+        });
 
         return $refund;
     }
@@ -452,7 +480,7 @@ final class Pardakht
      *
      * A payout is sent only once. When its answer was lost it is Unknown: ask
      * payoutStatus(), and send a payout with a new id only after that one says
-     * Failed or Canceled.
+     * Failed or Canceled. A repeat with the same id gets the answer of the first.
      *
      * @throws PaymentException
      */
@@ -460,14 +488,20 @@ final class Pardakht
     {
         $payout = clone $payout;
         $payout->iban = self::compact($payout->iban);
-        $this->runner->payout(Operation::Payout, PaysOut::class, $payout, static function (PaysOut $gateway) use ($payout): void {
+        $this->runner->payout(Operation::Payout, PaysOut::class, $payout, function (PaysOut $gateway) use ($payout): void {
             if ($payout->status !== Status::Pending || $payout->trackingCode !== '') {
                 throw new PaymentException(Code::InvalidState, '', 'the payout was sent before', $payout->status);
             }
             if ($payout->id === '' || $payout->amount->rials <= 0 || preg_match('/^IR\d{24}$/D', $payout->iban) !== 1) {
                 throw new PaymentException(Code::InvalidRequest, '', 'the payout needs an id, an amount, and an IBAN');
             }
-            $gateway->sendPayout($payout);
+            $this->runner->locked(Client::key('lock payout', $payout->gateway, $payout->id), fn () => $this->runner->once(
+                Client::key('payout', $payout->gateway, $payout->id),
+                null,
+                $payout,
+                static fn (Refund|Payout $sent): bool => $sent instanceof Payout && $sent->amount->equals($payout->amount) && $sent->iban === $payout->iban,
+                static fn () => $gateway->sendPayout($payout),
+            ));
         });
 
         return $payout;
@@ -526,6 +560,11 @@ final class Pardakht
     private function forget(Payment $payment): void
     {
         $this->client->quietly('not forgotten', fn (): bool => $this->cache->forget(self::verifiedKey($payment)));
+    }
+
+    private static function refundKey(Payment $payment, Refund $refund): string
+    {
+        return Client::key('refund', $payment->gateway, $payment->token, $payment->id, $refund->id);
     }
 
     private static function verifiedKey(Payment $payment): string

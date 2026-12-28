@@ -149,6 +149,7 @@
 </ul>
 <div class="callout warning" role="note"><strong>Warning</strong><p>Encrypt the <code dir="ltr">settings</code> column, because it has your keys. To stop using an account, make it inactive. Don&#39;t delete it or give its name to another account, because its old payments need it.</p>
 </div>
+<p>If your application has several tenants and their accounts have the same names, give each tenant its own cache prefix. The package keeps locks, access tokens, and verified payments in the cache by the name of the account.</p>
 
       </div>
       <p class="help"><a href="https://github.com/spirket/laravel-pardakht/edit/main/README.md">Edit this page</a><a href="https://github.com/spirket/laravel-pardakht/issues/new?title=Docs%3A%20several">Report a problem</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/CHANGELOG.md">Changelog</a></p>

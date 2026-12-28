@@ -51,6 +51,20 @@
     {
       "name": "a job without the callback has no receipt", "operation": "verify", "callback": null,
       "error": {"code": "in_progress", "status": "pending"}
+    },
+    {
+      "name": "start with a page that is not Etebarino's answer", "operation": "start",
+      "http": [
+        {"url": "https://api.etebarino.com/public/merchant/request-payment", "answer": "<html><body>در حال به‌روزرسانی</body></html>"}
+      ],
+      "error": {"code": "unknown_error", "status": "failed"}
+    },
+    {
+      "name": "verify with a page that is not Etebarino's answer", "operation": "verify",
+      "http": [
+        {"url": "https://api.etebarino.com/public/merchant/verify-payment", "answer": "<html><body>در حال به‌روزرسانی</body></html>"}
+      ],
+      "error": {"code": "unknown_error", "status": "unknown"}
     }
   ]
 }

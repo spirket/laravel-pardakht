@@ -81,13 +81,21 @@ pub async fn reverse(payment: &Payment) -> Result<Payment> {
 }
 
 /// Gives back all or a part of a payment. A refund takes time at most gateways: it stays
-/// [`Status::RefundPending`] until [`refund_status`](crate::refund_status) says otherwise. When the
-/// answer is lost, ask `refund_status` before you send the same refund again.
+/// [`Status::RefundPending`] until [`refund_status`](crate::refund_status) says otherwise.
+///
+/// A refund is sent only once, and its id says which one it is: a repeat gets the answer of the
+/// first. When that answer was lost, it is [`Status::Unknown`], and the refund goes again only after
+/// `refund_status` said [`Status::Failed`]. The package compares each refund with the payment's
+/// amount, but not the sum of several, so the application keeps that sum. Save the refund before you
+/// send it, too.
 ///
 /// # Errors
 ///
 /// Returns why the gateway didn't take it, with the refund as it stands now.
 pub async fn refund(payment: &Payment, refund: Refund) -> Result<Refund> {
+    if matches!(refund.status, Status::RefundPending | Status::Refunded) {
+        return Ok(refund);
+    }
     let subject = Subject {
         refund: Some(refund),
         ..of(payment.clone())

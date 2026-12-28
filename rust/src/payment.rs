@@ -135,8 +135,8 @@ impl Payment {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Refund {
-    /// The application's own id of the refund. Send it again with the same id, never with a new
-    /// one, when its answer was lost.
+    /// The application's own id of the refund. Give each refund a new one, and send the same refund
+    /// again only with the same id: that is how the package knows that it was sent before.
     pub id: String,
     /// How much goes back.
     pub amount: Money,

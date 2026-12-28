@@ -2,7 +2,6 @@ package pardakht
 
 import (
 	"context"
-	_ "embed"
 	"errors"
 	"io/fs"
 	"os"
@@ -11,25 +10,26 @@ import (
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/console"
+
+	"github.com/spirket/laravel-pardakht/database/migrations"
 )
 
-const (
-	migrationsDir = "database/migrations"
-	// The name is the one that earlier versions ran the migration under, so a
-	// database that has the tables doesn't make them twice.
-	migration = "2026_12_26_000000_create_pardakht_tables"
-)
+const migrationsDir = "database/migrations"
 
-//go:embed database/migrations/2026_12_26_000000_create_pardakht_tables.go
-var migrationFile []byte
+// The names are the ones that earlier versions ran the migrations under, so a
+// database that has the tables doesn't make them twice.
+var published = []struct{ name, function string }{
+	{"2026_12_26_000000_create_pardakht_tables", "createPardakhtTables"},
+	{"2026_12_27_000000_add_indexes_to_pardakht_tables", "addIndexesToPardakhtTables"},
+}
 
-// publish is the command that copies the package's migration into the
+// publish is the command that copies the package's migrations into the
 // application. The package never changes a database by itself.
 type publish struct{ config *config.Config }
 
 func (publish) Name() string { return "pardakht:publish" }
 
-func (publish) Description() string { return "Copy Pardakht's migration into the application" }
+func (publish) Description() string { return "Copy Pardakht's migrations into the application" }
 
 func (publish) Arguments() []laravel.Argument {
 	return []laravel.Argument{{Name: "WHAT", Description: "What to copy: migrations", Required: true}}
@@ -41,26 +41,34 @@ func (p publish) Run(_ context.Context, c *console.Console) error {
 		return console.Usagef("`%s` can't be published; use `migrations`", c.Args[0])
 	}
 
-	name := migrationsDir + "/" + migration + ".go"
-	path := filepath.Join(p.config.App.BasePath, filepath.FromSlash(name))
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	dir := filepath.Join(p.config.App.BasePath, filepath.FromSlash(migrationsDir))
+	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
-	if errors.Is(err, fs.ErrExist) {
-		c.Warn("Migration `" + name + "` already exists, so it was left as it is.")
-		return nil
+	for _, migration := range published {
+		name := migrationsDir + "/" + migration.name + ".go"
+		source, err := migrations.Sources.ReadFile(migration.name + ".go")
+		if err != nil {
+			return err
+		}
+		file, err := os.OpenFile(filepath.Join(dir, migration.name+".go"), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+		if errors.Is(err, fs.ErrExist) {
+			c.Warn("Migration `" + name + "` already exists, so it was left as it is.")
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		_, err = file.Write(source)
+		if err := errors.Join(err, file.Close()); err != nil {
+			return err
+		}
+		c.Success("Migration copied to `" + name + "`.")
 	}
-	if err != nil {
-		return err
+	c.Line("Add those that `All` in `" + migrationsDir + "/migrations.go` doesn't have, and run `migrate`:")
+	for _, migration := range published {
+		c.Line(`    {Name: "` + migration.name + `", Run: ` + migration.function + `},`)
 	}
-	_, err = file.Write(migrationFile)
-	if err := errors.Join(err, file.Close()); err != nil {
-		return err
-	}
-	c.Success("Migration copied to `" + name + "`.")
-	c.Line("Add it to `All` in `" + migrationsDir + "/migrations.go`, and run `migrate`:")
-	c.Line(`    {Name: "` + migration + `", Run: createPardakhtTables},`)
 
 	return nil
 }

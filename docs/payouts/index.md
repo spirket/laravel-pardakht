@@ -119,5 +119,5 @@ $balance = Pardakht::balanceOf('vandar');
 
 If the status is `failed` or `canceled`, send a payout with a new ID. If it stays `unknown`, or if the provider is Aqaye Pardakht, check the provider's panel.
 
-The package never sends the same payout twice. If a payout has a `tracking_code`, or isn't `pending`, you get `invalid_state`. The package doesn't store payouts in its tables, so save them yourself. Each operation dispatches an event: `PayoutEvent` in Go, and `PayoutFinished` in Rust and PHP.
+The package never sends the same payout twice. If a payout has a `tracking_code`, or isn't `pending`, you get `invalid_state`. If two requests send the same ID, the second one gets the answer of the first, or `unknown_result` if that was lost. This is remembered for 30 days in the cache, so save the payout with its ID before you send it, and use that ID when a job runs again. The package doesn't store payouts in its tables, so save them yourself. Each operation dispatches an event: `PayoutEvent` in Go, and `PayoutFinished` in Rust and PHP.
 

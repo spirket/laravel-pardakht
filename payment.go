@@ -182,8 +182,9 @@ func (p Payment) Took(amount Money) error {
 
 // Refund is money on its way back to the customer. Save it like a [Payment].
 type Refund struct {
-	// ID is the application's own id of the refund. Send a refund again with
-	// the same id, never with a new one, when its answer was lost.
+	// ID is the application's own id of the refund. Give each refund a new one,
+	// and send the same refund again only with the same id: that is how the
+	// package knows that it was sent before.
 	ID     string `json:"id"`
 	Amount Money  `json:"amount"`
 	Reason string `json:"reason,omitzero"`

@@ -9,9 +9,9 @@ use serde_json::{Map, Value};
 use tracing::Instrument;
 
 use crate::accounts::Opened;
-use crate::client::{millis, quietly};
-use crate::run::{Ended, Pardakht, report, standard};
-use crate::{Client, Code, Error, Gateway, Money, Operation, Result, Status};
+use crate::client::{key, millis, quietly};
+use crate::run::{Ended, Pardakht, locked, report, standard};
+use crate::{Client, Code, Error, Gateway, Money, Operation, Result, Status, once};
 
 /// A bank account.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -511,7 +511,7 @@ async fn inquire<T>(
 ///
 /// A payout is sent only once. When its answer was lost it is [`Status::Unknown`]: ask
 /// `payout_status`, and send a payout with a new id only after that one says [`Status::Failed`] or
-/// [`Status::Canceled`].
+/// [`Status::Canceled`]. A repeat with the same id gets the answer of the first.
 ///
 /// # Errors
 ///
@@ -620,7 +620,20 @@ async fn work(client: &Client, found: Result<Opened>, operation: Operation, payo
         ));
     }
 
-    gateway.send_payout(client, payout).await
+    let key = key(&["payout", &payout.gateway, &payout.id]);
+    let lock = format!("{key}:lock");
+    locked(client, &lock, async {
+        if let Some(before) = once::recall::<Payout>(&key).await {
+            let same = before.sent.amount == payout.amount && before.sent.iban == payout.iban;
+            return before.repeat(same, payout);
+        }
+        once::remember(&key, payout, false).await;
+        let result = gateway.send_payout(client, payout).await;
+        once::ended(&key, payout, &result).await;
+
+        result
+    })
+    .await
 }
 
 /// The error with the status that the payout has after it.
@@ -629,6 +642,7 @@ fn failed(error: Error, operation: Operation, payout: &mut Payout) -> Error {
     payout.status = error.status.unwrap_or(match (operation, error.code) {
         (Operation::Payout, Code::DuplicateOrder) => Status::Unknown,
         (Operation::Payout | Operation::CancelPayout, code) if code.uncertain() => Status::Unknown,
+        (Operation::Payout, Code::InProgress) => payout.status,
         (Operation::Payout, _) | (Operation::PayoutStatus, Code::NotFound) => Status::Failed,
         _ => payout.status,
     });

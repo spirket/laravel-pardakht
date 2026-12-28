@@ -134,6 +134,9 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 	case !res.OK():
 		return payment, fail(res)
 	}
+	if !payment.AlreadyVerified && !res.Has("amount") && !res.Has("paymentRefId") && !res.Has("cardNumber") {
+		return payment, pardakht.Fail(pardakht.UnknownResult, "", "the answer has nothing of the payment")
+	}
 	payment.Status = pardakht.StatusPaid
 	payment.TrackingCode = payment.Meta["payment_ref_id"]
 	payment.Card = cmp.Or(res.Text("cardNumber"), payment.Card)

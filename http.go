@@ -97,8 +97,13 @@ type Response struct {
 	Body
 }
 
-// OK reports whether the HTTP status is a 2xx.
-func (r Response) OK() bool { return r.Status >= 200 && r.Status < 300 }
+// OK reports whether the HTTP status is a 2xx, and the answer is not a web page:
+// a gateway that is closed for repairs can send one with the status 200.
+func (r Response) OK() bool {
+	start := strings.ToLower(strings.TrimSpace(r.Raw[:min(len(r.Raw), 200)]))
+
+	return r.Status >= 200 && r.Status < 300 && !strings.HasPrefix(start, "<!doctype html") && !strings.HasPrefix(start, "<html")
+}
 
 // Fail returns the error for an answer that has a code of the gateway, or none
 // that the gateway's codes have.
@@ -194,6 +199,9 @@ func (b Body) True(keys ...string) bool {
 
 	return yes
 }
+
+// Has reports whether there is a value under these keys, also an empty list.
+func (b Body) Has(keys ...string) bool { return b.At(keys...).value != nil }
 
 // List returns the values of the list under these keys.
 func (b Body) List(keys ...string) []Body {

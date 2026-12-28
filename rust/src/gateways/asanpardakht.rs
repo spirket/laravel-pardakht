@@ -113,6 +113,9 @@ impl Gateway for AsanPardakht {
             return Err(Error::new(Code::InProgress, "472", res.text([])));
         }
         check(&res, result_code)?;
+        if !res.has(["amount"]) {
+            return Err(Error::new(Code::UnknownError, "", "the answer has no amount"));
+        }
         same_amount(res.int(["amount"]), payment)?;
         payment.reference = res.text(["payGateTranID"]);
         payment.tracking_code = res.text(["rrn"]);
@@ -158,7 +161,7 @@ fn url(path: &str) -> String {
 
 /// Asan Pardakht's codes are HTTP statuses, and each call has its own.
 fn check(res: &Response, code: fn(&str) -> Option<Code>) -> Result<()> {
-    if res.status == 200 {
+    if res.ok() {
         return Ok(());
     }
     let bank_code = res.status.to_string();

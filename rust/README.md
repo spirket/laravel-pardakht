@@ -73,6 +73,6 @@ let provider = PardakhtServiceProvider::new().gateways_using(async || {
 
 Vandar, Jibit, and NextPay also have inquiries, such as `account_of`, `match_person`, and `company_of`. They and Aqaye Pardakht have payouts to an IBAN with `send_payout`.
 
-The feature `store` keeps payments and their events in two tables. The command `pardakht:publish migrations` copies their migration into the application, and the package never makes them by itself.
+The feature `store` keeps payments and their events in two tables. The command `pardakht:publish migrations` copies their migrations into the application, and the package never makes them by itself.
 
 The [guide](https://github.com/spirket/laravel-pardakht#readme) has the gateways, refunds, errors, lost answers, logs, and settings, for Laravel Go and Laravel for PHP too. Start each new gateway with a small payment.

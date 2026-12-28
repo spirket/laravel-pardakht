@@ -114,6 +114,9 @@ final class PayPing extends Driver implements ChecksStatus, Reverses
         } elseif (! $res->ok()) {
             throw self::failure($res);
         }
+        if (! $payment->alreadyVerified && ! $res->has('amount') && ! $res->has('paymentRefId') && ! $res->has('cardNumber')) {
+            throw new PaymentException(Code::UnknownResult, '', 'the answer has nothing of the payment');
+        }
         $payment->status = Status::Paid;
         $payment->trackingCode = $payment->meta['payment_ref_id'];
         $payment->card = $res->text('cardNumber') ?: $payment->card;

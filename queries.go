@@ -93,6 +93,12 @@ func PaymentStatus(ctx context.Context, payment Payment) (Payment, error) {
 func RefundStatus(ctx context.Context, payment Payment, refund Refund) (Refund, error) {
 	err := run(ctx, OpRefundStatus, &payment, &refund, func(ctx context.Context, gateway Refunder) (err error) {
 		refund, err = gateway.RefundStatus(ctx, payment, refund)
+		switch key := refundKey(payment, refund); {
+		case CodeOf(err) == RefundNotFound || err == nil && refund.Status == StatusFailed:
+			unremember(ctx, key) // it may go again
+		case err == nil:
+			remember(ctx, key, refund, true)
+		}
 
 		return err
 	})

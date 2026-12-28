@@ -52,7 +52,7 @@ impl Gateway for Etebarino {
             .await?;
         // The answer is the token itself, with or without quotes.
         payment.token = or(res.text([]), || res.text(["token"]));
-        if payment.token.is_empty() && !res.raw.starts_with('{') {
+        if payment.token.is_empty() && !res.raw.starts_with(['{', '[']) {
             payment.token = res.raw.trim().to_owned();
         }
         if payment.token.is_empty() {

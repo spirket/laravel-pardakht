@@ -174,8 +174,11 @@ impl Gateway for Vandar {
             .await?;
         // A big refund goes in several parts.
         let parts = one_or_more(&res).into_iter().flat_map(|data| data.list(["results"]));
-        refund.status = Status::RefundPending;
         refund.tracking_code = joined(parts.map(|part| part.text(["gateway_transaction_id"])));
+        if refund.tracking_code.is_empty() {
+            return Err(Error::new(Code::UnknownResult, "", "the answer has no refund"));
+        }
+        refund.status = Status::RefundPending;
 
         Ok(())
     }
