@@ -109,6 +109,14 @@ final class PardakhtTest extends TestCase
         $this->assertSame(Code::UnknownResult, self::fails(fn () => Pardakht::verify(self::started(), self::PAID))->reason);
     }
 
+    public function test_a_gateway_without_an_address(): void
+    {
+        config()->set('pardakht.gateways.in_place', ['driver' => InPlace::class, 'enabled' => '1']);
+
+        $payment = Pardakht::start(self::order('in_place'));
+        $this->assertSame(['t-1', ''], [$payment->token, $payment->redirectUrl]);
+    }
+
     public function test_a_model_casts_a_column_to_a_payment(): void
     {
         $order = new class extends Model

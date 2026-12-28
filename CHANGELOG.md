@@ -1,9 +1,13 @@
 # Changelog
 
+## 0.9.3
+
+**Update from 0.9.2 if you use laravel-card-to-card, or a gateway of your own without an address:** 0.9.2 refused to start a payment when the gateway gave no `redirect_url`, with `unknown_error`. That is right for a bank, but not for a payment that your application shows in its own page. Now only the token is needed. Nothing else changed.
+
 ## 0.9.2
 
 - **Refunds and payouts are sent once:** when two requests sent a refund with the same ID, or a job ran again after a lost answer, the money could go back twice, because most gateways don't get your ID. Now the second one gets the answer of the first. If that answer was lost, it gets `unknown_result`, and nothing is sent until `RefundStatus` says that the refund failed or didn't arrive. The same ID with another amount is `duplicate_order`. The same is true for payouts.
-- **Answers that aren't answers:** a web page with the status 200, such as a page for maintenance, was taken as a success in some operations of Jibit, PayPing, Vandar, AsanPardakht, and Etebarino. It is `unknown` now. A start without a token or an address of the gateway fails with `unknown_error`, and no longer sends the customer nowhere.
+- **Answers that aren't answers:** a web page with the status 200, such as a page for maintenance, was taken as a success in some operations of Jibit, PayPing, Vandar, AsanPardakht, and Etebarino. It is `unknown` now. A start without a token fails with `unknown_error`.
 - **Stored payments don't go back:** a slow answer or a second start with the same ID could put `pending` over a payment that was `paid`, or empty its token.
 - **The store can't break your transaction:** on PostgreSQL, a row that couldn't be stored made the transaction of your application fail. A tracking code of more than 255 characters is cut, and the event is stored even when the payment can't be.
 - **Large tables:** new indexes for the payments that wait for a verify, and for deleting old events. With a million payments, the first query took from 0.2 to 0.7 seconds, and takes less than a millisecond with the index.

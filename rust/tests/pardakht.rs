@@ -1,3 +1,4 @@
+use async_trait::async_trait;
 use laravel::Application;
 use laravel::axum::body::to_bytes;
 use laravel::event;
@@ -5,8 +6,8 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::http::client;
 use laravel_pardakht::gateways::{Fake, Jibit, Saman, TorobPay, Zarinpal, Zibal};
 use laravel_pardakht::{
-    Callback, Code, Kind, Money, Operation, OperationFinished, Order, PardakhtServiceProvider, Payment, Status,
-    available, gateways, redirect, reverse, start, verify,
+    Callback, Client, Code, Gateway, Info, Kind, Money, Operation, OperationFinished, Order, PardakhtServiceProvider,
+    Payment, Result, Status, available, gateways, redirect, reverse, start, verify,
 };
 use serde_json::json;
 
@@ -104,6 +105,36 @@ async fn fallback_only_when_the_payment_cannot_start(_app: Application) {
 
     let error = verify(&started("zarinpal"), paid()).await.unwrap_err();
     assert_eq!(error.code, Code::UnknownResult);
+}
+
+/// A gateway whose payment the application shows in its own page, as laravel-card-to-card does.
+struct InPlace;
+
+#[async_trait]
+impl Gateway for InPlace {
+    fn info(&self) -> Info {
+        Info::new("", "in_place", "", Kind::Facilitator)
+    }
+
+    async fn start(&self, _: &Client, order: &Order, payment: &mut Payment) -> Result<()> {
+        payment.token = format!("t-{}", order.id);
+
+        Ok(())
+    }
+
+    async fn verify(&self, _: &Client, _: &mut Payment, _: Option<&Callback>) -> Result<()> {
+        Ok(())
+    }
+}
+
+#[laravel::test]
+async fn a_gateway_without_an_address() {
+    let app = configure(PardakhtServiceProvider::new().gateway(InPlace)).create();
+    app.scope(async || {
+        let payment = start(order("in_place")).await.unwrap();
+        assert_eq!((&*payment.token, &*payment.redirect_url), ("t-1", ""));
+    })
+    .await;
 }
 
 #[laravel::test]

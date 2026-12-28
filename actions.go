@@ -42,7 +42,7 @@ func Start(ctx context.Context, order Order) (Payment, error) {
 			if err != nil {
 				return err
 			}
-			if started.Token == "" || started.RedirectURL == "" {
+			if started.Token == "" {
 				return Fail(UnknownError, "", "the gateway's answer has no payment")
 			}
 			started.ID, started.Gateway, started.Status, started.Amount = payment.ID, payment.Gateway, payment.Status, payment.Amount
