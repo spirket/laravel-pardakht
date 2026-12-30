@@ -1,5 +1,9 @@
 # Laravel Pardakht: Iranian payments and BNPL for PHP, Golang, and Rust
 
+[Packagist](https://packagist.org/packages/spirket/laravel-pardakht) · [Documentation](https://spirket.github.io/laravel-pardakht/) · [Releases](https://github.com/spirket/laravel-pardakht/releases)
+
+![laravel-pardakht example](docs/images/overview.png)
+
 Laravel Pardakht takes payments through 24 Iranian gateways and 8 buy now, pay later services, with one API for all of them. Every gateway takes the same order and returns the same payment, so your code doesn't change when you change the gateway. The package works with [Laravel for PHP](https://github.com/laravel/framework) 10 to 13, [Laravel Go](https://github.com/laravel/go-framework), and [Laravel Rust](https://github.com/laravel/rust-framework). [راهنمای فارسی](README.fa.md)
 
 The gateways include Mellat, Saman, Sadad, Parsian, Pasargad, Zarinpal, Zibal, Jibit, and Vandar. The credit services include SnappPay, Digipay, TorobPay, Azki Vam, and Tara. See [all of them](#gateways).
