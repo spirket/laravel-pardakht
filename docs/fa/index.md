@@ -1,6 +1,6 @@
-# درگاه پرداخت برای لاراول: پکیج Laravel Pardakht برای PHP، Go و Rust
+# اتصال درگاه پرداخت و خرید اقساطی به لاراول | Laravel Pardakht
 
-پرداخت از طریق سامان، زرین‌پال، زیبال، جیبیت، وندار، پی‌پینگ و ۱۸ درگاه ایرانی دیگر، و خرید اقساطی با دیجی‌پی، ترب‌پی، اسنپ‌پی و ۵ سرویس دیگر، برای Laravel PHP، Laravel Go و Laravel Rust.
+با یک API به ۲۴ درگاه پرداخت ایرانی و ۸ سرویس خرید اقساطی وصل شوید. مراحل ثبت سفارش، بازگشت از درگاه و تأیید تراکنش را با مثال‌های PHP، Go و Rust ببینید.
 
 ۳۲ درگاه و سرویس اعتباری با یک نوع پرداخت، یک مجموعه خطا و قانون مشخص برای پاسخ‌هایی که نمی‌رسند.
 
@@ -22,6 +22,6 @@
 - [ذخیره‌ی پرداخت‌ها در دیتابیس](https://spirket.github.io/laravel-pardakht/fa/stored/index.md): پرداخت‌ها و ایونت‌های آن‌ها را برای پشتیبانی و گزارش در دو جدول نگه دارید.
 - [تست پرداخت با درگاه fake](https://spirket.github.io/laravel-pardakht/fa/tests/index.md): هنگام توسعه بدون بانک پرداخت بگیرید و در تست، پرداخت را ناموفق کنید.
 - [افزودن درگاه پرداخت دلخواه](https://spirket.github.io/laravel-pardakht/fa/custom/index.md): درگاهی را که در پکیج نیست اضافه کنید، با همان قفل، لاگ، ایونت و وضعیت‌ها.
-- [تنظیمات Laravel Pardakht](https://spirket.github.io/laravel-pardakht/fa/settings/index.md): همه‌ی متغیرهای محیطی پکیج، همراه با مقدار پیش‌فرض.
+- [تنظیمات Laravel Pardakht](https://spirket.github.io/laravel-pardakht/fa/settings/index.md): متغیرهای محیطی و مقادیر پیش‌فرض Laravel Pardakht برای درگاه‌های پرداخت، بازگشت از درگاه و ذخیرهٔ تراکنش‌ها را ببینید.
 - [آماده‌سازی درگاه برای محیط واقعی](https://spirket.github.io/laravel-pardakht/fa/live/index.md): مواردی که پیش از پرداخت مشتریان واقعی با یک درگاه جدید بررسی می‌کنید.
-- [به‌روزرسانی Laravel Pardakht](https://spirket.github.io/laravel-pardakht/fa/upgrade/index.md): تغییرهایی که هر نسخه‌ی جدید در برنامه‌ی شما لازم دارد.
+- [به‌روزرسانی Laravel Pardakht](https://spirket.github.io/laravel-pardakht/fa/upgrade/index.md): برای ارتقای Laravel Pardakht تغییرات مایگریشن‌ها، بازپرداخت و تسویه را به تفکیک نسخه ببینید.

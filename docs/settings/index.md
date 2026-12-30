@@ -1,6 +1,6 @@
 # Configure Laravel Pardakht
 
-Every environment variable of the package, with its default value.
+Look up Laravel Pardakht environment variables and defaults for payment gateways, callbacks and stored transactions.
 
 Set these variables in `.env`. The variables of each gateway are in [Gateways](../gateways/index.md):
 

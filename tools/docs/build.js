@@ -56,9 +56,9 @@ const languages = {
     dir: "ltr",
     url: site,
     other: { lang: "fa", label: "فارسی" },
-    title: "Laravel Pardakht: Iranian payment gateways and BNPL for PHP, Golang, and Rust",
+    title: "Laravel Pardakht — Iranian payment gateways and BNPL",
     description:
-      "Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 18 more Iranian gateways, and buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more services, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.",
+      "Connect Laravel to 24 Iranian payment gateways and 8 buy now, pay later services. Follow the checkout and payment verification flow in PHP, Go or Rust.",
     titles: {
       install: "Install Laravel Pardakht in PHP, Go, or Rust",
       pay: "Take a payment in Laravel through an Iranian gateway",
@@ -101,9 +101,9 @@ const languages = {
       stored: "Keep payments and their events in two tables, for support and reports.",
       tests: "Take payments without a bank during development, and make them fail in a test.",
       custom: "Add a gateway that the package doesn't have, with the same locks, logs, events, and statuses.",
-      settings: "Every environment variable of the package, with its default value.",
+      settings: "Look up Laravel Pardakht environment variables and defaults for payment gateways, callbacks and stored transactions.",
       live: "What to check before real customers pay through a new gateway.",
-      upgrade: "The changes that your application needs for each new version.",
+      upgrade: "Check the migrations and changes to refunds and payouts required when upgrading Laravel Pardakht.",
     },
     groups: {
       "Get started": ["install", "pay", "gateways"],
@@ -195,9 +195,9 @@ const languages = {
     dir: "rtl",
     url: `${site}fa/`,
     other: { lang: "en", label: "English" },
-    title: "درگاه پرداخت برای لاراول: پکیج Laravel Pardakht برای PHP، Go و Rust",
+    title: "اتصال درگاه پرداخت و خرید اقساطی به لاراول | Laravel Pardakht",
     description:
-      "پرداخت از طریق سامان، زرین‌پال، زیبال، جیبیت، وندار، پی‌پینگ و ۱۸ درگاه ایرانی دیگر، و خرید اقساطی با دیجی‌پی، ترب‌پی، اسنپ‌پی و ۵ سرویس دیگر، برای Laravel PHP، Laravel Go و Laravel Rust.",
+      "با یک API به ۲۴ درگاه پرداخت ایرانی و ۸ سرویس خرید اقساطی وصل شوید. مراحل ثبت سفارش، بازگشت از درگاه و تأیید تراکنش را با مثال‌های PHP، Go و Rust ببینید.",
     titles: {
       install: "نصب Laravel Pardakht در PHP، Go یا Rust",
       pay: "دریافت پرداخت در لاراول با درگاه ایرانی",
@@ -240,9 +240,9 @@ const languages = {
       stored: "پرداخت‌ها و ایونت‌های آن‌ها را برای پشتیبانی و گزارش در دو جدول نگه دارید.",
       tests: "هنگام توسعه بدون بانک پرداخت بگیرید و در تست، پرداخت را ناموفق کنید.",
       custom: "درگاهی را که در پکیج نیست اضافه کنید، با همان قفل، لاگ، ایونت و وضعیت‌ها.",
-      settings: "همه‌ی متغیرهای محیطی پکیج، همراه با مقدار پیش‌فرض.",
+      settings: "متغیرهای محیطی و مقادیر پیش‌فرض Laravel Pardakht برای درگاه‌های پرداخت، بازگشت از درگاه و ذخیرهٔ تراکنش‌ها را ببینید.",
       live: "مواردی که پیش از پرداخت مشتریان واقعی با یک درگاه جدید بررسی می‌کنید.",
-      upgrade: "تغییرهایی که هر نسخه‌ی جدید در برنامه‌ی شما لازم دارد.",
+      upgrade: "برای ارتقای Laravel Pardakht تغییرات مایگریشن‌ها، بازپرداخت و تسویه را به تفکیک نسخه ببینید.",
     },
     groups: {
       شروع: ["install", "pay", "gateways"],

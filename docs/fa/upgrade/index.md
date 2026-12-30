@@ -1,6 +1,6 @@
 # به‌روزرسانی Laravel Pardakht
 
-تغییرهایی که هر نسخه‌ی جدید در برنامه‌ی شما لازم دارد.
+برای ارتقای Laravel Pardakht تغییرات مایگریشن‌ها، بازپرداخت و تسویه را به تفکیک نسخه ببینید.
 
 همه‌ی تغییرات در [changelog](https://github.com/spirket/laravel-pardakht/blob/main/CHANGELOG.md) آمده است. این نسخه‌ها به تغییر در برنامه‌ی شما نیاز دارند:
 

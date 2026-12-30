@@ -1,6 +1,6 @@
-# Laravel Pardakht: Iranian payment gateways and BNPL for PHP, Golang, and Rust
+# Laravel Pardakht — Iranian payment gateways and BNPL
 
-Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 18 more Iranian gateways, and buy now, pay later with Digipay, TorobPay, SnappPay, and 5 more services, for Laravel PHP, Laravel Go (Golang), and Laravel Rust.
+Connect Laravel to 24 Iranian payment gateways and 8 buy now, pay later services. Follow the checkout and payment verification flow in PHP, Go or Rust.
 
 32 gateways and credit services with one kind of payment, one set of errors, and clear rules for answers that never arrive.
 
@@ -22,6 +22,6 @@ Payments through Saman, Zarinpal, Zibal, Jibit, Vandar, PayPing, and 18 more Ira
 - [Store payments in the database](https://spirket.github.io/laravel-pardakht/stored/index.md): Keep payments and their events in two tables, for support and reports.
 - [Test payments with a fake gateway](https://spirket.github.io/laravel-pardakht/tests/index.md): Take payments without a bank during development, and make them fail in a test.
 - [Add a custom payment gateway](https://spirket.github.io/laravel-pardakht/custom/index.md): Add a gateway that the package doesn't have, with the same locks, logs, events, and statuses.
-- [Configure Laravel Pardakht](https://spirket.github.io/laravel-pardakht/settings/index.md): Every environment variable of the package, with its default value.
+- [Configure Laravel Pardakht](https://spirket.github.io/laravel-pardakht/settings/index.md): Look up Laravel Pardakht environment variables and defaults for payment gateways, callbacks and stored transactions.
 - [Prepare a gateway for production](https://spirket.github.io/laravel-pardakht/live/index.md): What to check before real customers pay through a new gateway.
-- [Upgrade Laravel Pardakht](https://spirket.github.io/laravel-pardakht/upgrade/index.md): The changes that your application needs for each new version.
+- [Upgrade Laravel Pardakht](https://spirket.github.io/laravel-pardakht/upgrade/index.md): Check the migrations and changes to refunds and payouts required when upgrading Laravel Pardakht.

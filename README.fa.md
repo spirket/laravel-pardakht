@@ -1,8 +1,8 @@
 <div dir="rtl">
 
-# پرداخت آنلاین و خرید اقساطی برای لاراول در PHP، Go و Rust
+# اتصال درگاه پرداخت و خرید اقساطی به لاراول | Laravel Pardakht
 
-پکیج Laravel Pardakht پرداخت را از طریق ۲۴ درگاه ایرانی و ۸ سرویس خرید اقساطی (BNPL) و با یک API مشترک انجام می‌دهد. همه‌ی درگاه‌ها یک نوع سفارش می‌گیرند و یک نوع پرداخت برمی‌گردانند، بنابراین با تغییر درگاه، کد شما تغییر نمی‌کند. این پکیج با [Laravel برای PHP](https://github.com/laravel/framework) نسخه‌های ۱۰ تا ۱۳، [Laravel Go](https://github.com/laravel/go-framework) و [Laravel Rust](https://github.com/laravel/rust-framework) کار می‌کند. [English](README.md)
+با پکیج Laravel Pardakht می‌توانید فروشگاه لاراولی را از طریق یک API به ۲۴ درگاه پرداخت ایرانی و ۸ سرویس خرید اقساطی (BNPL) وصل کنید. همه‌ی درگاه‌ها یک نوع سفارش می‌گیرند و یک نوع پرداخت برمی‌گردانند، بنابراین با تغییر درگاه، کد شما تغییر نمی‌کند. این پکیج با [Laravel برای PHP](https://github.com/laravel/framework) نسخه‌های ۱۰ تا ۱۳، [Laravel Go](https://github.com/laravel/go-framework) و [Laravel Rust](https://github.com/laravel/rust-framework) کار می‌کند. [English](README.md)
 
 ملت، سامان، سداد، پارسیان، پاسارگاد، زرین‌پال، زیبال، جیبیت و وندار از جمله‌ی درگاه‌ها هستند و اسنپ‌پی، دیجی‌پی، ترب‌پی، ازکی‌وام و تارا از جمله‌ی سرویس‌های اعتباری. فهرست کامل در بخش [درگاه‌ها](#gateways-fa) آمده است.
 

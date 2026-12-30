@@ -1,6 +1,6 @@
 # Upgrade Laravel Pardakht
 
-The changes that your application needs for each new version.
+Check the migrations and changes to refunds and payouts required when upgrading Laravel Pardakht.
 
 The [changelog](https://github.com/spirket/laravel-pardakht/blob/main/CHANGELOG.md) has every change. These versions need a change in your application:
 
