@@ -211,6 +211,14 @@
       "error": {"code": "not_found", "bank_code": "HTTP 404"}
     },
     {
+      "name": "payout behind a page that is not Vandar's answer", "operation": "payout_status",
+      "http": [
+        {"method": "GET", "url": "https://api.vandar.io/v4/business/shop/settlement/p-1", "http_status": 404, "answer": "<html><body>404</body></html>"}
+      ],
+      "payout": {"id": "p-1", "gateway": "vandar", "amount": 500000, "iban": "IR040620000000203505282003", "reason": "GDDS", "description": "حقوق", "status": "unknown"},
+      "error": {"code": "unknown_error", "status": "unknown"}
+    },
+    {
       "name": "payout status is lost", "operation": "payout_status",
       "http": [
         {"method": "GET", "url": "https://api.vandar.io/v4/business/shop/settlement/p-1", "lost": true}

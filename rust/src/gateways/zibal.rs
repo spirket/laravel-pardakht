@@ -198,6 +198,9 @@ impl Gateway for Zibal {
                 refund.status = Status::Refunded;
                 return Ok(());
             }
+            if !res.is_list(["data"]) {
+                return Err(Error::new(Code::UnknownError, "", "the answer has no refunds"));
+            }
             parts.extend(res.list(["data"]));
         }
         if parts.is_empty() {

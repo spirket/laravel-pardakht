@@ -128,7 +128,7 @@ final class Jibit extends Driver implements ChecksStatus, Inquires, InquiresRegi
             }
         }
         $purchase = $this->purchase($payment);
-        self::sameAmount($purchase->int('amount'), $payment);
+        self::sameAmount($purchase->int('amount'), $payment, in_array($purchase->text('state'), ['SUCCESS', 'MANUALLY_SUCCESS'], true));
         $payment->trackingCode = $purchase->text('pspRrn') ?: $purchase->text('pspRRN') ?: (string) $callback?->get('pspRRN');
         $payment->card = $purchase->text('pspMaskedCardNumber') ?: (string) $callback?->get('payerMaskedCardNumber');
         $payment->cardHash = $purchase->text('pspHashedCardNumber');

@@ -53,6 +53,14 @@ class Body
         return $this->at(...$keys)->value !== null;
     }
 
+    /** Whether the value under these keys is a list, also an empty one. */
+    public function isList(string ...$keys): bool
+    {
+        $value = $this->at(...$keys)->value;
+
+        return is_array($value) && array_is_list($value);
+    }
+
     /** @return list<self> the values of the list under these keys */
     public function list(string ...$keys): array
     {

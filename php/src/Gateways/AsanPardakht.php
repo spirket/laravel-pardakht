@@ -117,9 +117,6 @@ final class AsanPardakht extends Driver implements Reverses, Settles
             throw new PaymentException(Code::InProgress, '472', $res->text());
         }
         $this->check($res, self::RESULT_CODES);
-        if (! $res->has('amount')) {
-            throw new PaymentException(Code::UnknownError, '', 'the answer has no amount');
-        }
         self::sameAmount($res->int('amount'), $payment);
         $payment->reference = $res->text('payGateTranID');
         $payment->trackingCode = $res->text('rrn');

@@ -57,6 +57,20 @@
       "error": {"code": "amount_mismatch", "status": "failed"}
     },
     {
+      "name": "verify when the answer has no amount", "operation": "verify",
+      "http": [
+        {"url": "https://ipg.vandar.io/api/v4/transaction", "answer": {"status": 1, "transId": 160390912932, "code": 1, "message": "wait"}}
+      ],
+      "error": {"code": "unknown_error", "status": "unknown", "bank_message": "the answer has no amount"}
+    },
+    {
+      "name": "a smaller amount that was taken needs a person", "operation": "verify",
+      "http": [
+        {"url": "https://ipg.vandar.io/api/v4/transaction", "answer": {"status": 1, "amount": "1000.00", "transId": 160390912932, "code": 2, "message": "wait"}}
+      ],
+      "error": {"code": "amount_mismatch", "status": "unknown"}
+    },
+    {
       "name": "the customer did not pay", "operation": "verify", "callback": {"token": "P4YM3NT", "payment_status": "FAILED"},
       "error": {"code": "not_paid", "status": "failed", "bank_code": "FAILED"}
     },

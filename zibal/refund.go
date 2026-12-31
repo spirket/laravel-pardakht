@@ -88,7 +88,11 @@ func (g *Gateway) RefundStatus(ctx context.Context, payment pardakht.Payment, re
 
 			return refund, nil
 		}
-		parts = append(parts, res.List("data")...)
+		list := res.List("data")
+		if list == nil {
+			return refund, pardakht.Fail(pardakht.UnknownError, "", "the answer has no refunds")
+		}
+		parts = append(parts, list...)
 	}
 	if len(parts) == 0 {
 		return refund, pardakht.Fail(pardakht.RefundNotFound, "", "")

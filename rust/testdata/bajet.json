@@ -43,6 +43,27 @@
       "error": {"code": "amount_mismatch", "status": "failed"}
     },
     {
+      "name": "verify when the answer has no amount", "operation": "verify",
+      "http": [
+        {"url": "https://jetpay.mybajet.ir/api/v1/jetpay/inquiry", "answer": {"success": true, "status": 200, "result": {"referenceId": "R1", "orderId": "1001", "finalStatus": "SUCCESS"}}}
+      ],
+      "error": {"code": "unknown_error", "status": "unknown", "bank_message": "the answer has no amount"}
+    },
+    {
+      "name": "another amount that was taken needs a person", "operation": "verify",
+      "http": [
+        {"url": "https://jetpay.mybajet.ir/api/v1/jetpay/inquiry", "answer": {"success": true, "status": 200, "result": {"referenceId": "R1", "orderId": "1001", "amount": 270000, "finalStatus": "VERIFIED"}}}
+      ],
+      "error": {"code": "amount_mismatch", "status": "unknown"}
+    },
+    {
+      "name": "the amount is a decimal number with an exponent", "operation": "verify",
+      "http": [
+        {"url": "https://jetpay.mybajet.ir/api/v1/jetpay/inquiry", "answer": {"success": true, "status": 200, "result": {"referenceId": "R1", "orderId": "1001", "amount": 2.7E6, "finalStatus": "VERIFIED"}}}
+      ],
+      "expect": {"status": "paid", "already_verified": true}
+    },
+    {
       "name": "verify without an answer", "operation": "verify",
       "http": [
         {"url": "https://jetpay.mybajet.ir/api/v1/jetpay/inquiry", "sent": {"referenceId": "R1"}, "answer": {"success": true, "status": 200, "result": {"referenceId": "R1", "orderId": "1001", "amount": 2700000, "finalStatus": "SUCCESS"}}},
@@ -63,6 +84,13 @@
         {"url": "https://jetpay.mybajet.ir/api/v1/jetpay/inquiry", "sent": {"referenceId": "R1"}, "answer": {"success": true, "status": 200, "result": {"referenceId": "R1", "orderId": "1001", "amount": 2700000, "finalStatus": "FAILED"}}}
       ],
       "error": {"code": "not_paid", "status": "failed", "bank_code": "FAILED"}
+    },
+    {
+      "name": "a status that the guide does not have is unknown", "operation": "verify",
+      "http": [
+        {"url": "https://jetpay.mybajet.ir/api/v1/jetpay/inquiry", "sent": {"referenceId": "R1"}, "answer": {"success": true, "status": 200, "result": {"referenceId": "R1", "orderId": "1001", "amount": 2700000, "finalStatus": "HOLD"}}}
+      ],
+      "error": {"code": "unknown_error", "status": "unknown", "bank_code": "HOLD"}
     },
     {
       "name": "status", "operation": "status", "payment": {"status": "paid"},

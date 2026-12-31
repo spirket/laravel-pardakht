@@ -160,14 +160,15 @@ impl Gateway for Jibit {
                 .unwrap_or_default()
         };
         let purchase = self.purchase(client, payment).await?;
-        same_amount(purchase.int(["amount"]), payment)?;
+        let state = purchase.text(["state"]);
+        let taken = state == "SUCCESS" || state == "MANUALLY_SUCCESS";
+        same_amount(purchase.int(["amount"]), payment, taken)?;
         payment.tracking_code = or(purchase.text(["pspRrn"]), || {
             or(purchase.text(["pspRRN"]), || sent("pspRRN"))
         });
         payment.card = or(purchase.text(["pspMaskedCardNumber"]), || sent("payerMaskedCardNumber"));
         payment.card_hash = purchase.text(["pspHashedCardNumber"]);
 
-        let state = purchase.text(["state"]);
         let reason = match state.as_str() {
             "SUCCESS" | "MANUALLY_SUCCESS" => {
                 payment.status = Status::Paid;

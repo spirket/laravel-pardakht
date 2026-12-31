@@ -1,3 +1,9 @@
+use std::io::{Read, Write};
+use std::net::TcpListener;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::thread;
+
 use async_trait::async_trait;
 use laravel::Application;
 use laravel::axum::body::to_bytes;
@@ -7,7 +13,7 @@ use laravel::http::client;
 use laravel_pardakht::gateways::{Fake, Jibit, Saman, TorobPay, Zarinpal, Zibal};
 use laravel_pardakht::{
     Callback, Client, Code, Gateway, Info, Kind, Money, Operation, OperationFinished, Order, PardakhtServiceProvider,
-    Payment, Result, Status, available, gateways, redirect, reverse, start, verify,
+    Payment, Request, Result, Status, available, gateways, redirect, reverse, start, verify,
 };
 use serde_json::json;
 
@@ -125,6 +131,51 @@ impl Gateway for InPlace {
     async fn verify(&self, _: &Client, _: &mut Payment, _: Option<&Callback>) -> Result<()> {
         Ok(())
     }
+}
+
+/// A gateway whose bank is at this address.
+struct Moved(String);
+
+#[async_trait]
+impl Gateway for Moved {
+    fn info(&self) -> Info {
+        Info::new("", "moved", "", Kind::Facilitator)
+    }
+
+    async fn start(&self, client: &Client, _: &Order, payment: &mut Payment) -> Result<()> {
+        let res = client
+            .send(Request::post(&*self.0).json(json!({ "key": "s3cret" })))
+            .await?;
+        payment.token = res.status.to_string();
+
+        Ok(())
+    }
+
+    async fn verify(&self, _: &Client, _: &mut Payment, _: Option<&Callback>) -> Result<()> {
+        Ok(())
+    }
+}
+
+#[laravel::test]
+async fn redirects_of_a_gateway_are_not_followed() {
+    let bank = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/", bank.local_addr().unwrap());
+    let requests = Arc::new(AtomicUsize::new(0));
+    let count = Arc::clone(&requests);
+    thread::spawn(move || {
+        for stream in bank.incoming() {
+            let mut stream = stream.unwrap();
+            count.fetch_add(1, Ordering::SeqCst);
+            let _ = stream.read(&mut [0; 4096]);
+            let _ = stream.write_all(
+                b"HTTP/1.1 307 Moved\r\nLocation: /elsewhere\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            );
+        }
+    });
+    let app = configure(PardakhtServiceProvider::new().gateway(Moved(url))).create();
+    app.scope(async || assert_eq!(start(order("moved")).await.unwrap().token, "307"))
+        .await;
+    assert_eq!(requests.load(Ordering::SeqCst), 1);
 }
 
 #[laravel::test]

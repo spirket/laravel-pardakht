@@ -50,6 +50,20 @@
       "error": {"code": "amount_mismatch", "status": "failed"}
     },
     {
+      "name": "verify when the answer has no amount", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://cpg.torobpay.com/api/online/payment/v1/status?paymentToken=PT1", "answer": {"successful": true, "response": {"status": "PENDING", "transactionId": "1001"}}}
+      ],
+      "error": {"code": "unknown_error", "status": "unknown", "bank_message": "the answer has no amount"}
+    },
+    {
+      "name": "another amount that was taken needs a person", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://cpg.torobpay.com/api/online/payment/v1/status?paymentToken=PT1", "answer": {"successful": true, "response": {"status": "SETTLE", "amount": 270000, "transactionId": "1001"}}}
+      ],
+      "error": {"code": "amount_mismatch", "status": "unknown"}
+    },
+    {
       "name": "verify without an answer", "operation": "verify",
       "http": [
         {"method": "GET", "url": "https://cpg.torobpay.com/api/online/payment/v1/status?paymentToken=PT1", "answer": {"successful": true, "response": {"status": "PENDING", "amount": 2700000, "transactionId": "1001"}}},
@@ -95,6 +109,11 @@
       "name": "the refund is done", "operation": "refund_status", "payment": {"status": "paid"}, "refund": {"id": "r1", "amount": 2700000, "status": "refund_pending"},
       "http": [{"method": "GET", "url": "https://cpg.torobpay.com/api/online/payment/v1/status?paymentToken=PT1", "answer": {"successful": true, "response": {"status": "REVERT"}}}],
       "expect": {"status": "refunded"}
+    },
+    {
+      "name": "the refund when the answer has no status", "operation": "refund_status", "payment": {"status": "paid"}, "refund": {"id": "r1", "amount": 2700000, "status": "refund_pending"},
+      "http": [{"method": "GET", "url": "https://cpg.torobpay.com/api/online/payment/v1/status?paymentToken=PT1", "answer": {"successful": true, "response": {}}}],
+      "error": {"code": "unknown_error", "status": "refund_pending"}
     },
     {
       "name": "update after a part came back", "operation": "update", "payment": {"status": "paid"},

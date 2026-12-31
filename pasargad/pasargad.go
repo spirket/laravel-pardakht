@@ -162,8 +162,8 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 	case status != "0" && status != "13031" && status != "13034":
 		return payment, res.Fail(codes, status, "")
 	}
-	if paid.Int("amount") != payment.Amount.Rial() {
-		return payment, pardakht.Fail(pardakht.AmountMismatch, "", "the payment is of "+paid.Text("amount"))
+	if err := payment.Costs(pardakht.Rial(paid.Int("amount")), payment.AlreadyVerified); err != nil {
+		return payment, err
 	}
 	payment.TrackingCode = paid.Text("referenceNumber")
 	payment.Card = paid.Text("cardNumber")

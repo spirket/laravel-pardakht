@@ -58,6 +58,20 @@
       "error": {"code": "amount_mismatch", "status": "failed"}
     },
     {
+      "name": "verify when the answer has no amount", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ppg/v3/purchases?purchaseId=3301", "answer": {"pageNumber": 1, "elements": [{"purchaseId": 3301, "state": "READY_TO_VERIFY", "pspRrn": "900100"}]}}
+      ],
+      "error": {"code": "unknown_error", "status": "unknown", "bank_message": "the answer has no amount"}
+    },
+    {
+      "name": "another amount that was taken needs a person", "operation": "verify",
+      "http": [
+        {"method": "GET", "url": "https://napi.jibit.ir/ppg/v3/purchases?purchaseId=3301", "answer": {"pageNumber": 1, "elements": [{"purchaseId": 3301, "amount": 5000, "state": "SUCCESS", "pspRrn": "900100"}]}}
+      ],
+      "error": {"code": "amount_mismatch", "status": "unknown"}
+    },
+    {
       "name": "the customer canceled", "operation": "verify", "callback": {"purchaseId": "3301", "status": "FAILED", "failReason": "CANCELLED_BY_USER"},
       "error": {"code": "canceled", "status": "canceled", "bank_code": "CANCELLED_BY_USER"}
     },

@@ -76,10 +76,11 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, _ url.Va
 	if err != nil {
 		return payment, err
 	}
-	if res.Int("amount") != payment.Amount.Rial() {
-		return payment, pardakht.Fail(pardakht.AmountMismatch, "", "the payment is of "+res.Text("amount"))
+	status := res.Text("finalStatus")
+	if err := payment.Costs(pardakht.Rial(res.Int("amount")), status == "VERIFIED"); err != nil {
+		return payment, err
 	}
-	switch status := res.Text("finalStatus"); status {
+	switch status {
 	case "VERIFIED":
 		payment.AlreadyVerified = true
 	case "SUCCESS":
@@ -91,8 +92,10 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, _ url.Va
 		}
 	case "INIT", "PEND":
 		return payment, pardakht.Fail(pardakht.InProgress, status, "")
-	default:
+	case "FAILED", "REVERSE", "REFUND":
 		return payment, pardakht.Fail(pardakht.NotPaid, status, "")
+	default:
+		return payment, pardakht.Fail(pardakht.UnknownError, status, "")
 	}
 	payment.Status = pardakht.StatusPaid
 	payment.TrackingCode = payment.Token

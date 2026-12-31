@@ -8,6 +8,7 @@ use Negahi\Pardakht\Client;
 use Negahi\Pardakht\Code;
 use Negahi\Pardakht\Contracts\Gateway;
 use Negahi\Pardakht\PayerCheck;
+use Negahi\Pardakht\Money;
 use Negahi\Pardakht\Payment;
 use Negahi\Pardakht\PaymentException;
 use Negahi\Pardakht\Status;
@@ -127,9 +128,23 @@ abstract class Driver implements Gateway
         }
     }
 
-    /** @throws PaymentException */
-    protected static function sameAmount(int $rials, Payment $payment): void
+    /**
+     * Makes sure that the gateway has the payment with its own amount, before the
+     * money is taken. An answer without an amount doesn't tell that the payment
+     * failed.
+     *
+     * @param  bool  $taken  whether an earlier verify took the money
+     *
+     * @throws PaymentException
+     */
+    protected static function sameAmount(int $rials, Payment $payment, bool $taken = false): void
     {
+        if ($rials <= 0) {
+            throw new PaymentException(Code::UnknownError, '', 'the answer has no amount');
+        }
+        if ($taken) {
+            $payment->took(Money::rial($rials));
+        }
         if ($rials !== $payment->amount->rials) {
             throw new PaymentException(Code::AmountMismatch, '', "the payment is of $rials");
         }

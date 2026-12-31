@@ -322,7 +322,8 @@ trait VandarServices
                 return new PaymentException(Code::DuplicateOrder, $code, $wrong[0]->text() ?: $message);
             }
         }
-        if ($code === '' && $res->status === 404) {
+        // Vandar says what it didn't find. Any other page of this status isn't its answer.
+        if ($code === '' && $message !== '' && $res->status === 404) {
             return new PaymentException(Code::NotFound, 'HTTP 404', $message);
         }
         if ($other !== null && ! isset(self::SERVICE_CODES[$code])) {

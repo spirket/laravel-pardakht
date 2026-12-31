@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"math"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -38,7 +39,8 @@ func Send(ctx context.Context, request Request) (Response, error) {
 	if client == nil {
 		client = httpclient.AcceptJSON()
 	}
-	client = client.Timeout(p.config.Timeout)
+	// A redirect would take the request, with its keys, to another address.
+	client = client.Timeout(p.config.Timeout).CheckRedirect(func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse })
 	sent := func() string { return "" } // only for the log
 	switch {
 	case request.JSON != nil:
@@ -179,10 +181,24 @@ func (b Body) Text(keys ...string) string {
 	case string:
 		return value
 	case json.Number:
-		return value.String()
+		return whole(value.String())
 	}
 
 	return ""
+}
+
+// whole writes a number such as 100.0 or 2.5E7, as some services do, without its
+// decimals and exponent when it has none left. Any other number stays as it is.
+func whole(number string) string {
+	if !strings.ContainsAny(number, ".eE") {
+		return number
+	}
+	n, err := strconv.ParseFloat(number, 64)
+	if err != nil || n != math.Trunc(n) || math.Abs(n) >= 1e15 {
+		return number
+	}
+
+	return strconv.FormatInt(int64(n), 10)
 }
 
 // Int returns the number under these keys, without its decimals.
@@ -203,9 +219,13 @@ func (b Body) True(keys ...string) bool {
 // Has reports whether there is a value under these keys, also an empty list.
 func (b Body) Has(keys ...string) bool { return b.At(keys...).value != nil }
 
-// List returns the values of the list under these keys.
+// List returns the values of the list under these keys. It is nil when there is
+// no list, and empty for an empty one.
 func (b Body) List(keys ...string) []Body {
-	values, _ := b.At(keys...).value.([]any)
+	values, ok := b.At(keys...).value.([]any)
+	if !ok {
+		return nil
+	}
 	list := make([]Body, len(values))
 	for i, value := range values {
 		list[i].value = value

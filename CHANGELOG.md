@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.0
+
+The first stable version. From now on, only a new major version can break your code. Your code needs no change.
+
+These fixes are for answers that gateways rarely give:
+
+- **A payment that may be paid is never `failed`:** when a verify had no amount, or another amount on a payment that the gateway had already taken, the status was `failed` for some gateways. It is `unknown` now, so your application asks again and doesn't tell the customer that the money didn't move.
+- **Bajet:** a final status that its guide doesn't have is `unknown_error` now, and not `not_paid`.
+- **TorobPay and Zibal:** the status of a refund is `unknown` when the answer doesn't say it.
+- **Vandar:** a page for 404 that isn't Vandar's own answer is no longer taken as "not found".
+- **Go and Rust:** an amount that the gateway writes as `100.0` or `2.5E7` is read, as in PHP.
+- **Go and Rust:** a gateway's redirect isn't followed any more, because the request, with its keys, would go to another address.
+
 ## 0.9.3
 
 **Update from 0.9.2 if you use laravel-card-to-card, or a gateway of your own without an address:** 0.9.2 refused to start a payment when the gateway gave no `redirect_url`, with `unknown_error`. That is right for a bank, but not for a payment that your application shows in its own page. Now only the token is needed. Nothing else changed.

@@ -142,11 +142,8 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 
 		return payment, err
 	}
-	if !res.Has("amount") {
-		return payment, pardakht.Fail(pardakht.UnknownError, "", "the answer has no amount")
-	}
-	if res.Int("amount") != payment.Amount.Rial() {
-		return payment, pardakht.Fail(pardakht.AmountMismatch, "", "the payment is of "+res.Text("amount"))
+	if err := payment.Costs(pardakht.Rial(res.Int("amount")), false); err != nil {
+		return payment, err
 	}
 	payment.Reference = res.Text("payGateTranID")
 	payment.TrackingCode = res.Text("rrn")

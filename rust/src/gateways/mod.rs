@@ -73,7 +73,7 @@ pub use vibe::Vibe;
 pub use zarinpal::Zarinpal;
 pub use zibal::Zibal;
 
-use crate::{Body, Code, Error, Gateway, Payment, Result, Status};
+use crate::{Body, Code, Error, Gateway, Money, Payment, Result, Status};
 
 macro_rules! drivers {
     ($($driver:literal: $gateway:ident,)*) => {
@@ -245,7 +245,16 @@ fn same(got: &str, expected: &str, field: &str) -> Result<()> {
     ))
 }
 
-fn same_amount(rials: i64, payment: &Payment) -> Result<()> {
+/// Makes sure that the gateway has the payment with its own amount, before the money is taken.
+/// `taken` says that an earlier verify took it. An answer without an amount doesn't tell that the
+/// payment failed.
+fn same_amount(rials: i64, payment: &Payment, taken: bool) -> Result<()> {
+    if rials <= 0 {
+        return Err(Error::new(Code::UnknownError, "", "the answer has no amount"));
+    }
+    if taken {
+        return payment.took(Money::rial(rials));
+    }
     if rials == payment.amount.rials() {
         return Ok(());
     }

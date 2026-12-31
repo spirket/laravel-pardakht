@@ -50,8 +50,8 @@ final class Bajet extends Driver implements ChecksStatus
     public function verify(Payment $payment, ?Callback $callback): void
     {
         $res = $this->inquire($payment);
-        self::sameAmount($res->int('amount'), $payment);
         $status = $res->text('finalStatus');
+        self::sameAmount($res->int('amount'), $payment, $status === 'VERIFIED');
         switch ($status) {
             case 'VERIFIED':
                 $payment->alreadyVerified = true;
@@ -63,8 +63,12 @@ final class Bajet extends Driver implements ChecksStatus
             case 'INIT':
             case 'PEND':
                 throw new PaymentException(Code::InProgress, $status);
-            default:
+            case 'FAILED':
+            case 'REVERSE':
+            case 'REFUND':
                 throw new PaymentException(Code::NotPaid, $status);
+            default:
+                throw new PaymentException(Code::UnknownError, $status);
         }
         $payment->status = Status::Paid;
         $payment->trackingCode = $payment->token;

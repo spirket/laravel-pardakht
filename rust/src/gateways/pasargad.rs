@@ -135,7 +135,7 @@ impl Gateway for Pasargad {
         if !payment.already_verified && !["0", "13031", "13034"].contains(&status.as_str()) {
             return Err(res.failure(code(&status), status, ""));
         }
-        same_amount(res.int(["data", "amount"]), payment)?;
+        same_amount(res.int(["data", "amount"]), payment, payment.already_verified)?;
         payment.tracking_code = res.text(["data", "referenceNumber"]);
         payment.card = res.text(["data", "cardNumber"]);
         payment.card_hash = res.text(["data", "hashedCardNumber"]);

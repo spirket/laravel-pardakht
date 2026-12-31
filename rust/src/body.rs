@@ -1,4 +1,4 @@
-use serde_json::Value;
+use serde_json::{Number, Value};
 
 /// JSON whose types can't be trusted: gateways write the same number with and without quotes, and
 /// an empty object as a list. What is missing reads as empty.
@@ -20,7 +20,7 @@ impl Body {
     pub fn text<const N: usize>(&self, keys: [&str; N]) -> String {
         match self.value(&keys) {
             Some(Value::String(text)) => text.clone(),
-            Some(Value::Number(number)) => number.to_string(),
+            Some(Value::Number(number)) => whole(number),
             _ => String::new(),
         }
     }
@@ -42,6 +42,11 @@ impl Body {
         self.value(&keys).is_some_and(|value| !value.is_null())
     }
 
+    /// Whether the value under these keys is a list, also an empty one.
+    pub fn is_list<const N: usize>(&self, keys: [&str; N]) -> bool {
+        self.value(&keys).is_some_and(Value::is_array)
+    }
+
     /// The values of the list under these keys.
     pub fn list<const N: usize>(&self, keys: [&str; N]) -> Vec<Self> {
         match self.value(&keys) {
@@ -52,5 +57,14 @@ impl Body {
 
     fn value(&self, keys: &[&str]) -> Option<&Value> {
         keys.iter().try_fold(&self.0, |value, key| value.get(key))
+    }
+}
+
+/// Writes a number such as `100.0` or `2.5E7`, as some services do, without its decimals and
+/// exponent when it has none left. Any other number stays as it is.
+fn whole(number: &Number) -> String {
+    match number.as_f64() {
+        Some(float) if number.is_f64() && float.fract() == 0.0 && float.abs() < 1e15 => format!("{float:.0}"),
+        _ => number.to_string(),
     }
 }

@@ -98,7 +98,9 @@ final class Digipay extends Driver implements Delivers, Refunds
             if ($callback->get('result') === 'FAILURE' || $tracking === '') {
                 throw new PaymentException(Code::NotPaid, $callback->get('result'));
             }
-            self::sameAmount((int) $callback->get('amount'), $payment);
+            if ($callback->get('amount') !== (string) $payment->amount->rials) {
+                throw new PaymentException(Code::AmountMismatch, '', 'the callback has another amount');
+            }
             $payment->trackingCode = $tracking;
             $payment->meta = ['type' => $callback->get('type') ?: self::WALLET];
         } elseif ($payment->trackingCode === '') {

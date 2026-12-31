@@ -153,11 +153,12 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 	if res.Text("transactionId") != payment.ID {
 		return payment, pardakht.Fail(pardakht.CallbackMismatch, "", "the token is of another payment")
 	}
-	if res.Int("amount") != payment.Amount.Rial() {
-		return payment, pardakht.Fail(pardakht.AmountMismatch, "", "the payment is of "+res.Text("amount"))
+	status := res.Text("status")
+	if err := payment.Costs(pardakht.Rial(res.Int("amount")), status == "VERIFY" || status == "SETTLE"); err != nil {
+		return payment, err
 	}
 
-	switch status := res.Text("status"); status {
+	switch status {
 	case "VERIFY":
 		payment.Status, payment.AlreadyVerified = pardakht.StatusVerified, true
 	case "SETTLE":
@@ -209,6 +210,7 @@ func (g *Gateway) Refund(ctx context.Context, payment pardakht.Payment, refund p
 
 // RefundStatus asks whether the payment is canceled.
 func (g *Gateway) RefundStatus(ctx context.Context, payment pardakht.Payment, refund pardakht.Refund) (pardakht.Refund, error) {
+	payment.Status = pardakht.StatusPaid // REVERT is a refund only of a payment that was paid
 	asked, err := g.PaymentStatus(ctx, payment)
 	if err != nil {
 		return refund, err
