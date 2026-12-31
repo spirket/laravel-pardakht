@@ -20,7 +20,7 @@ const version = require("crypto")
   .slice(0, 8);
 
 // The pages, in the order of the "##" headings of both guides, without "Contents" and "License".
-const order = ["install", "pay", "gateways", "several", "checkout", "payer", "bnpl", "refunds", "inquiries", "payouts", "statuses", "errors", "lost", "logs", "events", "stored", "tests", "custom", "settings", "live", "upgrade"];
+const order = ["install", "pay", "gateways", "several", "checkout", "payer", "bnpl", "refunds", "inquiries", "payouts", "statuses", "errors", "lost", "logs", "events", "stored", "tests", "custom", "settings", "live", "migrate", "upgrade"];
 // The parts of a page that "On this page" lists, in the order of its "###" headings.
 const parts = {
   pay: ["column", "start", "callback", "routes", "spa", "payment", "database"],
@@ -35,6 +35,7 @@ const parts = {
   stored: ["publish", "history", "open", "prune"],
   tests: ["use", "failures"],
   custom: ["write", "setup", "more"],
+  migrate: ["settings", "start", "verify", "open"],
   upgrade: ["to-nine-two", "to-nine", "to-four"],
 };
 const guides = { en: "README.md", fa: "README.fa.md" };
@@ -80,6 +81,7 @@ const languages = {
       custom: "Add a custom payment gateway",
       settings: "Configure Laravel Pardakht",
       live: "Prepare a gateway for production",
+      migrate: "Migrate from shetabit/payment (multipay) to Laravel Pardakht",
       upgrade: "Upgrade Laravel Pardakht",
     },
     summaries: {
@@ -103,6 +105,7 @@ const languages = {
       custom: "Add a gateway that the package doesn't have, with the same locks, logs, events, and statuses.",
       settings: "Look up Laravel Pardakht environment variables and defaults for payment gateways, callbacks and stored transactions.",
       live: "What to check before real customers pay through a new gateway.",
+      migrate: "Move a Laravel application from shetabit/payment or shetabit/multipay: the settings of each gateway, the start, the verification, and open payments.",
       upgrade: "Check the migrations and changes to refunds and payouts required when upgrading Laravel Pardakht.",
     },
     groups: {
@@ -110,9 +113,9 @@ const languages = {
       Payments: ["several", "checkout", "payer", "bnpl", "refunds"],
       "Other services": ["inquiries", "payouts"],
       "When it goes wrong": ["statuses", "errors", "lost", "logs"],
-      Reference: ["events", "stored", "tests", "custom", "settings", "live", "upgrade"],
+      Reference: ["events", "stored", "tests", "custom", "settings", "live", "migrate", "upgrade"],
     },
-    headline: "Iranian payments for Laravel in Rust, Go, and PHP",
+    headline: "Iranian payment gateways for Laravel in PHP, Go, and Rust",
     lead: "32 gateways and credit services with one kind of payment, one set of errors, and clear rules for answers that never arrive.",
     yes: "Yes",
     no: "No",
@@ -219,6 +222,7 @@ const languages = {
       custom: "افزودن درگاه پرداخت دلخواه",
       settings: "تنظیمات Laravel Pardakht",
       live: "آماده‌سازی درگاه برای محیط واقعی",
+      migrate: "مهاجرت از shetabit/payment (multipay) به Laravel Pardakht",
       upgrade: "به‌روزرسانی Laravel Pardakht",
     },
     summaries: {
@@ -242,6 +246,7 @@ const languages = {
       custom: "درگاهی را که در پکیج نیست اضافه کنید، با همان قفل، لاگ، ایونت و وضعیت‌ها.",
       settings: "متغیرهای محیطی و مقادیر پیش‌فرض Laravel Pardakht برای درگاه‌های پرداخت، بازگشت از درگاه و ذخیرهٔ تراکنش‌ها را ببینید.",
       live: "مواردی که پیش از پرداخت مشتریان واقعی با یک درگاه جدید بررسی می‌کنید.",
+      migrate: "برنامه‌ی لاراولی خود را از shetabit/payment یا shetabit/multipay منتقل کنید: تنظیمات هر درگاه، شروع و تایید پرداخت و پرداخت‌های باز.",
       upgrade: "برای ارتقای Laravel Pardakht تغییرات مایگریشن‌ها، بازپرداخت و تسویه را به تفکیک نسخه ببینید.",
     },
     groups: {
@@ -249,9 +254,9 @@ const languages = {
       پرداخت‌ها: ["several", "checkout", "payer", "bnpl", "refunds"],
       "سرویس‌های دیگر": ["inquiries", "payouts"],
       "وقتی مشکلی پیش می‌آید": ["statuses", "errors", "lost", "logs"],
-      مرجع: ["events", "stored", "tests", "custom", "settings", "live", "upgrade"],
+      مرجع: ["events", "stored", "tests", "custom", "settings", "live", "migrate", "upgrade"],
     },
-    headline: "درگاه پرداخت برای لاراول در Rust، Go و PHP",
+    headline: "درگاه پرداخت برای لاراول در PHP، Go و Rust",
     lead: "۳۲ درگاه و سرویس اعتباری با یک نوع پرداخت، یک مجموعه خطا و قانون مشخص برای پاسخ‌هایی که نمی‌رسند.",
     yes: "دارد",
     no: "ندارد",
@@ -660,7 +665,11 @@ function layout(id, { at = "", title, headline = title, description, kind, main 
   <meta property="og:title" content="${escape(title)}">
   <meta property="og:description" content="${escape(description)}">
   <meta property="og:url" content="${text.url}${at}">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="${site}images/social.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="${escape(text.title)}">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="alternate" type="text/markdown" href="${text.url}${at}index.md">
   <script type="application/ld+json">${linked(id, at, headline, description)}</script>
   <link rel="icon" href="${up}images/icon.svg" type="image/svg+xml">

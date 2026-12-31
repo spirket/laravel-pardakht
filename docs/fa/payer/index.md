@@ -32,7 +32,7 @@ let payment = start(laravel_pardakht::Order {
 ```php
 use Negahi\Pardakht\Facades\Pardakht;
 use Negahi\Pardakht\Payer;
-use Negahi\Pardakht\PaymentOrder;
+use Negahi\Pardakht\Order as PaymentOrder;
 
 $payment = Pardakht::start(new PaymentOrder(
     // ...

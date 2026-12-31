@@ -24,4 +24,5 @@ Connect Laravel to 24 Iranian payment gateways and 8 buy now, pay later services
 - [Add a custom payment gateway](https://spirket.github.io/laravel-pardakht/custom/index.md): Add a gateway that the package doesn't have, with the same locks, logs, events, and statuses.
 - [Configure Laravel Pardakht](https://spirket.github.io/laravel-pardakht/settings/index.md): Look up Laravel Pardakht environment variables and defaults for payment gateways, callbacks and stored transactions.
 - [Prepare a gateway for production](https://spirket.github.io/laravel-pardakht/live/index.md): What to check before real customers pay through a new gateway.
+- [Migrate from shetabit/payment (multipay) to Laravel Pardakht](https://spirket.github.io/laravel-pardakht/migrate/index.md): Move a Laravel application from shetabit/payment or shetabit/multipay: the settings of each gateway, the start, the verification, and open payments.
 - [Upgrade Laravel Pardakht](https://spirket.github.io/laravel-pardakht/upgrade/index.md): Check the migrations and changes to refunds and payouts required when upgrading Laravel Pardakht.

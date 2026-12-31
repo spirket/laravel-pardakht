@@ -24,4 +24,5 @@
 - [افزودن درگاه پرداخت دلخواه](https://spirket.github.io/laravel-pardakht/fa/custom/index.md): درگاهی را که در پکیج نیست اضافه کنید، با همان قفل، لاگ، ایونت و وضعیت‌ها.
 - [تنظیمات Laravel Pardakht](https://spirket.github.io/laravel-pardakht/fa/settings/index.md): متغیرهای محیطی و مقادیر پیش‌فرض Laravel Pardakht برای درگاه‌های پرداخت، بازگشت از درگاه و ذخیرهٔ تراکنش‌ها را ببینید.
 - [آماده‌سازی درگاه برای محیط واقعی](https://spirket.github.io/laravel-pardakht/fa/live/index.md): مواردی که پیش از پرداخت مشتریان واقعی با یک درگاه جدید بررسی می‌کنید.
+- [مهاجرت از shetabit/payment (multipay) به Laravel Pardakht](https://spirket.github.io/laravel-pardakht/fa/migrate/index.md): برنامه‌ی لاراولی خود را از shetabit/payment یا shetabit/multipay منتقل کنید: تنظیمات هر درگاه، شروع و تایید پرداخت و پرداخت‌های باز.
 - [به‌روزرسانی Laravel Pardakht](https://spirket.github.io/laravel-pardakht/fa/upgrade/index.md): برای ارتقای Laravel Pardakht تغییرات مایگریشن‌ها، بازپرداخت و تسویه را به تفکیک نسخه ببینید.

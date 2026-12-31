@@ -18,7 +18,11 @@
   <meta property="og:title" content="Check who paid: national code, mobile number, and allowed cards | Laravel Pardakht">
   <meta property="og:description" content="Find out whether the money came from the customer's own card, at the gateways that can check it.">
   <meta property="og:url" content="https://spirket.github.io/laravel-pardakht/payer/">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://spirket.github.io/laravel-pardakht/images/social.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Laravel Pardakht — Iranian payment gateways and BNPL">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-pardakht/payer/index.md">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Check who paid: national code, mobile number, and allowed cards","description":"Find out whether the money came from the customer's own card, at the gateways that can check it.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/payer/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Check who paid: national code, mobile number, and allowed cards","item":"https://spirket.github.io/laravel-pardakht/payer/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
@@ -55,7 +59,7 @@
         <strong>Payments</strong><ul><li><a href="../several/">Multiple gateways</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../payer/" aria-current="page">Checking the payer</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
         <strong>Other services</strong><ul><li><a href="../inquiries/">Inquiries</a></li><li><a href="../payouts/">Payouts</a></li></ul>
         <strong>When it goes wrong</strong><ul><li><a href="../statuses/">Payment statuses</a></li><li><a href="../errors/">Error handling</a></li><li><a href="../lost/">Lost answers</a></li><li><a href="../logs/">Logging</a></li></ul>
-        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Testing</a></li><li><a href="../custom/">Custom gateways</a></li><li><a href="../settings/">Configuration</a></li><li><a href="../live/">Going to production</a></li><li><a href="../upgrade/">Upgrading</a></li></ul>
+        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Testing</a></li><li><a href="../custom/">Custom gateways</a></li><li><a href="../settings/">Configuration</a></li><li><a href="../live/">Going to production</a></li><li><a href="../migrate/">Migrating from shetabit/payment</a></li><li><a href="../upgrade/">Upgrading</a></li></ul>
       </nav>
     </aside>
     <main id="content">
@@ -83,7 +87,7 @@
 	},
 })</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Pardakht</span>;
 <span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Payer</span>;
-<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">PaymentOrder</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Order</span> <span class="hljs-keyword">as</span> <span class="hljs-title">PaymentOrder</span>;
 
 <span class="hljs-variable">$payment</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">start</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">PaymentOrder</span>(
     <span class="hljs-comment">// ...</span>

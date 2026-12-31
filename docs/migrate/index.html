@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-code="rust">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Migrate from shetabit/payment (multipay) to Laravel Pardakht | Laravel Pardakht</title>
+  <meta name="description" content="Move a Laravel application from shetabit/payment or shetabit/multipay: the settings of each gateway, the start, the verification, and open payments.">
+  <meta name="author" content="Morteza Negahi">
+  <link rel="canonical" href="https://spirket.github.io/laravel-pardakht/migrate/">
+  <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-pardakht/migrate/">
+  <link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-pardakht/fa/migrate/">
+  <link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-pardakht/migrate/">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="laravel-pardakht">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="fa_IR">
+  <meta property="og:title" content="Migrate from shetabit/payment (multipay) to Laravel Pardakht | Laravel Pardakht">
+  <meta property="og:description" content="Move a Laravel application from shetabit/payment or shetabit/multipay: the settings of each gateway, the start, the verification, and open payments.">
+  <meta property="og:url" content="https://spirket.github.io/laravel-pardakht/migrate/">
+  <meta property="og:image" content="https://spirket.github.io/laravel-pardakht/images/social.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Laravel Pardakht — Iranian payment gateways and BNPL">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-pardakht/migrate/index.md">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Migrate from shetabit/payment (multipay) to Laravel Pardakht","description":"Move a Laravel application from shetabit/payment or shetabit/multipay: the settings of each gateway, the start, the verification, and open payments.","inLanguage":"en","url":"https://spirket.github.io/laravel-pardakht/migrate/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-pardakht/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-pardakht/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-pardakht","item":"https://spirket.github.io/laravel-pardakht/"},{"@type":"ListItem","position":2,"name":"Migrate from shetabit/payment (multipay) to Laravel Pardakht","item":"https://spirket.github.io/laravel-pardakht/migrate/"}]}]}</script>
+  <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css?v=7c9f0ef6">
+  <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
+  <script src="../site.js?v=7c9f0ef6" defer></script>
+</head>
+<body class="docs" data-home="../">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="bar">
+    <div class="inner">
+      <div class="names"><a class="brand" href="https://spirket.github.io/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 3v10c0 8 3 13 8 15M27 3v10c0 8-3 13-8 15"/><path class="day" d="M13.75 7h4.5v13h-4.5z"/></svg><span>Spirket</span></a><i aria-hidden="true">/</i><a class="name" href="../" dir="ltr">laravel-pardakht</a></div>
+      <nav>
+        <a href="../install/" aria-current="true">Guide</a>
+        <a href="https://github.com/spirket/laravel-pardakht">GitHub</a>
+        <spirket-packages lang="en" current="laravel-pardakht"><a href="https://spirket.github.io/packages/">Packages</a></spirket-packages>
+      </nav>
+      <div class="tools">
+        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span><kbd aria-hidden="true">/</kbd></button>
+        <div class="code-in"><span>Code in</span><div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
+        <button type="button" class="theme" aria-label="Switch between light and dark"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
+        <a class="other" href="../fa/migrate/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a>
+        <button type="button" class="menu" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div class="columns">
+    <aside id="menu">
+      <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/migrate/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
+      <nav aria-label="Guide">
+        <strong>Get started</strong><ul><li><a href="../install/">Installation</a></li><li><a href="../pay/">Taking a payment</a></li><li><a href="../gateways/">Gateways</a></li></ul>
+        <strong>Payments</strong><ul><li><a href="../several/">Multiple gateways</a></li><li><a href="../checkout/">Checkout page</a></li><li><a href="../payer/">Checking the payer</a></li><li><a href="../bnpl/">Buy now, pay later</a></li><li><a href="../refunds/">Refunds and other actions</a></li></ul>
+        <strong>Other services</strong><ul><li><a href="../inquiries/">Inquiries</a></li><li><a href="../payouts/">Payouts</a></li></ul>
+        <strong>When it goes wrong</strong><ul><li><a href="../statuses/">Payment statuses</a></li><li><a href="../errors/">Error handling</a></li><li><a href="../lost/">Lost answers</a></li><li><a href="../logs/">Logging</a></li></ul>
+        <strong>Reference</strong><ul><li><a href="../events/">Events</a></li><li><a href="../stored/">Stored payments</a></li><li><a href="../tests/">Testing</a></li><li><a href="../custom/">Custom gateways</a></li><li><a href="../settings/">Configuration</a></li><li><a href="../live/">Going to production</a></li><li><a href="../migrate/" aria-current="page">Migrating from shetabit/payment</a></li><li><a href="../upgrade/">Upgrading</a></li></ul>
+      </nav>
+    </aside>
+    <main id="content">
+      <p class="crumb"><a href="../" dir="ltr">laravel-pardakht</a><i aria-hidden="true">/</i><span>Reference</span></p>
+      <h1>Migrate from shetabit/payment (multipay) to Laravel Pardakht</h1>
+      <p class="lead">Move a Laravel application from shetabit/payment or shetabit/multipay: the settings of each gateway, the start, the verification, and open payments.</p>
+      <details class="jump"><summary>On this page</summary><ul><li><a href="#settings">Moving the settings</a></li><li><a href="#start">Changing the start</a></li><li><a href="#verify">Changing the verification</a></li><li><a href="#open">Payments that are already open</a></li></ul></details>
+      <div class="text">
+<p>If your application uses <code dir="ltr">shetabit/payment</code> or <code dir="ltr">shetabit/multipay</code>, you can move it one step at a time. Both packages can be installed together, because their configuration files, facades, and classes have different names.</p>
+<h2 id="settings"><a href="#settings">Moving the settings</a></h2>
+<p>Install this package, and copy your keys from <code dir="ltr">config/payment.php</code> to <code dir="ltr">.env</code>. This table has the gateways whose names or keys are different:</p>
+<div class="table names" tabindex="0"><table>
+<thead>
+<tr>
+<th>Gateway</th>
+<th>Name in multipay</th>
+<th>Key in multipay</th>
+<th>Variable here</th>
+</tr>
+</thead>
+<tbody><tr><th scope="row" data-label="
+
+Gateway"><span class="who"><img src="../images/providers/zarinpal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Zarinpal</strong><code dir="ltr">zarinpal</code></span></span></th>
+<td data-label="Name in multipay"><code dir="ltr">zarinpal</code></td>
+<td data-label="Key in multipay"><code dir="ltr">merchantId</code></td>
+<td data-label="Variable here"><code dir="ltr">ZARINPAL_MERCHANT_ID</code></td>
+</tr>
+<tr><th scope="row" data-label="
+
+Gateway"><span class="who"><img src="../images/providers/zibal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Zibal</strong><code dir="ltr">zibal</code></span></span></th>
+<td data-label="Name in multipay"><code dir="ltr">zibal</code></td>
+<td data-label="Key in multipay"><code dir="ltr">merchantId</code></td>
+<td data-label="Variable here"><code dir="ltr">ZIBAL_MERCHANT</code></td>
+</tr>
+<tr><th scope="row" data-label="
+
+Gateway"><span class="who"><img src="../images/providers/mellat.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Mellat</strong><code dir="ltr">mellat</code></span></span></th>
+<td data-label="Name in multipay"><code dir="ltr">behpardakht</code></td>
+<td data-label="Key in multipay"><code dir="ltr">terminalId</code>, <code dir="ltr">username</code>, <code dir="ltr">password</code></td>
+<td data-label="Variable here"><code dir="ltr">MELLAT_TERMINAL_ID</code>, <code dir="ltr">MELLAT_USERNAME</code>, <code dir="ltr">MELLAT_PASSWORD</code></td>
+</tr>
+<tr><th scope="row" data-label="
+
+Gateway"><span class="who"><img src="../images/providers/saman.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Saman</strong><code dir="ltr">saman</code></span></span></th>
+<td data-label="Name in multipay"><code dir="ltr">sep</code></td>
+<td data-label="Key in multipay"><code dir="ltr">terminalId</code></td>
+<td data-label="Variable here"><code dir="ltr">SAMAN_TERMINAL_ID</code></td>
+</tr>
+<tr><th scope="row" data-label="
+
+Gateway"><span class="who"><img src="../images/providers/parsian.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Parsian</strong><code dir="ltr">parsian</code></span></span></th>
+<td data-label="Name in multipay"><code dir="ltr">parsian</code></td>
+<td data-label="Key in multipay"><code dir="ltr">merchantId</code></td>
+<td data-label="Variable here"><code dir="ltr">PARSIAN_PIN</code></td>
+</tr>
+<tr><th scope="row" data-label="
+
+Gateway"><span class="who"><span class="letter" aria-hidden="true">P</span><span><strong>Pasargad</strong><code dir="ltr">pasargad</code></span></span></th>
+<td data-label="Name in multipay"><code dir="ltr">pasargad</code></td>
+<td data-label="Key in multipay"><code dir="ltr">userName</code>, <code dir="ltr">password</code>, <code dir="ltr">terminalCode</code></td>
+<td data-label="Variable here"><code dir="ltr">PASARGAD_USERNAME</code>, <code dir="ltr">PASARGAD_PASSWORD</code>, <code dir="ltr">PASARGAD_TERMINAL_NUMBER</code></td>
+</tr>
+<tr><th scope="row" data-label="
+
+Gateway"><span class="who"><img src="../images/providers/irankish.webp" alt="" width="32" height="32" loading="lazy"><span><strong>IranKish</strong><code dir="ltr">irankish</code></span></span></th>
+<td data-label="Name in multipay"><code dir="ltr">irankish</code></td>
+<td data-label="Key in multipay"><code dir="ltr">terminalId</code>, <code dir="ltr">acceptorId</code>, <code dir="ltr">password</code>, <code dir="ltr">pubKey</code></td>
+<td data-label="Variable here"><code dir="ltr">IRANKISH_TERMINAL_ID</code>, <code dir="ltr">IRANKISH_ACCEPTOR_ID</code>, <code dir="ltr">IRANKISH_PASSWORD</code>, <code dir="ltr">IRANKISH_PUBLIC_KEY</code></td>
+</tr>
+<tr><th scope="row" data-label="
+
+Gateway"><span class="who"><img src="../images/providers/jibit.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Jibit</strong><code dir="ltr">jibit</code></span></span></th>
+<td data-label="Name in multipay"><code dir="ltr">jibit</code></td>
+<td data-label="Key in multipay"><code dir="ltr">apiKey</code>, <code dir="ltr">apiSecret</code></td>
+<td data-label="Variable here"><code dir="ltr">JIBIT_API_KEY</code>, <code dir="ltr">JIBIT_SECRET_KEY</code></td>
+</tr>
+<tr><th scope="row" data-label="
+
+Gateway"><span class="who"><img src="../images/providers/vandar.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Vandar</strong><code dir="ltr">vandar</code></span></span></th>
+<td data-label="Name in multipay"><code dir="ltr">vandar</code></td>
+<td data-label="Key in multipay"><code dir="ltr">merchantId</code></td>
+<td data-label="Variable here"><code dir="ltr">VANDAR_API_KEY</code></td>
+</tr>
+<tr><th scope="row" data-label="
+
+Gateway"><span class="who"><img src="../images/providers/payping.webp" alt="" width="32" height="32" loading="lazy"><span><strong>PayPing</strong><code dir="ltr">payping</code></span></span></th>
+<td data-label="Name in multipay"><code dir="ltr">payping</code></td>
+<td data-label="Key in multipay"><code dir="ltr">merchantId</code></td>
+<td data-label="Variable here"><code dir="ltr">PAYPING_TOKEN</code></td>
+</tr>
+<tr><th scope="row" data-label="
+
+Gateway"><span class="who"><img src="../images/providers/nextpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>NextPay</strong><code dir="ltr">nextpay</code></span></span></th>
+<td data-label="Name in multipay"><code dir="ltr">nextpay</code></td>
+<td data-label="Key in multipay"><code dir="ltr">merchantId</code></td>
+<td data-label="Variable here"><code dir="ltr">NEXTPAY_API_KEY</code></td>
+</tr>
+<tr><th scope="row" data-label="
+
+Gateway"><span class="who"><img src="../images/providers/shepa.webp" alt="" width="32" height="32" loading="lazy"><span><strong>Shepa</strong><code dir="ltr">shepa</code></span></span></th>
+<td data-label="Name in multipay"><code dir="ltr">shepa</code></td>
+<td data-label="Key in multipay"><code dir="ltr">merchantId</code></td>
+<td data-label="Variable here"><code dir="ltr">SHEPA_API_KEY</code></td>
+</tr>
+<tr><th scope="row" data-label="
+
+Gateway"><span class="who"><img src="../images/providers/parspal.webp" alt="" width="32" height="32" loading="lazy"><span><strong>ParsPal</strong><code dir="ltr">parspal</code></span></span></th>
+<td data-label="Name in multipay"><code dir="ltr">parspal</code></td>
+<td data-label="Key in multipay"><code dir="ltr">merchantId</code></td>
+<td data-label="Variable here"><code dir="ltr">PARSPAL_API_KEY</code></td>
+</tr>
+<tr><th scope="row" data-label="
+
+Gateway"><span class="who"><img src="../images/providers/bitpay.webp" alt="" width="32" height="32" loading="lazy"><span><strong>BitPay</strong><code dir="ltr">bitpay</code></span></span></th>
+<td data-label="Name in multipay"><code dir="ltr">bitpay</code></td>
+<td data-label="Key in multipay"><code dir="ltr">api_token</code></td>
+<td data-label="Variable here"><code dir="ltr">BITPAY_API_KEY</code></td>
+</tr>
+<tr><th scope="row" data-label="
+
+Gateway"><span class="who"><span class="letter" aria-hidden="true">E</span><span><strong>Etebarino</strong><code dir="ltr">etebarino</code></span></span></th>
+<td data-label="Name in multipay"><code dir="ltr">etebarino</code></td>
+<td data-label="Key in multipay"><code dir="ltr">merchantId</code>, <code dir="ltr">terminalId</code></td>
+<td data-label="Variable here"><code dir="ltr">ETEBARINO_MERCHANT_CODE</code>, <code dir="ltr">ETEBARINO_TERMINAL_CODE</code></td>
+</tr>
+</tbody></table></div>
+<p>The other gateways keep the names of their keys, such as <code dir="ltr">SADAD_TERMINAL_ID</code> for <code dir="ltr">terminalId</code>. <a href="../gateways/">Gateways</a> has all of them. IranDargah needs a new token from its panel. A gateway that this package doesn&#39;t have, such as <code dir="ltr">atipay</code> or <code dir="ltr">paypal</code>, can stay on the old package, or you can <a href="../custom/">add it yourself</a>.</p>
+<h2 id="start"><a href="#start">Changing the start</a></h2>
+<p>An amount in multipay is in the <code dir="ltr">currency</code> of the gateway in <code dir="ltr">config/payment.php</code>, which is toman for some gateways and rial for others. Here, the unit is in the code. Check that setting before you write <code dir="ltr">toman</code> or <code dir="ltr">rial</code>:</p>
+<figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr"><span class="hljs-comment">// Before</span>
+<span class="hljs-variable">$invoice</span> = (<span class="hljs-keyword">new</span> <span class="hljs-title class_">Invoice</span>)-&gt;<span class="hljs-title function_ invoke__">amount</span>(<span class="hljs-number">250_000</span>);
+
+<span class="hljs-keyword">return</span> <span class="hljs-title class_">Payment</span>::<span class="hljs-title function_ invoke__">via</span>(<span class="hljs-string">&#x27;zarinpal&#x27;</span>)
+    -&gt;<span class="hljs-title function_ invoke__">callbackUrl</span>(<span class="hljs-title function_ invoke__">route</span>(<span class="hljs-string">&#x27;payments.callback&#x27;</span>, <span class="hljs-variable">$order</span>))
+    -&gt;<span class="hljs-title function_ invoke__">purchase</span>(<span class="hljs-variable">$invoice</span>, fn (<span class="hljs-variable">$driver</span>, <span class="hljs-variable">$transactionId</span>) =&gt; <span class="hljs-variable">$order</span>-&gt;<span class="hljs-title function_ invoke__">update</span>([<span class="hljs-string">&#x27;transaction_id&#x27;</span> =&gt; <span class="hljs-variable">$transactionId</span>]))
+    -&gt;<span class="hljs-title function_ invoke__">pay</span>()
+    -&gt;<span class="hljs-title function_ invoke__">render</span>();</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr"><span class="hljs-comment">// After</span>
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Pardakht</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Money</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Order</span> <span class="hljs-keyword">as</span> <span class="hljs-title">PaymentOrder</span>;
+
+<span class="hljs-variable">$payment</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">start</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">PaymentOrder</span>(
+    <span class="hljs-attr">id</span>: (<span class="hljs-keyword">string</span>) <span class="hljs-title class_">Str</span>::<span class="hljs-title function_ invoke__">ulid</span>(),
+    amount: <span class="hljs-title class_">Money</span>::<span class="hljs-title function_ invoke__">toman</span>(<span class="hljs-number">250_000</span>),
+    callbackUrl: <span class="hljs-title function_ invoke__">route</span>(<span class="hljs-string">&#x27;payments.callback&#x27;</span>, <span class="hljs-variable">$order</span>),
+    gateway: <span class="hljs-string">&#x27;zarinpal&#x27;</span>,
+));
+<span class="hljs-variable">$order</span>-&gt;<span class="hljs-title function_ invoke__">update</span>([<span class="hljs-string">&#x27;payment&#x27;</span> =&gt; <span class="hljs-variable">$payment</span>]);
+
+<span class="hljs-keyword">return</span> <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">redirect</span>(<span class="hljs-variable">$payment</span>);</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<p>Save the whole payment, and not only its transaction ID. Add a <a href="../pay/#column">JSON column</a> named <code dir="ltr">payment</code> to your table for it. In place of <code dir="ltr">toJson()</code>, give your front end <a href="../pay/#spa"><code dir="ltr">redirectUrl</code> and <code dir="ltr">redirectFields</code></a>.</p>
+<h2 id="verify"><a href="#verify">Changing the verification</a></h2>
+<figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr"><span class="hljs-comment">// Before</span>
+<span class="hljs-keyword">try</span> {
+    <span class="hljs-variable">$receipt</span> = <span class="hljs-title class_">Payment</span>::<span class="hljs-title function_ invoke__">via</span>(<span class="hljs-string">&#x27;zarinpal&#x27;</span>)-&gt;<span class="hljs-title function_ invoke__">amount</span>(<span class="hljs-number">250_000</span>)-&gt;<span class="hljs-title function_ invoke__">transactionId</span>(<span class="hljs-variable">$order</span>-&gt;transaction_id)-&gt;<span class="hljs-title function_ invoke__">verify</span>();
+    <span class="hljs-variable">$code</span> = <span class="hljs-variable">$receipt</span>-&gt;<span class="hljs-title function_ invoke__">getReferenceId</span>();
+} <span class="hljs-keyword">catch</span> (InvalidPaymentException <span class="hljs-variable">$e</span>) {
+    <span class="hljs-variable">$error</span> = <span class="hljs-variable">$e</span>-&gt;<span class="hljs-title function_ invoke__">getMessage</span>();
+}</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr"><span class="hljs-comment">// After</span>
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Pardakht</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Pardakht</span>\<span class="hljs-title">PaymentException</span>;
+
+<span class="hljs-variable">$payment</span> = <span class="hljs-variable">$order</span>-&gt;payment;
+<span class="hljs-keyword">try</span> {
+    <span class="hljs-variable">$payment</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">verify</span>(<span class="hljs-variable">$payment</span>, <span class="hljs-variable">$request</span>);
+    <span class="hljs-variable">$payment</span> = <span class="hljs-title class_">Pardakht</span>::<span class="hljs-title function_ invoke__">settle</span>(<span class="hljs-variable">$payment</span>);
+} <span class="hljs-keyword">catch</span> (PaymentException <span class="hljs-variable">$e</span>) {
+    <span class="hljs-variable">$payment</span> = <span class="hljs-variable">$e</span>-&gt;payment ?? <span class="hljs-variable">$payment</span>;
+}
+<span class="hljs-variable">$order</span>-&gt;<span class="hljs-title function_ invoke__">update</span>([<span class="hljs-string">&#x27;payment&#x27;</span> =&gt; <span class="hljs-variable">$payment</span>]);
+
+<span class="hljs-keyword">if</span> (<span class="hljs-variable">$payment</span>-&gt;<span class="hljs-title function_ invoke__">paid</span>()) {
+    <span class="hljs-variable">$code</span> = <span class="hljs-variable">$payment</span>-&gt;trackingCode;
+}</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<p>The payment has its own gateway and amount, so you don&#39;t repeat them. <code dir="ltr">verify</code> also compares the callback with the payment. <code dir="ltr">settle</code> does nothing at the gateways that don&#39;t need it. The whole method is in <a href="../pay/#callback">Verifying the payment</a>.</p>
+<div class="table names" tabindex="0"><table>
+<thead>
+<tr>
+<th>multipay</th>
+<th>This package</th>
+</tr>
+</thead>
+<tbody><tr><td data-label="
+
+multipay"><code dir="ltr">getReferenceId()</code></td>
+<td data-label="This package"><code dir="ltr">$payment-&gt;trackingCode</code></td>
+</tr>
+<tr><td data-label="
+
+multipay"><code dir="ltr">getDetails()</code></td>
+<td data-label="This package"><code dir="ltr">$payment-&gt;card</code>, <code dir="ltr">$payment-&gt;reference</code>, and <code dir="ltr">$payment-&gt;meta</code></td>
+</tr>
+<tr><td data-label="
+
+multipay"><code dir="ltr">PurchaseFailedException</code>, <code dir="ltr">InvalidPaymentException</code></td>
+<td data-label="This package"><code dir="ltr">PaymentException</code>, with the same <a href="../errors/#codes">codes</a> for every gateway in <code dir="ltr">$e-&gt;reason</code></td>
+</tr>
+<tr><td data-label="
+
+multipay"><code dir="ltr">PreviouslyVerifiedException</code></td>
+<td data-label="This package">No exception: the payment is paid, and <code dir="ltr">$payment-&gt;alreadyVerified</code> is <code dir="ltr">true</code></td>
+</tr>
+<tr><td data-label="
+
+multipay"><code dir="ltr">TimeoutException</code></td>
+<td data-label="This package"><code dir="ltr">PaymentException</code>, and the status of the payment is <code dir="ltr">unknown</code></td>
+</tr>
+<tr><td data-label="
+
+multipay"><code dir="ltr">refund($amount)</code></td>
+<td data-label="This package"><code dir="ltr">Pardakht::refund($payment, new Refund(&#39;r-1001&#39;, $amount))</code></td>
+</tr>
+<tr><td data-label="
+
+multipay"><code dir="ltr">cancel()</code></td>
+<td data-label="This package"><code dir="ltr">Pardakht::reverse($payment)</code></td>
+</tr>
+<tr><td data-label="
+
+multipay"><code dir="ltr">inquiry()</code></td>
+<td data-label="This package"><code dir="ltr">Pardakht::status($payment)</code></td>
+</tr>
+<tr><td data-label="
+
+multipay"><code dir="ltr">InvoicePurchasedEvent</code>, <code dir="ltr">InvoiceVerifiedEvent</code></td>
+<td data-label="This package"><a href="../events/"><code dir="ltr">OperationFinished</code></a></td>
+</tr>
+<tr><td data-label="
+
+multipay">The <code dir="ltr">local</code> driver</td>
+<td data-label="This package"><a href="../tests/#use">The <code dir="ltr">fake</code> gateway</a></td>
+</tr>
+</tbody></table></div>
+<div class="callout warning" role="note"><strong>Warning</strong><p>A payment with the status <code dir="ltr">unknown</code> may have been paid. Don&#39;t tell the customer that it failed. <a href="../lost/">Verify it again</a> from a job.</p>
+</div>
+<h2 id="open"><a href="#open">Payments that are already open</a></h2>
+<p>A payment that the old package started must also be verified and refunded by it, because this package doesn&#39;t have its data. Follow these steps:</p>
+<ol>
+<li>Give the new callback a route of its own, and keep the old one.</li>
+<li>Start every new payment with this package.</li>
+<li>When the old payments are finished, and you no longer need to refund them, remove the old route and run <code dir="ltr">composer remove shetabit/payment</code>.</li>
+</ol>
+
+      </div>
+      <p class="help"><a href="https://github.com/spirket/laravel-pardakht/edit/main/README.md">Edit this page</a><a href="https://github.com/spirket/laravel-pardakht/issues/new?title=Docs%3A%20migrate">Report a problem</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/CHANGELOG.md">Changelog</a></p>
+      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../live/"><span>Previous</span><strong>Going to production</strong></a><a class="next" href="../upgrade/"><span>Next</span><strong>Upgrading</strong></a></nav>
+      <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-pardakht">GitHub</a><a href="https://github.com/spirket/laravel-pardakht/blob/main/LICENSE">MIT</a></footer>
+    </main>
+    <div class="side">
+      <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>Copy as Markdown</span></button>
+      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#settings">Moving the settings</a></li><li><a href="#start">Changing the start</a></li><li><a href="#verify">Changing the verification</a></li><li><a href="#open">Payments that are already open</a></li></ul></nav>
+    </div>
+  </div>
+  <p class="unseen" role="status" data-copied="Copied"></p>
+  <dialog class="finder" aria-label="Search the guide" data-nothing="Nothing found.">
+    <form method="dialog"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off"><button aria-label="Esc">Esc</button></form>
+    <ol></ol>
+  </dialog>
+</body>
+</html>
