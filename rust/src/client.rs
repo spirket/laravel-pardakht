@@ -1,9 +1,10 @@
 use std::fmt::Write as _;
 use std::ops::Deref;
+use std::sync::LazyLock;
 use std::time::Instant;
 
 use laravel::cache;
-use laravel::http::client;
+use laravel::http::client::{self, reqwest};
 use laravel::http::{HeaderMap, Method};
 use laravel::time::ExactDuration;
 use serde_json::Value;
@@ -11,6 +12,16 @@ use sha2::{Digest, Sha256};
 use std::time::Duration;
 
 use crate::{Body, Code, Error, Payment, Result, Soap, mask};
+
+/// Follows no redirect, which would take the request, with its keys, to another address, and never
+/// sends a request twice.
+static CLIENT: LazyLock<client::Client> = LazyLock::new(|| {
+    client::Client::new().configure_transport(|transport| {
+        transport
+            .redirect(reqwest::redirect::Policy::none())
+            .retry(reqwest::retry::never())
+    })
+});
 
 /// Sends the requests of the gateways, and logs them.
 #[derive(Clone, Debug)]
@@ -174,7 +185,8 @@ impl Client {
     /// Returns an error when no answer came, or when the request can't be sent.
     pub async fn send(&self, request: Request) -> Result<Response> {
         let started = Instant::now();
-        let mut pending = client::request(request.method.clone(), &request.url)
+        let mut pending = CLIENT
+            .request(request.method.clone(), &request.url)
             .accept_json()
             .timeout(self.timeout);
         for (name, value) in &request.headers {

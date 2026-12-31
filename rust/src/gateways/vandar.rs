@@ -4,7 +4,7 @@ use async_trait::async_trait;
 use laravel::config::Env;
 use serde_json::{Map, Value, json};
 
-use super::{encode, fields, joined, number, or, owner, same, together};
+use super::{encode, fields, joined, number, or, owner, same, same_amount, together};
 use crate::client::{keep, newest};
 use crate::provider::settings;
 use crate::{
@@ -125,10 +125,8 @@ impl Gateway for Vandar {
             _ => return Err(failure(&res)),
         }
         // The amount has the fee too when the customer pays it.
-        if res.int(["amount"]) < payment.amount.rials() {
-            let message = format!("the payment is of {}", res.text(["amount"]));
-            return Err(Error::new(Code::AmountMismatch, "", message));
-        }
+        let amount = res.int(["amount"]).min(payment.amount.rials());
+        same_amount(amount, payment, state == "2")?;
         payment.tracking_code = res.text(["transId"]);
         payment.reference = or(res.text(["trackingCode"]), || res.text(["refnumber"]));
         payment.card = res.text(["cardNumber"]);
@@ -548,7 +546,8 @@ fn service_failure(res: &Response) -> Error {
             return Error::new(Code::DuplicateOrder, bank_code, or(wrong.text([]), || message));
         }
     }
-    if bank_code.is_empty() && res.status == 404 {
+    // Vandar says what it didn't find. Any other page of this status isn't its answer.
+    if bank_code.is_empty() && !message.is_empty() && res.status == 404 {
         return Error::new(Code::NotFound, "HTTP 404", message);
     }
 

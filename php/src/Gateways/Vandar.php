@@ -114,9 +114,7 @@ final class Vandar extends Driver implements CancelsPayouts, ChecksStatus, HasPh
             default => throw self::failure($res),
         };
         // The amount has the fee too when the customer pays it.
-        if ($res->int('amount') < $payment->amount->rials) {
-            throw new PaymentException(Code::AmountMismatch, '', 'the payment is of '.$res->text('amount'));
-        }
+        self::sameAmount(min($res->int('amount'), $payment->amount->rials), $payment, $code === '2');
         $payment->trackingCode = $res->text('transId');
         $payment->reference = $res->text('trackingCode') ?: $res->text('refnumber');
         $payment->card = $res->text('cardNumber');

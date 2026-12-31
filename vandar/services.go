@@ -380,7 +380,8 @@ func failService(res pardakht.Response) error {
 			return pardakht.Fail(pardakht.DuplicateOrder, code, cmp.Or(res.List("errors", field)[0].Text(), message))
 		}
 	}
-	if code == "" && res.Status == http.StatusNotFound {
+	// Vandar says what it didn't find. Any other page of this status isn't its answer.
+	if code == "" && message != "" && res.Status == http.StatusNotFound {
 		return pardakht.Fail(pardakht.NotFound, "HTTP 404", message)
 	}
 

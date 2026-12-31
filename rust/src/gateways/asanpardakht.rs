@@ -113,10 +113,7 @@ impl Gateway for AsanPardakht {
             return Err(Error::new(Code::InProgress, "472", res.text([])));
         }
         check(&res, result_code)?;
-        if !res.has(["amount"]) {
-            return Err(Error::new(Code::UnknownError, "", "the answer has no amount"));
-        }
-        same_amount(res.int(["amount"]), payment)?;
+        same_amount(res.int(["amount"]), payment, false)?;
         payment.reference = res.text(["payGateTranID"]);
         payment.tracking_code = res.text(["rrn"]);
         payment.card = res.text(["cardNumber"]);

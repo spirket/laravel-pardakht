@@ -136,9 +136,8 @@ final class TorobPay extends Driver implements ChecksEligibility, ChecksStatus, 
         if ($res->text('transactionId') !== $payment->id) {
             throw new PaymentException(Code::CallbackMismatch, '', 'the token is of another payment');
         }
-        self::sameAmount($res->int('amount'), $payment);
-
         $status = $res->text('status');
+        self::sameAmount($res->int('amount'), $payment, $status === 'VERIFY' || $status === 'SETTLE');
         if ($status === 'REVERT') {
             throw new PaymentException(Code::NotPaid, $status);
         }
@@ -176,10 +175,12 @@ final class TorobPay extends Driver implements ChecksEligibility, ChecksStatus, 
 
     public function refundStatus(Payment $payment, Refund $refund): void
     {
-        if ($this->inquire($payment)->text('status') !== 'REVERT') {
-            throw new PaymentException(Code::RefundNotFound, '', 'the payment is not canceled');
-        }
-        $refund->status = Status::Refunded;
+        $status = $this->inquire($payment)->text('status');
+        $refund->status = match ($status) {
+            'REVERT' => Status::Refunded,
+            'PENDING', 'VERIFY', 'SETTLE' => throw new PaymentException(Code::RefundNotFound, '', 'the payment is not canceled'),
+            default => throw new PaymentException(Code::UnknownError, $status),
+        };
     }
 
     /** Works for a settled payment that had no discount. */

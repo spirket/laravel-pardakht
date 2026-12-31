@@ -141,7 +141,7 @@ final class Pasargad extends Driver implements ChecksStatus, Reverses
         if (! $payment->alreadyVerified && ! in_array($status, ['0', '13031', '13034'], true)) {
             throw $res->failure(self::CODES, $status, '');
         }
-        self::sameAmount($res->int('data', 'amount'), $payment);
+        self::sameAmount($res->int('data', 'amount'), $payment, $payment->alreadyVerified);
         $payment->trackingCode = $res->text('data', 'referenceNumber');
         $payment->card = $res->text('data', 'cardNumber');
         $payment->cardHash = $res->text('data', 'hashedCardNumber');

@@ -207,6 +207,14 @@
       "error": {"code": "refund_not_found"}
     },
     {
+      "name": "a lost refund when the answer has no list", "operation": "refund_status", "payment": {"status": "paid", "tracking_code": "776655"},
+      "http": [
+        {"url": "https://api.zibal.ir/v1/account/refund/inquiry", "answer": {"message": "موفق", "result": 1}}
+      ],
+      "refund": {"id": "9001", "amount": 200000, "reason": "پس دادن کالا", "status": "unknown"},
+      "error": {"code": "unknown_error", "status": "unknown"}
+    },
+    {
       "name": "a lost refund that was a reversal", "operation": "refund_status", "payment": {"status": "paid", "tracking_code": "776655"},
       "http": [
         {"url": "https://api.zibal.ir/v1/account/refund/inquiry", "answer": {"result": 1, "data": {"reversed": true}}}

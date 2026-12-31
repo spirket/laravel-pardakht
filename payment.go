@@ -1,6 +1,9 @@
 package pardakht
 
-import "slices"
+import (
+	"slices"
+	"strconv"
+)
 
 // Order is what the customer pays for.
 type Order struct {
@@ -167,6 +170,23 @@ type Payment struct {
 // Paid reports whether the money is certain.
 func (p Payment) Paid() bool {
 	return slices.Contains([]Status{StatusVerified, StatusPaid}, p.Status)
+}
+
+// Costs returns an error when the gateway has the payment with another amount. It
+// is for a [Gateway] that tells the amount before it takes the money, and taken
+// says that an earlier verify took it. An answer without an amount doesn't tell
+// that the payment failed.
+func (p Payment) Costs(amount Money, taken bool) error {
+	switch {
+	case amount.rials <= 0:
+		return Fail(UnknownError, "", "the answer has no amount")
+	case taken:
+		return p.Took(amount)
+	case amount != p.Amount:
+		return Fail(AmountMismatch, "", "the payment is of "+strconv.FormatInt(amount.rials, 10))
+	}
+
+	return nil
 }
 
 // Took returns an error when the gateway took another amount than the

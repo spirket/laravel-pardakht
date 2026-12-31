@@ -4,7 +4,7 @@ use std::time::UNIX_EPOCH;
 
 use serde_json::{Map, Value, json};
 
-use super::{encode, fields, or, same, same_amount};
+use super::{encode, fields, or, same};
 use crate::provider::{setting, variable};
 use crate::{
     Access, Callback, Client, Code, Delivery, Error, Gateway, Info, Kind, Money, Order, Payment, Refund, Request,
@@ -115,7 +115,9 @@ impl Gateway for Digipay {
             if result == "FAILURE" || tracking.is_empty() {
                 return Err(Error::new(Code::NotPaid, result, ""));
             }
-            same_amount(callback.get("amount").parse().unwrap_or(0), payment)?;
+            if callback.get("amount") != payment.amount.rials().to_string() {
+                return Err(Error::new(Code::AmountMismatch, "", "the callback has another amount"));
+            }
             tracking.clone_into(&mut payment.tracking_code);
             let kind = or(callback.get("type").to_owned(), || WALLET.to_owned());
             payment.meta = [("type".to_owned(), kind)].into();

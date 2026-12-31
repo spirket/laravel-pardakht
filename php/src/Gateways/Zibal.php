@@ -199,6 +199,9 @@ final class Zibal extends Driver implements ChecksStatus, Refunds
 
                 return;
             }
+            if (! $res->isList('data')) {
+                throw new PaymentException(Code::UnknownError, '', 'the answer has no refunds');
+            }
             array_push($parts, ...$res->list('data'));
         }
         if ($parts === []) {

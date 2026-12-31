@@ -110,10 +110,10 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 	switch code := res.Text("code"); code {
 	case "1", "2":
 		// The amount has the fee too when the customer pays it.
-		if res.Int("amount") < payment.Amount.Rial() {
-			return payment, pardakht.Fail(pardakht.AmountMismatch, "", "the payment is of "+res.Text("amount"))
-		}
 		payment.AlreadyVerified = code == "2"
+		if err := payment.Costs(pardakht.Rial(min(res.Int("amount"), payment.Amount.Rial())), payment.AlreadyVerified); err != nil {
+			return payment, err
+		}
 	case "3":
 		return payment, pardakht.Fail(pardakht.VerifyExpired, code, res.Text("message"))
 	case "4":

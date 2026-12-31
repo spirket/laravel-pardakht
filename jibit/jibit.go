@@ -137,14 +137,15 @@ func (g *Gateway) Verify(ctx context.Context, payment pardakht.Payment, callback
 	if err != nil {
 		return payment, err
 	}
-	if purchase.Int("amount") != payment.Amount.Rial() {
-		return payment, pardakht.Fail(pardakht.AmountMismatch, "", "the payment is of "+purchase.Text("amount"))
+	state := purchase.Text("state")
+	if err := payment.Costs(pardakht.Rial(purchase.Int("amount")), state == "SUCCESS" || state == "MANUALLY_SUCCESS"); err != nil {
+		return payment, err
 	}
 	payment.TrackingCode = cmp.Or(purchase.Text("pspRrn"), purchase.Text("pspRRN"), callback.Get("pspRRN"))
 	payment.Card = cmp.Or(purchase.Text("pspMaskedCardNumber"), callback.Get("payerMaskedCardNumber"))
 	payment.CardHash = purchase.Text("pspHashedCardNumber")
 
-	switch state := purchase.Text("state"); state {
+	switch state {
 	case "SUCCESS", "MANUALLY_SUCCESS":
 		payment.Status, payment.AlreadyVerified = pardakht.StatusPaid, true
 

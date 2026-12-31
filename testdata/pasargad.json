@@ -58,6 +58,20 @@
       "error": {"code": "amount_mismatch", "status": "failed"}
     },
     {
+      "name": "verify when the answer has no amount", "operation": "verify",
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/payment-inquiry", "answer": {"resultCode": 0, "resultMsg": "Successful", "data": {"status": 0}}}
+      ],
+      "error": {"code": "unknown_error", "status": "unknown", "bank_message": "the answer has no amount"}
+    },
+    {
+      "name": "another amount that was taken needs a person", "operation": "verify",
+      "http": [
+        {"url": "https://pep.shaparak.ir/dorsa1/api/payment/payment-inquiry", "answer": {"resultCode": 0, "resultMsg": "Successful", "data": {"status": 13029, "amount": 25000}}}
+      ],
+      "error": {"code": "amount_mismatch", "status": "unknown"}
+    },
+    {
       "name": "verify without an answer", "operation": "verify",
       "http": [
         {"url": "https://pep.shaparak.ir/dorsa1/api/payment/payment-inquiry", "sent": {"invoiceId": "1001"}, "answer": {"resultCode": 0, "resultMsg": "Successful", "data": {"status": 0, "amount": 250000, "referenceNumber": "1425", "trackId": "9", "cardNumber": "502229******1234"}}},

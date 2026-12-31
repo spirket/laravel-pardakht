@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"log/slog"
+	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"os"
 	"strings"
@@ -46,6 +48,22 @@ func newApp(t *testing.T, p *pardakht.Pardakht, with ...laraveltest.Option) *lar
 
 func order(id string) pardakht.Order {
 	return pardakht.Order{ID: id, Amount: pardakht.Toman(250_000), CallbackURL: "https://shop.test/callback"}
+}
+
+func TestRedirectsOfAGatewayAreNotFollowed(t *testing.T) {
+	var followed atomic.Bool
+	bank := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/elsewhere" {
+			followed.Store(true)
+		}
+		http.Redirect(w, r, "/elsewhere", http.StatusTemporaryRedirect)
+	}))
+	defer bank.Close()
+	client := newApp(t, pardakht.New(fake.New()))
+	res, err := pardakht.Send(client.Context(), pardakht.Request{URL: bank.URL, JSON: map[string]any{"key": "s3cret"}})
+	if err != nil || res.Status != http.StatusTemporaryRedirect || followed.Load() {
+		t.Errorf("got %d, %v, and followed is %v", res.Status, err, followed.Load())
+	}
 }
 
 func TestSeveralAccountsOfOneGateway(t *testing.T) {

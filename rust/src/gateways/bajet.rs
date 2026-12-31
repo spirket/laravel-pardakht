@@ -61,8 +61,8 @@ impl Gateway for Bajet {
     /// Asks for the money after Bajet tells that the customer paid it.
     async fn verify(&self, client: &Client, payment: &mut Payment, _: Option<&Callback>) -> Result<()> {
         let res = self.inquire(client, payment).await?;
-        same_amount(res.int(["amount"]), payment)?;
         let status = res.text(["finalStatus"]);
+        same_amount(res.int(["amount"]), payment, status == "VERIFIED")?;
         match status.as_str() {
             "VERIFIED" => payment.already_verified = true,
             "SUCCESS" => {
@@ -70,7 +70,8 @@ impl Gateway for Bajet {
                 payment.took(Money::rial(res.int(["creditAmount"]) + res.int(["cashAmount"])))?;
             }
             "INIT" | "PEND" => return Err(Error::new(Code::InProgress, status, "")),
-            _ => return Err(Error::new(Code::NotPaid, status, "")),
+            "FAILED" | "REVERSE" | "REFUND" => return Err(Error::new(Code::NotPaid, status, "")),
+            _ => return Err(Error::new(Code::UnknownError, status, "")),
         }
         payment.status = Status::Paid;
         payment.tracking_code.clone_from(&payment.token);

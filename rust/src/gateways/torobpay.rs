@@ -152,13 +152,14 @@ impl Gateway for TorobPay {
                 "the token is of another payment",
             ));
         }
-        same_amount(res.int(["amount"]), payment)?;
-
         let status = res.text(["status"]);
+        let taken = status == "VERIFY" || status == "SETTLE";
+        same_amount(res.int(["amount"]), payment, taken)?;
+
         if status == "REVERT" {
             return Err(Error::new(Code::NotPaid, status, ""));
         }
-        payment.already_verified = status == "VERIFY" || status == "SETTLE";
+        payment.already_verified = taken;
         if !payment.already_verified {
             res = self
                 .send(client, payment_code, self.post("payment/v1/verify", token(payment)))
@@ -210,10 +211,14 @@ impl Gateway for TorobPay {
     }
 
     async fn refund_status(&self, client: &Client, payment: &Payment, refund: &mut Refund) -> Result<()> {
-        if self.inquire(client, payment).await?.text(["status"]) != "REVERT" {
-            return Err(Error::new(Code::RefundNotFound, "", "the payment is not canceled"));
-        }
-        refund.status = Status::Refunded;
+        let status = self.inquire(client, payment).await?.text(["status"]);
+        refund.status = match status.as_str() {
+            "REVERT" => Status::Refunded,
+            "PENDING" | "VERIFY" | "SETTLE" => {
+                return Err(Error::new(Code::RefundNotFound, "", "the payment is not canceled"));
+            }
+            _ => return Err(Error::new(Code::UnknownError, status, "")),
+        };
 
         Ok(())
     }
