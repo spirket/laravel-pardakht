@@ -6,6 +6,7 @@ rust-version = "1.99"
 authors = ["Morteza Negahi"]
 description = "Iranian payment gateways and buy now, pay later for Laravel Rust: one output, one set of error codes, and full logs for all of them."
 license = "MIT"
+homepage = "https://spirket.github.io/laravel-pardakht/"
 repository = "https://github.com/spirket/laravel-pardakht"
 keywords = ["laravel", "payment", "bnpl", "iran", "zarinpal"]
 categories = ["web-programming", "finance"]
